@@ -78,7 +78,8 @@ not finished (and is not this session's run that it goes on with), report it, an
 start, before the queue; later, before the next ticket.
 
 At the start, also check the plugin version on `main`, so a release run that never ran (a crash,
-or a `gh` query error) is not lost:
+or a `gh` query error) is not lost. Skip this check before the plugin exists (`REFERENCE.md`
+"Commands", "Before the plugin exists"):
 
 1. Run `git fetch origin main` (stop if it fails) and read the version from
    `git show origin/main:package.json`.
@@ -200,7 +201,8 @@ are created but not fixed.
 - the worktree is removed;
 - the branch is deleted locally and on the remote;
 - `main` is pulled and clean;
-- the CI run on `main` for the merge commit ended with `success`. For a release, step 9 of its
+- the CI run on `main` for the merge commit ended with `success` (skipped before the plugin exists,
+  `REFERENCE.md` "Commands"). For a release, step 9 of its
   release run (`RELEASE.md`, "Steps") already says so. Otherwise check it as that step does, with its one rerun. A run that
   is missing or did not finish cannot be fixed here;
 - no review thread is open.
