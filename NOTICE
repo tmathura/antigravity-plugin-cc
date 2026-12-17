@@ -17,8 +17,9 @@ antigravity-plugin-cc, by tmathura, is a port of codex-plugin-cc
 
 Changes
 
-The port adds the upstream files. Each changed upstream file will say so, as the
-port ticket decides.
+tests/helpers.mjs is changed from upstream (through copilot-plugin-cc) and says so
+in a comment at the top. The port tickets add the other upstream files. Each changed
+upstream file will say so, as the port ticket decides.
 
 Sister repo
 
@@ -41,8 +42,8 @@ The development tooling below comes from Spec Kit (https://github.com/github/spe
 version 1.1.3, and is not part of the plugin:
 
 - .claude/skills/speckit-*
-- .specify/, except .specify/memory/constitution.md and the bug notes in .specify/bugs/,
-  which this repo wrote
+- .specify/, except .specify/memory/constitution.md, the specs in .specify/specs/ and the
+  bug notes in .specify/bugs/, which this repo wrote
 
 Spec Kit is under this license:
 

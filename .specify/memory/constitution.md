@@ -60,7 +60,9 @@ Why: the owner follows upstream releases. An upstream change must land in the sa
   and CLI version support first. Closeness to upstream comes second.
 - The supported `agy` versions MUST be documented.
 - `setup` MUST give a clear error when the CLI is missing, the version is not supported, or the user
-  is not signed in (`agy login --status`).
+  is not signed in. The port spec MUST prove how to check sign-in for each documented route
+  (`agy login`, `GEMINI_API_KEY`, `AGY_ADC_AUTH`), because `agy login --status` may know only the
+  first.
 
 ### IV. Safe by default
 
@@ -70,11 +72,19 @@ Why: the owner follows upstream releases. An upstream change must land in the sa
 - If a review cannot run read-only, it MUST refuse to run.
 - The only files a review may write are the plugin's own job files.
 - `agy -p` runs in `auto` mode when no mode is set (v1.5.7 and later). The adapter MUST set the mode
-  and the permission rules on every call. It MUST NOT rely on the CLI defaults or on the user's
-  `settings.json`.
+  and the permission rules on every call. It MUST NOT rely on the CLI defaults, on the user's
+  `settings.json`, or on any settings file in the target repo. A target repo is untrusted: if its
+  own `agy` settings can weaken the review's rules, the review MUST refuse to run.
 - A refused tool in print mode does not change the exit code. The adapter MUST NOT judge a run by its
   exit code alone. It MUST read the run's status, its permission mode and the refused-tool notices.
-  A review whose run reports a permission mode that is not read-only MUST fail.
+- Each transport MUST set up the review's read-only rules, and check that `agy` took them, before
+  the review prompt runs. If it cannot, the review MUST refuse to run.
+- A review MUST stop its `agy` process at once when the output shows a permission mode that is not
+  read-only, or the start of a tool that can write, run a command or reach a URL. The review then
+  fails. Checking only after the run ends is not enough.
+- With any transport that asks the plugin to approve a tool (such as ACP), a review MUST refuse
+  every request that is not a read inside the workspace, and every request it does not know. It
+  MUST check that the session is read-only before it sends the prompt.
 - The companion MUST run read-only unless `--write` is passed. This matches the upstream `task`
   command. The rescue subagent may add `--write` under the upstream rule.
 - `--write` MUST give the fewest `agy` permissions that do the job. It MUST NOT allow file access
@@ -108,9 +118,10 @@ Why: the owner follows upstream releases. An upstream change must land in the sa
 - Before the GitHub release `vX.Y.Z` is published, a release run MUST run the plugin with
   `claude --plugin-dir` on a real git repo, on the owner's system (Windows today). The owner or
   Claude does it. The run comes after the PR that raises the version is merged, and uses a checkout
-  of the merge commit that the tag will point to. The run covers a review, a background task with
-  status and result, cancel, and the review gate. CI runs the automated tests on Windows, macOS and
-  Linux.
+  of the merge commit that the tag will point to. The run covers a review, a review that tries a
+  write while the user's `agy` settings allow everything (the write MUST be blocked), a background
+  task with status and result, cancel, and the review gate. CI runs the automated tests on Windows,
+  macOS and Linux.
 - Accepted risk: users install from `main`, so a user who updates from the marketplace can get a
   version before its release run, or one that failed it, until the fix ships.
 - If the release run fails, that version gets no GitHub release, and its number is not used again.
@@ -152,7 +163,9 @@ Why: the owner follows upstream releases. An upstream change must land in the sa
 - `UPSTREAM.md` records the upstream commit that was last checked. It gives each upstream change a
   status: ported, pending, or skipped with a reason. The checked commit moves forward only when every
   change has a status.
-- Pushes need the owner's approval. So does `--dangerously-skip-permissions` outside the test repo. Starting the
+- Pushes need the owner's approval. So does any permission bypass that Principle IV names
+  (`--dangerously-skip-permissions`, `--mode auto`, `toolPermission` `always-proceed`, or the same
+  effect) outside the test repo. Starting the
   ticket workflow counts as approval for that ticket's own pushes and PR.
 
 ## Governance

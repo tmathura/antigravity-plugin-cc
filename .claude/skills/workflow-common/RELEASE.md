@@ -88,9 +88,7 @@ Before a run, read every record:
      - the record for vX.Y.Z is finished ("Record") with the result `published` or the line
        `checked by owner`. A finished `failed` record without `checked by owner` does not count:
        a failed version gets no release;
-     - the run table on the PR is the proof ("Table as proof", below);
-     - the version is 1.0.12 or lower (by version order). Those versions were released before
-       release-run records existed, so they need no record.
+     - the run table on the PR is the proof ("Table as proof", below).
 
      In every other case, the release waits for the owner.
    - No release exists: claim the version by creating the record, in a way that fails when it

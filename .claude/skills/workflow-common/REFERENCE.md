@@ -124,6 +124,17 @@ WT_ROOT="$MAIN/.claude/worktrees"                                               
 | Test | `npm test` and `npm run check-version` |
 | Validate | `claude plugin validate .` (skip with a note if `claude` is not on the PATH) |
 
+**Before the plugin exists.** Until `.claude-plugin/marketplace.json` is on `main` (ticket #3),
+there is no plugin, no CI and no release. Then:
+
+- run only Install and `npm test`. Skip Build, `npm run check-version` and Validate, and say so in
+  the PR's "Testing";
+- `workflow-auto` skips its plugin version check at the start and the CI check in "Ready for the
+  next ticket";
+- the version `0.0.0` in `package.json` is a placeholder. It never gets a release run.
+
+Ticket #3 removes this paragraph.
+
 Run them in this order, so the install comes first, each time, when `package-lock.json` exists. It
 runs with no check for an existing `node_modules/`, because such a check can be wrong (a partial
 install, a lockfile that a merge changed), and it takes about a second. This also covers a
