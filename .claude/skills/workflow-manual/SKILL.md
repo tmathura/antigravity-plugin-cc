@@ -243,9 +243,9 @@ The PR is ready when all of these are true:
 - Both review loops ended by their own rules, and every finding is fixed or rejected with its
   reason. Any reviewer marked unavailable is named as not available in the PR body.
 - `gh pr checks <n>` shows every check passed, or there are no checks.
-- When the branch has `.github/workflows/pull-request-ci.yml`, `gh pr checks <n>` lists
+- When the branch or `origin/main` has `.claude-plugin/marketplace.json`, `gh pr checks <n>` lists
   `CI (ubuntu-latest)`, `CI (macos-latest)` and `CI (windows-latest)`, each passed on the head
-  commit. A missing job is not ready. Before the plugin exists the branch has no such file. Wait for running checks in the
+  commit. A missing job is not ready. Only a PR from before the plugin exists may have no checks. Wait for running checks in the
   background with `gh pr checks <n> --watch --interval 30`.
 - `gh pr view <n> --json state,isDraft,mergeable,mergeStateStatus,headRefOid` shows `OPEN`, not a
   draft, `MERGEABLE`, `CLEAN`, and a `headRefOid` equal to `git rev-parse HEAD`. Read it after the
