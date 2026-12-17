@@ -131,10 +131,9 @@ there is no plugin and no CI. Then:
   the PR's "Testing";
 - `workflow-auto` skips the CI check in "Ready for the next ticket";
 - "Branch rules" and "CI" above do not apply yet: there are no CI jobs and no ruleset. A PR merges
-  when `npm test` passes and the review loops have ended. The first plugin PR (#3) adds CI. From #3
-  on, `workflow-manual` Step 9 needs `CI (ubuntu-latest)`, `CI (macos-latest)` and
-  `CI (windows-latest)` passed on the head commit; an empty check list is not enough. The owner adds
-  the ruleset after #3 merges.
+  when `npm test` passes and the review loops have ended. The first plugin PR (#3) adds CI, and
+  `workflow-manual` Step 9 then needs its three jobs to pass. The owner adds the ruleset after #3
+  merges.
 
 Ticket #3 removes this rule, and the references to it in `workflow-auto/SKILL.md` ("Ready for the
 next ticket") and `docs/development.md` (steps 5 and 10).
