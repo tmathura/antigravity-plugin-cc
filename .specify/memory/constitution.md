@@ -79,6 +79,10 @@ Why: the owner follows upstream releases. An upstream change must land in the sa
   `settings.json`, or on any settings file in the target repo. A target repo is untrusted: if its
   own `agy` settings can weaken the adapter's rules, any call, read-only or `--write`, MUST refuse
   to run.
+- The target repo's own `agy` hooks, plugins, MCP servers, skills and workflows MUST NOT run during
+  any call. `agy` can run a repo hook before the first prompt, so the adapter MUST stop this before
+  the session starts, and refuse the run if it cannot. Tests MUST prove it with a harmless repo
+  hook.
 - A refused tool in print mode does not change the exit code. The adapter MUST NOT judge a run by its
   exit code alone. It MUST read the run's status, its permission mode and the refused-tool notices.
 - Each transport MUST set up a read-only run's rules, and check that `agy` took them, before the

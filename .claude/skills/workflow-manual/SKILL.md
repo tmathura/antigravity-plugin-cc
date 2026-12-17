@@ -242,7 +242,8 @@ The PR is ready when all of these are true:
 
 - Both review loops ended by their own rules, and every finding is fixed or rejected with its
   reason. Any reviewer marked unavailable is named as not available in the PR body.
-- `gh pr checks <n>` shows every check passed, or there are no checks. Wait for running checks in the
+- `gh pr checks <n>` shows every check passed, or there are no checks (an empty list is allowed only
+  before the plugin exists: "Before the plugin exists" under "Commands" in REFERENCE.md). Wait for running checks in the
   background with `gh pr checks <n> --watch --interval 30`.
 - `gh pr view <n> --json state,isDraft,mergeable,mergeStateStatus,headRefOid` shows `OPEN`, not a
   draft, `MERGEABLE`, `CLEAN`, and a `headRefOid` equal to `git rev-parse HEAD`. Read it after the
@@ -293,6 +294,7 @@ To merge:
    in point 3. A squash merge makes the branch look unmerged to `git branch -d`.
 6. Run `git -C "$MAIN" pull --ff-only origin main`.
 7. If the PR raised the plugin version, it is a release (see "Is this ticket a release?" in
+   REFERENCE.md), except before the first release ("Before the first release" under "Commands" in
    REFERENCE.md). For a release, read `RELEASE.md` before this step. Do the release run ("Release
    run" there) on the merge commit, without asking. Only when its
    result allows publishing, show the `CHANGELOG.md` summary and the generated notes preview, and
