@@ -66,32 +66,36 @@ Why: the owner follows upstream releases. An upstream change must land in the sa
 
 ### IV. Safe by default
 
-- `review`, `adversarial-review` and the review gate MUST NOT change the target repo or any remote.
-  The `agy` controls (deny rules, the mode, workspace limits) MUST enforce this. Words in the prompt
-  are not enough.
-- If a review cannot run read-only, it MUST refuse to run.
-- The only files a review may write are the plugin's own job files.
+- A read-only run is `review`, `adversarial-review`, the review gate, or a task without `--write`.
+  The rules below for a read-only run apply to all four.
+- A read-only run MUST NOT change the target repo or any remote. The `agy` controls (deny rules, the
+  mode, workspace limits) MUST enforce this. Words in the prompt are not enough.
+- If a run cannot be made read-only, it MUST refuse to run.
+- The only files a read-only run may write are the plugin's own job files.
+- No run, read-only or `--write`, may read or write files outside the workspace, on any transport.
+  The adapter MUST set this limit and check it before the prompt runs, or refuse the run.
 - `agy -p` runs in `auto` mode when no mode is set (v1.5.7 and later). The adapter MUST set the mode
   and the permission rules on every call. It MUST NOT rely on the CLI defaults, on the user's
   `settings.json`, or on any settings file in the target repo. A target repo is untrusted: if its
-  own `agy` settings can weaken the review's rules, the review MUST refuse to run.
+  own `agy` settings can weaken the adapter's rules, any call, read-only or `--write`, MUST refuse
+  to run.
 - A refused tool in print mode does not change the exit code. The adapter MUST NOT judge a run by its
   exit code alone. It MUST read the run's status, its permission mode and the refused-tool notices.
-- Each transport MUST set up the review's read-only rules, and check that `agy` took them, before
-  the review prompt runs. If it cannot, the review MUST refuse to run.
-- A review MUST stop its `agy` process at once when the output shows a permission mode that is not
-  read-only, or the start of a tool that can write, run a command or reach a URL. The review then
-  fails. Checking only after the run ends is not enough.
-- With any transport that asks the plugin to approve a tool (such as ACP), a review MUST refuse
-  every request that is not a read inside the workspace, and every request it does not know. It
-  MUST check that the session is read-only before it sends the prompt.
+- Each transport MUST set up a read-only run's rules, and check that `agy` took them, before the
+  prompt runs. If it cannot, the run MUST refuse to run.
+- A read-only run MUST stop its `agy` process at once when the output shows a permission mode that
+  is not read-only, or the start of a tool that can write, run a command or reach a URL. The run
+  then fails. Checking only after the run ends is not enough.
+- With any transport that asks the plugin to approve a tool (such as ACP), a read-only run MUST
+  refuse every request that is not a read inside the workspace, and every request it does not know.
+  It MUST check that the session is read-only before it sends the prompt.
 - The companion MUST run read-only unless `--write` is passed. This matches the upstream `task`
   command. The rescue subagent may add `--write` under the upstream rule.
 - `--write` MUST give the fewest `agy` permissions that do the job. It MUST NOT allow file access
   outside the workspace.
 - `--dangerously-skip-permissions`, `--mode auto`, `toolPermission` `always-proceed`, or anything
   with the same effect, MUST NOT run outside a throwaway test repo without the user's approval. An
-  approval never removes the read-only rule for reviews.
+  approval never removes the rules for a read-only run.
 - Tokens and other credentials MUST NOT appear in the repo, the job files or the logs. Sign-in stays
   with `agy login` or the variables in the Antigravity docs (`GEMINI_API_KEY`, `AGY_ADC_AUTH`).
 - Child processes MUST start without a shell: `spawn` or `execFile` with an argument array. If
