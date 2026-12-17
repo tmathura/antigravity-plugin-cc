@@ -78,8 +78,8 @@ not finished (and is not this session's run that it goes on with), report it, an
 start, before the queue; later, before the next ticket.
 
 At the start, also check the plugin version on `main`, so a release run that never ran (a crash,
-or a `gh` query error) is not lost. Skip this check before the plugin exists (`REFERENCE.md`
-"Commands", "Before the plugin exists"):
+or a `gh` query error) is not lost. Skip this check before the first release (`REFERENCE.md`
+"Commands", "Before the first release"):
 
 1. Run `git fetch origin main` (stop if it fails) and read the version from
    `git show origin/main:package.json`.

@@ -125,15 +125,24 @@ WT_ROOT="$MAIN/.claude/worktrees"                                               
 | Validate | `claude plugin validate .` (skip with a note if `claude` is not on the PATH) |
 
 **Before the plugin exists.** Until `.claude-plugin/marketplace.json` is on `main` (ticket #3),
-there is no plugin, no CI and no release. Then:
+there is no plugin and no CI. Then:
 
 - run only Install and `npm test`. Skip Build, `npm run check-version` and Validate, and say so in
   the PR's "Testing";
-- `workflow-auto` skips its plugin version check at the start and the CI check in "Ready for the
-  next ticket";
-- the version `0.0.0` in `package.json` is a placeholder. It never gets a release run.
+- `workflow-auto` skips the CI check in "Ready for the next ticket";
+- "Branch rules" and "CI" above do not apply yet: there are no CI jobs and no ruleset. A PR merges
+  when `npm test` passes and the review loops have ended. The first plugin PR (#3) adds CI and must
+  pass it before it merges. The owner then adds the ruleset.
 
-Ticket #3 removes this paragraph.
+Ticket #3 removes this rule, and the references to it in `workflow-auto/SKILL.md` ("Ready for the
+next ticket") and `docs/development.md` (steps 5 and 10).
+
+**Before the first release.** While the version in `package.json` on `main` is below `1.0.0` (the
+port, until ticket #9), no ticket is a release: tickets do not raise the version, nothing gets a
+release run, and `workflow-auto` skips its plugin version check at the start. Ticket #3 may set the
+first plugin version, as its issue says. Ticket #9 raises it to `1.0.0`, is the first release, and
+removes this rule and the references to it in `workflow-auto/SKILL.md` (its version check) and in
+"Is this ticket a release?" below.
 
 Run them in this order, so the install comes first, each time, when `package-lock.json` exists. It
 runs with no check for an existing `node_modules/`, because such a check can be wrong (a partial
@@ -341,7 +350,8 @@ The release run and the publishing of a release are in `RELEASE.md`.
 
 ### Is this ticket a release?
 
-Decide in Step 4, from the files the ticket changes:
+Decide in Step 4, from the files the ticket changes. Before the first release, the answer is
+always no ("Before the first release" under "Commands").
 
 | The PR changes | Release? |
 | --- | --- |
