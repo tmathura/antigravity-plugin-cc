@@ -1,0 +1,14 @@
+# Local secrets; copied into each worktree, never committed.
+.env
+
+# Per-user Claude Code settings.
+.claude/settings.local.json
+
+# npm install output.
+node_modules/
+
+# Ticket worktrees made by the ticket workflow.
+.claude/worktrees/
+
+# Extension catalog cache from `specify extension update`.
+.specify/extensions/.cache/
