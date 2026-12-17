@@ -1,0 +1,187 @@
+# antigravity-plugin-cc Constitution
+
+This plugin lets Claude Code hand code reviews and coding tasks to the Google Antigravity CLI
+(`agy`). It is a port of OpenAI's [codex-plugin-cc](https://github.com/openai/codex-plugin-cc)
+(Apache-2.0). The baseline is v1.0.6, commit `db52e28f4d9ded852ab3942cea316258ae4ef346`.
+
+The owner's [copilot-plugin-cc](https://github.com/tmathura/copilot-plugin-cc) ports the same
+upstream to the GitHub Copilot CLI. It is the sister repo: a source of ideas and fixes, not an
+upstream.
+
+The rules below are ranked. If two rules conflict, Principle IV wins first, then Principle I. The
+detailed conventions are in [docs/conventions.md](../../docs/conventions.md). The workflow steps are
+in [docs/development.md](../../docs/development.md).
+
+## Core Principles
+
+### I. Upstream parity
+
+- The repo MUST keep the upstream layout: the plugin in `plugins/antigravity/` and the marketplace file at
+  the root.
+- File names, command names, agent names, skill names and hook names MUST match upstream, with
+  `codex` changed to `antigravity`.
+- User-visible behaviour MUST match upstream wherever `agy` supports it.
+- Module boundaries and function names MUST match upstream where the `agy` transport allows it.
+- A change from upstream is allowed only for one of these reasons: `agy` cannot do the same thing,
+  security, correctness, or platform support. Each change MUST be listed in the README section
+  "Differences from the Codex plugin", with its reason.
+
+Why: the owner follows upstream releases. An upstream change must land in the same place here.
+
+### II. Only reviewed code
+
+- Code MUST come from one of five sources: code written in this repo, code ported from upstream
+  codex-plugin-cc, code ported from the sister repo copilot-plugin-cc, the Spec Kit files already in
+  the repo, or repo tooling outside the plugin that the owner wrote in another of the owner's own
+  repos.
+- Code from other Antigravity ports, such as other Antigravity plugins for Claude Code, MUST NOT be
+  copied. Those repos are read for ideas only.
+- Other Antigravity plugins for Claude Code MUST NOT be installed. Review tools that the owner
+  chooses, such as the Codex and Copilot plugins used in the workflow, are allowed.
+- The plugin MUST NOT have runtime npm dependencies. It uses Node built-ins only.
+- A devDependency is allowed only for build or test. Its PR MUST give the reason.
+- A PR that brings in upstream code MUST list the files and the upstream commit. A PR that brings in
+  code from the sister repo MUST list the files and the copilot-plugin-cc commit. A PR that brings
+  in the owner's tooling from another repo MUST list the files and name that repo. Each MUST say
+  that someone read them line by line.
+
+### III. Antigravity CLI through documented interfaces only
+
+- The plugin MUST use only the commands, flags, settings keys, output formats and protocols in the
+  official Antigravity CLI docs (antigravity.google/docs/cli). This includes print mode (`-p`),
+  `--output-format json` and `stream-json`, `--settings`, the permission rules, and ACP (`agy acp`).
+- Every `agy` call MUST go through one adapter module, the match for upstream
+  `scripts/lib/codex.mjs`.
+- Only that module builds `agy` arguments and settings and decides permissions. A transport helper
+  that it uses MUST NOT be imported by any other module. The helper only starts the process and
+  reads its output.
+- A feature spec chooses the transport. It MUST compare the options on permission control
+  (permission rules, modes, the terminal sandbox), streaming, cancel, conversations, Windows support
+  and CLI version support first. Closeness to upstream comes second.
+- The supported `agy` versions MUST be documented.
+- `setup` MUST give a clear error when the CLI is missing, the version is not supported, or the user
+  is not signed in (`agy login --status`).
+
+### IV. Safe by default
+
+- `review`, `adversarial-review` and the review gate MUST NOT change the target repo or any remote.
+  The `agy` controls (deny rules, the mode, workspace limits) MUST enforce this. Words in the prompt
+  are not enough.
+- If a review cannot run read-only, it MUST refuse to run.
+- The only files a review may write are the plugin's own job files.
+- `agy -p` runs in `auto` mode when no mode is set (v1.5.7 and later). The adapter MUST set the mode
+  and the permission rules on every call. It MUST NOT rely on the CLI defaults or on the user's
+  `settings.json`.
+- A refused tool in print mode does not change the exit code. The adapter MUST NOT judge a run by its
+  exit code alone. It MUST read the run's status, its permission mode and the refused-tool notices.
+  A review whose run reports a permission mode that is not read-only MUST fail.
+- The companion MUST run read-only unless `--write` is passed. This matches the upstream `task`
+  command. The rescue subagent may add `--write` under the upstream rule.
+- `--write` MUST give the fewest `agy` permissions that do the job. It MUST NOT allow file access
+  outside the workspace.
+- `--dangerously-skip-permissions`, `--mode auto`, `toolPermission` `always-proceed`, or anything
+  with the same effect, MUST NOT run outside a throwaway test repo without the user's approval. An
+  approval never removes the read-only rule for reviews.
+- Tokens and other credentials MUST NOT appear in the repo, the job files or the logs. Sign-in stays
+  with `agy login` or the variables in the Antigravity docs (`GEMINI_API_KEY`, `AGY_ADC_AUTH`).
+- Child processes MUST start without a shell: `spawn` or `execFile` with an argument array. If
+  Windows needs a `.cmd` shim, it MUST live in one helper. Tests MUST cover spaces and shell
+  characters in the arguments.
+
+### V. Cross-platform
+
+- The plugin MUST work the same on macOS, Linux and Windows.
+- If `agy` cannot run headless on a platform, the plugin MUST say so and stop, not hang.
+- The runtime is Node ESM, version 22 or later. Paths go through `node:path`. The runtime has no
+  shell-specific syntax.
+- Repo scripts and the workflow MUST use bash (Git Bash on Windows). They MUST NOT use PowerShell or
+  fixed paths.
+
+### VI. Tested, including failure paths
+
+- Tests MUST run with `node --test` and a fake `agy` CLI.
+- A change MUST have tests for the failure paths it touches: a write blocked during a review, a
+  missing CLI, no login, an unsupported version, broken or cut-off JSON output, a non-zero exit, a
+  refused tool with exit 0, a run that reports a permission mode that is not read-only, a timeout, cancel with the child process stopped, and the review gate both when it blocks a stop and
+  when it lets Claude stop.
+- `claude plugin validate .` MUST pass.
+- Before the GitHub release `vX.Y.Z` is published, a release run MUST run the plugin with
+  `claude --plugin-dir` on a real git repo, on the owner's system (Windows today). The owner or
+  Claude does it. The run comes after the PR that raises the version is merged, and uses a checkout
+  of the merge commit that the tag will point to. The run covers a review, a background task with
+  status and result, cancel, and the review gate. CI runs the automated tests on Windows, macOS and
+  Linux.
+- Accepted risk: users install from `main`, so a user who updates from the marketplace can get a
+  version before its release run, or one that failed it, until the fix ships.
+- If the release run fails, that version gets no GitHub release, and its number is not used again.
+  The fix is a new ticket and a new patch release, with its own release run.
+- A release run that is not complete (a step that could not be judged) gives no GitHub release
+  until the owner completes it. It does not use up the version number.
+
+## Distribution, licensing and versioning
+
+- The license is Apache-2.0. Before the first release, the repo MUST meet section 4 of the license:
+  - ship `LICENSE`;
+  - keep every upstream copyright, patent, trademark and attribution notice that applies;
+  - copy the upstream `NOTICE` text that applies;
+  - give each changed upstream file a clear notice that says it was changed.
+  The port ticket decides how to mark files that cannot hold comments.
+- The repo is its own plugin marketplace. Users install with
+  `claude plugin marketplace add tmathura/antigravity-plugin-cc`, then
+  `claude plugin install antigravity@tmathura-antigravity`.
+- Plugin versions use SemVer, measured by what users see. The package, plugin and marketplace
+  versions MUST match. A check script MUST enforce this. Every release MUST raise the version.
+- The constitution has its own version.
+- The plugin has these features: `review`, `adversarial-review`, `rescue`, `status`, `result`,
+  `cancel`, `setup`, the `antigravity-rescue` subagent, and the optional Stop-hook review gate. The
+  port spec decides whether `transfer` can be ported. A new feature MUST start with a spec.
+
+## Development workflow
+
+- Each change has one GitHub issue and one branch, `<type>/<n>-<slug>`, in its own worktree. Commit
+  subjects are `[#n] Imperative description`. PRs are squash-merged into `main`.
+- A plan's Constitution Check MUST mark each principle as met (with the planned proof), not relevant
+  (with the reason), or not met. "Not met" is allowed only where a principle allows a change. It then
+  needs the owner's approval and a line in Complexity Tracking. Anything else needs an amendment.
+- Test proof is checked at merge and at release, not at plan time.
+- A PR is merged only when:
+  - tests and CI pass, where they exist;
+  - the Codex and Copilot review loop and the review loop of every bot reviewer on the PR have
+    finished, or the PR says a reviewer was not available;
+  - each finding is fixed, or recorded with the reason it was rejected.
+- `UPSTREAM.md` records the upstream commit that was last checked. It gives each upstream change a
+  status: ported, pending, or skipped with a reason. The checked commit moves forward only when every
+  change has a status.
+- Pushes need the owner's approval. So does `--dangerously-skip-permissions` outside the test repo. Starting the
+  ticket workflow counts as approval for that ticket's own pushes and PR.
+
+## Governance
+
+- This constitution comes before all other project rules and docs.
+- To change it, open a ticket and a PR, and raise the version: MAJOR when a principle is removed or
+  changes meaning, MINOR when a principle is added or grows, PATCH for wording.
+- Every plan and every PR review checks the work against this constitution.
+
+### Implementation-to-Spec Consistency (non-negotiable)
+
+- Every session reads the feature's spec folder (`.specify/specs/NNN-<name>/`) first. While the
+  feature is being built, the folder MUST describe the feature as it is being built.
+- When the work departs from any file in the spec folder, in scope, approach, a decision, a count or
+  the shape of a test, those files MUST be updated in the same commit as the code, before the PR is
+  pushed.
+- The update MUST give the date and the reason. It MUST keep the earlier decision as the rejected
+  alternative.
+- The change MUST be carried through every file that repeats it. A decision changed in `research.md`
+  also appears in `plan.md` (summary, Technical Context, Constitution Check, project structure and
+  phases), in `data-model.md`, in `contracts/`, in the `tasks.md` task that did the work, in a dated
+  entry under "Clarifications" in `spec.md`, and in `checklists/`. Files that a feature adds, such as
+  a call-site map, count too.
+- A page built from the spec folder MUST be rebuilt in the same change.
+- `/speckit-analyze` MUST run on the result.
+- A change recorded only in a PR body or a commit message is a silent change. It is not allowed.
+- Once the feature has merged, its spec folder is history. Later work does not update it.
+
+Why: the agent trusts the spec folder at the start of each session. A decision changed in one file
+only leaves stale copies in the others, and reviews then find them one at a time.
+
+**Version**: 1.0.0 | **Ratified**: 2026-12-17 | **Last Amended**: 2026-12-17
