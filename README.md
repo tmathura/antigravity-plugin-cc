@@ -31,7 +31,9 @@ do. The port is tracked in the GitHub issues of this repo.
 - Claude Code.
 - Node.js 22 or later.
 - The [Google Antigravity CLI](https://antigravity.google/docs/cli/reference/) (`agy`), signed in
-  with `agy login`, or set up with `GEMINI_API_KEY` or Google Cloud credentials (`AGY_ADC_AUTH=true`).
+  with `agy login`. A Gemini API key also works: set `GEMINI_API_KEY` and `modelProvider: gemini`, as
+  in [Google's setup guide](https://antigravity.google/docs/install/#using-a-gemini-api-key). Google
+  Cloud credentials work with `AGY_ADC_AUTH=true`.
 
 ## Install
 
@@ -44,17 +46,22 @@ claude plugin install antigravity@tmathura-antigravity
 
 ## Differences from the Codex plugin
 
-- Reviews are read-only. `agy` has no read-only mode, so the plugin sets the mode and the permission
-  rules on every call. It does not trust the CLI defaults or your `agy` settings, and it refuses to
-  run when it cannot make the run read-only.
+- Reviews, the review gate and tasks without `--write` are read-only. `agy` has no read-only mode, so
+  the plugin sets the mode and the permission rules on every call (security). It does not trust the
+  CLI defaults, your `agy` settings or the settings of the repo under review. It does not let that
+  repo's `agy` hooks, plugins, MCP servers, skills or workflows run. If it cannot make a run
+  read-only, it refuses to run.
+- No run, read-only or `--write`, may read or write files outside the workspace (security). `--write`
+  gives `agy` the fewest permissions that do the job.
 - The plugin stops `agy` as soon as it sees an unsafe mode or tool. It does not trust the exit code
-  alone, because `agy` exits with 0 when it refuses a tool.
-- The plugin never uses `--dangerously-skip-permissions`, `--mode auto` or `always-proceed` without
-  your approval.
-- On Windows, the plugin starts `agy` without a shell. A shell could run text from the repo as a
-  command, so this is a security change.
-- The plugin needs Node.js 22, not 18.18, the same as its sister repo
-  [copilot-plugin-cc](https://github.com/tmathura/copilot-plugin-cc).
+  alone, because `agy` exits with 0 when it refuses a tool (correctness).
+- `--dangerously-skip-permissions`, `--mode auto`, `always-proceed` and flags with the same effect
+  never run outside a throwaway test repo without your approval. An approval never removes the rules
+  for a read-only run (security).
+- On Windows, the plugin starts every child process, such as `agy` and `git`, without a shell. A
+  shell could run text from the repo as a command (security).
+- The plugin needs Node.js 22, not 18.18. Node 22 expands the `node --test` glob on Windows, and
+  Node 18 no longer gets security fixes (platform support and security).
 
 Not decided yet: how the plugin talks to `agy`, and whether `/antigravity:transfer` can exist. The
 options are `agy -p ... --output-format stream-json` and ACP (`agy acp`). Ticket #2 decides.
@@ -67,5 +74,5 @@ See [docs/development.md](docs/development.md) for the workflow and
 
 ## License
 
-Apache-2.0. The plugin is based on codex-plugin-cc by OpenAI, also Apache-2.0. The `LICENSE` and
-`NOTICE` files come with the port.
+Apache-2.0. The plugin is based on codex-plugin-cc by OpenAI, also Apache-2.0. See
+[LICENSE](LICENSE) and [NOTICE](NOTICE).
