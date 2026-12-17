@@ -18,7 +18,9 @@ antigravity-plugin-cc, by tmathura, is a port of codex-plugin-cc
 Changes
 
 tests/helpers.mjs is changed from upstream (through copilot-plugin-cc) and says so
-in a comment at the top. The port tickets add the other upstream files. Each changed
+in a comment at the top. package.json and package-lock.json are changed from
+upstream (through copilot-plugin-cc) to name this repo and to hold only the test
+script. The port tickets add the other upstream files. Each changed
 upstream file will say so, as the port ticket decides.
 
 Sister repo

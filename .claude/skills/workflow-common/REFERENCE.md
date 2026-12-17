@@ -131,18 +131,21 @@ there is no plugin and no CI. Then:
   the PR's "Testing";
 - `workflow-auto` skips the CI check in "Ready for the next ticket";
 - "Branch rules" and "CI" above do not apply yet: there are no CI jobs and no ruleset. A PR merges
-  when `npm test` passes and the review loops have ended. The first plugin PR (#3) adds CI and must
-  pass it before it merges. The owner then adds the ruleset.
+  when `npm test` passes and the review loops have ended. The first plugin PR (#3) adds CI. From #3
+  on, `workflow-manual` Step 9 needs `CI (ubuntu-latest)`, `CI (macos-latest)` and
+  `CI (windows-latest)` passed on the head commit; an empty check list is not enough. The owner adds
+  the ruleset after #3 merges.
 
 Ticket #3 removes this rule, and the references to it in `workflow-auto/SKILL.md` ("Ready for the
 next ticket") and `docs/development.md` (steps 5 and 10).
 
 **Before the first release.** While the version in `package.json` on `main` is below `1.0.0` (the
-port, until ticket #9), no ticket is a release: tickets do not raise the version, nothing gets a
-release run, and `workflow-auto` skips its plugin version check at the start. Ticket #3 may set the
-first plugin version, as its issue says. Ticket #9 raises it to `1.0.0`, is the first release, and
-removes this rule and the references to it in `workflow-auto/SKILL.md` (its version check) and in
-"Is this ticket a release?" below.
+port, until ticket #9), no ticket is a release, also when it raises the version (ticket #3 sets
+`0.1.0`): nothing gets a release run, `workflow-manual` Step 9 point 7 and `docs/development.md`
+step 11 start none, and `workflow-auto` skips its plugin version check at the start. Ticket #9
+raises the version to `1.0.0` and is the first release. It removes this rule and the references to
+it in `workflow-auto/SKILL.md` (its version check), `workflow-manual/SKILL.md` (Step 9),
+`docs/development.md` (step 11 and "Release") and "Is this ticket a release?" below.
 
 Run them in this order, so the install comes first, each time, when `package-lock.json` exists. It
 runs with no check for an existing `node_modules/`, because such a check can be wrong (a partial
