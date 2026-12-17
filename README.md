@@ -18,8 +18,8 @@ do. The port is tracked in the GitHub issues of this repo.
   for problems.
 - `/antigravity:rescue` hands a task to `agy`. It can run in the background (`--background`) and use
   a model that you pick (`--model`). A task is read-only unless it runs with `--write`. As in the
-  Codex plugin, the rescue subagent adds `--write`, except for a review, a diagnosis or research
-  that asks for no edits.
+  Codex plugin, the rescue subagent adds `--write`, except when you ask for read-only work or only
+  want a review, a diagnosis or research without edits.
 - `/antigravity:status`, `/antigravity:result` and `/antigravity:cancel` show, collect and stop
   background jobs.
 - `/antigravity:setup` checks that `agy` is installed and signed in. It also turns the review gate on
