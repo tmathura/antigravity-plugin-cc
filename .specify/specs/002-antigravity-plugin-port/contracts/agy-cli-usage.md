@@ -14,9 +14,9 @@ Everything here was seen on `agy` 1.6.0 and is in the docs, unless a row says ot
   review profile's home and environment, in an empty run folder that is
   removed after, and after the customization check of that folder.
 - The output is read only after exit code 0. A start error, the time limit or another exit code is
-  a failed check ("Could not run `agy --version`", with the code and output), never "too old": the
-  gate blocks on it and does not give the setup note. The gate also blocks on "Could not read the
-  `agy` version" and on a customization refusal of the check's run folder.
+  a failed check ("Could not run `agy --version`", with the code and output), never "too old". The
+  gate gives the setup note for every failed version check, as copilot; it blocks only on a
+  customization refusal of the check's run folder.
 - Pass: the first `x.y.z` in the output is 1.6.0 or later.
 - Fail: "`agy` <found> is older than 1.6.0, the oldest version the plugin supports. Run
   `agy update`." No version in the output: "Could not read the `agy` version", with the output.
@@ -103,14 +103,14 @@ The route follows what `agy` will use (research §5). Limit: 60 seconds.
 Each stdout line is one JSON object whose `event` names a payload object of the same name, as
 the live runs printed it: `{"event":"init","conversation_id":...,"init":{"cwd":...,"agent":...,
 "tools":[...],"permission_mode":...}}`, `{"event":"step_update","step_update":{...}}` and
-`{"event":"result","result":{...}}`. The fields below are read from that payload object, except
+`{"event":"result","result":{...}}` (one redacted real line of each kind is in research.md §9). The fields below are read from that payload object, except
 `conversation_id`: the `init` line carries it next to `event`, and the other two inside the payload. A line
 whose payload object is missing or is not an object fails the run, before the prompt for `init`.
 
 | `event` | Fields read | Use |
 | --- | --- | --- |
 | `init` | `permission_mode`, `agent`, `cwd` | Written to the job log as one line. Must be `request-review`, the profile agent, and the run's working folder (real paths from `fs.realpathSync.native`, compared exactly); then the customization check runs again. Otherwise the run is killed before the prompt is sent |
-| `step_update` | `conversation_id`, `step_type`, `tool_name`, `state`, `tool_info.name`, `tool_info.parameters.Path`, `tool_info.error.message`, `subagent_info` | Conversation id; progress; a step with `subagent_info` (a subagent launch, documented) kills the process tree at once and fails the run, as no profile allows one; a tool step is any `step_update` with `step_type: "tool"`, a `tool_name` or a `tool_info`. The guard kills the run at any tool step, in any state, whose `tool_name` and `tool_info.name` differ (when both are present), whose tool name is empty or outside the profile, whose file path is inside the repo's git folder (`git rev-parse --git-dir` and `--git-common-dir`), or has a `.git` path segment (no case on Windows and macOS), or a `write_file` or `edit_file` path that, as given or as a real path, has `.agents`, `.agent`, `_agents`, `_agent`, `.gemini` then `config.json`, `AGENTS.md` or `GEMINI.md` as path segments anywhere (no case on Windows and macOS; the failure message names the path, which may have been written), or whose file path is missing or, as a real path, outside the profile's folder (relative paths against the working folder; a new file through its nearest existing parent; a link to a missing target counts as outside; real paths from `fs.realpathSync.native`, compared exactly). On any tool step, whatever its state, an error message with `permission check failed` or `deny rule` fails the run; other tool errors do not. `tool_info.parameters` and `tool_info.error` are documented; `state: "ERROR"`, the `Path` key name and the error texts are not. File steps need `Path` to go on (research §4) |
+| `step_update` | `conversation_id`, `step_type`, `tool_name`, `state`, `tool_info.name`, `tool_info.parameters.Path`, `tool_info.error.message`, `subagent_info` | Conversation id; progress; a step with `subagent_info` (a subagent launch, documented) kills the process tree at once and fails the run, as no profile allows one; a tool step is any `step_update` with `step_type: "tool"`, a `tool_name` or a `tool_info`. The guard kills the run at any tool step, in any state, whose `tool_name` and `tool_info.name` differ (when both are present), whose tool name is empty or outside the profile, whose file path is inside the repo's git folder (`git rev-parse --git-dir` and `--git-common-dir`; Outside a git repository (no `.git` entry in the working folder or a parent, and `git rev-parse` says so) there is no git folder to add; any other `git rev-parse` failure refuses the run before `agy` starts, with git's error), or has a `.git` path segment (no case on Windows and macOS), or a `write_file` or `edit_file` path that, as given or as a real path, has `.agents`, `.agent`, `_agents`, `_agent`, `.gemini` then `config.json`, `AGENTS.md` or `GEMINI.md` as path segments anywhere (no case on Windows and macOS; the failure message names the path, which may have been written), or whose file path is missing or, as a real path, outside the profile's folder (relative paths against the working folder; a new file through its nearest existing parent; a link to a missing target counts as outside; real paths from `fs.realpathSync.native`, compared exactly). On any tool step, whatever its state, an error message with `permission check failed` or `deny rule` fails the run; other tool errors do not. `tool_info.parameters` and `tool_info.error` are documented; `state: "ERROR"`, the `Path` key name and the error texts are not. File steps need `Path` to go on (research §4) |
 | `result` | `status`, `response`, `error`, `conversation_id`, `denied_actions` | End of the run. `error` (documented) is shown on failure, so setup and jobs give the reason even when stderr is empty. `denied_actions` is not documented and only fails a run |
 
 Before any child output is shown, logged or stored, the value of `GEMINI_API_KEY` (when set) is
@@ -144,5 +144,5 @@ the run with an error.
 | `SUCCESS`, then a non-zero exit that the plugin did not cause | The job is `failed`, with the exit code |
 | The stderr notice with `auto-denied`, any tool step, whatever its state, with an error that contains `permission check failed` or `deny rule`, or `denied_actions` | The job is `failed`, with the refused action |
 | The review gate or a check passes its time limit | The process tree is killed; the run fails with "timed out after <n> s" |
-| The process does not exit within 5 seconds after `result` | The process tree is killed; the status follows `result` |
+| The process does not exit within 5 seconds after `result` | The process tree is killed; the status follows `result`. This 5 s kill is the only one that keeps a `result`'s status: a kill at a time limit fails the run, also after a `SUCCESS` |
 | Cancel | The process tree is killed; the job is `cancelled` |

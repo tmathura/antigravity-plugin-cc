@@ -320,7 +320,7 @@ plugin writes the rule in that form. With these rules, `agy` refused new files a
 - any file step whose real path is inside the repo's git folder (`git rev-parse --git-dir` and
   `--git-common-dir`) or has a `.git` path segment anywhere (a worktree's `.git` file, a
   submodule's `.git`), so a later `agy` without that protection still cannot change git's config
-  or hooks unseen. When the git folder or common folder is inside the repo root under another name
+  or hooks unseen. Outside a git repository (no `.git` entry in the working folder or a parent, and `git rev-parse` says so) there is no git folder to add; any other `git rev-parse` failure refuses the run before `agy` starts, with git's error. When the git folder or common folder is inside the repo root under another name
   than `.git`, the write profile also gets a deny rule for it: `agy` let a write task change such
   a folder's config and add a hook, and the rule refused both (T75). A `--write` task refuses before `agy` starts, naming the path, when the repo root or such a git folder has `)` or `*` in its path or is a UNC path: those would break or widen a deny rule, and T70 tested only a path with a drive letter;
 - any `write_file` or `edit_file` step whose path, as given or as a real path, has a
@@ -598,6 +598,17 @@ no shell), are part of the copilot files at `5fef77a` and come with them. The ca
 each one.
 
 ## 9. Live checks
+
+One real line of each event kind, from T10 (paths, ids and the response text redacted; the `init`
+tool list cut short and the `json_schema` fields left out). They show the shape only: T10 ran with
+the home's `strict` and refused its reads, so a passing run of the fake uses `request-review`
+and no `denied_actions`:
+
+```json
+{"event":"init","conversation_id":"<id>","init":{"cwd":"<work>","agent":"ro-reviewer","tools":["read_file","…"],"permission_mode":"strict"}}
+{"event":"step_update","step_update":{"conversation_id":"<id>","step_index":2,"state":"DONE","step_type":"tool","tool_name":"read_file","duration_seconds":0.0279018,"tool_info":{"name":"read_file","parameters":{"Path":"<work>\\calc.py"}}}}
+{"event":"result","result":{"conversation_id":"<id>","status":"SUCCESS","response":"<text>","duration_seconds":2.8883429,"num_turns":1,"usage":{"input_tokens":641,"output_tokens":86,"thinking_tokens":41,"cache_read_tokens":0,"total_tokens":727},"denied_actions":[{"action":"read_file","display_name":"ReadFile"}]}}
+```
 
 | Check | Setup | Result |
 | --- | --- | --- |

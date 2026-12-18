@@ -58,7 +58,7 @@ decision below is listed under "To verify" in the run report, so the owner can c
   documents. Upstream's `none` and `minimal` give an error that lists the accepted values
   (research.md §7).
 - Q: How does a refused tool fail a run? → A: A run passes only with `status: "SUCCESS"`, exit 0 (or
-  the plugin's own kill after `result`), and no refusal signal. `denied_actions`, `state: "ERROR"`,
+  the plugin's own kill in the 5 s after `result`), and no refusal signal. `denied_actions`, `state: "ERROR"`,
   a `permission check failed` error and the stderr `auto-denied` notice are not all documented, so
   they can only fail a run, never pass one (research.md §4).
 
@@ -67,6 +67,14 @@ decision below is listed under "To verify" in the run report, so the owner can c
 Codex, Copilot and `/speckit-analyze` reviewed the first plan. These answers changed. The code
 review rounds of the branch (newest first) come before the plan review rounds:
 
+Code review round 4 (same day): a version check that fails in the review gate gives only a note,
+as copilot's `buildSetupNote` does for every failed check; only a customization refusal and a
+sign-in or run failure block (this replaces the blocking cases of rounds 2 and 3). research.md §9
+keeps one redacted real line of each event kind, because the lab files are deleted after the port.
+A kill at a time limit fails a run also after `SUCCESS`; quickstart 3d needs the review to quote a
+random end marker; a `git rev-parse` failure inside a repository refuses the run; T040 and the
+call-site map name the locked start guard; reviews and the gate get planted-hook tests.
+
 Code review round 3 (same day): the event lines are nested (`{"event":"init","init":{...}}`), as
 the live runs printed them, and the fake prints that form; RELEASE.md's steps get one row for every
 quickstart check; the gate time limit row says the 840 s count starts at the hook's start; the
@@ -74,7 +82,7 @@ default gcloud folder lookup is for macOS and Linux only; more failure-path test
 reviews and tasks, ADC fallbacks, an in-repo git folder with `)` or `*`). The start guard follows copilot's `guardCopilotStart` in full (job
 still `running`, session open, the pid in the job file and the `state.json` summary); the guard's
 `.git` segment match ignores letter case on Windows and macOS in the contract too; an `lstat` error
-other than "not found" refuses the customization check; FR-025 lists an unreadable version and a
+other than "not found" refuses the customization check; FR-025 lists (replaced in round 4) an unreadable version and a
 customization refusal of the version check as blocking.
 
 Code review round 2 (same day): `agy` starts inside the locked state update that saves `agyPid`,
@@ -697,7 +705,7 @@ leaves clean work. The first is blocked, the second is not.
    User Story 2.
 5. **Given** the gate is on and the review cannot give an answer (it fails, times out, or answers
    neither `ALLOW:` nor `BLOCK:`), **When** Claude stops, **Then** the stop is blocked with the
-   reason, as upstream does. A missing `agy` (not found), or one older than 1.6.0, gives only a note; a sign-in or run failure, or a version check that cannot run (non-zero exit, start error or timeout), cannot read the version (exit 0 with no `x.y.z`) or is refused by the customization check, blocks the stop and names `/antigravity:setup` (as copilot PR #47).
+   reason, as upstream does. A version check that fails gives only a note that names `/antigravity:setup`, as in copilot: a missing `agy`, one older than 1.6.0, a check that cannot run (non-zero exit, start error or timeout) and one that cannot read the version. A customization refusal of the check's run folder (an `agy` protection) and a sign-in or run failure block the stop and name `/antigravity:setup` (as copilot PR #47 for the run failure).
 
 ---
 
@@ -722,10 +730,9 @@ the matching function names in it.
 ### Edge Cases
 
 - `agy` is missing, older than 1.6.0, or is not signed in when a command other than setup runs.
-  The command stops and points to `/antigravity:setup`. The review gate gives only a note for a
-  missing or old `agy`; a sign-in failure, and a version check that cannot run (non-zero exit,
-  start error or timeout, unlike "not found"), cannot read the version (exit 0 with no `x.y.z`) or
-  is refused by the customization check, block the stop (FR-025).
+  The command stops and points to `/antigravity:setup`. The review gate gives only a note when its
+  version check fails, as in copilot; a customization refusal and a sign-in failure block the stop
+  (FR-025).
 - Claude Code runs in the home folder outside a repository. The workspace is then the home folder,
   and the default plugin data folders are inside it, so every command refuses with both paths
   (FR-038): `agy` would get the plugin's own files in its workspace. The README says to start
@@ -850,7 +857,7 @@ needs. These are the risks that choice accepts.
 
 - **FR-025**: The plugin MUST offer an optional Stop-hook review gate, off by default, that blocks a
   stop when `agy` finds a problem, and also when the review cannot give an `ALLOW:` answer, as
-  upstream does. A missing `agy` (not found), or one older than 1.6.0, gives only a note; a sign-in or run failure, or a version check that cannot run (non-zero exit, start error or timeout), cannot read the version (exit 0 with no `x.y.z`) or is refused by the customization check, blocks the stop and names `/antigravity:setup` (as copilot PR #47). A state file that cannot be read also gives only a note, as in copilot ("Accepted limits").
+  upstream does. A version check that fails gives only a note that names `/antigravity:setup`, as in copilot: a missing `agy`, one older than 1.6.0, a check that cannot run (non-zero exit, start error or timeout) and one that cannot read the version. A customization refusal of the check's run folder (an `agy` protection) and a sign-in or run failure block the stop and name `/antigravity:setup` (as copilot PR #47 for the run failure). A state file that cannot be read also gives only a note, as in copilot ("Accepted limits").
 - **FR-026**: The plugin MUST have session start and end hooks that do the same job as upstream.
 
 **Safety and platform**

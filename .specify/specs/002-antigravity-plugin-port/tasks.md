@@ -177,7 +177,7 @@ modes.
   set, never its value), its working folder and stdin to a file the test can read; test launches
   remove inherited `GEMINI_API_KEY` and Google credential variables and set test values only where
   a test needs them, and prints `step_update` and `result` events in the nested form of
-  contracts/agy-cli-usage.md ("Events the adapter reads"), copied from a real `agy` line of each kind. Before `init` it runs a planted
+  contracts/agy-cli-usage.md ("Events the adapter reads"), built from the real lines in research.md §9. Before `init` it runs a planted
   `.agents/hooks.json` `SessionStart` command from its working folder and each parent up to the git
   root, or only the working folder outside a repo, as `agy` does (research.md §4), so the
   customization test can fail. Its `init.permission_mode` is the `toolPermission` of `--settings`,
@@ -225,7 +225,8 @@ modes.
   above 128 KiB refuses before the fake starts; the launcher and working folder paths with spaces;
   no shell
 - [ ] T036a [US1] Add adapter start tests to `tests/antigravity.test.mjs`: a refusal or failure
-  at each start step 1 to 5 leaves no run folder
+  at each start step 1 to 5 leaves no run folder; a job that is gone, no longer `running` or in a
+  closed session never starts the fake; a failed `agyPid` save stops the fake just started
 - [ ] T036 [US1] Add the guard and customization tests to `tests/antigravity.test.mjs`: a wrong
   `permission_mode` (the fake given no `--settings` shows the home's `strict`, and the fake that
   reports `always-proceed` or `proceed-in-sandbox`), agent or `cwd` in
@@ -244,7 +245,8 @@ modes.
   fails; a file step without `Path` fails with the message of contracts/agy-cli-usage.md; a refused
   tool with exit 0 fails (each of the stderr notice, an error step with `permission check failed`,
   one with `deny rule`, and `denied_actions` alone); a tool error for another reason does not fail
-  the run; a step that holds only `subagent_info` kills the tree at once and fails the run; a `status` other than `SUCCESS` fails; `SUCCESS` then exit 1 fails; the check timers kill
+  the run; a step that holds only `subagent_info` kills the tree at once and fails the run; a `status` other than `SUCCESS` fails; `SUCCESS` then exit 1 fails; a review and a task whose fake sends `SUCCESS` and then hangs past a
+  time limit fail; the check timers kill
   a hang and report "timed out"; each of `.agents`, `.agent`, `_agents`, `_agent` and `.gemini/config.json` in the working folder,
   as a folder, a file, a link or junction, or a broken link, or one whose `lstat` fails with
   another error than "not found",
@@ -289,7 +291,8 @@ modes.
   `docs/development.md`
 - [ ] T040 [US1] Port `U/scripts/lib/codex.mjs` to `P/scripts/lib/antigravity.mjs` (call-site map):
   `resolveLauncher("agy")`, `buildAgyArgs`, `buildAgyEnv`, `writeRunProfile`,
-  `findAgyCustomizations`, the `agyPid` write to the job file, `checkInit`, `checkStep`, `checkResult`, `getAgyAvailability`,
+  `findAgyCustomizations`, the locked start guard of contracts/agy-cli-usage.md step 5 (as copilot's
+  `guardCopilotStart`), `checkInit`, `checkStep`, `checkResult`, `getAgyAvailability`,
   `getAgyAuthStatus`, `resolveProviderConfig`, `withPrintMode`, `captureTurn`, `runPrintModeTurn`,
   `buildResultStatus`, `cleanAgyStderr`; keep `getSessionRuntimeStatus`. A gate run passes
   `--print-timeout 780s` and is killed at 800 s. Copilot PR #47: a run that
@@ -338,6 +341,9 @@ after; any tool other than `read_file` in the review folder stops the run.
 
 - [ ] T048 [P] [US2] Add review tests to `tests/runtime.test.mjs`: working tree and branch targets;
   a review whose fake reports not signed in fails and names `/antigravity:setup` (copilot PR #47);
+  `review` and `adversarial-review` in a repo with a planted `.agents/hooks.json` `SessionStart`
+  hook at the repo root succeed and the hook's marker file never exists, while the control (the
+  fake run directly in that repo) writes it;
   the run uses the review profile and a working folder in the plugin data folder; the context is in
   the stdin prompt up to 128 KiB; above that the patch files are in the working folder, named in the
   prompt, and the fake reads them; a tool other than `read_file`, or a read outside the working
@@ -413,7 +419,9 @@ cancel a second task; its process tree is gone.
   customization places and `AGENTS.md` and `GEMINI.md` in the real working folder, in the Windows form on Windows, and one for a git
   folder made with `--separate-git-dir` inside the repo; a `--write` task in a repo whose path has
   `)` or `*`, or is a UNC path, refuses before the fake starts, and so does a clean repo root whose
-  in-repo `--separate-git-dir` folder has `)` or `*`; a task whose fake reports not signed in fails
+  in-repo `--separate-git-dir` folder has `)` or `*`; a task outside a git repository runs, while a
+  `git rev-parse` failure in a folder with a `.git` entry (a broken `.git` file) refuses with git's
+  error; a task whose fake reports not signed in fails
   and names `/antigravity:setup` (copilot PR #47); `--model` becomes
   `--model`; `--effort high` becomes `--effort high`, and `--effort none` fails with the list;
   `--resume-last` with no earlier task fails with upstream's message; `--resume-last` and
@@ -501,9 +509,12 @@ and to `BLOCK`.
 
 - [ ] T072 [P] [US5] Port the copilot hook tests to `tests/runtime.test.mjs` with the renames: gate
   off does nothing; gate blocks on `BLOCK:`; gate lets Claude stop on `ALLOW:`; an unexpected answer
-  blocks; a missing `agy` and one below 1.6.0 give a setup note, while a fake that prints `1.5.0` and
-  exits 1 blocks, and so do a version check that times out, one that prints no `x.y.z`, and one
-  refused by the customization check; a sign-in failure blocks and names
+  blocks; a gate run whose fake sends `SUCCESS` with `ALLOW:` just before the time limit and then
+  hangs blocks with "timed out"; a gate run in a repo with a planted `.agents/hooks.json`
+  `SessionStart` hook at the repo root runs and the hook's marker file never exists, while the
+  control (the fake run directly in that repo) writes it; a missing `agy`, one below 1.6.0, a fake that prints `1.5.0` and exits 1, a version check
+  that times out and one that prints no `x.y.z` each give a setup note and let Claude stop (as
+  copilot), while a version check refused by the customization check blocks; a sign-in failure blocks and names
   `/antigravity:setup`; the gate run uses the review profile, the context
   inline up to 128 KiB and patch files above that, and a last message above 128 KiB in a file; a
   gate run past its limit blocks and leaves no process; a gate stdin line still above 128 KiB after
