@@ -180,7 +180,8 @@ modes.
   `.agents/hooks.json` `SessionStart` command from its working folder and each parent up to the git
   root, or only the working folder outside a repo, as `agy` does (research.md §4), so the
   customization test can fail. Its `init.permission_mode` is the `toolPermission` of `--settings`,
-  or of the home `settings.json` when `--settings` is missing. Modes: success; not signed in (exit 1
+  or of the home `settings.json` when `--settings` is missing. Modes: an `init` that reports
+  `always-proceed` or `proceed-in-sandbox` whatever the settings say; success; not signed in (exit 1
   and the real text); a bad API key (`result` with an error and `API_KEY_INVALID`); a missing API
   key; a line that is not JSON; JSON without `event`; output cut off before `result`; non-zero exit;
   `SUCCESS` then exit 1; a refused tool with exit 0 (the stderr `auto-denied` notice, an `ERROR`
@@ -201,8 +202,10 @@ modes.
   `result` keeps the result
 - [ ] T035 [P] [US1] Add `tests/antigravity.test.mjs`: the version check passes at 1.6.0 and later
   and fails below with the version and `agy update` named; exit 0 with no `x.y.z` gives "Could not
-  read the `agy` version", and a non-zero exit gives "Could not run `agy --version`", never "too
-  old", in setup and in the adapter; the three profiles build exactly the
+  read the `agy` version", and a non-zero exit, a start error and a timeout give "Could not run
+  `agy --version`", never "too old", in setup and in the adapter; the version and `login --status`
+  checks leave no run folder, and refuse with the path when the plugin data folder is inside a repo
+  with `.agents`; the three profiles build exactly the
   arguments, run settings file, home settings file (`strict`), agent files and working folder in
   contracts/agy-cli-usage.md; each profile has its own home and the two never share a file; the home
   files are rewritten only when they differ, through a rename; the home variables are `USERPROFILE`
@@ -219,7 +222,8 @@ modes.
 - [ ] T036a [US1] Add adapter start tests to `tests/antigravity.test.mjs`: a refusal or failure
   at each start step 1 to 5 leaves no run folder
 - [ ] T036 [US1] Add the guard and customization tests to `tests/antigravity.test.mjs`: a wrong
-  `permission_mode` (the fake given no `--settings` shows the home's `strict`), agent or `cwd` in
+  `permission_mode` (the fake given no `--settings` shows the home's `strict`, and the fake that
+  reports `always-proceed` or `proceed-in-sandbox`), agent or `cwd` in
   `init` kills the run before any stdin; the job log holds the `init` line; a `result` before `init`
   fails; a step with `tool_name` but no `step_type`, and one whose `tool_name` differs from
   `tool_info.name`, kill the run, and so does a `step_type: "tool"` or `tool_info` step whose tool
@@ -237,6 +241,7 @@ modes.
   one with `deny rule`, and `denied_actions` alone); a tool error for another reason does not fail
   the run; a step that holds only `subagent_info` kills the tree at once and fails the run; a `status` other than `SUCCESS` fails; `SUCCESS` then exit 1 fails; the check timers kill
   a hang and report "timed out"; each of `.agents`, `.agent`, `_agents`, `_agent` and `.gemini/config.json` in the working folder,
+  as a folder, a file, a link or junction, or a broken link,
   in a parent up to the repository root, and in the root (a `.git` folder, a `.git` file, and a `.jj`
   folder with no `.git`) refuses the run with the path, and the fake is never started; an
   `AGENTS.md` or `GEMINI.md` of any kind (with an include, an `@` mention, or itself a link) does not
@@ -254,8 +259,8 @@ modes.
   (not ready), malformed user settings (the version check still runs), a switch away from
   `modelProvider: "gemini"` that changes the next run's settings file and sign-in route while every
   home `settings.json` stays byte for byte the same, ready per route, `login --status` run with the review home,
-  setup with the plugin data folder inside the workspace (not ready, with both paths) and inside an
-  unrelated git repo (ready), a
+  setup with the plugin data folder inside the workspace (not ready, with both paths), inside an
+  unrelated git repo (ready), and inside a repo with `.agents` (not ready, with the path), a
   relative plugin data folder (not ready, naming the variable), the
   review gate on and off; with `GEMINI_API_KEY` set to a marker value that the fake echoes in
   stderr, `result.error`, `result.response`, a `step_update` and a broken stdout line, no state,
@@ -394,12 +399,16 @@ cancel a second task; its process tree is gone.
   `.git` file) runs) and a
   `run_command` step kills it, and so do a `write_file` outside the repo and one inside `.git`, a worktree's `.git` file or a submodule's `.git`, or one into `.agents`, `.agent`,
   `_agents`, `_agent`, `.gemini/config.json`, `AGENTS.md` or `GEMINI.md` at the root or in a
-  subfolder, also through a link inside the repo (the message names the path); the write profile's settings file holds the `write_file` deny rules for `.git` and the
+  subfolder, also through a link inside the repo (the message names the path), and so does an
+  `edit_file` to the same places; a `read_file` inside `.git` or the `--git-dir` folder kills a
+  read-only task and a `--write` task; on Windows and macOS, mixed-case segments (`.GIT/config`,
+  `.Agents/hooks.json`, `agents.md`, `.GEMINI/Config.json`) kill the run too; the write profile's settings file holds the `write_file` deny rules for `.git` and the
   customization places and `AGENTS.md` and `GEMINI.md` in the real working folder, in the Windows form on Windows, and one for a git
   folder made with `--separate-git-dir` inside the repo; a `--write` task in a repo whose path has
   `)` or `*`, or is a UNC path, refuses before the fake starts; `--model` becomes
   `--model`; `--effort high` becomes `--effort high`, and `--effort none` fails with the list;
-  `--resume-last` with no earlier task fails with upstream's message; resume passes
+  `--resume-last` with no earlier task fails with upstream's message; `--resume-last` and
+  `task-resume-candidate` skip a newer finished gate job (`stopGateRunId` set); resume passes
   `--conversation <id>` with the profile of the new run; resume does not cross modes;
   `task-resume-candidate` reports `write`; a repo with `.agents` refuses the task; a task with
   `ANTIGRAVITY_COMPANION_STOP_GATE_RUN_ID` set runs the review profile; `--context-dir` without that
@@ -412,7 +421,8 @@ cancel a second task; its process tree is gone.
   `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` reaches `task-worker` and its `agy` as an
   absolute path
 - [ ] T060 [US4] Port the copilot job tests to `tests/runtime.test.mjs` (with: `cancel` leaves no
-  run folder after the tree exits; a job cancelled before `agy` starts never starts it): background
+  run folder after the tree exits; a job cancelled before `agy` starts never starts it; a failed
+  `agyPid` save stops the `agy` just started and leaves no process): background
   task queued
   then completed; `status` table and single job; job summaries skip headings (copilot PR #48);
   `result` shows the conversation id and no command; cancel stops the worker, the fake `agy` and its
@@ -482,7 +492,7 @@ and to `BLOCK`.
 - [ ] T072 [P] [US5] Port the copilot hook tests to `tests/runtime.test.mjs` with the renames: gate
   off does nothing; gate blocks on `BLOCK:`; gate lets Claude stop on `ALLOW:`; an unexpected answer
   blocks; a missing `agy` and one below 1.6.0 give a setup note, while a fake that prints `1.5.0` and
-  exits 1 blocks; a sign-in failure blocks and names
+  exits 1 blocks, and so does a version check that times out; a sign-in failure blocks and names
   `/antigravity:setup`; the gate run uses the review profile, the context
   inline up to 128 KiB and patch files above that, and a last message above 128 KiB in a file; a
   gate run past its limit blocks and leaves no process; a gate stdin line still above 128 KiB after
@@ -498,7 +508,8 @@ and to `BLOCK`.
   `CLAUDE_PLUGIN_DATA`, `SessionStart` exports the session id and that value as it is, so a
   companion command from Claude's Bash tool refuses it too; with a relative
   `ANTIGRAVITY_COMPANION_PLUGIN_DATA` the gate hook writes nothing and gives the refusal as a note,
-  without blocking (as copilot)
+  without blocking (as copilot), and so do the gate hook and `SessionEnd` when the plugin data
+  folder overlaps the workspace or a plugin folder resolves outside it
 
 ### Implementation for User Story 5
 

@@ -19,7 +19,10 @@ subcommand takes `--cwd <path>` (alias `-C`) and, where upstream does, `--json`.
 
 Every subcommand, and the `Stop` and `SessionEnd` hooks, first refuse through `state.mjs`, before it writes anything, when
 the plugin data folder and the workspace overlap, a plugin folder resolves outside the plugin data
-folder, or the plugin data folder is not fully qualified (on Windows `\x` and `/x` too). `setup` is the one exception: it writes nothing, and shows the refusal in its report as not
+folder, or the plugin data folder is not fully qualified (on Windows `\x` and `/x` too). The
+`Stop` and `SessionEnd` hooks write nothing either, give the refusal as a note on stderr, and exit
+0 without blocking (as copilot), so Claude Code started in a home folder outside a repository is
+not stopped at every turn. `setup` is the other exception: it writes nothing, and shows the refusal in its report as not
 ready, with the path, and exits 0. The `SessionStart` hook writes nothing in the plugin data
 folder and checks nothing: it exports the session id and `CLAUDE_PLUGIN_DATA` as it is, so a
 companion command from Claude's Bash tool sees a bad value and refuses it.

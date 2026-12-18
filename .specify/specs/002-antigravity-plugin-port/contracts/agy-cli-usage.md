@@ -53,7 +53,9 @@ The route follows what `agy` will use (research §5). Limit: 60 seconds.
      refuses with the path;
   4. writes the profile's agent file and home `settings.json` in `<plugin data>/agy-home/<profile>`
      (temp file and rename, only when the content differs);
-  5. starts `agy` and saves its process id (`agyPid`) in the job file.
+  5. starts `agy` and saves its process id (`agyPid`) in the job file, both inside one locked state
+     update (as copilot's `guardStart`, `5fef77a`): a job cancelled before this step never starts
+     `agy`, and a failed save stops the `agy` just started (research.md §7, Cancel).
   One cleanup path covers steps 1 to 5: a refusal or failure at any of them, and the end of the
   run, removes the run folder after `agy`'s process tree has exited. `cancel` works as in
   copilot-plugin-cc: it stops the process tree of the saved `pid` and of `agyPid`, marks the job
@@ -119,7 +121,7 @@ the run with an error.
 | A `--write` task whose repo root or in-repo git folder has `)` or `*` in its path, or is a UNC path | Refused before `agy` starts, with the path |
 | A `step_update` has `subagent_info` | The process tree is killed at once; the run fails, naming the subagent launch |
 | The stdin line of a task is above 128 KiB | Refused before `agy` starts: "The task prompt is <n> KiB; the limit is 128 KiB" |
-| The working folder or a parent up to the repository root (`.git` or `.jj`) holds a customization folder (`.agents`, `.agent`, `_agents`, `_agent`), `.gemini/config.json`, or a `.gemini` that is a link, a junction or unreadable | Refused before `agy` starts, with the path. `AGENTS.md` and `GEMINI.md` are not checked (spec.md, "Accepted limits") |
+| The working folder or a parent up to the repository root (`.git` or `.jj`) holds an entry named `.agents`, `.agent`, `_agents` or `_agent` (a folder, a file, a link or a junction, also a broken one), `.gemini/config.json`, or a `.gemini` that is a link, a junction or unreadable | Refused before `agy` starts, with the path. `AGENTS.md` and `GEMINI.md` are not checked (spec.md, "Accepted limits") |
 | `init` shows another `permission_mode`, agent or working folder, or a customization appeared | Killed before the prompt; the run fails with the value seen |
 | A `tool` step outside the profile, or a file path outside its folder | Killed at once; the run fails with the tool name and path |
 | A file tool step without `Path` | Killed; "`agy` changed its stream output: a file tool step has no `Path`. The plugin was tested with `agy` 1.6.0" |

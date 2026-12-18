@@ -64,7 +64,22 @@ decision below is listed under "To verify" in the run report, so the owner can c
 
 ### Changed in the plan review, 2026-12-18
 
-Codex, Copilot and `/speckit-analyze` reviewed the first plan. These answers changed:
+Codex, Copilot and `/speckit-analyze` reviewed the first plan. These answers changed. The code
+review rounds of the branch (newest first) come before the plan review rounds:
+
+Code review round 2 (same day): `agy` starts inside the locked state update that saves `agyPid`,
+as copilot's `guardStart`, and a failed save stops it; the customization check refuses any entry
+with a customization folder's name, links and junctions too; the `Stop` and `SessionEnd` hooks
+give a state refusal as a note without blocking; research.md §4 cites constitution 2.0.0; new
+test tasks for a permissive `init` mode, guard reads in `.git`, `edit_file` and mixed case, version
+check failures, and resume skipping gate jobs. Rejected: the undocumented `Path` key (answered in
+round 3, listed under "To verify").
+
+Code review round 1 (same day): `pruneJobs` removes a job's `runs/<id>` folder, as copilot removes
+its patch folder; the edits to RELEASE.md and the "Before the first release" rule moved from T084
+to T082, so the merge commit that T084 runs on has them; T039 removes the "`npm run build` waits
+for #5" rule; more failure-path tests in T034 to T036, T037, T048 and T072; the gate's state
+file and time limit stay as copilot ("Accepted limits").
 
 Constitution 2.0.0 (same day): owner decision. Principle IV now has copilot-plugin-cc's wording,
 adapted for `agy`. It keeps the profiles, deny rules, `init` checks, stream guard and the refusal
@@ -672,7 +687,7 @@ leaves clean work. The first is blocked, the second is not.
    User Story 2.
 5. **Given** the gate is on and the review cannot give an answer (it fails, times out, or answers
    neither `ALLOW:` nor `BLOCK:`), **When** Claude stops, **Then** the stop is blocked with the
-   reason, as upstream does. A missing `agy`, or one older than 1.6.0, gives only a note; a sign-in or run failure blocks the stop and names `/antigravity:setup` (as copilot PR #47).
+   reason, as upstream does. A missing `agy` (not found), or one older than 1.6.0, gives only a note; a sign-in or run failure, or a version check that cannot run (non-zero exit, start error or timeout), blocks the stop and names `/antigravity:setup` (as copilot PR #47).
 
 ---
 
@@ -697,7 +712,9 @@ the matching function names in it.
 ### Edge Cases
 
 - `agy` is missing, older than 1.6.0, or is not signed in when a command other than setup runs.
-  The command stops and points to `/antigravity:setup` (the review gate gives only a note, FR-025).
+  The command stops and points to `/antigravity:setup`. The review gate gives only a note for a
+  missing or old `agy`; a sign-in failure, and a version check that cannot run (non-zero exit,
+  start error or timeout, unlike "not found"), block the stop (FR-025).
 - Claude Code runs in the home folder outside a repository. The workspace is then the home folder,
   and the default plugin data folders are inside it, so every command refuses with both paths
   (FR-038): `agy` would get the plugin's own files in its workspace. The README says to start
@@ -822,7 +839,7 @@ needs. These are the risks that choice accepts.
 
 - **FR-025**: The plugin MUST offer an optional Stop-hook review gate, off by default, that blocks a
   stop when `agy` finds a problem, and also when the review cannot give an `ALLOW:` answer, as
-  upstream does. A missing `agy`, or one older than 1.6.0, gives only a note; a sign-in or run failure blocks the stop and names `/antigravity:setup` (as copilot PR #47). A state file that cannot be read also gives only a note, as in copilot ("Accepted limits").
+  upstream does. A missing `agy` (not found), or one older than 1.6.0, gives only a note; a sign-in or run failure, or a version check that cannot run (non-zero exit, start error or timeout), blocks the stop and names `/antigravity:setup` (as copilot PR #47). A state file that cannot be read also gives only a note, as in copilot ("Accepted limits").
 - **FR-026**: The plugin MUST have session start and end hooks that do the same job as upstream.
 
 **Safety and platform**

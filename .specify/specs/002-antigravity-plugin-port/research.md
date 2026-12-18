@@ -195,8 +195,8 @@ Evidence:
 
 ### The check before the prompt
 
-Principle IV asks each run to check that `agy` took its rules before the prompt runs. `init`
-cannot show the deny rules or the tool list (§3), so the plugin checks where they came from:
+Principle IV (constitution 2.0.0) asks the adapter to check in the run's `init` event that `agy`
+took the plugin's rules before the prompt runs. `init` cannot show the deny rules or the tool list (§3), so the plugin checks where they came from:
 
 1. **The settings file took.** The home `settings.json` says `toolPermission: "strict"`, and the
    run's `--settings` says `"request-review"`. `init.permission_mode` is `request-review` when `agy`
@@ -220,9 +220,10 @@ stops `agy` at once and fails the run with what `init` showed.
 
 What these checks cannot prove: each single deny rule, and the agent's tool list (`init` shows
 neither, §3). The checks prove that the one object holding the rules was applied, and that the agent
-came from the plugin's home. The guard then holds the tool list on every step. This plan reads
-Principle IV's "check that `agy` took them" as these four checks (reading 1). The run report lists
-it under "To verify".
+came from the plugin's home. The guard then holds the tool list on every step. Checks 1 to 3 read
+`init`; check 4 runs after `init`, just before the prompt. Constitution 2.0.0 (2026-12-18) states
+this check directly. Rejected: the earlier reading of the old wording ("check that `agy` took
+them"), which is no longer needed.
 
 ### Customization check
 
@@ -235,7 +236,7 @@ at a nested repository's `.git` folder: a parent repository's hooks did not run 
 
 | Path | Docs page | What it can do |
 | --- | --- | --- |
-| `.agents/` and its aliases `.agent/`, `_agents/`, `_agent/` (any content: `hooks.json`, `mcp_config.json`, `skills/`, `agents/`, `plugins/`, settings) | Customization discovery, Hooks, Settings, Subagents | Run hooks and MCP servers before the first prompt (T5) |
+| `.agents/` and its aliases `.agent/`, `_agents/`, `_agent/` (any content: `hooks.json`, `mcp_config.json`, `skills/`, `agents/`, `plugins/`, settings) | Customization discovery, Hooks, Settings, Subagents | Run hooks and MCP servers before the first prompt (T5). The check runs `lstat` on each name: any entry with that name refuses, a folder, a file, a link or a junction, also a broken one, and the check never follows it |
 | `.gemini/config.json` | Settings | Set environment variables and `personal_customization_dir`. The check runs `lstat` on `.gemini` first: a link, a junction or an unreadable entry refuses; only a real folder is opened to look for `config.json` |
 
 `AGENTS.md` and `GEMINI.md` files at those levels are rules files. The plugin's agents set
@@ -250,8 +251,8 @@ workspace (T73, T74). The plugin does not check rule file content: the owner cho
 treat `AGENTS.md` and `GEMINI.md` as copilot-plugin-cc treats its instruction files, which it never
 inspects. This risk is in spec.md, "Accepted limits, same as copilot-plugin-cc".
 
-If it finds one, the run refuses and names the path (Principle IV: "refuse the run if it
-cannot"). For a review, the gate and setup's checks the working folder is in the plugin's run
+If it finds one, the run refuses and names the path (Principle IV: every run refuses when its
+working folder or a parent up to the repo root has one). For a review, the gate and setup's checks the working folder is in the plugin's run
 folder, so the check passes unless the plugin data folder is inside a repository with a
 customization folder; then they refuse too, with the path. For a task the working folder is the repo root (or the folder itself outside a git
 repository), so a repo with `.agents` cannot run tasks. The README says so.
@@ -529,7 +530,10 @@ with all your recommendations", 2026-12-18), and the run report lists it under "
   with `terminateProcessTree` (`taskkill /T /F` on Windows, the process group on macOS and Linux)
   and mark the job `cancelled`. The job also saves `agyPid`, the `agy` child's id, and the run
   folder's path (`runDir`); on macOS and Linux, where `agy` starts as its own group, they stop that
-  group too. They remove the run folder once the tree has exited. Every other kill the companion
+  group too. As copilot's `guardStart` (`5fef77a`), the adapter starts `agy` inside the locked
+  state update that saves `agyPid`, so a cancel either sees `agyPid` or finds a job that never
+  starts `agy`; if the save fails, the adapter stops the `agy` it started and reports its id when
+  that stop fails too. They remove the run folder once the tree has exited. Every other kill the companion
   makes of its own child (the 60 s `init` limit, the gate's 800 s limit, a guard stop) uses the same
   tree kill. Like copilot-plugin-cc, this signals a saved process id, which the system could in
   rare cases have given to another process (spec.md, "Accepted limits").

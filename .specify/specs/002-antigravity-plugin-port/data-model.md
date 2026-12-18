@@ -56,7 +56,7 @@ A summary lives in `state.json`. The full record lives in `jobs/<id>.json`, and 
 | `pid` | number or null | The process to kill on cancel: the worker for background jobs, the companion for foreground jobs (as copilot) |
 | `agyPid` | number or null | The `agy` child's process id while a run is active; cancel stops its tree too (as copilot's `copilotPid`). Kept on a finished job only when `agy` could not be stopped |
 | `write` | boolean | `true` only for `task --write` |
-| `runDir` | string or null | The run folder `<plugin data>/runs/<id>` while a run is active, so `cancel` and `SessionEnd` remove it after the process tree exits |
+| `runDir` | string or null | The run folder `<plugin data>/runs/<id>` while a run is active, so `cancel` and `SessionEnd` remove it after the process tree exits; `pruneJobs` also removes it with the job |
 | `logFile` | string | Path of `jobs/<id>.log` |
 | `request` | object | Background tasks only: the stored task request for `task-worker` |
 | `createdAt`, `startedAt`, `updatedAt`, `completedAt`, `cancelledAt` | ISO string | |
@@ -103,7 +103,7 @@ value, and writes its files at the start of the run:
 
 The settings of each profile are in research.md §4 and contracts/agy-cli-usage.md. The run folder
 `<plugin data>/runs/<id>` holds the settings file and, for a review, the working folder `work/`. It
-is removed when the run ends.
+is removed when the run ends, and `pruneJobs` removes one left by a crashed run with its job.
 
 ## Plugin `agy` home
 
