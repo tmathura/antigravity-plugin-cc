@@ -71,9 +71,9 @@ The route follows what `agy` will use (research §5). Limit: 60 seconds.
   `--input-format stream-json --output-format stream-json --settings <run folder>/settings.json
   --agent <profile agent>`, then `--print-timeout 780s` for a gate run only, then
   `--model <m>`, `--effort <e>` and `--conversation <id>` when set. No `-p` (research §7, T67).
-- Environment: the parent environment, with a relative `GOOGLE_APPLICATION_CREDENTIALS` or
-  `CLOUDSDK_CONFIG` made absolute against the companion's (or the gate hook's) start folder and
-  passed that way to `task-worker` and `agy`, plus `GOOGLE_APPLICATION_CREDENTIALS` for the ADC
+- Environment: the parent environment (a relative `GOOGLE_APPLICATION_CREDENTIALS` or
+  `CLOUDSDK_CONFIG` is refused before `agy` starts, naming the variable, and setup reports it as
+  not ready; research §5), plus `GOOGLE_APPLICATION_CREDENTIALS` for the ADC
   route when
   research §5 says so, with the home variables (`USERPROFILE` and `HOME` on Windows,
   `HOME` elsewhere) set to the profile's `agy` home, and the temp variables (`TEMP` and `TMP` on

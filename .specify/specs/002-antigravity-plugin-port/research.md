@@ -420,12 +420,9 @@ The route follows what `agy` will use for a run:
    `GOOGLE_APPLICATION_CREDENTIALS` to its absolute path, the documented ADC variable. When
    `CLOUDSDK_CONFIG` is set (gcloud's config folder), it takes `application_default_credentials.json`
    in that folder instead, on every system. A `GOOGLE_APPLICATION_CREDENTIALS` that is already set
-   is kept as it is (made absolute when relative). It sets the variable only when the file exists; otherwise `agy`'s normal
-   ADC lookup goes on (for example to a metadata server). It never copies or reads the file. When
-   `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` is a relative path, the plugin makes it
-   absolute once, against the folder the companion was started in, because the runs start in other
-   folders. The companion passes the absolute values to the background `task-worker` and to `agy`,
-   and the gate hook makes them absolute against its own start folder. Exit 0 is ready. Exit 1 is not ready, with its stderr ("application
+   is kept as it is. It sets the variable only when the file exists; otherwise `agy`'s normal
+   ADC lookup goes on (for example to a metadata server). It never copies or reads the file. 
+   A relative `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` is refused: setup reports not ready and every run refuses before `agy` starts, naming the variable and asking for a full path, because setup, the commands, the worker and the hooks start in different folders and one relative path cannot name the same file for all of them. Exit 0 is ready. Exit 1 is not ready, with its stderr ("application
    default credentials (ADC) are not configured or invalid ...", T17).
 3. **Google account** otherwise: `agy login --status`. Exit 0 with "Signed in as ..." is ready (T4);
    exit 1 is not ready, and setup names `!agy login`.
@@ -483,8 +480,9 @@ with all your recommendations", 2026-12-18), and the run report lists it under "
   is stored in a job file or sent, because `agy` keeps the prompt in its conversation (T64). The
   rule is general: every text the plugin writes to its files or sends to `agy` (prompts, focus
   text, review context, the gate's `--context-dir` files including Claude's last message, job
-  files and logs) has the value replaced first (git encodes binary patches, so the text replacement cannot see a key in them: when `GEMINI_API_KEY` is set, the git calls run without `--binary`, and git then writes only "Binary files ... differ" for a binary file, and a pure rename only its
-  `rename from` and `rename to` lines (an inline submodule diff
+  files and logs) has the value replaced first (git encodes binary patches, so the text replacement cannot see a key in them: when `GEMINI_API_KEY` is set, the git calls run without `--binary`, and git then writes only "Binary files ... differ" for a binary file, and a staged or branch pure rename,
+  with git's default rename detection, only its `rename from` and `rename to` lines (an inline
+  submodule diff
   prints only that line with or without `--binary`). Other secrets in a repo are sent as copilot-plugin-cc
   sends them (spec.md, "Accepted limits"). A task's own `read_file` results are `agy`'s and are not
   changed.
@@ -692,7 +690,10 @@ Not checked live, so the tickets check them:
   from running. The CLI troubleshooting docs name the variable and say the updater runs in the
   background and keeps its lock under `~/.gemini/antigravity-cli/updater/`; replacing the binary
   would write outside the plugin's job files (Principle IV). Copilot passes `--no-auto-update` the
-  same way.
+  same way. Quickstart step 2 checks it with a real `agy`. Also check there that an `agy update` run
+  by the user in their own shell changes the version the plugin's check reads; if it only stages a
+  build for the self-updater, the "too old" text must name another way, as copilot changed its own
+  hint.
 
 - A real `agy` on macOS or Linux (Principle V), including whether `TMPDIR` keeps file tools out of
   `/tmp` and whether a process-group cancel stops `agy`'s child. The owner has only Windows. `agy`

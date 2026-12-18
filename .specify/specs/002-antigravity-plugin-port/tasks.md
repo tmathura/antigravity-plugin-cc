@@ -275,7 +275,8 @@ modes.
   it; the control: with the customization check turned off in the test, the fake writes the planted
   hook's marker, so the test can fail; with it on, no marker exists
 - [ ] T037 [P] [US1] Add setup tests to `tests/runtime.test.mjs`: missing CLI (install page), a
-  version below 1.6.0, not signed in (`!agy login`, and the ADC and API key variable names), ADC not
+  version below 1.6.0, not signed in (`!agy login`, and the ADC and API key variable names), a relative
+  `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` (not ready, naming the variable), ADC not
   set up, a bad API key (the reason only in `result.error`, stderr empty; setup shows it and the
   next step, never the key), a missing API key, an API key run that gives `SUCCESS` and then exit 1
   (not ready), malformed user settings (the version check still runs), a switch away from
@@ -372,16 +373,17 @@ after; any tool other than `read_file` in the review folder stops the run.
   untracked `.env` holding it, neither the stdin line nor any patch file holds the marker; the same
   for a tracked staged change and a branch diff holding the marker, and, with the key set, a staged,
   unstaged or branch binary change (also a rename with changed content, a submodule change and
-  one before the first commit) is named by git's "Binary files ... differ" line, and a pure rename by
-  its `rename from` and `rename to` lines, with no `GIT binary patch`, inline and in
+  one before the first commit) is named by git's "Binary files ... differ" line, and a staged or branch
+  pure rename (with `-c diff.renames=true` in the test's git config) by its `rename from` and
+  `rename to` lines, with no `GIT binary patch`, inline and in
   patch files, and with the key unset the patch is sent as in copilot; with the marker split across
   two chunks of git output, also when the writer stops midway (no file holds it); a working tree
   whose only change is a 150 KiB untracked text file uses patch files, and its last-line marker
   reaches the fake; an adversarial review whose focus text holds the `GEMINI_API_KEY` marker sends
   and stores `[GEMINI_API_KEY]`; a review whose stdin line is still above 128 KiB after the context
   moved to patch files (a very long focus text) refuses before the fake starts; a relative
-  `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` reaches the
-  review's `agy` as an absolute path; an untracked file above 24 KiB
+  `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` makes the review refuse before `agy`
+  starts, naming the variable; an untracked file above 24 KiB
   with a marker
   on its last line reaches the patch files whole; a review outside git and an empty scope stop
   before `agy` starts; focus text with shell characters and a repo path with spaces; broken review
@@ -392,7 +394,8 @@ after; any tool other than `read_file` in the review folder stops the run.
 - [ ] T048b [US2] Run a real `agy` review of a staged change above 128 KiB in a throwaway repo, with
   a plain defect that holds a random marker on the last line of its patch (as quickstart 3d); the
   review must name the defect or quote the marker, and one that names neither is recorded as
-  `unsure`. Record it in the PR
+  `unsure`. Also run quickstart step 2's updater check (the `agy` binary's hash and time, no
+  `updater` folder in the plugin's `agy` homes). Record it in the PR
 - [ ] T049 [P] [US2] Port `tests/commands.test.mjs` for `review.md` and `adversarial-review.md`
   (as copilot: every `git` command hardened)
 
@@ -469,8 +472,8 @@ cancel a second task; its process tree is gone.
   skipped); a task prompt above 128 KiB is refused with the size; with `GEMINI_API_KEY` set to a
   marker, a background task whose prompt (argument, stdin or `--prompt-file`) holds it stores and
   sends `[GEMINI_API_KEY]`, and no job file or stdin line holds the marker; a relative
-  `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` reaches `task-worker` and its `agy` as an
-  absolute path
+  `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` makes the `task` call refuse before `agy`
+  or `task-worker` starts, naming the variable
 - [ ] T060 [US4] Port the copilot job tests to `tests/runtime.test.mjs` (with: `cancel` leaves no
   run folder after the tree exits; a job cancelled before `agy` starts never starts it; a failed
   `agyPid` save stops the `agy` just started and leaves no process; a job in a closed session
@@ -569,8 +572,9 @@ and to `BLOCK`.
   `SessionEnd` leaves no run folder for the jobs it stops, and leaves a job with a pending stop
   alone (as copilot); a job whose `SessionEnd` stop fails or runs out of the budget keeps its pids
   and `runDir`, and its folder stays; a working tree whose only change is a 150 KiB untracked file makes the gate pass patch files; a
-  relative `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` reaches setup's sign-in check, a
-  review, a task and the gate companion as the same absolute path; with a relative
+  relative `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` makes setup report not ready and
+  a review, a task and the gate refuse before `agy` starts, naming the variable, also when setup
+  and the gate start in different folders; with a relative
   `CLAUDE_PLUGIN_DATA`, `SessionStart` exports the session id and that value as it is, so a
   companion command from Claude's Bash tool refuses it too; with `CLAUDE_PLUGIN_DATA` unset and an inherited
   `ANTIGRAVITY_COMPANION_PLUGIN_DATA`, `SessionStart` exports the fallback folder; every hook replaces an inherited

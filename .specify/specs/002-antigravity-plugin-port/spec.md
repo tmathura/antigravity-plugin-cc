@@ -91,7 +91,10 @@ that names it; the Stop and `SessionEnd` hooks take copilot's `useHookPluginData
 replaced: when `GEMINI_API_KEY` is set, git runs without `--binary`, which also covers renames,
 converted files and submodules; the guard's as-given prefix falls back to the real one; round 13: every `agy` child gets
 `AGY_CLI_DISABLE_AUTO_UPDATE=true`, as copilot's `--no-auto-update`; a path that starts with neither
-prefix is judged on its real path, not killed); the guard checks path
+prefix is judged on its real path, not killed; round 14: quickstart 2 checks the updater switch
+and `agy update` live, and the pure-rename test is for staged and branch diffs; a relative
+`GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` is now refused, not made absolute, so setup and
+the gate cannot pick different credentials); the guard checks path
 segments only below the working folder; the
 marketplace install is checked before the release is published), a
 `step_update` before `init` or a second `init` kills the run, and
@@ -842,7 +845,8 @@ needs. These are the risks that choice accepts.
 **Setup**
 
 - **FR-012**: `/antigravity:setup` MUST report a clear error, with the next step, when the CLI is
-  missing, older than 1.6.0, or the user is not signed in on the route in use.
+  missing, older than 1.6.0, or the user is not signed in on the route in use, or when
+  `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` is a relative path (it names the variable).
 - **FR-013**: `/antigravity:setup` MUST link the `agy` install page when the CLI is missing.
 - **FR-014**: `/antigravity:setup` MUST turn the review gate on and off.
 - **FR-015**: The supported `agy` versions MUST be documented.
