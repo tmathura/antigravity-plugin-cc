@@ -25,8 +25,10 @@ decision below is listed under "To verify" in the run report, so the owner can c
 
 - Q: Which transport? → A: Print mode with stream-JSON input and output (`agy --input-format
   stream-json --output-format stream-json ...`, with no `-p`). ACP's only extra control is the approval of
-  commands and file changes, which every profile already denies by rule, and it loads repo
-  customizations the same way (research.md §3, §7).
+  commands and file changes. Every read-only profile already denies those by rule. For the write
+  profile, ACP would let the plugin check each file change's path before it runs; print mode relies
+  on `agy`'s own check before each file tool and on the guard after it, and that trade-off is listed
+  under "To verify". ACP also loads repo customizations the same way (research.md §3, §7).
 - Q: How is a read-only run made read-only? → A: Four layers. A plugin-owned `agy` home per profile,
   so the user's settings, hooks and agents never apply. A custom agent per profile with a `tools`
   list, and full `--settings` per run (`accept-edits`, `request-review`, deny rules, no outside
