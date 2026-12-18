@@ -55,7 +55,8 @@ The route follows what `agy` will use (research §5). Limit: 60 seconds.
   2. fills in the file paths and measures the serialized stdin line (when the line with the patch
      paths filled in is above 128 KiB, it writes the repository summary and the paths to `work/patches.txt` and names only that file; for the
      gate, the hook stages its repository summary as a file next to its patch files, and Claude's
-     last message too when the line with it inline would pass 128 KiB, and the companion writes `patches.txt` after it copies them; the hook's patch-file decision is
+     last message too when the line with it inline would pass 128 KiB, and the companion writes `patches.txt` after it copies them and appends one fixed block naming the
+     files (or `patches.txt`) to the end of the prompt, with no placeholder to fill; the hook's patch-file decision is
      unchanged): a task above 128 KiB refuses
      with the size and the limit, and so does any line still above it;
   3. runs the customization check on the real path and the given path of the working folder
@@ -104,10 +105,12 @@ The route follows what `agy` will use (research §5). Limit: 60 seconds.
   plus the real git folder and common folder when either is inside the repo root under another name
   (T75; the stream guard gets the same list),
   where `<root>` is the real path of the run's working folder, and each rule is written a second time
-  with the given path (`agy`'s workspace) when the two differ (a Windows junction or `subst` drive, where git keeps the given repo root, or a
-  link to a folder outside a git repo, on any system; for a repo on macOS and Linux git prints the
-  real path, so they do not differ there; a mapped network drive refuses, below); on Windows without the drive letter and with
-  forward slashes, as the docs say rules are matched (research §4, T70). A `--write` task refuses before `agy` starts, naming the path, when the real path or the given path of the repo root or of such a git folder has `)` or `*` in it or is a UNC path (so a write task on a mapped network drive refuses): those would break or widen a deny rule, and T70 tested only a path with a drive letter. Plus `modelProvider: "gemini"` when the user's
+  with the given path (`agy`'s workspace) when the two differ, which happens only for a folder outside a git repo reached through a link, a
+  junction or a `subst` drive (for a repo the working folder is `git rev-parse --show-toplevel`,
+  which resolves links, junctions and `subst` drives on every system; a mapped network drive
+  refuses, below); on Windows without the drive letter and with
+  forward slashes, as the docs say rules are matched (research §4, T70). A `--write` task refuses before `agy` starts, naming the path, when the real path or the given path of the working folder (the repo root, or the folder itself
+  outside a git repo) or of such a git folder has `)` or `*` in it or is a UNC path (so a write task on a mapped network drive refuses): those would break or widen a deny rule, and T70 tested only a path with a drive letter. Plus `modelProvider: "gemini"` when the user's
   settings have it.
 - Home settings file, the same for every profile: `toolPermission: "strict"`, `agentMode:
   "accept-edits"`, `allowNonWorkspaceAccess: false`, `disableSlashCommands: true`, empty allow and
@@ -157,7 +160,7 @@ with an `event` ends the run with an error.
 | The version is below 1.6.0 | The version check message above |
 | `ANTIGRAVITY_COMPANION_PLUGIN_DATA` or `CLAUDE_PLUGIN_DATA` is not fully qualified (on Windows `\x` and `/x` too) | Refused before any write, naming the variable |
 | The plugin data folder and the workspace overlap | Refused at the companion's start, with both paths; no state is written |
-| A `--write` task whose repo root or in-repo git folder has `)` or `*` in its real or given path, or either is a UNC path | Refused before `agy` starts, with the path |
+| A `--write` task whose working folder (repo root, or the folder outside a repo) or in-repo git folder has `)` or `*` in its real or given path, or either is a UNC path | Refused before `agy` starts, with the path |
 | A `step_update` has `subagent_info` | The process tree is killed at once; the run fails, naming the subagent launch |
 | The stdin line of a task is above 128 KiB | Refused before `agy` starts: "The task prompt is <n> KiB; the limit is 128 KiB" |
 | The working folder or a parent up to the repository root (`.git` or `.jj`) holds an entry named `.agents`, `.agent`, `_agents` or `_agent` (a folder, a file, a link or a junction, also a broken one), `.gemini/config.json`, or a `.gemini` that is a link, a junction or unreadable | Refused before `agy` starts, with the path. `AGENTS.md` and `GEMINI.md` are not checked (spec.md, "Accepted limits") |

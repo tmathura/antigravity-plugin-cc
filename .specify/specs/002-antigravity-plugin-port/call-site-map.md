@@ -153,7 +153,7 @@ at the repo root.
 | --- | --- | --- | --- |
 | `prompts/adversarial-review.md` | "You are Codex"; "matching the provided schema" | "You are Antigravity"; adds an `{{OUTPUT_SCHEMA}}` block and `{{REVIEW_INPUT}}` | 6 |
 | (none upstream) | Codex's native reviewer needs no prompt | New `prompts/review.md` with `{{REVIEW_INPUT}}` | 6 |
-| `prompts/stop-review-gate.md` | Mentions `/codex:setup` and `/codex:status` | Renamed, plus `{{REVIEW_INPUT}}` and a `{{CONTEXT_FILES}}` line | 8 |
+| `prompts/stop-review-gate.md` | Mentions `/codex:setup` and `/codex:status` | Renamed, plus `{{REVIEW_INPUT}}`; the companion appends the context-files block after it (research §7) | 8 |
 | `schemas/review-output.schema.json` | Output schema | Copied unchanged | 6 |
 | `commands/review.md`, `commands/adversarial-review.md` | Call the companion; size estimate with `git status` and `git diff --shortstat` | Renamed, with the hardened git calls (as copilot) | 6 |
 | `commands/rescue.md` | `codex:codex-rescue`, `--model <model\|spark>`, `--effort` | `antigravity:antigravity-rescue`, `--model <model>`, no `spark`, `--effort` with the four `agy` values; a continued task keeps its mode; the setup step when `agy` cannot run (copilot PR #46) | 7 |

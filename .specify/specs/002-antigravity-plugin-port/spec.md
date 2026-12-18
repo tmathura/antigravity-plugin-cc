@@ -120,7 +120,10 @@ whenever the serialized line is above 128 KiB; round 22: the given-path deny rul
 keeps the given repo root, and the gate tests cover an unknown event before and after `result`; quickstart steps 2 and 3 check
 the repo as RELEASE.md step 2 does, with every file's hash; the given-path rules also cover a link
 to a non-repo folder on any system, and the companion's `patches.txt` for `--context-dir` is in
-ticket #7's tasks); the guard checks path
+ticket #7's tasks; round 23: git resolves junctions and `subst` drives too (checked live), so the
+given path differs from the real one only for a non-repo folder; the companion appends the gate's
+context-files block to the end of the prompt instead of filling a `{{CONTEXT_FILES}}` line, so
+Claude's message cannot collide with it); the guard checks path
 segments only below the working folder; the
 marketplace install is checked before the release is published), a
 `step_update` before `init` or a second `init` kills the run, and
