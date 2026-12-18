@@ -107,7 +107,11 @@ reaches FR-025, the gate rows and the setup contract too; a patch path list that
 the paths is above 128 KiB, and the gate case moves to the gate tests in T072; `--no-server` stays unused (it is in the 1.6.0
 launch post but not in the CLI docs, Principle III), and whether a run in the plugin home can attach
 to a Remote Control in the user's home is listed under "To verify"; every
-`agy` process starts in the real path the customization check walked, not through a link); the guard checks path
+`agy` process starts in the real path the customization check walked, not through a link; round 20:
+`agy` starts in the given folder again, since a real path turns a mapped drive into a UNC path, and
+the customization check walks up from both the given and the real path; `patches.txt` also takes
+the repository summary, and no untracked file body is inline in patch mode; on macOS and Linux `PWD` is set to the given
+working folder); the guard checks path
 segments only below the working folder; the
 marketplace install is checked before the release is published), a
 `step_update` before `init` or a second `init` kills the run, and

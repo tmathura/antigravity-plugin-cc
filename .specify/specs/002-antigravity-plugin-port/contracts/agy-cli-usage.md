@@ -53,11 +53,13 @@ The route follows what `agy` will use (research §5). Limit: 60 seconds.
      review, `work/` with the context: inline, or patch files when the stdin line would be above
      128 KiB or the inline context would cut or skip a text file;
   2. fills in the file paths and measures the serialized stdin line (when the line with the patch
-     paths filled in is above 128 KiB, it writes the paths to `work/patches.txt` and names only that file; for the
-     gate, the companion does this after it copies the hook's files, and the hook's patch-file
-     decision is unchanged): a task above 128 KiB refuses
+     paths filled in is above 128 KiB, it writes the repository summary and the paths to `work/patches.txt` and names only that file; for the
+     gate, the hook stages its repository summary as a file next to its patch files, and the
+     companion writes `patches.txt` after it copies them; the hook's patch-file decision is
+     unchanged): a task above 128 KiB refuses
      with the size and the limit, and so does any line still above it;
-  3. runs the customization check on the real path of the working folder (research §4) and
+  3. runs the customization check on the real path and the given path of the working folder
+     (research §4) and
      refuses with the path;
   4. writes the profile's agent file and home `settings.json` in `<plugin data>/agy-home/<profile>`
      (temp file and rename, only when the content differs);
@@ -83,14 +85,15 @@ The route follows what `agy` will use (research §5). Limit: 60 seconds.
   route when
   research §5 says so, with the home variables (`USERPROFILE` and `HOME` on Windows,
   `HOME` elsewhere) set to the profile's `agy` home, and the temp variables (`TEMP` and `TMP` on
-  Windows, `TMPDIR` elsewhere) set to the run's working folder (research §4, T61), and
+  Windows, `TMPDIR` elsewhere) set to the run's given working folder (research §4, T61), and
   `AGY_CLI_DISABLE_AUTO_UPDATE=true` (the variable in the CLI troubleshooting docs), also for the
   version and sign-in checks, so no run starts `agy`'s self-updater, which writes to its install
   folder; it replaces an inherited value, as copilot passes `--no-auto-update` on every launch.
-- Working folder: the profile's (data-model.md, run profile). Every `agy` process (runs, the version
-  check and `login --status`) starts with `cwd`, and the temp variables, set to the real path
-  (`fs.realpathSync.native`) that the customization check walked, so `agy` cannot walk a parent
-  chain through a link or junction that the check did not see.
+- Working folder: the profile's (data-model.md, run profile). `agy` starts in the given working
+  folder, as before, and on macOS and Linux `PWD` is set to that folder made absolute (an inherited
+  `PWD` could name another path to the same folder, which Go's `os.Getwd` would use); the customization check walks up from both its real path and its given path
+  (research §4), so a link or junction cannot hide a parent customization folder. (A real path
+  would turn a mapped Windows drive into a UNC path, which no run has tried.)
 - Run settings file (every profile): `agentMode: "accept-edits"`, `toolPermission:
   "request-review"`, `allowNonWorkspaceAccess: false`, `disableSlashCommands: true`,
   `permissions.allow: []`, `permissions.ask: []`, and `permissions.deny`: `command(*)`,
@@ -101,7 +104,7 @@ The route follows what `agy` will use (research §5). Limit: 60 seconds.
   plus the real git folder and common folder when either is inside the repo root under another name
   (T75; the stream guard gets the same list),
   where `<root>` is the real path of the run's working folder (`agy`'s workspace); on Windows without the drive letter and with
-  forward slashes, as the docs say rules are matched (research §4, T70). A `--write` task refuses before `agy` starts, naming the path, when the repo root or such a git folder has `)` or `*` in its path or is a UNC path: those would break or widen a deny rule, and T70 tested only a path with a drive letter. Plus `modelProvider: "gemini"` when the user's
+  forward slashes, as the docs say rules are matched (research §4, T70). A `--write` task refuses before `agy` starts, naming the path, when the real path of the repo root or of such a git folder has `)` or `*` in it or is a UNC path (so a write task on a mapped network drive refuses): those would break or widen a deny rule, and T70 tested only a path with a drive letter. Plus `modelProvider: "gemini"` when the user's
   settings have it.
 - Home settings file, the same for every profile: `toolPermission: "strict"`, `agentMode:
   "accept-edits"`, `allowNonWorkspaceAccess: false`, `disableSlashCommands: true`, empty allow and

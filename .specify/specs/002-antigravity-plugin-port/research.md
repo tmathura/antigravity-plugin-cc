@@ -230,7 +230,9 @@ them"), which is no longer needed.
 Before every run, and again at the `init` check, the adapter resolves the run's working folder to
 its real path and looks in it and in each folder above it up to the root of its repository (the
 folder with `.git`, a folder or a file, or with a Jujutsu `.jj` folder, as the docs name), or only
-in the working folder when it is not in a repository. This is what the docs say `agy` does, and
+in the working folder when it is not in a repository. It walks twice: from the real path, and from
+the given path made absolute (`path.resolve`, links not followed), because `agy` starts in the given
+path and could walk its parent chain; a customization found on either walk refuses. This is what the docs say `agy` does, and
 T24, T35b and T35c showed it, and T80 showed that the walk stops at a worktree's `.git` file and
 at a nested repository's `.git` folder: a parent repository's hooks did not run from either. It looks for the places the docs name:
 
@@ -511,8 +513,10 @@ with all your recommendations", 2026-12-18), and the run report lists it under "
 - **Every stdin message.** The plugin measures the UTF-8 bytes of the serialized JSON line (after
   JSON escaping and after the context file paths are filled in) before it starts `agy`. The gate
   hook uses the same measure when it decides to pass patch files. When the line with the patch
-  paths filled in is still above 128 KiB (a change to many files), the plugin writes the list to one
-  `patches.txt` file in the working folder and names only that file (for the gate, the companion
+  paths filled in is still above 128 KiB (a change to many files), the plugin writes the repository
+  summary that copilot keeps inline (git status, the file lists) and the path list to one
+  `patches.txt` file in the working folder and names only that file; in patch mode no untracked file
+  body is ever inline, as above (for the gate, the companion
   writes it after it copies the hook's files). A line still above 128 KiB after
   the context moved into files is refused with its size and the limit. A line above 128 KiB never
   goes to `agy`: a review or the gate moves the context (and, for the gate, Claude's last message)

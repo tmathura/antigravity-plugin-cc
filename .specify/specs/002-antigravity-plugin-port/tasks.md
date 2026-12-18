@@ -248,9 +248,11 @@ modes.
   `tool_info.name`, kill the run, and so does a `step_type: "tool"` or `tool_info` step whose tool
   name is empty or missing; the
   customization check walks from the real path of a
-  working folder reached through a link, and the fake is started with that real path as its `cwd`
-  and temp folder (on Windows also through a junction), for a run, the version check and `login
-  --status`; `cwd` matches through a symbolic link and, on Windows, with
+  working folder reached through a link, and also from the given path: a customization folder
+  above the given path but not above the real path (a link or, on Windows, a junction into a clean
+  folder) refuses, for a run and for the version check's run folder; the fake's `cwd` and temp variables
+  are the given working folder, also through a link, for a run, the version check and `login
+  --status`; on macOS and Linux the fake sees `PWD` equal to the given working folder, also when the parent's `PWD` is a link to it; `cwd` matches through a symbolic link and, on Windows, with
   other letter case for the same folder, while a case-only sibling in a case-sensitive folder is
   refused (skipped when the test cannot make one); a refusal notice the fake writes to stderr after
   its `result` and just before it exits fails the run; a tool outside the profile, or a file path outside its folder, kills the tree
@@ -390,7 +392,9 @@ after; any tool other than `read_file` in the review folder stops the run.
   and stores `[GEMINI_API_KEY]`; a review whose stdin line is still above 128 KiB after the context
   moved to patch files (a very long focus text) refuses before the fake starts; a change to so
   many files that the line with the patch paths passes 128 KiB (also when the path list alone stays
-  just under it) names one `patches.txt` list file, and the fake reads the last patch through it; on the ADC route a
+  just under it) names one `patches.txt` list file holding the summary and the paths, and the fake
+  reads the last patch through it; so do many untracked text files each under 24 KiB that pass
+  128 KiB together (no file body inline); on the ADC route a
   `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` that is relative, or on Windows `\x`, `/x` or `C:x` (not an empty one) makes the review refuse before `agy`
   starts, naming the variable; an untracked file above 24 KiB
   with a marker
@@ -462,7 +466,8 @@ cancel a second task; its process tree is gone.
   `.agents` inside the repo is still killed; the write profile's settings file holds the `write_file` deny rules for `.git` and the
   customization places and `AGENTS.md` and `GEMINI.md` in the real working folder, in the Windows form on Windows, and one for a git
   folder made with `--separate-git-dir` inside the repo; a `--write` task in a repo whose path has
-  `)` or `*`, or is a UNC path, refuses before the fake starts, and so does a clean repo root whose
+  `)` or `*`, or whose real path is a UNC path (as a `subst` or mapped drive can give), refuses before
+  the fake starts, and so does a clean repo root whose
   in-repo `--separate-git-dir` folder has `)` or `*`; a foreground and a `--background` task with a
   missing `agy`, one below 1.6.0, or a failing `agy --version` exit 1 with the contract's message,
   start no run and queue no job; a task outside a git repository runs, while a
@@ -572,8 +577,8 @@ and to `BLOCK`.
   `/antigravity:setup`; the gate run uses the review profile, the context
   inline up to 128 KiB and patch files above that, and a last message above 128 KiB in a file; a
   gate run past its limit blocks and leaves no process; a gate stdin line still above 128 KiB after
-  staging blocks before the fake starts; a gate on a change to so many files that the patch paths
-  push the line past 128 KiB gets one `patches.txt` list file from the companion and the fake reads
+  staging blocks before the fake starts; a gate on a change to so many files, or so many small untracked
+  files, that the line passes 128 KiB gets one `patches.txt` list file from the companion and the fake reads
   the last patch through it; a later gate run removes a gate folder whose
   hook process is gone and keeps one whose hook is alive; a 100 KB last message reaches the
   companion on stdin; a stopped gate job stays cancelled (copilot PR #97); `SessionStart` writes the
