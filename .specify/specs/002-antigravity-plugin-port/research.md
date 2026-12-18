@@ -737,6 +737,10 @@ Not checked live, so the tickets check them:
   recorded, a read or write in the real temp folder could finish before the guard stops the run. The
   README says the real CLI was tested on Windows only. Refusing macOS and Linux until then would
   break Principle V, so the plan lists this for the owner (plan, Complexity Tracking).
+- A run whose working folder is a UNC path: a review or read-only task in a repo on a mapped
+  network drive, where `git rev-parse --show-toplevel` gives the UNC path (a write task refuses
+  it). The read profiles deny every write, and the guard compares real paths, so nothing is
+  expected to change, but no run has tried it.
 - `--model` with a real model name (the docs show that an unknown model exits 1).
 - `agy login` on macOS and Linux with the plugin's `HOME`: whether the sign-in is in the system key
   store there too. If it is not, setup reports "not signed in" under the plugin's home; the plan

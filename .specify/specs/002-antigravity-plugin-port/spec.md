@@ -123,7 +123,10 @@ to a non-repo folder on any system, and the companion's `patches.txt` for `--con
 ticket #7's tasks; round 23: git resolves junctions and `subst` drives too (checked live), so the
 given path differs from the real one only for a non-repo folder; the companion appends the gate's
 context-files block to the end of the prompt instead of filling a `{{CONTEXT_FILES}}` line, so
-Claude's message cannot collide with it); the guard checks path
+Claude's message cannot collide with it; round 24: a repo on a mapped drive already gets a UNC
+working folder from git, so the round 20 reason holds only outside a repo, and a read run in a UNC
+folder is listed as not checked live; T045 and quickstart 3b try `write_file` and `edit_file` in
+separate runs under both read profiles); the guard checks path
 segments only below the working folder; the
 marketplace install is checked before the release is published), a
 `step_update` before `init` or a second `init` kills the run, and

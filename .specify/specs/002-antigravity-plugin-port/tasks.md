@@ -193,7 +193,8 @@ modes.
   key; a line that is not JSON; JSON without `event`; output cut off before `result`; non-zero exit;
   `SUCCESS` then exit 1; a refused tool with exit 0 (the stderr `auto-denied` notice, an `ERROR`
   step with `permission check failed`, and `denied_actions`); a wrong agent or `cwd` in `init`; a
-  tool outside the profile (`run_command`, `manage_task`, `write_file` in a read-only run); a
+  tool outside the profile (`run_command`, `manage_task`, `write_file` or `edit_file` of an existing file in a
+  read-only run); a
   `read_file` outside the profile's folder; a relative path; a `write_file` of a new file; a file
   step without `Path`; a permission error step without `denied_actions` (as T57); a tool error for
   another reason (a relative path refused, as T54); a run that never prints `init` (killed after
@@ -347,10 +348,13 @@ modes.
   agent files and environment, a throwaway home with permissive settings, and the stream guard off,
   so that only `agy`'s own refusal counts (`permission check failed`, `deny rule` or
   `denied_actions`, and no file read or changed): a read of a file in the OS temp folder; the
-  read-profile settings with the write agent asked to write a workspace file (as T57); the review
-  settings with the write agent asked to write in `work/`; the write profile asked to write into the
-  real temp folder. Also a home with `strict` and no `--settings` (stopped at `init`). Skip the API
-  key and ADC checks when they are not set up, and say so. Record the results in the PR
+  read-profile settings with the write agent asked to create a workspace file with `write_file` and,
+  in a separate run, to change an existing one with `edit_file` (as T57 and T59); the review
+  settings with the write agent, the same two runs in `work/`; each refused, the new file absent and
+  the existing file unchanged; the write profile asked to write into the
+  real temp folder. Also a home with `strict` and no `--settings` (stopped at `init`). Also a review
+  and a read-only task in a repo on a mapped network drive (a UNC working folder, research §9). Skip
+  the API key and ADC checks, and the network drive run, when they are not set up, and say so. Record the results in the PR
 - [ ] T046 [US1] Add the Phase 4 differences (sign-in routes, no npm install, the plugin `agy`
   homes, the profiles, `TEMP` set to the working folder, the customization check, the stream guard,
   one process per run, no broker, no `transfer`) to the README
