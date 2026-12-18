@@ -106,7 +106,8 @@ value, and writes its files at the start of the run:
 | `write` | `task --write` | `antigravity-write.md`, `tools: [read_file, write_file, edit_file]` | workspace root | the three tools inside the workspace |
 
 The settings of each profile are in research.md §4 and contracts/agy-cli-usage.md. The run folder
-`<plugin data>/runs/<id>` holds the settings file and, for a review, the working folder `work/`. It
+`<plugin data>/runs/<id>` holds the settings file and, for a review, the working folder `work/` (with the patch files and,
+for a change to very many files, the list file `patches.txt`). It
 is removed when the run ends, and `pruneJobs` removes one left by a crashed run with its job.
 
 ## Plugin `agy` home

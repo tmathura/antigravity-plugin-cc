@@ -52,7 +52,10 @@ The route follows what `agy` will use (research §5). Limit: 60 seconds.
      `runDir`), and adds to it `settings.json` and, for a
      review, `work/` with the context: inline, or patch files when the stdin line would be above
      128 KiB or the inline context would cut or skip a text file;
-  2. fills in the file paths and measures the serialized stdin line: a task above 128 KiB refuses
+  2. fills in the file paths and measures the serialized stdin line (when the patch paths alone
+     keep it above 128 KiB, it writes them to `work/patches.txt` and names only that file; for the
+     gate, the companion does this after it copies the hook's files, and the hook's patch-file
+     decision is unchanged): a task above 128 KiB refuses
      with the size and the limit, and so does any line still above it;
   3. runs the customization check on the real path of the working folder (research §4) and
      refuses with the path;

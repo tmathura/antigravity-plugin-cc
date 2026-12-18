@@ -510,7 +510,10 @@ with all your recommendations", 2026-12-18), and the run report lists it under "
   the `GEMINI_API_KEY` value is replaced, as above.
 - **Every stdin message.** The plugin measures the UTF-8 bytes of the serialized JSON line (after
   JSON escaping and after the context file paths are filled in) before it starts `agy`. The gate
-  hook uses the same measure when it decides to pass patch files. A line still above 128 KiB after
+  hook uses the same measure when it decides to pass patch files. When the list of patch paths
+  itself keeps the line above 128 KiB (a change to many files), the plugin writes the list to one
+  `patches.txt` file in the working folder and names only that file (for the gate, the companion
+  writes it after it copies the hook's files). A line still above 128 KiB after
   the context moved into files is refused with its size and the limit. A line above 128 KiB never
   goes to `agy`: a review or the gate moves the context (and, for the gate, Claude's last message)
   into files in the working folder; a task refuses with "The task prompt is <n> KiB; the limit is

@@ -385,7 +385,9 @@ after; any tool other than `read_file` in the review folder stops the run.
   whose only change is a 150 KiB untracked text file uses patch files, and its last-line marker
   reaches the fake; an adversarial review whose focus text holds the `GEMINI_API_KEY` marker sends
   and stores `[GEMINI_API_KEY]`; a review whose stdin line is still above 128 KiB after the context
-  moved to patch files (a very long focus text) refuses before the fake starts; on the ADC route a
+  moved to patch files (a very long focus text) refuses before the fake starts; a change to so
+  many files that the patch path list alone passes 128 KiB names one `patches.txt` list file, and
+  the fake reads the last patch through it (also for the gate); on the ADC route a
   `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` that is relative, or on Windows `\x`, `/x` or `C:x` (not an empty one) makes the review refuse before `agy`
   starts, naming the variable; an untracked file above 24 KiB
   with a marker
