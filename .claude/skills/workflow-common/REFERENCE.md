@@ -124,19 +124,11 @@ WT_ROOT="$MAIN/.claude/worktrees"                                               
 | Test | `npm test` and `npm run check-version` |
 | Validate | `claude plugin validate .` (skip with a note if `claude` is not on the PATH) |
 
-**Before the plugin exists.** Until `.claude-plugin/marketplace.json` is on `main` (ticket #3),
-there is no plugin and no CI. Then:
-
-- run only Install and `npm test`. Skip Build, `npm run check-version` and Validate, and say so in
-  the PR's "Testing";
-- `workflow-auto` skips the CI check in "Ready for the next ticket";
-- "Branch rules" and "CI" above do not apply yet: there are no CI jobs and no ruleset. A PR merges
-  when `npm test` passes and the review loops have ended. The first plugin PR (#3) adds CI, and
-  `workflow-manual` Step 9 then needs its three jobs to pass. The owner adds the ruleset after #3
-  merges.
-
-Ticket #3 removes this rule, and the references to it in `workflow-auto/SKILL.md` ("Ready for the
-next ticket") and `docs/development.md` (steps 5 and 10).
+**Before the build exists.** Until ticket #5 adds the `build` script (task T039), skip Build and
+say so in the PR's "Testing". Run the other commands. CI and its three jobs apply from ticket #3 on,
+so `workflow-manual` Step 9 needs them to pass. The owner adds the ruleset ("Branch rules") after
+#3 merges. Ticket #5 removes this rule, and the references to it in `docs/development.md` (step 5)
+and the note under the `CLAUDE.md` "Commands" table.
 
 **Before the first release.** While the version in `package.json` on `main` is below `1.0.0` (the
 port, until ticket #9), no ticket is a release, also when it raises the version (ticket #3 sets

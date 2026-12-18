@@ -173,10 +173,10 @@ at the repo root.
 | --- | --- | --- | --- |
 | `.claude-plugin/marketplace.json` | Marketplace `openai-codex`, plugin `codex` | Marketplace `tmathura-antigravity`, plugin `antigravity` | 3 |
 | `package.json` | `@openai/codex-plugin-cc`, Node 18.18+, `prebuild` runs `codex app-server generate-ts`, `build` runs `tsc` | `antigravity-plugin-cc`, Node 22+, no `prebuild`, `build` runs `tsc -p tsconfig.print-mode.json` | 3 (scripts), 5 (`build`) |
-| `package-lock.json` | Locks the devDependencies | Same | 3 |
+| `package-lock.json` | Locks the devDependencies | Same: no dependencies in #3, the devDependencies with the type check in #5 | 3, 5 |
 | `scripts/bump-version.mjs` | Checks and sets the version in the package, lock, plugin and marketplace files | Same, with `plugins/antigravity` paths | 3 |
-| `.github/workflows/pull-request-ci.yml` | Ubuntu, Node 22, installs `@openai/codex` for type generation, runs tests and build | As copilot: Ubuntu, macOS and Windows; no `agy` install (the fake CLI); `persist-credentials: false` | 3 |
-| `.gitignore` | Ignores `plugins/codex/.generated/` | Drops that line | 3 |
+| `.github/workflows/pull-request-ci.yml` | On PRs only: Ubuntu, Node 22, installs `@openai/codex` for type generation, runs tests and build | As copilot: on PRs and on each push to `main`; Ubuntu, macOS and Windows; no `agy` install (the fake CLI); `persist-credentials: false`; a `check-version` step. The `npm run build` step waits for #5 (T039) | 3, 5 (build step) |
+| `.gitignore` | Ignores `plugins/codex/.generated/` | Skipped: the repo keeps its own `.gitignore`, which has `node_modules/` and no `.generated` line (no Codex types) | 3 |
 | `README.md` | Codex install and command docs | The README from ticket #1, with each ticket adding its differences; #9 completes it | 3 to 9 |
 | `LICENSE`, `NOTICE` | Apache-2.0 and OpenAI notice | Kept, plus a notice that names the changes | 3 |
 
@@ -184,9 +184,9 @@ at the repo root.
 
 | Upstream place | What it does with Codex | `agy` match | Ticket |
 | --- | --- | --- | --- |
-| `tests/fake-codex-fixture.mjs` | Fake `codex` binary that speaks the app-server protocol | `tests/fake-agy-fixture.mjs`. #3: `--version` and `login --status` only. #5: print mode with stream-JSON input and output, which records its arguments, environment and stdin, plays the failure modes of Principle VI, and runs a planted `.agents/hooks.json` `SessionStart` hook from its working folder and parents up to the repository root, as `agy` does (so the customization test is not empty) | 3, 5 |
-| `tests/helpers.mjs` | Temp folders and git repos; `run()` uses a shell on Windows | As copilot (no shell). The repo's existing workflow test helpers stay | 3 |
-| `tests/bump-version.test.mjs` | Version script | Rename only | 3 |
+| `tests/fake-codex-fixture.mjs` | Fake `codex` binary that speaks the app-server protocol | `tests/fake-agy-fixture.mjs`. #3: `--version` and `login --status` only, with the Windows `.cmd` wrapper and `buildEnv` as copilot, and `tests/fake-agy-fixture.test.mjs`. #5: print mode with stream-JSON input and output, which records its arguments, environment and stdin, plays the failure modes of Principle VI, and runs a planted `.agents/hooks.json` `SessionStart` hook from its working folder and parents up to the repository root, as `agy` does (so the customization test is not empty) | 3, 5 |
+| `tests/helpers.mjs` | Temp folders and git repos; `run()` uses a shell on Windows | As copilot (no shell), with copilot's `tests/helpers.test.mjs`. The repo's existing workflow test helpers stay | 3 |
+| `tests/bump-version.test.mjs` | Version script | As copilot, plus check-mode tests for each checked field, a passing check, a bad version, a missing `antigravity` entry and each broken manifest | 3 |
 | `tests/process.test.mjs`, `tests/git.test.mjs`, `tests/state.test.mjs`, `tests/render.test.mjs` | Shared modules | As copilot, plus tests for each ported copilot fix | 4 |
 | `tests/runtime.test.mjs` | End-to-end companion runs against the fake | Split by ticket: setup and adapter (5), reviews (6), tasks and jobs (7), hooks (8) | 5 to 8 |
 | `tests/commands.test.mjs` | Checks the command files | Rename only, without `transfer` | 6, 7 |

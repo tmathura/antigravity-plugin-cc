@@ -46,8 +46,7 @@ docs/                             architecture, configuration, operations, conve
 | Check versions | `npm run check-version` |
 | Validate plugin | `claude plugin validate .` |
 
-The base layout ticket of the port adds `build`, `check-version` and the plugin to validate. Until
-then, only `npm test` runs.
+Ticket #5 of the port adds `build`. Until then, the other three run.
 
 ## Shared settings
 

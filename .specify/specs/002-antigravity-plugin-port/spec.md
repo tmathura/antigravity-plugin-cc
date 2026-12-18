@@ -622,6 +622,16 @@ cannot let a refused tool run (research.md §4, §6).
   the start of `agy`. `agy` has no documented way, the process already runs as the user, and
   refusing every task would drop a feature (research.md §4).
 
+### Session 2026-12-18 (ticket #3 plan review)
+
+The blind plans and two plan review rounds of ticket #3 refined Phase 2 of tasks.md (T007, T010,
+T012, T014, T015, T017 to T020) and the matching rows of plan.md and call-site-map.md. The fake
+`agy` gets its own test, because it has no other user until #4. The copilot fixes list in
+`UPSTREAM.md` is its own section, outside the upstream sync. Only `npm run build` waits for #5; CI
+applies from #3 on. Rejected: a stricter SemVer check and a bump that checks every file before the
+first write, because both would change upstream's `bump-version.mjs` behaviour, which this ticket
+does not ask to change (Principle I).
+
 ## User Scenarios & Testing *(mandatory)*
 
 The user is a developer who works in Claude Code and has the `agy` CLI. The owner is the person

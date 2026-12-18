@@ -1,6 +1,6 @@
 // Changed from upstream codex-plugin-cc (Apache-2.0), through copilot-plugin-cc: renamed for the
 // antigravity plugin; run() never uses a shell; test repositories run no background git
-// maintenance. The port adds the other upstream helpers.
+// maintenance; adds countLines, DIFF_ARGS and gitBytes.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -12,6 +12,10 @@ delete process.env.ANTIGRAVITY_COMPANION_PLUGIN_DATA;
 
 export function makeTempDir(prefix = "antigravity-plugin-test-") {
   return fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+}
+
+export function writeExecutable(filePath, source) {
+  fs.writeFileSync(filePath, source, { encoding: "utf8", mode: 0o755 });
 }
 
 export function run(command, args, options = {}) {
@@ -40,5 +44,18 @@ export function initGitRepo(cwd) {
 export function git(repo, ...args) {
   const result = run("git", args, { cwd: repo });
   assert.equal(result.status, 0, result.stderr);
+  return result.stdout;
+}
+
+// Lines end at a new line; a last line with no new line still counts.
+export function countLines(text) {
+  return text === "" ? 0 : text.split("\n").length - (text.endsWith("\n") ? 1 : 0);
+}
+
+export const DIFF_ARGS = ["--binary", "--no-ext-diff", "--submodule=diff"];
+// Raw bytes with no buffer limit, to compare with the patch files.
+export function gitBytes(repo, ...args) {
+  const result = spawnSync("git", args, { cwd: repo, maxBuffer: 64 * 1024 * 1024, windowsHide: true });
+  assert.equal(result.status, 0, String(result.stderr));
   return result.stdout;
 }

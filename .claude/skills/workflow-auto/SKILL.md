@@ -201,8 +201,7 @@ are created but not fixed.
 - the worktree is removed;
 - the branch is deleted locally and on the remote;
 - `main` is pulled and clean;
-- the CI run on `main` for the merge commit ended with `success` (skipped before the plugin exists,
-  `REFERENCE.md` "Commands"). For a release, step 9 of its
+- the CI run on `main` for the merge commit ended with `success`. For a release, step 9 of its
   release run (`RELEASE.md`, "Steps") already says so. Otherwise check it as that step does, with its one rerun. A run that
   is missing or did not finish cannot be fixed here;
 - no review thread is open.

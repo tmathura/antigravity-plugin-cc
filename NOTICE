@@ -17,11 +17,17 @@ antigravity-plugin-cc, by tmathura, is a port of codex-plugin-cc
 
 Changes
 
-tests/helpers.mjs is changed from upstream (through copilot-plugin-cc) and says so
-in a comment at the top. package.json and package-lock.json are changed from
-upstream (through copilot-plugin-cc) to name this repo and to hold only the test
-script. The port tickets add the other upstream files. Each changed
-upstream file will say so, as the port ticket decides.
+Changed .mjs and .d.ts files say so in a comment at the top. The other changed files
+are listed below. Each was changed from upstream codex-plugin-cc to use
+the Google Antigravity CLI instead of Codex:
+
+- .claude-plugin/marketplace.json
+- .github/workflows/pull-request-ci.yml
+- README.md
+- package.json
+- package-lock.json
+
+The plugin folder has its own NOTICE for the files in it.
 
 Sister repo
 

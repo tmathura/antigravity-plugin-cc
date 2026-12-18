@@ -616,7 +616,7 @@ at `5fef77a` (Principle II), and the PR lists the copilot PR.
 | #42 | Get a verdict when a review ends without valid JSON | companion, adapter, adversarial prompt | #6 |
 | #43 | Accept a taskkill failure for children that already exited | `process.mjs` | #4 |
 | #46 | Show the setup step when rescue cannot run the CLI | rescue command, agent, runtime skill | #7 |
-| #47 | Name setup when a run fails without a login | companion, adapter, gate hook | #5 |
+| #47 | Name setup when a run fails without a login | companion, adapter, gate hook | #5 (companion, adapter), #6 and #7 (the signed-out tests of the review and task commands), #8 (gate hook) |
 | #48 | Skip headings and label lines when picking a job summary | companion | #7 |
 | #49 | Keep a trailing no-break space on the last file of a branch review | companion | #6 |
 | #50 | Name a child that a cancel cannot reach after its parent exits | companion, `process.mjs`, session hook | #4 (process), #7, #8 |
@@ -639,6 +639,20 @@ The fixes that copilot-plugin-cc made before its 1.0.0, while it ported the same
 state updates, process groups, the background start order, hook time budgets, closed sessions,
 no shell), are part of the copilot files at `5fef77a` and come with them. The call-site map names
 each one.
+
+### Ticket #3 (2026-12-18)
+
+- The list above goes in `UPSTREAM.md` as its own section, apart from the upstream sync tables:
+  each fix is `pending` with its ticket, a fix split over tickets keeps each part's ticket, and #152
+  and #157 are `skipped` with the reasons above. Rejected: keeping the list only here, because
+  `UPSTREAM.md` is where a later sync looks for work that is still open.
+- The fake `agy` of #3 gets its own test (`tests/fake-agy-fixture.test.mjs`), because no other test
+  uses it until #4 (T030). On macOS and Linux the test starts it by name with a `PATH` that holds only the
+  fake's folder, with a link to the running `node` in it, so a real `agy` never answers. Rejected: running it only through
+  `node`, which would not test the file mode or the shebang.
+- `scripts/bump-version.mjs` keeps upstream's version pattern and write order. Rejected: a strict
+  SemVer check and checking every file before the first write, because both change upstream
+  behaviour that #3 does not ask to change (Principle I). Its tests cover each checked field.
 
 ## 9. Live checks
 
