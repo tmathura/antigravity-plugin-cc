@@ -75,6 +75,9 @@ One of them is about `agy` itself: the repo's `AGENTS.md` and `GEMINI.md` load w
 the Copilot plugin's instruction files do. An `@` mention in them can make `agy` read a file that a
 link inside the repo points to outside it.
 
+Start Claude Code in a project folder. In your home folder, outside a repository, the plugin
+refuses every command, because its own data folder would be inside the folder `agy` works in.
+
 ## Development
 
 See [docs/development.md](docs/development.md) for the workflow and

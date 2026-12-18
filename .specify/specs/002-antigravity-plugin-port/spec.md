@@ -692,7 +692,11 @@ the matching function names in it.
 ### Edge Cases
 
 - `agy` is missing, older than 1.6.0, or is not signed in when a command other than setup runs.
-  The command stops and points to `/antigravity:setup`.
+  The command stops and points to `/antigravity:setup` (the review gate gives only a note, FR-025).
+- Claude Code runs in the home folder outside a repository. The workspace is then the home folder,
+  and the default plugin data folders are inside it, so every command refuses with both paths
+  (FR-038): `agy` would get the plugin's own files in its workspace. The README says to start
+  Claude Code in a project folder.
 - `agy` writes broken or cut-off output. The plugin reports a parse error that quotes the line, and
   does not guess.
 - `agy` exits with a non-zero code, or with 0 and a refused tool, or gives `SUCCESS` and then a
@@ -731,6 +735,8 @@ needs. These are the risks that choice accepts.
 | Files that change during collection | No check | A file changed while the review collects it can give a mixed diff |
 | Diff flags | `--binary`, `--submodule=diff` | Binary patches and submodule diffs reach the prompt as in copilot |
 | Plugin data folder | Normal state folder with owner-only files | No check that the folder sits outside other repositories or that its parent folders are safe; only the overlap with the workspace, a plugin folder resolving outside it and a path that is not fully qualified are refused |
+| Review gate state | A state file that cannot be read gives a note, and the stop is not blocked | With an unreadable state file, an enabled gate lets Claude stop without a review |
+| Review gate time limit | The gate's limit starts after context collection | A `git` call that hangs while the gate collects context can run until Claude's 900 s hook limit |
 | Rule files (`AGENTS.md`, `GEMINI.md`) | Never inspects its instruction files; only turns off code-running repo extensions and uses its own home | The plugin does not check them. Its agents set `excludeDefaultComponents: true`, so the model does not get their rules (T68), but `agy` still loads them, also from folders above the working folder, and an `@` mention or include in them can make `agy` open a file that a link inside the repo points to outside it (T73, T74). Only the customization folders and `.gemini/config.json`, which can run code or change settings, refuse a run |
 
 ## Requirements *(mandatory)*
@@ -811,7 +817,7 @@ needs. These are the risks that choice accepts.
 
 - **FR-025**: The plugin MUST offer an optional Stop-hook review gate, off by default, that blocks a
   stop when `agy` finds a problem, and also when the review cannot give an `ALLOW:` answer, as
-  upstream does. A missing `agy`, or one older than 1.6.0, gives only a note; a sign-in or run failure blocks the stop and names `/antigravity:setup` (as copilot PR #47).
+  upstream does. A missing `agy`, or one older than 1.6.0, gives only a note; a sign-in or run failure blocks the stop and names `/antigravity:setup` (as copilot PR #47). A state file that cannot be read also gives only a note, as in copilot ("Accepted limits").
 - **FR-026**: The plugin MUST have session start and end hooks that do the same job as upstream.
 
 **Safety and platform**

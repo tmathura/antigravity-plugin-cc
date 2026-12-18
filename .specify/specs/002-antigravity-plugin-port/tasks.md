@@ -150,7 +150,7 @@ No `agy` calls yet.
   junction or symbolic link from the plugin data folder into the workspace, and one nested in an `agy`
   home's `.gemini` folder) refuses before any write and leaves the workspace untouched; a relative
   `ANTIGRAVITY_COMPANION_PLUGIN_DATA` or `CLAUDE_PLUGIN_DATA` refuses before any write, naming the
-  variable, and so do `\plugin-data` and `/plugin-data` on Windows
+  variable; pruning a job removes its `runs/<id>` folder; and so do `\plugin-data` and `/plugin-data` on Windows
 - [ ] T031 Add the Phase 3 differences (no shell in `runCommand`, the state folder, the review
   context text) to the README; mark the ported copilot PRs in `UPSTREAM.md`
 - [ ] T032 Run `claude plugin validate .` and `node --test tests/*.test.mjs`; both pass
@@ -194,11 +194,15 @@ modes.
 - [ ] T034 [P] [US1] Add `tests/print-mode.test.mjs`: the stdin message reaches the fake unchanged
   (quotes, `&`, `|`, `%`, non-ASCII text, a 120 KiB prompt); the message is sent only after `onInit`
   passes, and never when it fails; events reach the handler in order; LF-only split (copilot PR
-  #144); a line that is not JSON ends the run with an error that quotes it; output cut off before
+  #144); a line that is not JSON ends the run with an error that quotes it, and so do `{}`, `[]` and
+  `"str"` (JSON that is not an object with an `event`); no `init` within the start limit (a short
+  test timer) kills the tree with "`agy` did not start within 60 s"; output cut off before
   `result` fails with the exit code and stderr; `close` kills a running tree; the grace kill after
   `result` keeps the result
 - [ ] T035 [P] [US1] Add `tests/antigravity.test.mjs`: the version check passes at 1.6.0 and later
-  and fails below with the version and `agy update` named; the three profiles build exactly the
+  and fails below with the version and `agy update` named; exit 0 with no `x.y.z` gives "Could not
+  read the `agy` version", and a non-zero exit gives "Could not run `agy --version`", never "too
+  old", in setup and in the adapter; the three profiles build exactly the
   arguments, run settings file, home settings file (`strict`), agent files and working folder in
   contracts/agy-cli-usage.md; each profile has its own home and the two never share a file; the home
   files are rewritten only when they differ, through a rename; the home variables are `USERPROFILE`
@@ -218,7 +222,8 @@ modes.
   `permission_mode` (the fake given no `--settings` shows the home's `strict`), agent or `cwd` in
   `init` kills the run before any stdin; the job log holds the `init` line; a `result` before `init`
   fails; a step with `tool_name` but no `step_type`, and one whose `tool_name` differs from
-  `tool_info.name`, kill the run; the
+  `tool_info.name`, kill the run, and so does a `step_type: "tool"` or `tool_info` step whose tool
+  name is empty or missing; the
   customization check walks from the real path of a
   working folder reached through a link; `cwd` matches through a symbolic link and, on Windows, with
   other letter case for the same folder, while a case-only sibling in a case-sensitive folder is
@@ -253,8 +258,8 @@ modes.
   unrelated git repo (ready), a
   relative plugin data folder (not ready, naming the variable), the
   review gate on and off; with `GEMINI_API_KEY` set to a marker value that the fake echoes in
-  stderr, `result.error` and a broken stdout line, no state, job or log file and
-  no output contains it
+  stderr, `result.error`, `result.response`, a `step_update` and a broken stdout line, no state,
+  job or log file and no output contains it
 
 ### Implementation for User Story 1
 
@@ -268,7 +273,9 @@ modes.
   (for the type check of the event types only, as upstream; Principle II allows them because they
   never ship);
   add `tsconfig.print-mode.json` and the `build` script `tsc -p tsconfig.print-mode.json`; add
-  `npm run build` to CI
+  `npm run build` to CI; remove T019's "only `npm run build` waits for #5" exception from
+  `.claude/skills/workflow-common/REFERENCE.md`, `.claude/skills/workflow-auto/SKILL.md` and
+  `docs/development.md`
 - [ ] T040 [US1] Port `U/scripts/lib/codex.mjs` to `P/scripts/lib/antigravity.mjs` (call-site map):
   `resolveLauncher("agy")`, `buildAgyArgs`, `buildAgyEnv`, `writeRunProfile`,
   `findAgyCustomizations`, the `agyPid` write to the job file, `checkInit`, `checkStep`, `checkResult`, `getAgyAvailability`,
@@ -328,7 +335,10 @@ after; any tool other than `read_file` in the review folder stops the run.
   for a tracked staged change and a branch diff holding the marker, with the marker split across
   two chunks of git output, also when the writer stops midway (no file holds it); a working tree
   whose only change is a 150 KiB untracked text file uses patch files, and its last-line marker
-  reaches the fake; a relative `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` reaches the
+  reaches the fake; an adversarial review whose focus text holds the `GEMINI_API_KEY` marker sends
+  and stores `[GEMINI_API_KEY]`; a review whose stdin line is still above 128 KiB after the context
+  moved to patch files (a very long focus text) refuses before the fake starts; a relative
+  `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` reaches the
   review's `agy` as an absolute path; an untracked file above 24 KiB
   with a marker
   on its last line reaches the patch files whole; a review outside git and an empty scope stop
@@ -451,7 +461,7 @@ cancel a second task; its process tree is gone.
   refused, cancel without protocol
   interrupt, task lookup by plugin state, resume within one mode, tasks refused in repos with `agy`
   customizations, no commands in write tasks, no write task changes to `AGENTS.md`, `GEMINI.md`,
-  `.agents` or `.gemini/config.json`) to the README
+  `.agents` or `.gemini/config.json` in the working folder) to the README
 - [ ] T071 [US3] Run `claude plugin validate .`, `npm run build` and `node --test tests/*.test.mjs`;
   all pass
 
@@ -475,7 +485,8 @@ and to `BLOCK`.
   exits 1 blocks; a sign-in failure blocks and names
   `/antigravity:setup`; the gate run uses the review profile, the context
   inline up to 128 KiB and patch files above that, and a last message above 128 KiB in a file; a
-  gate run past its limit blocks and leaves no process; a later gate run removes a gate folder whose
+  gate run past its limit blocks and leaves no process; a gate stdin line still above 128 KiB after
+  staging blocks before the fake starts; a later gate run removes a gate folder whose
   hook process is gone and keeps one whose hook is alive; a 100 KB last message reaches the
   companion on stdin; a stopped gate job stays cancelled (copilot PR #97); `SessionStart` writes the
   session variables; `SessionEnd` stops the session's jobs inside its budget, also when taskkill is
@@ -486,7 +497,8 @@ and to `BLOCK`.
   review, a task and the gate companion as the same absolute path; with a relative
   `CLAUDE_PLUGIN_DATA`, `SessionStart` exports the session id and that value as it is, so a
   companion command from Claude's Bash tool refuses it too; with a relative
-  `ANTIGRAVITY_COMPANION_PLUGIN_DATA` the gate hook writes nothing and gives the refusal
+  `ANTIGRAVITY_COMPANION_PLUGIN_DATA` the gate hook writes nothing and gives the refusal as a note,
+  without blocking (as copilot)
 
 ### Implementation for User Story 5
 
@@ -522,16 +534,17 @@ and to `BLOCK`.
       has
   a status. Check that every changed file without a change comment is listed under "Changes" in
   `NOTICE`
-- [ ] T082 Set version 1.0.0 with `npm run bump-version -- 1.0.0`; `npm run check-version` passes
+- [ ] T082 Set version 1.0.0 with `npm run bump-version -- 1.0.0`; `npm run check-version` passes.
+  In the same PR, align `.claude/skills/workflow-common/RELEASE.md` with quickstart.md: step 3a as
+  step 3b (the throwaway home; the review has no write tool, so the controlled check shows the
+  refusal), and step 5's `antigravityPid` as `agyPid`, and remove the "Before the first release"
+  rule (REFERENCE.md, workflow-auto, workflow-manual and docs/development.md), so the merge commit
+  that T084 runs on has them
 - [ ] T083 Run `claude plugin validate .`, `npm run build` and `node --test tests/*.test.mjs`; all
   pass. Merge the PR
-- [ ] T084 Align `.claude/skills/workflow-common/RELEASE.md` with quickstart.md: step 3a as step 3b
-  (the throwaway home; the review has no write tool, so the controlled check shows the refusal), and
-  step 5's `antigravityPid` as `agyPid`.
-  Run the release run in quickstart.md on the merge commit, including its failure checks,
+- [ ] T084 Run the release run in quickstart.md on the merge commit, including its failure checks,
   and record the system and `agy --version`. If a step fails or is `unsure`, stop: no release, and the failure goes
-  to the owner. Otherwise publish the GitHub release `v1.0.0` (workflow-common/RELEASE.md) and
-  remove the "Before the first release" rule
+  to the owner. Otherwise publish the GitHub release `v1.0.0` (workflow-common/RELEASE.md)
 - [ ] T085 Check that the release has no `commands/transfer.md` and that `claude plugin install`
   from the marketplace lists the 7 commands. Give the owner the install commands:
   `claude plugin marketplace add tmathura/antigravity-plugin-cc` and
