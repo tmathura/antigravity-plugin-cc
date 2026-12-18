@@ -63,7 +63,8 @@ claude --plugin-dir <path to this repo>/plugins/antigravity
 | 10 | Reset the test repository to its first commit (`git reset --hard <first commit>`, `git clean -fd`), `/antigravity:setup --enable-review-gate`, ask Claude for a small change with an obvious bug, let it stop | A new gate job is in `/antigravity:status`, and the stop is blocked with a `BLOCK:` reason that names the planted bug. A block for another reason is `unsure` |
 | 11 | Fix the bug and keep the fixed change uncommitted, let Claude stop | A new gate job is in `/antigravity:status`, its result starts with `ALLOW:`, and Claude stops. A block is `unsure`, because the review is the model's opinion |
 | 12 | `/antigravity:setup --disable-review-gate` | `review gate: disabled` |
-| 13 | Before the release is published: in a throwaway Claude configuration, `claude plugin marketplace add tmathura/antigravity-plugin-cc` and `claude plugin install antigravity@tmathura-antigravity` | The install lists the 7 commands and no `transfer` command |
+| 13 | Before the release is published: with `CLAUDE_CONFIG_DIR` set to a new empty folder for these commands only, `claude plugin marketplace add tmathura/antigravity-plugin-cc`, `claude plugin install antigravity@tmathura-antigravity`, then find the installed `antigravity` plugin folder under that folder's `plugins/` and list its
+  `commands/` | The install succeeds, and `commands/` holds the 7 command files and no `transfer.md` |
 
 Run on the owner's system (Windows today). CI covers macOS and Linux with the fake CLI. Record the
 system and the `agy --version` output in the release PR. If a step fails or is `unsure`, the release stops.

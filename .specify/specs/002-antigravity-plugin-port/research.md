@@ -318,14 +318,15 @@ plugin writes the rule in that form. With these rules, `agy` refused new files a
 8.3 short path, and left the files unchanged (T70). The guard also stops, after the step:
 
 - any file step whose real path is inside the repo's git folder (`git rev-parse --git-dir` and
-  `--git-common-dir`) or has a `.git` path segment anywhere (a worktree's `.git` file, a
-  submodule's `.git`), so a later `agy` without that protection still cannot change git's config
+  `--git-common-dir`) or has a `.git` path segment below the working folder (a worktree's `.git`
+  file, a submodule's `.git`), so a later `agy` without that protection still cannot change git's config
   or hooks unseen. Outside a git repository (no `.git` entry in the working folder or a parent, and `git rev-parse` says so) there is no git folder to add; any other `git rev-parse` failure refuses the run before `agy` starts, with git's error. When the git folder or common folder is inside the repo root under another name
   than `.git`, the write profile also gets a deny rule for it: `agy` let a write task change such
   a folder's config and add a hook, and the rule refused both (T75). A `--write` task refuses before `agy` starts, naming the path, when the repo root or such a git folder has `)` or `*` in its path or is a UNC path: those would break or widen a deny rule, and T70 tested only a path with a drive letter;
 - any `write_file` or `edit_file` step whose path, as given or as a real path, has a
   customization place of the table above (`.agents`, `.agent`, `_agents`, `_agent`, or `.gemini`
-  followed by `config.json`) or a rule file (`AGENTS.md`, `GEMINI.md`) as path segments anywhere.
+  followed by `config.json`) or a rule file (`AGENTS.md`, `GEMINI.md`) as path segments below the working folder
+  (only the part of the path below the working folder is checked: a folder above it with such a name is not part of the run, as the customization check stops at the repo root).
   `agy` matches the deny rules on the real path: writes through a junction or file link inside
   the workspace to these places were refused (T78).
   In the working folder the deny rules stop it first. In a subfolder no deny rule applies (rules
@@ -481,7 +482,11 @@ with all your recommendations", 2026-12-18), and the run report lists it under "
   is stored in a job file or sent, because `agy` keeps the prompt in its conversation (T64). The
   rule is general: every text the plugin writes to its files or sends to `agy` (prompts, focus
   text, review context, the gate's `--context-dir` files including Claude's last message, job
-  files and logs) has the value replaced first (text only: a binary patch's encoded content is not searched; spec.md, "Accepted limits"). Other secrets in a repo are sent as copilot-plugin-cc
+  files and logs) has the value replaced first (git encodes binary patches, so before a binary file's patch goes out, the plugin searches that file's old and new bytes for the key, and when it finds it, leaves that patch out and puts a line that names the file in its place). Git lists the binary
+  files of the same diff (`--numstat`, `-` counts); the old bytes come from the base side (`HEAD`,
+  the index or the merge base) and the new bytes from the other side (the index, the working tree
+  or the branch head), each read with `git cat-file` or from disk, and searched for the key's UTF-8
+  bytes. A key in another encoding (such as UTF-16) is not found, as for text. Other secrets in a repo are sent as copilot-plugin-cc
   sends them (spec.md, "Accepted limits"). A task's own `read_file` results are `agy`'s and are not
   changed.
 - **Answer text.** The `response` of the `result` event. Progress comes from `step_update` events:

@@ -10,7 +10,9 @@ One file per workspace, at `<state root>/<slug>-<hash>/state.json`.
 
 - `<state root>` is `<plugin data>/state`. `<plugin data>` is `$ANTIGRAVITY_COMPANION_PLUGIN_DATA`,
   which the `SessionStart` hook exports for Claude's Bash tool, or else `$CLAUDE_PLUGIN_DATA`, or
-  else `~/.antigravity-companion`. None of these defaults is in the shared temp folder; a folder the
+  else `~/.antigravity-companion`. The Stop and `SessionEnd` hooks first replace an inherited
+  `ANTIGRAVITY_COMPANION_PLUGIN_DATA` with `CLAUDE_PLUGIN_DATA`, or drop it when that is unset
+  (copilot `useHookPluginData`). None of these defaults is in the shared temp folder; a folder the
   user sets through either variable is used as it is, but a path that is not fully qualified refuses
   (`state.mjs`, naming the variable), because each process would resolve it against its own
   folder. On Windows that includes `\plugin-data` and `/plugin-data`, which depend on the current

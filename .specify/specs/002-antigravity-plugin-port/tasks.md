@@ -122,7 +122,8 @@ No `agy` calls yet.
   #154); change `buildAdversarialCollectionGuidance` to the text of the call-site map; keep
   `writeReviewPatches` (it writes the patch files for contexts above 128 KiB), with copilot's diff
   flags (`--binary --no-ext-diff --submodule=diff`) and the `GEMINI_API_KEY` replacement of
-  research.md §7 (text only) in git's output before it reaches any file, temporary files included
+  research.md §7 in git's output, and the binary-file key check there (old and new bytes per
+  side, UTF-8 only) before it reaches any file, temporary files included
 - [ ] T025 [P] Port `state.mjs` (as copilot: `ANTIGRAVITY_COMPANION_PLUGIN_DATA`, the
   `~/.antigravity-companion` fallback, locked updates, `closedSessions`; copilot PRs #37, #145,
   #150); field `agyPid` in place of `copilotPid`; add the overlap check of research.md §4 (plugin
@@ -365,7 +366,8 @@ after; any tool other than `read_file` in the review folder stops the run.
   folder, kills the run and no file changes; `--write` passed to a review still gives the review
   profile; the patch files are named by absolute path; with `GEMINI_API_KEY` set to a marker and an
   untracked `.env` holding it, neither the stdin line nor any patch file holds the marker; the same
-  for a tracked staged change and a branch diff holding the marker, with the marker split across
+  for a tracked staged change and a branch diff holding the marker, and for a staged binary file
+  whose bytes hold it (its patch is left out and a line names the file, inline and in patch files), with the marker split across
   two chunks of git output, also when the writer stops midway (no file holds it); a working tree
   whose only change is a 150 KiB untracked text file uses patch files, and its last-line marker
   reaches the fake; an adversarial review whose focus text holds the `GEMINI_API_KEY` marker sends
@@ -432,7 +434,10 @@ cancel a second task; its process tree is gone.
   subfolder, also through a link inside the repo (the message names the path), and so does an
   `edit_file` to the same places; a `read_file` inside `.git` or the `--git-dir` folder kills a
   read-only task and a `--write` task; on Windows and macOS, mixed-case segments (`.GIT/config`,
-  `.Agents/hooks.json`, `agents.md`, `.GEMINI/Config.json`) kill the run too; the write profile's settings file holds the `write_file` deny rules for `.git` and the
+  `.Agents/hooks.json`, `agents.md`, `.GEMINI/Config.json`) kill the run too; in a repo whose
+  parent folder is named `.agents`, an edit of a normal file passes, and so does one given with a
+  `..` that stays inside the repo, and an edit of
+  `.agents` inside the repo is still killed; the write profile's settings file holds the `write_file` deny rules for `.git` and the
   customization places and `AGENTS.md` and `GEMINI.md` in the real working folder, in the Windows form on Windows, and one for a git
   folder made with `--separate-git-dir` inside the repo; a `--write` task in a repo whose path has
   `)` or `*`, or is a UNC path, refuses before the fake starts, and so does a clean repo root whose
@@ -534,7 +539,8 @@ and to `BLOCK`.
 - [ ] T072 [P] [US5] Port the copilot hook tests to `tests/runtime.test.mjs` with the renames: gate
   off does nothing; gate blocks on `BLOCK:`; gate lets Claude stop on `ALLOW:`; an unexpected answer
   blocks; a gate run whose fake sends `SUCCESS` with `ALLOW:` just before the time limit and then
-  hangs blocks with "timed out"; a gate run whose fake sends `SUCCESS` with `ALLOW:` and then a tool step
+  hangs blocks with "timed out"; a staged binary file whose bytes hold the `GEMINI_API_KEY` marker reaches neither the gate's
+  prompt nor its `--context-dir` files, only a line that names it; a gate run whose fake sends `SUCCESS` with `ALLOW:` and then a tool step
   outside the review profile before it exits is stopped and blocks; a gate run whose fake sends `BLOCK:` and then a second `result`
   with `ALLOW:` blocks; a gate run in a repo with a planted `.agents/hooks.json`
   `SessionStart` hook at the repo root runs and the hook's marker file never exists, while the
@@ -556,9 +562,11 @@ and to `BLOCK`.
   relative `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` reaches setup's sign-in check, a
   review, a task and the gate companion as the same absolute path; with a relative
   `CLAUDE_PLUGIN_DATA`, `SessionStart` exports the session id and that value as it is, so a
-  companion command from Claude's Bash tool refuses it too; with a relative
-  `ANTIGRAVITY_COMPANION_PLUGIN_DATA` the gate hook writes nothing and gives the refusal as a note,
-  without blocking (as copilot), and so do the gate hook and `SessionEnd` when the plugin data
+  companion command from Claude's Bash tool refuses it too; the gate hook and `SessionEnd` replace an inherited
+  `ANTIGRAVITY_COMPANION_PLUGIN_DATA` with `CLAUDE_PLUGIN_DATA`, or drop it when that is unset
+  (copilot `useHookPluginData`), so a relative or stale override is ignored; with a relative
+  `CLAUDE_PLUGIN_DATA` the gate hook writes nothing and gives the refusal as a note, without
+  blocking (as copilot), and so do the gate hook and `SessionEnd` when the plugin data
   folder overlaps the workspace or a plugin folder resolves outside it
 
 ### Implementation for User Story 5

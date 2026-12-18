@@ -85,7 +85,9 @@ checks run through `runShortCommand`, not `runCommand`; round 9: `runShortComman
 the run timer is the gate's and the API key sign-in run's, and the failed-kill row names the
 `init` and sign-in limits; quickstart's throwaway home keeps the sign-in route; a gate test for a
 tool step after `ALLOW:`; round 10: that sign-in check runs the companion's `setup`, not the slash
-command; the `GEMINI_API_KEY` replacement does not search binary patches, an accepted limit; the
+command; round 11: a binary file whose bytes hold the `GEMINI_API_KEY` value gets no patch, only a line
+that names it; the Stop and `SessionEnd` hooks take copilot's `useHookPluginData`; the guard checks path
+segments only below the working folder; the
 marketplace install is checked before the release is published), a
 `step_update` before `init` or a second `init` kills the run, and
 reviews and tasks get tests for a missing or old `agy` (round 5); a `git rev-parse` failure inside a repository refuses the run; T040 and the
@@ -789,7 +791,7 @@ needs. These are the risks that choice accepts.
 | Write tasks and git's own files | Edits and shell commands allowed; only `git push` blocked | A write task can change a nested repository's git folder, a `core.hooksPath` folder or a git config include file inside the repo; git may later run what it changed. The repo's own `.git` and git folder stay blocked |
 | Secrets in review context | Sends the diff as it is | Private keys, tokens or a credential file in the repo or the diff reach the model. Only the `GEMINI_API_KEY` value is replaced |
 | Files that change during collection | No check | A file changed while the review collects it can give a mixed diff |
-| Diff flags | `--binary`, `--submodule=diff` | Binary patches and submodule diffs reach the prompt as in copilot. The `GEMINI_API_KEY` replacement (FR-028) searches text only: a key inside a binary file's encoded patch is not found. The key is then the repo's own content, which the plugin passes on as copilot passes any file, not a credential the plugin stores: the patch files sit in the run folder and are removed with it (constitution 2.0.0, credentials rule) |
+| Diff flags | `--binary`, `--submodule=diff` | Binary patches and submodule diffs reach the prompt as in copilot. Git encodes a binary patch, so the text replacement of FR-028 cannot see a key in it: before a binary file's patch goes out, the plugin searches that file's old and new bytes for the key, and when it finds it, leaves that patch out and puts a line that names the file in its place (FR-028) |
 | Plugin data folder | Normal state folder with owner-only files | No check that the folder sits outside other repositories or that its parent folders are safe; only the overlap with the workspace, a plugin folder resolving outside it and a path that is not fully qualified are refused |
 | Review gate state | A state file that cannot be read gives a note, and the stop is not blocked | With an unreadable state file, an enabled gate lets Claude stop without a review |
 | Review gate time limit | The gate's 840 s limit counts from the hook's start, but only the companion run is stopped by it, after context collection | A `git` call that hangs while the gate collects context can run until Claude's 900 s hook limit |
@@ -881,8 +883,8 @@ needs. These are the risks that choice accepts.
 - **FR-027**: The plugin MUST start child processes without a shell, on every operating system.
 - **FR-028**: The plugin MUST NOT store tokens or other credentials in the repository, job files or
   logs. The value of `GEMINI_API_KEY` is replaced in every text the plugin stores or sends: child
-  output, prompts, focus text, review context and the gate's context files (text only; a binary
-  patch's encoded content is not searched, see "Accepted limits"). Sign-in stays with `agy login` or the documented variables.
+  output, prompts, focus text, review context and the gate's context files (a binary patch is
+  left out when that file's bytes hold the key, research.md §7). Sign-in stays with `agy login` or the documented variables.
 - **FR-029**: The plugin MUST work the same on macOS, Linux and Windows, with Node 22 or later and
   no runtime npm dependencies.
 - **FR-030**: The plugin MUST NOT run `agy` with `--dangerously-skip-permissions`, `auto` mode,
