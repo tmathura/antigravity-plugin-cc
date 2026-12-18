@@ -422,7 +422,7 @@ The route follows what `agy` will use for a run:
    in that folder instead, on every system. A `GOOGLE_APPLICATION_CREDENTIALS` that is already set
    is kept as it is. It sets the variable only when the file exists; otherwise `agy`'s normal
    ADC lookup goes on (for example to a metadata server). It never copies or reads the file. 
-   On this route only, a `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` that is not fully qualified (relative, and on Windows also `\x`, `/x` and `C:x`, the plugin data folder's rule) is refused: setup reports not ready and every run refuses before `agy` starts, naming the variable and asking for a full path, because setup, the commands, the worker and the hooks start in different folders (and drives) and such a path cannot name the same file for all of them. The review gate blocks the stop on it, as on a sign-in failure. The other routes do not read these variables, so they ignore them. Exit 0 is ready. Exit 1 is not ready, with its stderr ("application
+   An empty `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` counts as unset, for this rule and for the default-file lookup above, as Google's ADC lookup and gcloud treat it. On this route only, a `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` that is not fully qualified (relative, and on Windows also `\x`, `/x` and `C:x`, the plugin data folder's rule) is refused: setup reports not ready and every run refuses before `agy` starts, naming the variable and asking for a full path, because setup, the commands, the worker and the hooks start in different folders (and drives) and such a path cannot name the same file for all of them. The review gate blocks the stop on it, as on a sign-in failure. The other routes do not read these variables, so they ignore them. Exit 0 is ready. Exit 1 is not ready, with its stderr ("application
    default credentials (ADC) are not configured or invalid ...", T17).
 3. **Google account** otherwise: `agy login --status`. Exit 0 with "Signed in as ..." is ready (T4);
    exit 1 is not ready, and setup names `!agy login`.
@@ -442,7 +442,8 @@ recorded, the README says that only the Google account route was tested with a r
   1.6.0 was installed, so it is not used.
 - Setup parses the first `x.y.z` in the output and refuses versions below 1.6.0, the version these
   checks ran on, with "`agy` <found> is older than 1.6.0, the oldest version the plugin supports",
-  and the update command (`agy update`, then `agy --version` in the user's own terminal).
+  and the update step (update it with `agy update`, check `agy --version` in your own terminal,
+  then run setup again).
 - A later version is supported while the tests and the release run pass on it. The docs say
   "tested with 1.6.0".
 
@@ -690,10 +691,12 @@ Not checked live, so the tickets check them:
   from running. The CLI troubleshooting docs name the variable and say the updater runs in the
   background and keeps its lock under `~/.gemini/antigravity-cli/updater/`; replacing the binary
   would write outside the plugin's job files (Principle IV). Copilot passes `--no-auto-update` the
-  same way. Quickstart step 2 checks it with a real `agy`, against a control run without the
-  variable; a control that shows no updater activity makes the result `unsure`. The "too old" text
-  asks the user to run `agy --version` in their own terminal after `agy update`, so a build that
-  `agy update` only stages is applied there, by the user's own updater, before setup runs again.
+  same way. A live proof needs a newer `agy` build to be on offer, which a release run cannot
+  arrange, and a control run without the variable could replace the binary under test. So the
+  effect stays under "To verify", and quickstart step 2 only records that the binary did not change
+  and that no `updater` folder appeared in the plugin's homes. The "too old" text asks the user to
+  check `agy --version` in their own terminal after updating, so it makes no claim about how
+  `agy update` applies a build.
 
 - A real `agy` on macOS or Linux (Principle V), including whether `TMPDIR` keeps file tools out of
   `/tmp` and whether a process-group cancel stops `agy`'s child. The owner has only Windows. `agy`

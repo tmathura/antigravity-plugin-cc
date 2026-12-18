@@ -210,7 +210,7 @@ modes.
   `result` fails with the exit code and stderr; `close` kills a running tree; the grace kill after
   `result` keeps the result
 - [ ] T035 [P] [US1] Add `tests/antigravity.test.mjs`: the version check passes at 1.6.0 and later
-  and fails below with the version, `agy update` and `agy --version` named; exit 0 with no `x.y.z` gives "Could not
+  and fails below with the version, `agy update` and the `agy --version` check named; exit 0 with no `x.y.z` gives "Could not
   read the `agy` version", and a non-zero exit, a start error and a timeout give "Could not run
   `agy --version`", never "too old", in setup and in the adapter; the version and `login --status`
   checks leave no run folder, and a hung check whose tree stop fails (a failing stop stub in
@@ -230,7 +230,8 @@ modes.
   companion refuses through the `state.mjs` overlap check, and no state folder, lock, job or log
   file exists after; with `AGY_ADC_AUTH=true` and a fake gcloud file under the real home on macOS
   and Linux, `GOOGLE_APPLICATION_CREDENTIALS` names its path and the file is not read or copied (on
-  Windows the variable stays unset); with no such file it stays unset; a `CLOUDSDK_CONFIG` folder's
+  Windows the variable stays unset); with no such file it stays unset; an empty `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG`
+  counts as unset (the default file is used); a `CLOUDSDK_CONFIG` folder's
   file wins over the default folder on every system; a `GOOGLE_APPLICATION_CREDENTIALS` already set
   is kept; a task prompt
   above 128 KiB refuses before the fake starts; the launcher and working folder paths with spaces;
@@ -277,7 +278,7 @@ modes.
 - [ ] T037 [P] [US1] Add setup tests to `tests/runtime.test.mjs`: missing CLI (install page), a
   version below 1.6.0, not signed in (`!agy login`, and the ADC and API key variable names), on the ADC route a
   `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` that is relative, or on Windows `\x`, `/x`
-  or `C:x` (not ready, naming the variable; the Google account route and `modelProvider: "gemini"` with
+  or `C:x` (not ready, naming the variable; an empty value counts as unset; the Google account route and `modelProvider: "gemini"` with
   `AGY_ADC_AUTH=true` ignore them; with a user `settings.json` that is not valid JSON the version
   check still passes and only `auth` is not ready), ADC not
   set up, a bad API key (the reason only in `result.error`, stderr empty; setup shows it and the
@@ -384,8 +385,8 @@ after; any tool other than `read_file` in the review folder stops the run.
   whose only change is a 150 KiB untracked text file uses patch files, and its last-line marker
   reaches the fake; an adversarial review whose focus text holds the `GEMINI_API_KEY` marker sends
   and stores `[GEMINI_API_KEY]`; a review whose stdin line is still above 128 KiB after the context
-  moved to patch files (a very long focus text) refuses before the fake starts; on the ADC route a relative
-  `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` makes the review refuse before `agy`
+  moved to patch files (a very long focus text) refuses before the fake starts; on the ADC route a
+  `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` that is relative, or on Windows `\x`, `/x` or `C:x` makes the review refuse before `agy`
   starts, naming the variable; an untracked file above 24 KiB
   with a marker
   on its last line reaches the patch files whole; a review outside git and an empty scope stop
@@ -397,7 +398,7 @@ after; any tool other than `read_file` in the review folder stops the run.
 - [ ] T048b [US2] Run a real `agy` review of a staged change above 128 KiB in a throwaway repo, with
   a plain defect that holds a random marker on the last line of its patch (as quickstart 3d); the
   review must name the defect or quote the marker, and one that names neither is recorded as
-  `unsure`. Also run quickstart step 2's updater check with its control run. Record it in the PR
+  `unsure`. Also run quickstart step 2's updater check. Record it in the PR
 - [ ] T049 [P] [US2] Port `tests/commands.test.mjs` for `review.md` and `adversarial-review.md`
   (as copilot: every `git` command hardened)
 
@@ -473,8 +474,8 @@ cancel a second task; its process tree is gone.
   regular files are copied; a gate run passes `--print-timeout 780s` and is killed at 800 s (a link and a subfolder are
   skipped); a task prompt above 128 KiB is refused with the size; with `GEMINI_API_KEY` set to a
   marker, a background task whose prompt (argument, stdin or `--prompt-file`) holds it stores and
-  sends `[GEMINI_API_KEY]`, and no job file or stdin line holds the marker; on the ADC route a relative
-  `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` makes the `task` call refuse before `agy`
+  sends `[GEMINI_API_KEY]`, and no job file or stdin line holds the marker; on the ADC route a
+  `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` that is relative, or on Windows `\x`, `/x` or `C:x` makes the `task` call refuse before `agy`
   or `task-worker` starts, naming the variable
 - [ ] T060 [US4] Port the copilot job tests to `tests/runtime.test.mjs` (with: `cancel` leaves no
   run folder after the tree exits; a job cancelled before `agy` starts never starts it; a failed
@@ -574,9 +575,10 @@ and to `BLOCK`.
   `SessionEnd` leaves no run folder for the jobs it stops, and leaves a job with a pending stop
   alone (as copilot); a job whose `SessionEnd` stop fails or runs out of the budget keeps its pids
   and `runDir`, and its folder stays; a working tree whose only change is a 150 KiB untracked file makes the gate pass patch files; on the
-  ADC route a relative `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` makes setup report not
-  ready, a review and a task refuse before `agy` starts, and the gate block the stop with no `agy`
-  start, naming the variable, also when setup and the gate start in different folders; with a relative
+  ADC route a `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` that is relative, or on Windows `\x`, `/x` or `C:x` makes setup
+  report not ready, a review and a task refuse before `agy` starts, and the gate block the stop with
+  only the version check started (no `login --status` and no run), naming the variable, while an
+  empty value counts as unset, also when setup and the gate start in different folders; with a relative
   `CLAUDE_PLUGIN_DATA`, `SessionStart` exports the session id and that value as it is, so a
   companion command from Claude's Bash tool refuses it too; with `CLAUDE_PLUGIN_DATA` unset and an inherited
   `ANTIGRAVITY_COMPANION_PLUGIN_DATA`, `SessionStart` exports the fallback folder; every hook replaces an inherited

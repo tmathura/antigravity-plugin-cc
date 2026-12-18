@@ -96,7 +96,11 @@ and `agy update` live, and the pure-rename test is for staged and branch diffs; 
 `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` is now refused, not made absolute, so setup and
 the gate cannot pick different credentials; round 15: that refusal holds on the ADC route only,
 covers every path that is not fully qualified, and blocks the gate; the updater check has a control
-run; the "too old" text adds `agy --version` in the user's terminal); the guard checks path
+run; the "too old" text adds `agy --version` in the user's terminal; round 16: the control run is
+dropped again (it could replace the binary under test, and with no newer build it shows nothing),
+so the updater effect stays under "To verify"; the "too old" text asks the user to check the
+version; an empty credential variable counts as unset; the run and gate tests cover the Windows
+forms); the guard checks path
 segments only below the working folder; the
 marketplace install is checked before the release is published), a
 `step_update` before `init` or a second `init` kills the run, and
@@ -798,7 +802,7 @@ needs. These are the risks that choice accepts.
 | --- | --- | --- |
 | Cancel and `SessionEnd` | Kill the saved process id's tree | In rare cases the system could have given that id to another process |
 | Runs at the same time | No check between runs | A write task can change a rule file or customization in a subfolder that another run reads at the same time |
-| Write tasks and git's own files | Edits and shell commands allowed; only `git push` blocked | A write task can change a nested repository's git folder, a `core.hooksPath` folder or a git config include file inside the repo; git may later run what it changed. The repo's own `.git` and git folder stay blocked |
+| Write tasks and git's own files | Edits and shell commands allowed; only `git push` blocked | A write task can change a nested repository's git folder, a `core.hooksPath` folder or a git config include file inside the repo; git may later run what it changed. So can the git store of a Jujutsu workspace that is not colocated (`.jj/repo/store/git`), as in copilot. The repo's own `.git` and git folder stay blocked |
 | Secrets in review context | Sends the diff as it is | Private keys, tokens or a credential file in the repo or the diff reach the model. Only the `GEMINI_API_KEY` value is replaced |
 | Files that change during collection | No check | A file changed while the review collects it can give a mixed diff |
 | Diff flags | `--binary`, `--submodule=diff` | Binary patches and submodule diffs reach the prompt as in copilot. When `GEMINI_API_KEY` is set, `--binary` is left out, so a binary change is named with no content (FR-028, research.md §7) |

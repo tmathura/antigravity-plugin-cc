@@ -21,8 +21,9 @@ Everything here was seen on `agy` 1.6.0 and is in the docs, unless a row says ot
   gate gives the setup note for every failed version check, as copilot; it blocks only on a
   customization refusal of the check's run folder.
 - Pass: the first `x.y.z` in the output is 1.6.0 or later.
-- Fail: "`agy` <found> is older than 1.6.0, the oldest version the plugin supports. Run
-  `agy update`, then `agy --version` in your own terminal, then `/antigravity:setup` again." No version in the output: "Could not read the `agy` version", with the output.
+- Fail: "`agy` <found> is older than 1.6.0, the oldest version the plugin supports. Update it
+  (`agy update`), check that `agy --version` in your own terminal shows 1.6.0 or later, then run
+  `/antigravity:setup` again." No version in the output: "Could not read the `agy` version", with the output.
 
 ## Sign-in check
 
