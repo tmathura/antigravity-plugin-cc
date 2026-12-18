@@ -176,7 +176,8 @@ modes.
   `GOOGLE_APPLICATION_CREDENTIALS` and `CLOUDSDK_CONFIG` variables, and whether `GEMINI_API_KEY` is
   set, never its value), its working folder and stdin to a file the test can read; test launches
   remove inherited `GEMINI_API_KEY` and Google credential variables and set test values only where
-  a test needs them, and prints `step_update` and `result` events. Before `init` it runs a planted
+  a test needs them, and prints `step_update` and `result` events in the nested form of
+  contracts/agy-cli-usage.md ("Events the adapter reads"), copied from a real `agy` line of each kind. Before `init` it runs a planted
   `.agents/hooks.json` `SessionStart` command from its working folder and each parent up to the git
   root, or only the working folder outside a repo, as `agy` does (research.md §4), so the
   customization test can fail. Its `init.permission_mode` is the `toolPermission` of `--settings`,
@@ -196,7 +197,8 @@ modes.
   (quotes, `&`, `|`, `%`, non-ASCII text, a 120 KiB prompt); the message is sent only after `onInit`
   passes, and never when it fails; events reach the handler in order; LF-only split (copilot PR
   #144); a line that is not JSON ends the run with an error that quotes it, and so do `{}`, `[]` and
-  `"str"` (JSON that is not an object with an `event`); no `init` within the start limit (a short
+  `"str"` (JSON that is not an object with an `event`), and an `init`, `step_update` or `result` line
+  whose payload object is missing or not an object (before the prompt for `init`); no `init` within the start limit (a short
   test timer) kills the tree with "`agy` did not start within 60 s"; output cut off before
   `result` fails with the exit code and stderr; `close` kills a running tree; the grace kill after
   `result` keeps the result
@@ -215,8 +217,11 @@ modes.
   its path; the agent files set `excludeDefaultComponents: true` and use only the tool names of
   research.md §4; `--effort` passes `low`, `medium`, `high` and `xhigh` and refuses the rest; the
   companion refuses through the `state.mjs` overlap check, and no state folder, lock, job or log
-  file exists after; with `AGY_ADC_AUTH=true` and a fake gcloud file under the real home,
-  `GOOGLE_APPLICATION_CREDENTIALS` names its path and the file is not read or copied; a task prompt
+  file exists after; with `AGY_ADC_AUTH=true` and a fake gcloud file under the real home on macOS
+  and Linux, `GOOGLE_APPLICATION_CREDENTIALS` names its path and the file is not read or copied (on
+  Windows the variable stays unset); with no such file it stays unset; a `CLOUDSDK_CONFIG` folder's
+  file wins over the default folder on every system; a `GOOGLE_APPLICATION_CREDENTIALS` already set
+  is kept; a task prompt
   above 128 KiB refuses before the fake starts; the launcher and working folder paths with spaces;
   no shell
 - [ ] T036a [US1] Add adapter start tests to `tests/antigravity.test.mjs`: a refusal or failure
@@ -241,7 +246,8 @@ modes.
   one with `deny rule`, and `denied_actions` alone); a tool error for another reason does not fail
   the run; a step that holds only `subagent_info` kills the tree at once and fails the run; a `status` other than `SUCCESS` fails; `SUCCESS` then exit 1 fails; the check timers kill
   a hang and report "timed out"; each of `.agents`, `.agent`, `_agents`, `_agent` and `.gemini/config.json` in the working folder,
-  as a folder, a file, a link or junction, or a broken link,
+  as a folder, a file, a link or junction, or a broken link, or one whose `lstat` fails with
+  another error than "not found",
   in a parent up to the repository root, and in the root (a `.git` folder, a `.git` file, and a `.jj`
   folder with no `.git`) refuses the run with the path, and the fake is never started; an
   `AGENTS.md` or `GEMINI.md` of any kind (with an include, an `@` mention, or itself a link) does not
@@ -331,6 +337,7 @@ after; any tool other than `read_file` in the review folder stops the run.
 ### Tests for User Story 2
 
 - [ ] T048 [P] [US2] Add review tests to `tests/runtime.test.mjs`: working tree and branch targets;
+  a review whose fake reports not signed in fails and names `/antigravity:setup` (copilot PR #47);
   the run uses the review profile and a working folder in the plugin data folder; the context is in
   the stdin prompt up to 128 KiB; above that the patch files are in the working folder, named in the
   prompt, and the fake reads them; a tool other than `read_file`, or a read outside the working
@@ -405,7 +412,9 @@ cancel a second task; its process tree is gone.
   `.Agents/hooks.json`, `agents.md`, `.GEMINI/Config.json`) kill the run too; the write profile's settings file holds the `write_file` deny rules for `.git` and the
   customization places and `AGENTS.md` and `GEMINI.md` in the real working folder, in the Windows form on Windows, and one for a git
   folder made with `--separate-git-dir` inside the repo; a `--write` task in a repo whose path has
-  `)` or `*`, or is a UNC path, refuses before the fake starts; `--model` becomes
+  `)` or `*`, or is a UNC path, refuses before the fake starts, and so does a clean repo root whose
+  in-repo `--separate-git-dir` folder has `)` or `*`; a task whose fake reports not signed in fails
+  and names `/antigravity:setup` (copilot PR #47); `--model` becomes
   `--model`; `--effort high` becomes `--effort high`, and `--effort none` fails with the list;
   `--resume-last` with no earlier task fails with upstream's message; `--resume-last` and
   `task-resume-candidate` skip a newer finished gate job (`stopGateRunId` set); resume passes
@@ -422,7 +431,8 @@ cancel a second task; its process tree is gone.
   absolute path
 - [ ] T060 [US4] Port the copilot job tests to `tests/runtime.test.mjs` (with: `cancel` leaves no
   run folder after the tree exits; a job cancelled before `agy` starts never starts it; a failed
-  `agyPid` save stops the `agy` just started and leaves no process): background
+  `agyPid` save stops the `agy` just started and leaves no process; a job in a closed session
+  never starts `agy`; `agyPid` is in the job file and the `state.json` summary): background
   task queued
   then completed; `status` table and single job; job summaries skip headings (copilot PR #48);
   `result` shows the conversation id and no command; cancel stops the worker, the fake `agy` and its
@@ -492,7 +502,8 @@ and to `BLOCK`.
 - [ ] T072 [P] [US5] Port the copilot hook tests to `tests/runtime.test.mjs` with the renames: gate
   off does nothing; gate blocks on `BLOCK:`; gate lets Claude stop on `ALLOW:`; an unexpected answer
   blocks; a missing `agy` and one below 1.6.0 give a setup note, while a fake that prints `1.5.0` and
-  exits 1 blocks, and so does a version check that times out; a sign-in failure blocks and names
+  exits 1 blocks, and so do a version check that times out, one that prints no `x.y.z`, and one
+  refused by the customization check; a sign-in failure blocks and names
   `/antigravity:setup`; the gate run uses the review profile, the context
   inline up to 128 KiB and patch files above that, and a last message above 128 KiB in a file; a
   gate run past its limit blocks and leaves no process; a gate stdin line still above 128 KiB after
@@ -548,7 +559,9 @@ and to `BLOCK`.
 - [ ] T082 Set version 1.0.0 with `npm run bump-version -- 1.0.0`; `npm run check-version` passes.
   In the same PR, align `.claude/skills/workflow-common/RELEASE.md` with quickstart.md: step 3a as
   step 3b (the throwaway home; the review has no write tool, so the controlled check shows the
-  refusal), and step 5's `antigravityPid` as `agyPid`, and remove the "Before the first release"
+  refusal), and step 5's `antigravityPid` as `agyPid`; make its "Steps" hold one row for every
+  check in quickstart.md, its failure checks included, so a run table with a `pass` for each row is
+  proof that none was skipped; and remove the "Before the first release"
   rule (REFERENCE.md, workflow-auto, workflow-manual and docs/development.md), so the merge commit
   that T084 runs on has them
 - [ ] T083 Run `claude plugin validate .`, `npm run build` and `node --test tests/*.test.mjs`; all

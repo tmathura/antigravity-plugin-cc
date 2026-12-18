@@ -67,6 +67,16 @@ decision below is listed under "To verify" in the run report, so the owner can c
 Codex, Copilot and `/speckit-analyze` reviewed the first plan. These answers changed. The code
 review rounds of the branch (newest first) come before the plan review rounds:
 
+Code review round 3 (same day): the event lines are nested (`{"event":"init","init":{...}}`), as
+the live runs printed them, and the fake prints that form; RELEASE.md's steps get one row for every
+quickstart check; the gate time limit row says the 840 s count starts at the hook's start; the
+default gcloud folder lookup is for macOS and Linux only; more failure-path tests (sign-in on
+reviews and tasks, ADC fallbacks, an in-repo git folder with `)` or `*`). The start guard follows copilot's `guardCopilotStart` in full (job
+still `running`, session open, the pid in the job file and the `state.json` summary); the guard's
+`.git` segment match ignores letter case on Windows and macOS in the contract too; an `lstat` error
+other than "not found" refuses the customization check; FR-025 lists an unreadable version and a
+customization refusal of the version check as blocking.
+
 Code review round 2 (same day): `agy` starts inside the locked state update that saves `agyPid`,
 as copilot's `guardStart`, and a failed save stops it; the customization check refuses any entry
 with a customization folder's name, links and junctions too; the `Stop` and `SessionEnd` hooks
@@ -687,7 +697,7 @@ leaves clean work. The first is blocked, the second is not.
    User Story 2.
 5. **Given** the gate is on and the review cannot give an answer (it fails, times out, or answers
    neither `ALLOW:` nor `BLOCK:`), **When** Claude stops, **Then** the stop is blocked with the
-   reason, as upstream does. A missing `agy` (not found), or one older than 1.6.0, gives only a note; a sign-in or run failure, or a version check that cannot run (non-zero exit, start error or timeout), blocks the stop and names `/antigravity:setup` (as copilot PR #47).
+   reason, as upstream does. A missing `agy` (not found), or one older than 1.6.0, gives only a note; a sign-in or run failure, or a version check that cannot run (non-zero exit, start error or timeout), cannot read the version (exit 0 with no `x.y.z`) or is refused by the customization check, blocks the stop and names `/antigravity:setup` (as copilot PR #47).
 
 ---
 
@@ -714,7 +724,8 @@ the matching function names in it.
 - `agy` is missing, older than 1.6.0, or is not signed in when a command other than setup runs.
   The command stops and points to `/antigravity:setup`. The review gate gives only a note for a
   missing or old `agy`; a sign-in failure, and a version check that cannot run (non-zero exit,
-  start error or timeout, unlike "not found"), block the stop (FR-025).
+  start error or timeout, unlike "not found"), cannot read the version (exit 0 with no `x.y.z`) or
+  is refused by the customization check, block the stop (FR-025).
 - Claude Code runs in the home folder outside a repository. The workspace is then the home folder,
   and the default plugin data folders are inside it, so every command refuses with both paths
   (FR-038): `agy` would get the plugin's own files in its workspace. The README says to start
@@ -758,7 +769,7 @@ needs. These are the risks that choice accepts.
 | Diff flags | `--binary`, `--submodule=diff` | Binary patches and submodule diffs reach the prompt as in copilot |
 | Plugin data folder | Normal state folder with owner-only files | No check that the folder sits outside other repositories or that its parent folders are safe; only the overlap with the workspace, a plugin folder resolving outside it and a path that is not fully qualified are refused |
 | Review gate state | A state file that cannot be read gives a note, and the stop is not blocked | With an unreadable state file, an enabled gate lets Claude stop without a review |
-| Review gate time limit | The gate's limit starts after context collection | A `git` call that hangs while the gate collects context can run until Claude's 900 s hook limit |
+| Review gate time limit | The gate's 840 s limit counts from the hook's start, but only the companion run is stopped by it, after context collection | A `git` call that hangs while the gate collects context can run until Claude's 900 s hook limit |
 | Rule files (`AGENTS.md`, `GEMINI.md`) | Never inspects its instruction files; only turns off code-running repo extensions and uses its own home | The plugin does not check them. Its agents set `excludeDefaultComponents: true`, so the model does not get their rules (T68), but `agy` still loads them, also from folders above the working folder, and an `@` mention or include in them can make `agy` open a file that a link inside the repo points to outside it (T73, T74). Only the customization folders and `.gemini/config.json`, which can run code or change settings, refuse a run |
 
 ## Requirements *(mandatory)*
@@ -839,7 +850,7 @@ needs. These are the risks that choice accepts.
 
 - **FR-025**: The plugin MUST offer an optional Stop-hook review gate, off by default, that blocks a
   stop when `agy` finds a problem, and also when the review cannot give an `ALLOW:` answer, as
-  upstream does. A missing `agy` (not found), or one older than 1.6.0, gives only a note; a sign-in or run failure, or a version check that cannot run (non-zero exit, start error or timeout), blocks the stop and names `/antigravity:setup` (as copilot PR #47). A state file that cannot be read also gives only a note, as in copilot ("Accepted limits").
+  upstream does. A missing `agy` (not found), or one older than 1.6.0, gives only a note; a sign-in or run failure, or a version check that cannot run (non-zero exit, start error or timeout), cannot read the version (exit 0 with no `x.y.z`) or is refused by the customization check, blocks the stop and names `/antigravity:setup` (as copilot PR #47). A state file that cannot be read also gives only a note, as in copilot ("Accepted limits").
 - **FR-026**: The plugin MUST have session start and end hooks that do the same job as upstream.
 
 **Safety and platform**

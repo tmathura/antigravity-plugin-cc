@@ -236,7 +236,7 @@ at a nested repository's `.git` folder: a parent repository's hooks did not run 
 
 | Path | Docs page | What it can do |
 | --- | --- | --- |
-| `.agents/` and its aliases `.agent/`, `_agents/`, `_agent/` (any content: `hooks.json`, `mcp_config.json`, `skills/`, `agents/`, `plugins/`, settings) | Customization discovery, Hooks, Settings, Subagents | Run hooks and MCP servers before the first prompt (T5). The check runs `lstat` on each name: any entry with that name refuses, a folder, a file, a link or a junction, also a broken one, and the check never follows it |
+| `.agents/` and its aliases `.agent/`, `_agents/`, `_agent/` (any content: `hooks.json`, `mcp_config.json`, `skills/`, `agents/`, `plugins/`, settings) | Customization discovery, Hooks, Settings, Subagents | Run hooks and MCP servers before the first prompt (T5). The check runs `lstat` on each name: any entry with that name refuses, a folder, a file, a link or a junction, also a broken one, and the check never follows it. An `lstat` error other than "not found" (`ENOENT`, `ENOTDIR`) refuses too |
 | `.gemini/config.json` | Settings | Set environment variables and `personal_customization_dir`. The check runs `lstat` on `.gemini` first: a link, a junction or an unreadable entry refuses; only a real folder is opened to look for `config.json` |
 
 `AGENTS.md` and `GEMINI.md` files at those levels are rules files. The plugin's agents set
@@ -410,11 +410,13 @@ The route follows what `agy` will use for a run:
    --status` does not check the key (T17), so it is not used for this route.
 2. **Google Cloud ADC**, when `AGY_ADC_AUTH=true`: `agy login --status`. The plugin's home hides the
    user's gcloud folder on macOS and Linux (`~/.config/gcloud`; on Windows it is under `%APPDATA%`,
-   which the plugin does not change). So when `GOOGLE_APPLICATION_CREDENTIALS` is not set and the
+   which the plugin does not change, so on Windows it looks for no default file and sets nothing).
+   So on macOS and Linux, when `GOOGLE_APPLICATION_CREDENTIALS` is not set and the
    user's `application_default_credentials.json` exists there, the plugin sets
    `GOOGLE_APPLICATION_CREDENTIALS` to its absolute path, the documented ADC variable. When
    `CLOUDSDK_CONFIG` is set (gcloud's config folder), it takes `application_default_credentials.json`
-   in that folder instead. It sets the variable only when the file exists; otherwise `agy`'s normal
+   in that folder instead, on every system. A `GOOGLE_APPLICATION_CREDENTIALS` that is already set
+   is kept as it is (made absolute when relative). It sets the variable only when the file exists; otherwise `agy`'s normal
    ADC lookup goes on (for example to a metadata server). It never copies or reads the file. When
    `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` is a relative path, the plugin makes it
    absolute once, against the folder the companion was started in, because the runs start in other
@@ -530,9 +532,10 @@ with all your recommendations", 2026-12-18), and the run report lists it under "
   with `terminateProcessTree` (`taskkill /T /F` on Windows, the process group on macOS and Linux)
   and mark the job `cancelled`. The job also saves `agyPid`, the `agy` child's id, and the run
   folder's path (`runDir`); on macOS and Linux, where `agy` starts as its own group, they stop that
-  group too. As copilot's `guardStart` (`5fef77a`), the adapter starts `agy` inside the locked
-  state update that saves `agyPid`, so a cancel either sees `agyPid` or finds a job that never
-  starts `agy`; if the save fails, the adapter stops the `agy` it started and reports its id when
+  group too. As copilot's `guardCopilotStart` (`5fef77a`), the adapter starts `agy` inside the
+  locked state update that saves `agyPid` in the job file and the `state.json` summary; the update
+  starts nothing when the job is gone or no longer `running`, and refuses for a closed session. So
+  a cancel either sees `agyPid` or finds a job that never starts `agy`; if the save fails, the adapter stops the `agy` it started and reports its id when
   that stop fails too. They remove the run folder once the tree has exited. Every other kill the companion
   makes of its own child (the 60 s `init` limit, the gate's 800 s limit, a guard stop) uses the same
   tree kill. Like copilot-plugin-cc, this signals a saved process id, which the system could in
