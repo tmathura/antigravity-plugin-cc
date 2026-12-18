@@ -12,7 +12,10 @@ Everything here was seen on `agy` 1.6.0 and is in the docs, unless a row says ot
   `settings.json` does not read the user's settings, so the version check runs even when the user's
   `settings.json` is not valid JSON; the sign-in check and the runs refuse that case), with the
   review profile's home and environment, in an empty run folder that is
-  removed after, and after the customization check of that folder.
+  removed after, and after the customization check of that folder. The checks run through
+  `runCommand` in `process.mjs`; when the tree kill of a hung check fails, the check fails with
+  "`agy` could not be stopped", the surviving id and the folder's path in its detail (the gate's
+  setup note shows that detail), and the folder stays.
 - The output is read only after exit code 0. A start error, the time limit or another exit code is
   a failed check ("Could not run `agy --version`", with the code and output), never "too old". The
   gate gives the setup note for every failed version check, as copilot; it blocks only on a
@@ -147,5 +150,5 @@ the run with an error.
 | The stderr notice with `auto-denied`, any tool step, whatever its state, with an error that contains `permission check failed` or `deny rule`, or `denied_actions` | The job is `failed`, with the refused action |
 | The review gate or a check passes its time limit | The process tree is killed; the run fails with "timed out after <n> s" |
 | The process does not exit within 5 seconds after `result` | The process tree is killed; the status follows `result`. This 5 s kill is the only one that keeps a `result`'s status: a kill at a time limit fails the run, also after a `SUCCESS` |
-| The tree kill fails | The run fails at once with "`agy` could not be stopped", the surviving id and the run folder's path; the folder stays (call-site map, `close`) |
-| Cancel | The process tree is killed; the job is `cancelled` |
+| A kill that the run itself makes (a guard stop, a time limit, the 5 s kill) fails | The run fails at once with "`agy` could not be stopped", the surviving id and the run folder's path; the folder stays (call-site map, `close`) |
+| Cancel | The process tree is killed; the job is `cancelled`. When that kill fails, the job stays `cancelled` and names the surviving id, as copilot |

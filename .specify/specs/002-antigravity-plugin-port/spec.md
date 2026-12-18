@@ -58,7 +58,8 @@ decision below is listed under "To verify" in the run report, so the owner can c
   documents. Upstream's `none` and `minimal` give an error that lists the accepted values
   (research.md §7).
 - Q: How does a refused tool fail a run? → A: A run passes only with `status: "SUCCESS"`, exit 0 (or
-  the plugin's own 5 s kill after `result`; a kill at a time limit fails), and no refusal signal. `denied_actions`, `state: "ERROR"`,
+  the plugin's own 5 s kill after `result`; a kill at a time limit fails), exactly one `result`,
+  and no refusal signal. `denied_actions`, `state: "ERROR"`,
   a `permission check failed` error and the stderr `auto-denied` notice are not all documented, so
   they can only fail a run, never pass one (research.md §4).
 
@@ -76,7 +77,9 @@ the checks have time limits, and research.md, the call-site map and the clarific
 same); quickstart 3d puts a random marker in a plain defect on the patch's last line (round 5:
 the review must name it, or the step is `unsure`); print-mode.mjs takes copilot's stdin error
 handler and failed-kill settle (round 6: the run folder then stays and the message names it), a second `result` kills
-the run (round 6), a
+the run (round 6; round 7: `captureTurn` reads to the process exit; a job whose kill failed keeps
+`agyPid` and `runDir` until a later cancel; a cancel stays `cancelled`; a check names its leftover
+folder; quickstart 6 expects copilot's background subagent, not a `task-…` line), a
 `step_update` before `init` or a second `init` kills the run, and
 reviews and tasks get tests for a missing or old `agy` (round 5); a `git rev-parse` failure inside a repository refuses the run; T040 and the
 call-site map name the locked start guard; reviews and the gate get planted-hook tests.

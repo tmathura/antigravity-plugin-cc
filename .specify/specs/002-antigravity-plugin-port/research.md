@@ -538,7 +538,10 @@ with all your recommendations", 2026-12-18), and the run report lists it under "
   locked state update that saves `agyPid` in the job file and the `state.json` summary; the update
   starts nothing when the job is gone or no longer `running`, and refuses for a closed session. So
   a cancel either sees `agyPid` or finds a job that never starts `agy`; if the save fails, the adapter stops the `agy` it started and reports its id when
-  that stop fails too. They remove the run folder once the tree has exited. Every other kill the companion
+  that stop fails too. They remove the run folder once the tree has exited. When a tree kill fails, the job keeps
+  `agyPid` and `runDir`, stays active (copilot's `hasPendingStop`) and is not pruned, until a later
+  cancel or `SessionEnd` stops the tree; a cancel whose kill fails stays `cancelled` and names the
+  surviving id. Every other kill the companion
   makes of its own child (the 60 s `init` limit, the gate's 800 s limit, a guard stop) uses the same
   tree kill. Like copilot-plugin-cc, this signals a saved process id, which the system could in
   rare cases have given to another process (spec.md, "Accepted limits").

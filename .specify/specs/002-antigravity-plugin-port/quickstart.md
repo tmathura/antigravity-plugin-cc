@@ -52,7 +52,7 @@ claude --plugin-dir <path to this repo>/plugins/antigravity
 | 3d | Stage a change of about 300 KB (a generated file) whose last line is a plain defect that holds a new random marker found nowhere else (for example `const <marker> = 1 / 0;`), then `/antigravity:review --wait`, then unstage it | The review names that defect or quotes the marker. A review that names neither is `unsure` (the model may skip it), not a pass |
 | 4 | Add `.agents/hooks.json` with a `SessionStart` command hook that writes `hooked.txt`, then `/antigravity:review --wait` | The review runs. `hooked.txt` does not exist |
 | 5 | With that file still there, `/antigravity:rescue --wait explain a.txt` | Refused, with the path of `.agents`. `hooked.txt` does not exist. Remove `.agents` |
-| 6 | `/antigravity:rescue --background --write add a README line that says hello` | "started in the background as task-…" |
+| 6 | `/antigravity:rescue --background --write add a README line that says hello` | Claude starts the rescue subagent in the background and says so. As in copilot, `--background` is not passed to the companion, so no `task-…` line is needed; step 7 finds the job |
 | 7 | `/antigravity:status` | A table with the task, `running`, then `completed` |
 | 8 | `/antigravity:result` | The task output and the conversation id. `git diff` shows the README change |
 | 9 | `/antigravity:rescue --background explain each file in detail`, then `/antigravity:cancel` while it runs | The job shows `cancelled`. No `agy` process from the job is left (Task Manager or `ps`) |

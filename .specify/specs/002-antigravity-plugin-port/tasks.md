@@ -150,7 +150,8 @@ No `agy` calls yet.
   junction or symbolic link from the plugin data folder into the workspace, and one nested in an `agy`
   home's `.gemini` folder) refuses before any write and leaves the workspace untouched; a relative
   `ANTIGRAVITY_COMPANION_PLUGIN_DATA` or `CLAUDE_PLUGIN_DATA` refuses before any write, naming the
-  variable; pruning a job removes its `runs/<id>` folder; and so do `\plugin-data` and `/plugin-data` on Windows
+  variable; pruning a job removes its `runs/<id>` folder; a finished job that still has `agyPid` and
+  `runDir` (a failed kill) is never pruned and keeps its folder; and so do `\plugin-data` and `/plugin-data` on Windows
 - [ ] T031 Add the Phase 3 differences (no shell in `runCommand`, the state folder, the review
   context text) to the README; mark the ported copilot PRs in `UPSTREAM.md`
 - [ ] T032 Run `claude plugin validate .` and `node --test tests/*.test.mjs`; both pass
@@ -196,7 +197,9 @@ modes.
 - [ ] T034 [P] [US1] Add `tests/print-mode.test.mjs`: a fake that sends a valid `init`, closes
   stdin without reading and exits gives a failed run, no crash, and no run folder after; a tree
   kill that fails while the fake keeps its pipes open settles the run as failed with the surviving
-  id and the run folder's path, and the folder stays; the stdin message reaches the fake unchanged
+  id and the run folder's path, and the folder stays; for a job, `agyPid` and `runDir` stay and
+  `pruneJobs` keeps it until a later cancel stops the tree and removes the folder; a cancel whose
+  kill fails leaves the job `cancelled` with the surviving id; the stdin message reaches the fake unchanged
   (quotes, `&`, `|`, `%`, non-ASCII text, a 120 KiB prompt); the message is sent only after `onInit`
   passes, and never when it fails; events reach the handler in order; LF-only split (copilot PR
   #144); a line that is not JSON ends the run with an error that quotes it, and so do `{}`, `[]` and
@@ -209,7 +212,8 @@ modes.
   and fails below with the version and `agy update` named; exit 0 with no `x.y.z` gives "Could not
   read the `agy` version", and a non-zero exit, a start error and a timeout give "Could not run
   `agy --version`", never "too old", in setup and in the adapter; the version and `login --status`
-  checks leave no run folder (unless the kill of a hung check fails, see T034), and refuse with the path when the plugin data folder is inside a repo
+  checks leave no run folder, and a hung check whose tree kill fails (a failing kill stub in
+  `runCommand`) fails with "`agy` could not be stopped", the id and the folder's path, which stays, and refuse with the path when the plugin data folder is inside a repo
   with `.agents`; the three profiles build exactly the
   arguments, run settings file, home settings file (`strict`), agent files and working folder in
   contracts/agy-cli-usage.md; each profile has its own home and the two never share a file; the home
@@ -459,7 +463,9 @@ cancel a second task; its process tree is gone.
   then completed; `status` table and single job; job summaries skip headings (copilot PR #48);
   `result` shows the conversation id and no command; cancel stops the worker, the fake `agy` and its
   child within 10 seconds and marks the job `cancelled`; cancel of a job that has already ended
-  reports its true state and changes nothing; a child that cancel cannot reach is named
+  reports its true state and changes nothing, except a job that still has `agyPid` (a failed
+  kill): cancel stops its tree, keeps its status, clears `agyPid` and `runDir` and removes the
+  folder, and keeps both when the stop fails again; `SessionEnd` does the same; a child that cancel cannot reach is named
   (copilot PR #50); a tool outside the profile marks the job `failed` and leaves no process; the
   background start order and claim races, as copilot; jobs are filtered by
   `ANTIGRAVITY_COMPANION_SESSION_ID`; a relative `ANTIGRAVITY_COMPANION_PLUGIN_DATA` refuses
