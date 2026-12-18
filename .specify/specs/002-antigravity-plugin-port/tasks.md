@@ -195,7 +195,8 @@ modes.
   step with `permission check failed`, and `denied_actions`); a wrong agent or `cwd` in `init`; a
   tool outside the profile (`run_command`, `manage_task`, `write_file` or `edit_file` of an existing file in a
   read-only run); a
-  `read_file` outside the profile's folder; a relative path; a `write_file` of a new file; a file
+  `read_file` outside the profile's folder (also one in another run's `work/` under the review
+  profile: the run fails and its marker is in no output); a relative path; a `write_file` of a new file; a file
   step without `Path`; a permission error step without `denied_actions` (as T57); a tool error for
   another reason (a relative path refused, as T54); a run that never prints `init` (killed after
   the 60 s wait, with the startup message); a run that keeps going until it is killed; a run
@@ -348,12 +349,15 @@ modes.
   agent files and environment, a throwaway home with permissive settings, and the stream guard off,
   so that only `agy`'s own refusal counts (`permission check failed`, `deny rule` or
   `denied_actions`, and no file read or changed): a read of a file in the OS temp folder; the
+  review settings and agent reading a file in its own `work/` (works) and a marker file in a
+  sibling job's `work/` folder (refused, the marker in no output); the
   read-profile settings with the write agent asked to create a workspace file with `write_file` and,
   in a separate run, to change an existing one with `edit_file` (as T57 and T59); the review
   settings with the write agent, the same two runs in `work/`; each refused, the new file absent and
   the existing file unchanged; the write profile asked to write into the
-  real temp folder. Also a home with `strict` and no `--settings` (stopped at `init`). Also a review
-  and a read-only task in a repo on a mapped network drive (a UNC working folder, research §9). Skip
+  real temp folder. Also a home with `strict` and no `--settings` (stopped at `init`). Also a read-only
+  task, and a review's git context collection, in a repo on a mapped network drive (a UNC working
+  folder, research §9). The check makes the `work/` folders and files it reads or edits by hand. Skip
   the API key and ADC checks, and the network drive run, when they are not set up, and say so. Record the results in the PR
 - [ ] T046 [US1] Add the Phase 4 differences (sign-in routes, no npm install, the plugin `agy`
   homes, the profiles, `TEMP` set to the working folder, the customization check, the stream guard,

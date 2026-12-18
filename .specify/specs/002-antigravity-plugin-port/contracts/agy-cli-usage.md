@@ -96,7 +96,7 @@ The route follows what `agy` will use (research §5). Limit: 60 seconds.
   (research §4), so a link or junction cannot hide a parent customization folder. (Outside a repo,
   a real path would turn a mapped Windows drive into a UNC path. For a repo the working folder is
   `git rev-parse --show-toplevel`, which gives that UNC path already: a write task refuses it, and a
-  review or read-only task runs there, which no run has tried; research §9 lists it.)
+  read-only task runs there (a review runs in its own `work/` folder), which no run has tried; research §9 lists it.)
 - Run settings file (every profile): `agentMode: "accept-edits"`, `toolPermission:
   "request-review"`, `allowNonWorkspaceAccess: false`, `disableSlashCommands: true`,
   `permissions.allow: []`, `permissions.ask: []`, and `permissions.deny`: `command(*)`,

@@ -126,7 +126,9 @@ context-files block to the end of the prompt instead of filling a `{{CONTEXT_FIL
 Claude's message cannot collide with it; round 24: a repo on a mapped drive already gets a UNC
 working folder from git, so the round 20 reason holds only outside a repo, and a read run in a UNC
 folder is listed as not checked live; T045 and quickstart 3b try `write_file` and `edit_file` in
-separate runs under both read profiles); the guard checks path
+separate runs under both read profiles; round 25: only a read-only task runs in a UNC working folder,
+since a review runs in `work/`, and quickstart 3b edits a `work/` file under the review settings; T045 and quickstart 3c check
+that the review settings let `agy` read its own `work/` and refuse a sibling job's); the guard checks path
 segments only below the working folder; the
 marketplace install is checked before the release is published), a
 `step_update` before `init` or a second `init` kills the run, and
