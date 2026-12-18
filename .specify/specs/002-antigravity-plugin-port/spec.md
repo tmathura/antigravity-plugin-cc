@@ -94,7 +94,9 @@ converted files and submodules; the guard's as-given prefix falls back to the re
 prefix is judged on its real path, not killed; round 14: quickstart 2 checks the updater switch
 and `agy update` live, and the pure-rename test is for staged and branch diffs; a relative
 `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` is now refused, not made absolute, so setup and
-the gate cannot pick different credentials); the guard checks path
+the gate cannot pick different credentials; round 15: that refusal holds on the ADC route only,
+covers every path that is not fully qualified, and blocks the gate; the updater check has a control
+run; the "too old" text adds `agy --version` in the user's terminal); the guard checks path
 segments only below the working folder; the
 marketplace install is checked before the release is published), a
 `step_update` before `init` or a second `init` kills the run, and
@@ -731,7 +733,7 @@ leaves clean work. The first is blocked, the second is not.
    User Story 2.
 5. **Given** the gate is on and the review cannot give an answer (it fails, times out, or answers
    neither `ALLOW:` nor `BLOCK:`), **When** Claude stops, **Then** the stop is blocked with the
-   reason, as upstream does. A version check that fails gives only a note that names `/antigravity:setup`, as in copilot: a missing `agy`, one older than 1.6.0, a check that cannot run (non-zero exit, start error or timeout) and one that cannot read the version. A customization refusal of the check's run folder (an `agy` protection) and a sign-in or run failure block the stop and name `/antigravity:setup` (as copilot PR #47 for the run failure).
+   reason, as upstream does. A version check that fails gives only a note that names `/antigravity:setup`, as in copilot: a missing `agy`, one older than 1.6.0, a check that cannot run (non-zero exit, start error or timeout) and one that cannot read the version. A customization refusal of the check's run folder (an `agy` protection), a sign-in or run failure, and an ADC credential variable that is not fully qualified block the stop and name `/antigravity:setup` (as copilot PR #47 for the run failure).
 
 ---
 
@@ -757,8 +759,8 @@ the matching function names in it.
 
 - `agy` is missing, older than 1.6.0, or is not signed in when a command other than setup runs.
   The command stops and points to `/antigravity:setup`. The review gate gives only a note when its
-  version check fails, as in copilot; a customization refusal and a sign-in failure block the stop
-  (FR-025).
+  version check fails, as in copilot; a customization refusal, a sign-in failure and an ADC credential
+  variable that is not fully qualified block the stop (FR-025).
 - Claude Code runs in the home folder outside a repository. The workspace is then the home folder,
   and the default plugin data folders are inside it, so every command refuses with both paths
   (FR-038): `agy` would get the plugin's own files in its workspace. The README says to start
@@ -845,8 +847,9 @@ needs. These are the risks that choice accepts.
 **Setup**
 
 - **FR-012**: `/antigravity:setup` MUST report a clear error, with the next step, when the CLI is
-  missing, older than 1.6.0, or the user is not signed in on the route in use, or when
-  `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` is a relative path (it names the variable).
+  missing, older than 1.6.0, or the user is not signed in on the route in use, or when, on the
+  ADC route, `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` is not fully qualified (it names
+  the variable).
 - **FR-013**: `/antigravity:setup` MUST link the `agy` install page when the CLI is missing.
 - **FR-014**: `/antigravity:setup` MUST turn the review gate on and off.
 - **FR-015**: The supported `agy` versions MUST be documented.
@@ -884,7 +887,7 @@ needs. These are the risks that choice accepts.
 
 - **FR-025**: The plugin MUST offer an optional Stop-hook review gate, off by default, that blocks a
   stop when `agy` finds a problem, and also when the review cannot give an `ALLOW:` answer, as
-  upstream does. A version check that fails gives only a note that names `/antigravity:setup`, as in copilot: a missing `agy`, one older than 1.6.0, a check that cannot run (non-zero exit, start error or timeout) and one that cannot read the version. A customization refusal of the check's run folder (an `agy` protection) and a sign-in or run failure block the stop and name `/antigravity:setup` (as copilot PR #47 for the run failure). A state file that cannot be read also gives only a note, as in copilot ("Accepted limits").
+  upstream does. A version check that fails gives only a note that names `/antigravity:setup`, as in copilot: a missing `agy`, one older than 1.6.0, a check that cannot run (non-zero exit, start error or timeout) and one that cannot read the version. A customization refusal of the check's run folder (an `agy` protection), a sign-in or run failure, and an ADC credential variable that is not fully qualified block the stop and name `/antigravity:setup` (as copilot PR #47 for the run failure). A state file that cannot be read also gives only a note, as in copilot ("Accepted limits").
 - **FR-026**: The plugin MUST have session start and end hooks that do the same job as upstream.
 
 **Safety and platform**

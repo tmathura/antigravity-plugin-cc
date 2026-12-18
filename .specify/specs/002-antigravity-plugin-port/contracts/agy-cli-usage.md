@@ -22,7 +22,7 @@ Everything here was seen on `agy` 1.6.0 and is in the docs, unless a row says ot
   customization refusal of the check's run folder.
 - Pass: the first `x.y.z` in the output is 1.6.0 or later.
 - Fail: "`agy` <found> is older than 1.6.0, the oldest version the plugin supports. Run
-  `agy update`." No version in the output: "Could not read the `agy` version", with the output.
+  `agy update`, then `agy --version` in your own terminal, then `/antigravity:setup` again." No version in the output: "Could not read the `agy` version", with the output.
 
 ## Sign-in check
 
@@ -71,9 +71,11 @@ The route follows what `agy` will use (research §5). Limit: 60 seconds.
   `--input-format stream-json --output-format stream-json --settings <run folder>/settings.json
   --agent <profile agent>`, then `--print-timeout 780s` for a gate run only, then
   `--model <m>`, `--effort <e>` and `--conversation <id>` when set. No `-p` (research §7, T67).
-- Environment: the parent environment (a relative `GOOGLE_APPLICATION_CREDENTIALS` or
-  `CLOUDSDK_CONFIG` is refused before `agy` starts, naming the variable, and setup reports it as
-  not ready; research §5), plus `GOOGLE_APPLICATION_CREDENTIALS` for the ADC
+- Environment: the parent environment (on the ADC route, a `GOOGLE_APPLICATION_CREDENTIALS` or
+  `CLOUDSDK_CONFIG` that is not fully qualified (relative, and on Windows also `\x`, `/x` and `C:x`, the plugin data folder's rule) is refused, naming the variable, by
+  `getAgyAuthStatus` once it has resolved the ADC route and before each `agy` run, never in the
+  version check, which does not sign in; setup reports it as not ready and the review gate
+  blocks on it, as on a sign-in failure; research §5), plus `GOOGLE_APPLICATION_CREDENTIALS` for the ADC
   route when
   research §5 says so, with the home variables (`USERPROFILE` and `HOME` on Windows,
   `HOME` elsewhere) set to the profile's `agy` home, and the temp variables (`TEMP` and `TMP` on

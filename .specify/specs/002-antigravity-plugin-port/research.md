@@ -422,7 +422,7 @@ The route follows what `agy` will use for a run:
    in that folder instead, on every system. A `GOOGLE_APPLICATION_CREDENTIALS` that is already set
    is kept as it is. It sets the variable only when the file exists; otherwise `agy`'s normal
    ADC lookup goes on (for example to a metadata server). It never copies or reads the file. 
-   A relative `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` is refused: setup reports not ready and every run refuses before `agy` starts, naming the variable and asking for a full path, because setup, the commands, the worker and the hooks start in different folders and one relative path cannot name the same file for all of them. Exit 0 is ready. Exit 1 is not ready, with its stderr ("application
+   On this route only, a `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` that is not fully qualified (relative, and on Windows also `\x`, `/x` and `C:x`, the plugin data folder's rule) is refused: setup reports not ready and every run refuses before `agy` starts, naming the variable and asking for a full path, because setup, the commands, the worker and the hooks start in different folders (and drives) and such a path cannot name the same file for all of them. The review gate blocks the stop on it, as on a sign-in failure. The other routes do not read these variables, so they ignore them. Exit 0 is ready. Exit 1 is not ready, with its stderr ("application
    default credentials (ADC) are not configured or invalid ...", T17).
 3. **Google account** otherwise: `agy login --status`. Exit 0 with "Signed in as ..." is ready (T4);
    exit 1 is not ready, and setup names `!agy login`.
@@ -442,7 +442,7 @@ recorded, the README says that only the Google account route was tested with a r
   1.6.0 was installed, so it is not used.
 - Setup parses the first `x.y.z` in the output and refuses versions below 1.6.0, the version these
   checks ran on, with "`agy` <found> is older than 1.6.0, the oldest version the plugin supports",
-  and the update command (`agy update`).
+  and the update command (`agy update`, then `agy --version` in the user's own terminal).
 - A later version is supported while the tests and the release run pass on it. The docs say
   "tested with 1.6.0".
 
@@ -690,10 +690,10 @@ Not checked live, so the tickets check them:
   from running. The CLI troubleshooting docs name the variable and say the updater runs in the
   background and keeps its lock under `~/.gemini/antigravity-cli/updater/`; replacing the binary
   would write outside the plugin's job files (Principle IV). Copilot passes `--no-auto-update` the
-  same way. Quickstart step 2 checks it with a real `agy`. Also check there that an `agy update` run
-  by the user in their own shell changes the version the plugin's check reads; if it only stages a
-  build for the self-updater, the "too old" text must name another way, as copilot changed its own
-  hint.
+  same way. Quickstart step 2 checks it with a real `agy`, against a control run without the
+  variable; a control that shows no updater activity makes the result `unsure`. The "too old" text
+  asks the user to run `agy --version` in their own terminal after `agy update`, so a build that
+  `agy update` only stages is applied there, by the user's own updater, before setup runs again.
 
 - A real `agy` on macOS or Linux (Principle V), including whether `TMPDIR` keeps file tools out of
   `/tmp` and whether a process-group cancel stops `agy`'s child. The owner has only Windows. `agy`
