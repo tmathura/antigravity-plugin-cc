@@ -85,6 +85,23 @@ test("the fake reports no sign-in when its behaviour says so", () => {
   }
 });
 
+test("the fake refuses a behaviour it does not know", () => {
+  for (const { behavior, extra } of [
+    { behavior: "not_signed_in", extra: {} },
+    { behavior: "ok", extra: { FAKE_AGY_BEHAVIOR: "not_signed_in" } }
+  ]) {
+    const { binDir, scriptPath } = installFake(behavior);
+
+    for (const args of [["--version"], ["login", "--status"]]) {
+      const result = runFake(scriptPath, args, buildEnv(binDir, extra));
+
+      assert.equal(result.status, 1, JSON.stringify(args));
+      assert.equal(result.stdout, "");
+      assert.match(result.stderr, /unknown behavior: not_signed_in/);
+    }
+  }
+});
+
 test("the fake refuses any other arguments", () => {
   const { scriptPath } = installFake();
 

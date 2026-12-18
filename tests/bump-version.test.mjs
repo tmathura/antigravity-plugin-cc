@@ -133,6 +133,17 @@ test("bump-version check mode passes when every manifest matches", () => {
   assert.match(result.stdout, /All version metadata matches 1\.0\.2\./);
 });
 
+test("bump-version check mode passes against the given version when every manifest matches", () => {
+  const root = makeVersionFixture();
+  const before = snapshot(root);
+
+  const result = runScript(root, "--check", "1.0.2");
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /All version metadata matches 1\.0\.2\./);
+  assert.deepEqual(snapshot(root), before);
+});
+
 const CHECKED_FIELDS = [
   { file: PACKAGE, label: "package.json version", set: (json) => { json.version = "9.9.9"; } },
   { file: LOCK, label: "package-lock.json version", set: (json) => { json.version = "9.9.9"; } },

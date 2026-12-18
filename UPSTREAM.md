@@ -57,7 +57,7 @@ Each port PR updates the rows of the files it ports. The details of each change 
 | `P/scripts/lib/broker-endpoint.mjs` | skipped | No broker. |
 | `P/scripts/lib/broker-lifecycle.mjs` | skipped | No broker. |
 | `P/scripts/lib/claude-session-transfer.mjs` | skipped | No `transfer` command. |
-| `P/scripts/lib/codex.mjs` | pending | `P/scripts/lib/antigravity.mjs`, tickets #4 and #5 |
+| `P/scripts/lib/codex.mjs` | pending | `P/scripts/lib/antigravity.mjs`, tickets #4 to #8 |
 | `P/scripts/lib/fs.mjs` | pending | ticket #4 |
 | `P/scripts/lib/git.mjs` | pending | ticket #4 |
 | `P/scripts/lib/job-control.mjs` | pending | ticket #4 |

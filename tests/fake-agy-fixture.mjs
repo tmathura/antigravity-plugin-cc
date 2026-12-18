@@ -12,6 +12,7 @@ export const FAKE_AGY_VERSION = "1.6.0";
 //   ok              `--version` prints FAKE_AGY_VERSION if set, else 1.6.0; `login --status`
 //                   reports a signed-in account
 //   not-signed-in   `login --status` exits 1 with an error on stderr (not the real agy text)
+// Any other behaviour exits 1 with an error on stderr, so a misspelt one cannot pass as signed in.
 // The arguments must match exactly. Any other argument list exits 1 with an error on stderr and
 // nothing on stdout.
 export function installFakeAgy(binDir, behavior = "ok") {
@@ -19,6 +20,11 @@ export function installFakeAgy(binDir, behavior = "ok") {
   const source = `#!/usr/bin/env node
 const BEHAVIOR = process.env.FAKE_AGY_BEHAVIOR || ${JSON.stringify(behavior)};
 const args = JSON.stringify(process.argv.slice(2));
+
+if (BEHAVIOR !== "ok" && BEHAVIOR !== "not-signed-in") {
+  console.error("fake agy: unknown behavior: " + BEHAVIOR);
+  process.exit(1);
+}
 
 if (args === JSON.stringify(["--version"])) {
   console.log(process.env.FAKE_AGY_VERSION || ${JSON.stringify(FAKE_AGY_VERSION)});

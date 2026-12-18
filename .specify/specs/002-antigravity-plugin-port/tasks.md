@@ -103,7 +103,7 @@ setup.
 - [x] T014 Add `tests/fake-agy-fixture.mjs` (after T013: it uses `writeExecutable`), with the change
   comment at the top. It answers `--version` (`1.6.0`, or a version set by the test) and
   `login --status` (exit 0, "Signed in as ..."); its behaviour comes from an environment variable
-  so tests can make it fail (`not-signed-in`: exit 1 with an error on stderr); it matches its arguments exactly, so other
+  so tests can make it fail (`not-signed-in`: exit 1 with an error on stderr; a behaviour it does not know also exits 1, so a misspelt one cannot pass as signed in); it matches its arguments exactly, so other
   arguments (also `unsupported --version`) exit 1 with an error on stderr and nothing on stdout. No print mode yet. As copilot: on Windows it also writes the
   npm-style `agy.cmd` wrapper that copilot's `resolveLauncher` reads, and `buildEnv` drops the
   machine's sign-in and plugin variables (`GEMINI_API_KEY`, `AGY_ADC_AUTH`,

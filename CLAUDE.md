@@ -16,8 +16,8 @@ This file only gives directions. The rules live in the files below.
 
 ## Layout
 
-The port tickets add the plugin, `scripts/`, `UPSTREAM.md` and the plugin docs. Until then those
-parts of the layout below do not exist.
+Ticket #3 added the marketplace, an empty plugin, `scripts/bump-version.mjs`, `UPSTREAM.md` and the
+test setup. The later port tickets add the plugin's code and docs.
 
 ```
 .claude-plugin/marketplace.json   marketplace entry
