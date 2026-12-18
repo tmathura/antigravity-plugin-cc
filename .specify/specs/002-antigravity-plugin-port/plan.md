@@ -31,8 +31,8 @@ devDependencies for the type check only: `typescript` and `@types/node`
 
 **Storage**: JSON files per workspace under `<plugin data>/state/`, as copilot-plugin-cc
 `state.mjs`. `<plugin data>` is `ANTIGRAVITY_COMPANION_PLUGIN_DATA`, then `CLAUDE_PLUGIN_DATA`,
-then `~/.antigravity-companion` (the Stop and `SessionEnd` hooks first replace the first one with
-`CLAUDE_PLUGIN_DATA`, copilot's `useHookPluginData`). The plugin's `agy` homes are `<plugin data>/agy-home/<profile>`,
+then `~/.antigravity-companion` (every hook first replaces the first one with `CLAUDE_PLUGIN_DATA` or
+drops it, copilot's `useHookPluginData`, and `SessionStart` exports the result). The plugin's `agy` homes are `<plugin data>/agy-home/<profile>`,
 and each run has its own folder under `<plugin data>/runs/<id>` (the settings file, and for a
 review the working folder with its context files), removed at the end of the
 run

@@ -26,8 +26,10 @@ can cause this refusal. The
 0 without blocking (as copilot), so Claude Code started in a home folder outside a repository is
 not stopped at every turn. `setup` is the other exception: it writes nothing, and shows the refusal in its report as not
 ready, with the path, and exits 0. The `SessionStart` hook writes nothing in the plugin data
-folder and checks nothing: it exports the session id and `CLAUDE_PLUGIN_DATA` as it is, so a
-companion command from Claude's Bash tool sees a bad value and refuses it.
+folder and checks nothing: after `useHookPluginData` it exports the session id and the folder
+that results as `ANTIGRAVITY_COMPANION_PLUGIN_DATA` (`CLAUDE_PLUGIN_DATA` as it is, or the
+fallback, as copilot), so a companion command from Claude's Bash tool uses the hooks' folder and
+refuses a bad value.
 
 Exit codes: `0` on success; `1` on an error, with the message on stderr; the job's exit status for a
 failed review or task, as upstream.

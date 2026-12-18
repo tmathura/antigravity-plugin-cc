@@ -482,11 +482,8 @@ with all your recommendations", 2026-12-18), and the run report lists it under "
   is stored in a job file or sent, because `agy` keeps the prompt in its conversation (T64). The
   rule is general: every text the plugin writes to its files or sends to `agy` (prompts, focus
   text, review context, the gate's `--context-dir` files including Claude's last message, job
-  files and logs) has the value replaced first (git encodes binary patches, so before a binary file's patch goes out, the plugin searches that file's old and new bytes for the key, and when it finds it, leaves that patch out and puts a line that names the file in its place). Git lists the binary
-  files of the same diff (`--numstat`, `-` counts); the old bytes come from the base side (`HEAD`,
-  the index or the merge base) and the new bytes from the other side (the index, the working tree
-  or the branch head), each read with `git cat-file` or from disk, and searched for the key's UTF-8
-  bytes. A key in another encoding (such as UTF-16) is not found, as for text. Other secrets in a repo are sent as copilot-plugin-cc
+  files and logs) has the value replaced first (git encodes binary patches, so the text replacement cannot see a key in them: when `GEMINI_API_KEY` is set, the git calls run without `--binary`, and git then writes only "Binary files ... differ" for a binary file (an inline submodule diff
+  prints only that line with or without `--binary`). Other secrets in a repo are sent as copilot-plugin-cc
   sends them (spec.md, "Accepted limits"). A task's own `read_file` results are `agy`'s and are not
   changed.
 - **Answer text.** The `response` of the `result` event. Progress comes from `step_update` events:
@@ -496,7 +493,8 @@ with all your recommendations", 2026-12-18), and the run report lists it under "
   with text around it; copilot-plugin-cc PRs #42 and #102) and checks it against the schema
   locally.
 - **Diffs.** The collector uses copilot-plugin-cc's git calls as they are: `--binary`,
-  `--no-ext-diff` and `--submodule=diff`.
+  `--no-ext-diff` and `--submodule=diff`, except that `--binary` is left out when `GEMINI_API_KEY`
+  is set (above).
 - **Review context.** `agy` keeps only the first 191,582 bytes of one stdin message and drops the
   rest, also when the message is split into several text blocks (T36, T37). So the context goes
   inline only while the whole prompt stays under 128 KiB and the inline context leaves nothing out:
