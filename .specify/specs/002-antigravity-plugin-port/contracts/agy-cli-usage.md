@@ -52,8 +52,8 @@ The route follows what `agy` will use (research §5). Limit: 60 seconds.
      `runDir`), and adds to it `settings.json` and, for a
      review, `work/` with the context: inline, or patch files when the stdin line would be above
      128 KiB or the inline context would cut or skip a text file;
-  2. fills in the file paths and measures the serialized stdin line (when the patch paths alone
-     keep it above 128 KiB, it writes them to `work/patches.txt` and names only that file; for the
+  2. fills in the file paths and measures the serialized stdin line (when the line with the patch
+     paths filled in is above 128 KiB, it writes the paths to `work/patches.txt` and names only that file; for the
      gate, the companion does this after it copies the hook's files, and the hook's patch-file
      decision is unchanged): a task above 128 KiB refuses
      with the size and the limit, and so does any line still above it;
@@ -87,7 +87,10 @@ The route follows what `agy` will use (research §5). Limit: 60 seconds.
   `AGY_CLI_DISABLE_AUTO_UPDATE=true` (the variable in the CLI troubleshooting docs), also for the
   version and sign-in checks, so no run starts `agy`'s self-updater, which writes to its install
   folder; it replaces an inherited value, as copilot passes `--no-auto-update` on every launch.
-- Working folder: the profile's (data-model.md, run profile).
+- Working folder: the profile's (data-model.md, run profile). Every `agy` process (runs, the version
+  check and `login --status`) starts with `cwd`, and the temp variables, set to the real path
+  (`fs.realpathSync.native`) that the customization check walked, so `agy` cannot walk a parent
+  chain through a link or junction that the check did not see.
 - Run settings file (every profile): `agentMode: "accept-edits"`, `toolPermission:
   "request-review"`, `allowNonWorkspaceAccess: false`, `disableSlashCommands: true`,
   `permissions.allow: []`, `permissions.ask: []`, and `permissions.deny`: `command(*)`,

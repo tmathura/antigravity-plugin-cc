@@ -103,7 +103,11 @@ version; an empty credential variable counts as unset; the run and gate tests co
 forms; round 17: the empty-value rule reaches the contract, call-site map and FR-012, and the
 updater item moves to its own research group, "Documented but not checked live"; round 18: it
 reaches FR-025, the gate rows and the setup contract too; a patch path list that alone passes
-128 KiB goes into one `patches.txt` file); the guard checks path
+128 KiB goes into one `patches.txt` file; round 19: the list file is used whenever the line with
+the paths is above 128 KiB, and the gate case moves to the gate tests in T072; `--no-server` stays unused (it is in the 1.6.0
+launch post but not in the CLI docs, Principle III), and whether a run in the plugin home can attach
+to a Remote Control in the user's home is listed under "To verify"; every
+`agy` process starts in the real path the customization check walked, not through a link); the guard checks path
 segments only below the working folder; the
 marketplace install is checked before the release is published), a
 `step_update` before `init` or a second `init` kills the run, and

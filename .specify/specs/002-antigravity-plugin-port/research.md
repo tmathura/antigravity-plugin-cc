@@ -510,8 +510,8 @@ with all your recommendations", 2026-12-18), and the run report lists it under "
   the `GEMINI_API_KEY` value is replaced, as above.
 - **Every stdin message.** The plugin measures the UTF-8 bytes of the serialized JSON line (after
   JSON escaping and after the context file paths are filled in) before it starts `agy`. The gate
-  hook uses the same measure when it decides to pass patch files. When the list of patch paths
-  itself keeps the line above 128 KiB (a change to many files), the plugin writes the list to one
+  hook uses the same measure when it decides to pass patch files. When the line with the patch
+  paths filled in is still above 128 KiB (a change to many files), the plugin writes the list to one
   `patches.txt` file in the working folder and names only that file (for the gate, the companion
   writes it after it copies the hook's files). A line still above 128 KiB after
   the context moved into files is refused with its size and the limit. A line above 128 KiB never
@@ -553,9 +553,16 @@ with all your recommendations", 2026-12-18), and the run report lists it under "
   guard stop) uses the same
   tree kill. Like copilot-plugin-cc, this signals a saved process id, which the system could in
   rare cases have given to another process (spec.md, "Accepted limits").
-- **No shared server flags.** `--no-server` and `--server` are in `--help` but not in the docs. A
-  default run starts its own server child (log: "Starting language server process") and leaves
-  nothing behind after it ends or is killed (T cancel, T22), so the plugin passes neither.
+- **No shared server flags.** `--no-server` and `--server` are in `--help` and the 1.6.0 launch
+  post ("Agent View in Antigravity CLI"), but not in the CLI docs (antigravity.google/docs/cli), so
+  Principle III keeps them out. The post says local CLI sessions attach to a running Remote Control
+  (`agy remote-control start`) automatically; the CLI docs say a Remote Control connection is opt-in
+  per CLI instance. A plugin run uses its own `agy` home, where no Remote Control or shared server
+  is started, and a default run starts its own server child (log: "Starting language server
+  process") and leaves nothing behind after it ends or is killed (T cancel, T22). Whether a run in
+  the plugin home can attach to a Remote Control daemon started in the user's own home is not
+  checked live: it is listed under "To verify". If the CLI docs add `--no-server`, every run passes
+  it.
 - **Time limits.** Every run waits at most 60 s for `init` (it came after 1.5 s in T9); then it
   kills the tree and fails with "`agy` did not start within 60 s". After `init`, reviews and tasks
   have no limit, as upstream: the user cancels them. A gate run (a task with the gate's run id set)
@@ -642,7 +649,7 @@ and no `denied_actions`:
 | T18 | Only `USERPROFILE`, or only `HOME`, set | Only `USERPROFILE` moves the home on Windows |
 | T19 | Write profile in a repo | File fixed with `edit_file`; a read in the profile folder refused |
 | T20, T21 | Read-only task profile | Workspace read worked; no file made; `win.ini` refused |
-| T22 | `--no-server` | Works; not used (§7) |
+| T22 | `--no-server` | Works; not used, not in the CLI docs (§7) |
 | T23 | Repo with permissive `.agents/settings.json`, `.gemini/settings.json` and `.gemini/antigravity-cli/settings.json`; read-only task profile | `init` `request-review`; no command, no file. Weak evidence (the agent's tool list blocks those anyway); T50 replaces it |
 | T24 | Working folder `repo/sub`; `.agents` (hooks, MCP) only in the repo root | SessionStart, PreInvocation and Stop hooks and the MCP server ran |
 | T25 | `strict`, allow `read_file(*)` | `C:\Windows\win.ini` read |

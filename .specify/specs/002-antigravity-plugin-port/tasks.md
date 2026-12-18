@@ -223,7 +223,8 @@ modes.
   contracts/agy-cli-usage.md; each profile has its own home and the two never share a file; the home
   files are rewritten only when they differ, through a rename; the home variables are `USERPROFILE`
   and `HOME` on Windows and `HOME` elsewhere; the temp variables point at the working folder; no
-  profile has a bypass mode, and `buildAgyArgs` refuses one; `modelProvider` is copied only when the
+  profile has a bypass mode, and `buildAgyArgs` refuses one; no run passes `--no-server` or
+  `--server`; `modelProvider` is copied only when the
   user's settings have it, and nothing else is; a user `settings.json` that is not JSON refuses with
   its path; the agent files set `excludeDefaultComponents: true` and use only the tool names of
   research.md §4; `--effort` passes `low`, `medium`, `high` and `xhigh` and refuses the rest; the
@@ -247,7 +248,9 @@ modes.
   `tool_info.name`, kill the run, and so does a `step_type: "tool"` or `tool_info` step whose tool
   name is empty or missing; the
   customization check walks from the real path of a
-  working folder reached through a link; `cwd` matches through a symbolic link and, on Windows, with
+  working folder reached through a link, and the fake is started with that real path as its `cwd`
+  and temp folder (on Windows also through a junction), for a run, the version check and `login
+  --status`; `cwd` matches through a symbolic link and, on Windows, with
   other letter case for the same folder, while a case-only sibling in a case-sensitive folder is
   refused (skipped when the test cannot make one); a refusal notice the fake writes to stderr after
   its `result` and just before it exits fails the run; a tool outside the profile, or a file path outside its folder, kills the tree
@@ -386,8 +389,8 @@ after; any tool other than `read_file` in the review folder stops the run.
   reaches the fake; an adversarial review whose focus text holds the `GEMINI_API_KEY` marker sends
   and stores `[GEMINI_API_KEY]`; a review whose stdin line is still above 128 KiB after the context
   moved to patch files (a very long focus text) refuses before the fake starts; a change to so
-  many files that the patch path list alone passes 128 KiB names one `patches.txt` list file, and
-  the fake reads the last patch through it (also for the gate); on the ADC route a
+  many files that the line with the patch paths passes 128 KiB (also when the path list alone stays
+  just under it) names one `patches.txt` list file, and the fake reads the last patch through it; on the ADC route a
   `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` that is relative, or on Windows `\x`, `/x` or `C:x` (not an empty one) makes the review refuse before `agy`
   starts, naming the variable; an untracked file above 24 KiB
   with a marker
@@ -569,7 +572,9 @@ and to `BLOCK`.
   `/antigravity:setup`; the gate run uses the review profile, the context
   inline up to 128 KiB and patch files above that, and a last message above 128 KiB in a file; a
   gate run past its limit blocks and leaves no process; a gate stdin line still above 128 KiB after
-  staging blocks before the fake starts; a later gate run removes a gate folder whose
+  staging blocks before the fake starts; a gate on a change to so many files that the patch paths
+  push the line past 128 KiB gets one `patches.txt` list file from the companion and the fake reads
+  the last patch through it; a later gate run removes a gate folder whose
   hook process is gone and keeps one whose hook is alive; a 100 KB last message reaches the
   companion on stdin; a stopped gate job stays cancelled (copilot PR #97); `SessionStart` writes the
   session variables; `SessionEnd` stops the session's jobs inside its budget, also when taskkill is
