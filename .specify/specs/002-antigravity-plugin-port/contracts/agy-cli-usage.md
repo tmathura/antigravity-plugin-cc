@@ -1,0 +1,136 @@
+# Contract: how the plugin calls `agy`
+
+Only `scripts/lib/antigravity.mjs` (the adapter) and `scripts/lib/print-mode.mjs` (the transport
+helper) use this. The fake CLI in `tests/fake-agy-fixture.mjs` implements the same subset.
+Everything here was seen on `agy` 1.6.0 and is in the docs, unless a row says otherwise
+(research.md §4, §6, §7, §9).
+
+## Version check
+
+- Command: the resolved launcher with `--version`. Limit: 30 seconds. Every caller (setup, the
+  companion, the gate) runs it the same way: after the review home is written (its fixed
+  `settings.json` does not read the user's settings, so the version check runs even when the user's
+  `settings.json` is not valid JSON; the sign-in check and the runs refuse that case), with the
+  review profile's home and environment, in an empty run folder that is
+  removed after, and after the customization check of that folder.
+- The output is read only after exit code 0. A start error, the time limit or another exit code is
+  a failed check ("Could not run `agy --version`", with the code and output), never "too old": the
+  gate blocks on it and does not give the setup note.
+- Pass: the first `x.y.z` in the output is 1.6.0 or later.
+- Fail: "`agy` <found> is older than 1.6.0, the oldest version the plugin supports. Run
+  `agy update`." No version in the output: "Could not read the `agy` version", with the output.
+
+## Sign-in check
+
+The route follows what `agy` will use (research §5). Limit: 60 seconds.
+
+- `modelProvider: "gemini"` in the user's real `settings.json`: `GEMINI_API_KEY` must be set
+  (otherwise not ready, naming the variable). Then one review-profile run with the prompt
+  `Reply with OK`. Ready when the run passes by the rules of every run (below). Otherwise not ready,
+  with the error text.
+- `agy login --status` runs the same way as the version check.
+- `AGY_ADC_AUTH=true`: `agy login --status`. Exit 0 means ready. Otherwise not ready, with stderr.
+- Otherwise: `agy login --status`. Exit 0 means ready. Otherwise not ready, naming `!agy login`.
+- A user `settings.json` that cannot be read as JSON: not ready, with its path.
+
+## One run
+
+- Before anything is written, `state.mjs` refuses when the plugin data
+  folder and the workspace (as real paths) are the same or one is inside the other, and when a state
+  folder, run folder, `agy` home or any folder below them that the plugin writes into resolves (as a
+  real path, through its nearest existing parent) outside the plugin data folder, for example through
+  a junction; checked right before each write. It also refuses a plugin data folder that is not fully qualified (data-model.md; on Windows
+  `\x` and `/x` too), naming the variable. The refusal is printed and not
+  stored.
+- Then, for every review, gate run and task (foreground and background), the adapter, in this order:
+  1. creates the run folder `<plugin data>/runs/<id>` (owner-only; a job already holds it as
+     `runDir`), and adds to it `settings.json` and, for a
+     review, `work/` with the context: inline, or patch files when the stdin line would be above
+     128 KiB or the inline context would cut or skip a text file;
+  2. fills in the file paths and measures the serialized stdin line: a task above 128 KiB refuses
+     with the size and the limit, and so does any line still above it;
+  3. runs the customization check on the real path of the working folder (research §4) and
+     refuses with the path;
+  4. writes the profile's agent file and home `settings.json` in `<plugin data>/agy-home/<profile>`
+     (temp file and rename, only when the content differs);
+  5. starts `agy` and saves its process id (`agyPid`) in the job file.
+  One cleanup path covers steps 1 to 5: a refusal or failure at any of them, and the end of the
+  run, removes the run folder after `agy`'s process tree has exited. `cancel` works as in
+  copilot-plugin-cc: it stops the process tree of the saved `pid` and of `agyPid`, marks the job
+  `cancelled`, and removes the run folder after the tree exits (research.md §7, Cancel).
+- Command: the resolved launcher with
+  `--input-format stream-json --output-format stream-json --settings <run folder>/settings.json
+  --agent <profile agent>`, then `--print-timeout 780s` for a gate run only, then
+  `--model <m>`, `--effort <e>` and `--conversation <id>` when set. No `-p` (research §7, T67).
+- Environment: the parent environment, with a relative `GOOGLE_APPLICATION_CREDENTIALS` or
+  `CLOUDSDK_CONFIG` made absolute against the companion's (or the gate hook's) start folder and
+  passed that way to `task-worker` and `agy`, plus `GOOGLE_APPLICATION_CREDENTIALS` for the ADC
+  route when
+  research §5 says so, with the home variables (`USERPROFILE` and `HOME` on Windows,
+  `HOME` elsewhere) set to the profile's `agy` home, and the temp variables (`TEMP` and `TMP` on
+  Windows, `TMPDIR` elsewhere) set to the run's working folder (research §4, T61).
+- Working folder: the profile's (data-model.md, run profile).
+- Run settings file (every profile): `agentMode: "accept-edits"`, `toolPermission:
+  "request-review"`, `allowNonWorkspaceAccess: false`, `disableSlashCommands: true`,
+  `permissions.allow: []`, `permissions.ask: []`, and `permissions.deny`: `command(*)`,
+  `read_url(*)`, `execute_url(*)`, `download_url(*)`, `mcp(*)`, `unsandboxed(*)`, plus
+  `write_file(*)` for the review and read profiles. The write profile adds `write_file(<root>/<p>)`
+  for each `<p>` of `.agents`, `.agent`, `_agents`, `_agent`, `.gemini/config.json`, `AGENTS.md`,
+  `GEMINI.md` and `.git`,
+  plus the real git folder and common folder when either is inside the repo root under another name
+  (T75; the stream guard gets the same list),
+  where `<root>` is the real path of the run's working folder (`agy`'s workspace); on Windows without the drive letter and with
+  forward slashes, as the docs say rules are matched (research §4, T70). A `--write` task refuses before `agy` starts, naming the path, when the repo root or such a git folder has `)` or `*` in its path or is a UNC path: those would break or widen a deny rule, and T70 tested only a path with a drive letter. Plus `modelProvider: "gemini"` when the user's
+  settings have it.
+- Home settings file, the same for every profile: `toolPermission: "strict"`, `agentMode:
+  "accept-edits"`, `allowNonWorkspaceAccess: false`, `disableSlashCommands: true`, empty allow and
+  ask, and the six shared deny rules. It names no repo path and does not change between repos.
+- Agent file fields: `name`, `description`, `tools`, `excludeDefaultComponents: true`,
+  `mainAgent: true`, `subagent: false`, `commandExecutionPolicy: off`.
+- Stdin: after the `init` check passes, one line
+  `{"event":"user","message":{"role":"user","content":[{"type":"text","text":<prompt>}]}}`, then
+  end of input. The prompt stays under 128 KiB; review context above that goes into files in
+  `work/`.
+- No shell, on every system.
+
+## Events the adapter reads
+
+| `event` | Fields read | Use |
+| --- | --- | --- |
+| `init` | `permission_mode`, `agent`, `cwd` | Written to the job log as one line. Must be `request-review`, the profile agent, and the run's working folder (real paths from `fs.realpathSync.native`, compared exactly); then the customization check runs again. Otherwise the run is killed before the prompt is sent |
+| `step_update` | `conversation_id`, `step_type`, `tool_name`, `state`, `tool_info.name`, `tool_info.parameters.Path`, `tool_info.error.message`, `subagent_info` | Conversation id; progress; a step with `subagent_info` (a subagent launch, documented) kills the process tree at once and fails the run, as no profile allows one; a tool step is any `step_update` with `step_type: "tool"`, a `tool_name` or a `tool_info`. The guard kills the run at any tool step, in any state, whose `tool_name` and `tool_info.name` differ (when both are present), whose tool name is empty or outside the profile, whose file path is inside the repo's git folder (`git rev-parse --git-dir` and `--git-common-dir`), or has a `.git` path segment, or a `write_file` or `edit_file` path that, as given or as a real path, has `.agents`, `.agent`, `_agents`, `_agent`, `.gemini` then `config.json`, `AGENTS.md` or `GEMINI.md` as path segments anywhere (no case on Windows and macOS; the failure message names the path, which may have been written), or whose file path is missing or, as a real path, outside the profile's folder (relative paths against the working folder; a new file through its nearest existing parent; a link to a missing target counts as outside; real paths from `fs.realpathSync.native`, compared exactly). On any tool step, whatever its state, an error message with `permission check failed` or `deny rule` fails the run; other tool errors do not. `tool_info.parameters` and `tool_info.error` are documented; `state: "ERROR"`, the `Path` key name and the error texts are not. File steps need `Path` to go on (research §4) |
+| `result` | `status`, `response`, `error`, `conversation_id`, `denied_actions` | End of the run. `error` (documented) is shown on failure, so setup and jobs give the reason even when stderr is empty. `denied_actions` is not documented and only fails a run |
+
+Before any child output is shown, logged or stored, the value of `GEMINI_API_KEY` (when set) is
+replaced with `[GEMINI_API_KEY]`, and so is the review context before it goes into the prompt or
+the patch files, a task prompt, focus text and the gate's `--context-dir` files: every text the
+plugin stores or sends. Other secrets are not looked for (spec.md, "Accepted limits"). Every other
+event, and every other field, is ignored. A JSON line that is not an object with an `event` ends
+the run with an error.
+
+## Failures
+
+| What happens | Result |
+| --- | --- |
+| The launcher is not found | "`agy` is not installed. Install it from <install page>, then run `/antigravity:setup`." (one text, everywhere) |
+| The version is below 1.6.0 | The version check message above |
+| `ANTIGRAVITY_COMPANION_PLUGIN_DATA` or `CLAUDE_PLUGIN_DATA` is not fully qualified (on Windows `\x` and `/x` too) | Refused before any write, naming the variable |
+| The plugin data folder and the workspace overlap | Refused at the companion's start, with both paths; no state is written |
+| A `--write` task whose repo root or in-repo git folder has `)` or `*` in its path, or is a UNC path | Refused before `agy` starts, with the path |
+| A `step_update` has `subagent_info` | The process tree is killed at once; the run fails, naming the subagent launch |
+| The stdin line of a task is above 128 KiB | Refused before `agy` starts: "The task prompt is <n> KiB; the limit is 128 KiB" |
+| The working folder or a parent up to the repository root (`.git` or `.jj`) holds a customization folder (`.agents`, `.agent`, `_agents`, `_agent`), `.gemini/config.json`, or a `.gemini` that is a link, a junction or unreadable | Refused before `agy` starts, with the path. `AGENTS.md` and `GEMINI.md` are not checked (spec.md, "Accepted limits") |
+| `init` shows another `permission_mode`, agent or working folder, or a customization appeared | Killed before the prompt; the run fails with the value seen |
+| A `tool` step outside the profile, or a file path outside its folder | Killed at once; the run fails with the tool name and path |
+| A file tool step without `Path` | Killed; "`agy` changed its stream output: a file tool step has no `Path`. The plugin was tested with `agy` 1.6.0" |
+| A stdout line is not JSON, or not an object with `event` | The run fails with an error that quotes the line |
+| A gate run passes 800 s (it passes `--print-timeout 780s`) | The process tree is killed; the gate blocks with "timed out" |
+| No `init` within 60 s | The process tree is killed; "`agy` did not start within 60 s" |
+| A `result` event before `init` passed | The process tree is killed; the run fails |
+| The process exits before a `result` event | The run fails with the exit code and the cleaned stderr |
+| `result.status` is not `SUCCESS` | The job is `failed`, with the error and stderr |
+| `SUCCESS`, then a non-zero exit that the plugin did not cause | The job is `failed`, with the exit code |
+| The stderr notice with `auto-denied`, any tool step, whatever its state, with an error that contains `permission check failed` or `deny rule`, or `denied_actions` | The job is `failed`, with the refused action |
+| The review gate or a check passes its time limit | The process tree is killed; the run fails with "timed out after <n> s" |
+| The process does not exit within 5 seconds after `result` | The process tree is killed; the status follows `result` |
+| Cancel | The process tree is killed; the job is `cancelled` |

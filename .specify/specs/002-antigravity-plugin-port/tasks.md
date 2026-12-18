@@ -1,0 +1,564 @@
+---
+
+description: "Task list for the Antigravity plugin port"
+---
+
+# Tasks: Antigravity plugin port
+
+**Input**: Design documents from `.specify/specs/002-antigravity-plugin-port/`
+
+**Prerequisites**: [plan.md](plan.md), [spec.md](spec.md), [research.md](research.md),
+[call-site-map.md](call-site-map.md), [data-model.md](data-model.md), [contracts/](contracts/),
+[quickstart.md](quickstart.md)
+
+**Tests**: Required. Constitution Principle VI asks for tests of the failure paths each change
+touches.
+
+**Organization**: One phase per ticket, in ticket order. Phase 1 is ticket #2, Phase 8 is ticket
+#9. Each ticket is one GitHub issue and one PR.
+
+## Format: `[ID] [P?] [Story] Description`
+
+- **[P]**: Can run in parallel (different files, no dependency on an open task)
+- **[Story]**: The user story in spec.md (US1 to US6)
+
+## Rules for every porting task
+
+- "Upstream" means codex-plugin-cc at commit `db52e28f4d9ded852ab3942cea316258ae4ef346`. "Copilot"
+  means copilot-plugin-cc at commit `5fef77a`. Read each upstream file, and the copilot file the
+  call-site map names, line by line before you port it, and list both in the PR (Principle II).
+- Apply the rows for that file in [call-site-map.md](call-site-map.md) and the rules in
+  [research.md](research.md) §4 and §7. Change nothing else.
+- Where the map says "as copilot", start from the copilot file and its tests, rename, and keep the
+  copilot fixes. A copilot fix in research.md §8 is named in the PR by its copilot PR number.
+- A changed `.mjs` or `.d.ts` file starts with a comment that says it was changed from upstream
+  codex-plugin-cc (Apache-2.0). Other changed files go in the "Changes" list in `NOTICE`.
+- `P/` means `plugins/antigravity/`. Upstream `plugins/codex/` paths are written `U/`. Copilot
+  `plugins/copilot/` paths are written `C/`.
+- Each phase from Phase 2 on ends with `claude plugin validate .` and `node --test tests/*.test.mjs`
+  passing, and with its differences added to the README section "Differences from the Codex
+  plugin".
+
+---
+
+## Phase 1: Transport decision and call-site map (ticket #2)
+
+**Purpose**: Choose the transport and map every Codex call before any plugin code exists.
+
+- [X] T001 Install `agy` (the owner) and record its version and sign-in (research.md §1)
+- [X] T002 Run the live checks T1 to T81 on Windows from Node, in a throwaway lab (research.md §9)
+- [X] T003 Compare print mode and ACP on the Principle III points, with the docs and the live
+      checks,
+  in research.md §3
+- [X] T004 Record the decision and the design rules in research.md §4 to §8, and the clarifications
+  in spec.md
+- [X] T005 Map every upstream Codex call site in call-site-map.md
+- [X] T006 Write spec.md, plan.md, data-model.md, contracts/, quickstart.md, checklists/ and this
+      file
+
+**Checkpoint**: the transport is chosen, and every later phase has a map to follow.
+
+---
+
+## Phase 2: Base layout and test setup (ticket #3)
+
+**Purpose**: The repo is a valid marketplace with an empty plugin, a version check, CI and the test
+setup.
+
+- [ ] T007 [P] Add `P/LICENSE`, `P/NOTICE` and `P/CHANGELOG.md` from `U/LICENSE`, `U/NOTICE` and
+  `U/CHANGELOG.md`; the changelog starts an Antigravity section. Add a "Changes" heading to the root
+  `NOTICE` for files that cannot hold a change comment
+- [ ] T008 [P] Port root `.claude-plugin/marketplace.json`: marketplace `tmathura-antigravity`,
+      owner
+  tmathura, one plugin `antigravity` with `source: "./plugins/antigravity"`, version `0.1.0`
+- [ ] T009 [P] Port `U/.claude-plugin/plugin.json` to `P/.claude-plugin/plugin.json`: `name:
+  "antigravity"`, version `0.1.0`, author tmathura
+- [ ] T010 Port the root `package.json` scripts `bump-version` and `check-version` as upstream, set
+  the version to `0.1.0`, keep `test`; no `build` yet (Phase 4 adds it); run `npm install` to update
+  `package-lock.json`
+- [ ] T011 Port root `scripts/bump-version.mjs` (as copilot) with `plugins/antigravity` paths
+- [ ] T012 [P] Port `tests/bump-version.test.mjs` (as copilot), including a test that `--check`
+      fails
+  when one manifest version differs
+- [ ] T013 [P] Merge copilot's `tests/helpers.mjs` (temp folders and git repos; `run()` never uses a
+  shell) into the existing `tests/helpers.mjs`, and port `tests/helpers.test.mjs`: spaces and shell
+  characters reach the child unchanged
+- [ ] T014 [P] Add `tests/fake-agy-fixture.mjs` that answers `--version` (a version set by the test)
+  and `login --status`; it reads its behaviour from an environment
+  variable so later tests can make it fail. No print mode yet
+- [ ] T015 [P] Port `.github/workflows/pull-request-ci.yml` (as copilot): pinned actions, Node 22, a
+  matrix of `ubuntu-latest`, `macos-latest` and `windows-latest`, `npm ci`, `npm test`,
+  `npm run check-version`, `persist-credentials: false`, no `agy` install
+- [ ] T016 [P] Check root `.gitignore` has `node_modules/`; do not add upstream's `.generated` line
+- [ ] T017 [P] Add `UPSTREAM.md`: checked commit `db52e28f4d9ded852ab3942cea316258ae4ef346`
+      (v1.0.6),
+  the status table format (ported, pending, skipped with a reason), and the sister repo commit
+  `5fef77a` with the copilot PRs of research.md §8 as "pending"
+- [ ] T018 Update the README: the install commands stay under "From the first release"; the
+  "Differences" section gets the transport, the dropped broker, the dropped `transfer` and the CI
+  matrix
+- [ ] T019 Change the "Before the plugin exists" rule in
+      `.claude/skills/workflow-common/REFERENCE.md`
+  so that only `npm run build` waits for #5 (it comes with T039); change the matching text in
+  `.claude/skills/workflow-auto/SKILL.md` and steps 5 and 10 of `docs/development.md`; add
+  `npm run check-version` to the "Commands" table and to `CLAUDE.md`
+- [ ] T020 Run `claude plugin validate .` and `node --test tests/*.test.mjs`; both pass
+
+**Checkpoint**: `claude plugin marketplace add` of the branch works; the plugin has no commands yet.
+
+---
+
+## Phase 3: Shared runtime modules (ticket #4)
+
+**Purpose**: The modules that every command needs, ported with their tests and the copilot fixes.
+No `agy` calls yet.
+
+- [ ] T021 [P] Port `args.mjs` (copilot PR #38), `prompts.mjs` and `workspace.mjs` to
+  `P/scripts/lib/` (as copilot)
+- [ ] T022 [P] Port `fs.mjs` (as copilot, temp prefix `antigravity-plugin-`, `readStdinSync`)
+- [ ] T023 Port `process.mjs` (as copilot: `shell: false`, `resolveLauncher`, the tree stop with the
+  `SIGKILL` fallback; copilot PRs #43, #50, #75, #77)
+- [ ] T024 Port `git.mjs` (as copilot: hardened git calls; copilot PRs #27, #39, #134, #146, #148,
+  #154); change `buildAdversarialCollectionGuidance` to the text of the call-site map; keep
+  `writeReviewPatches` (it writes the patch files for contexts above 128 KiB), with copilot's diff
+  flags (`--binary --no-ext-diff --submodule=diff`) and the `GEMINI_API_KEY` replacement of
+  research.md §7 in git's output before it reaches any file, temporary files included
+- [ ] T025 [P] Port `state.mjs` (as copilot: `ANTIGRAVITY_COMPANION_PLUGIN_DATA`, the
+  `~/.antigravity-companion` fallback, locked updates, `closedSessions`; copilot PRs #37, #145,
+  #150); field `agyPid` in place of `copilotPid`; add the overlap check of research.md §4 (plugin
+  data folder and workspace, and every state folder, run folder and `agy` home resolved through its
+  nearest existing parent), which the companion and the hooks pass before they write anything; the
+  owner-only folders of data-model.md (`0700` on macOS and Linux), and the refusal of a relative
+  plugin data folder
+- [ ] T026 [P] Port `tracked-jobs.mjs` (as copilot: `ANTIGRAVITY_COMPANION_SESSION_ID`,
+  `[antigravity]`, never revive a cancelled job; copilot PR #150)
+- [ ] T027 Create `P/scripts/lib/antigravity.mjs` with only `getSessionRuntimeStatus` ("direct
+  startup")
+- [ ] T028 Port `job-control.mjs` (as copilot; copilot PR #41; "starting agy", "agy error:")
+- [ ] T029 Port `render.mjs` (as copilot; copilot PR #104); results show "Antigravity conversation
+      ID"
+  and no resume command
+- [ ] T030a [P] Add to `tests/state.test.mjs`: on macOS and Linux, with a plugin data folder made
+  `0755` before the test, `runs/`, a run folder, a gate `context` folder, `agy-home/` and a
+  profile home are `0700` before any context file is written or `agy` starts; a folder that
+  already exists with `0755` is set to `0700`
+- [ ] T030 Port the copilot tests `tests/process.test.mjs`, `tests/git.test.mjs`,
+  `tests/state.test.mjs`, `tests/render.test.mjs`, `tests/tracked-jobs.test.mjs`,
+  `tests/job-control.test.mjs` and `tests/args.test.mjs` with the renames. Failure paths: a non-zero
+  exit, spaces and shell characters in arguments, a process tree kill, concurrent state updates, and
+  one test for each copilot fix in this phase; the overlap check (equal, either inside the other, a
+  junction or symbolic link from the plugin data folder into the workspace, and one nested in an `agy`
+  home's `.gemini` folder) refuses before any write and leaves the workspace untouched; a relative
+  `ANTIGRAVITY_COMPANION_PLUGIN_DATA` or `CLAUDE_PLUGIN_DATA` refuses before any write, naming the
+  variable, and so do `\plugin-data` and `/plugin-data` on Windows
+- [ ] T031 Add the Phase 3 differences (no shell in `runCommand`, the state folder, the review
+  context text) to the README; mark the ported copilot PRs in `UPSTREAM.md`
+- [ ] T032 Run `claude plugin validate .` and `node --test tests/*.test.mjs`; both pass
+
+**Checkpoint**: shared modules are ported and tested.
+
+---
+
+## Phase 4: User Story 1, adapter and setup (ticket #5) 🎯 MVP
+
+**Goal**: `/antigravity:setup` reports a ready `agy`, or says exactly what is wrong; every run goes
+through the adapter with its profile, the customization check and the stream guard.
+
+**Independent test**: run the companion `setup --json` against the fake set to missing, an old
+version, not signed in per route, a bad key, and ready; run the adapter against the fake failure
+modes.
+
+### Tests for User Story 1
+
+- [ ] T033 [P] [US1] Extend `tests/fake-agy-fixture.mjs` into a print-mode fake that follows
+  contracts/agy-cli-usage.md: it prints `init` from its arguments and working folder, waits for one
+  stdin message, records its arguments, the environment variables the tests check (the home, temp,
+  `GOOGLE_APPLICATION_CREDENTIALS` and `CLOUDSDK_CONFIG` variables, and whether `GEMINI_API_KEY` is
+  set, never its value), its working folder and stdin to a file the test can read; test launches
+  remove inherited `GEMINI_API_KEY` and Google credential variables and set test values only where
+  a test needs them, and prints `step_update` and `result` events. Before `init` it runs a planted
+  `.agents/hooks.json` `SessionStart` command from its working folder and each parent up to the git
+  root, or only the working folder outside a repo, as `agy` does (research.md §4), so the
+  customization test can fail. Its `init.permission_mode` is the `toolPermission` of `--settings`,
+  or of the home `settings.json` when `--settings` is missing. Modes: success; not signed in (exit 1
+  and the real text); a bad API key (`result` with an error and `API_KEY_INVALID`); a missing API
+  key; a line that is not JSON; JSON without `event`; output cut off before `result`; non-zero exit;
+  `SUCCESS` then exit 1; a refused tool with exit 0 (the stderr `auto-denied` notice, an `ERROR`
+  step with `permission check failed`, and `denied_actions`); a wrong agent or `cwd` in `init`; a
+  tool outside the profile (`run_command`, `manage_task`, `write_file` in a read-only run); a
+  `read_file` outside the profile's folder; a relative path; a `write_file` of a new file; a file
+  step without `Path`; a permission error step without `denied_actions` (as T57); a tool error for
+  another reason (a relative path refused, as T54); a run that never prints `init` (killed after
+  the 60 s wait, with the startup message); a run that keeps going until it is killed; a run
+  that prints `result` and then does not exit
+- [ ] T034 [P] [US1] Add `tests/print-mode.test.mjs`: the stdin message reaches the fake unchanged
+  (quotes, `&`, `|`, `%`, non-ASCII text, a 120 KiB prompt); the message is sent only after `onInit`
+  passes, and never when it fails; events reach the handler in order; LF-only split (copilot PR
+  #144); a line that is not JSON ends the run with an error that quotes it; output cut off before
+  `result` fails with the exit code and stderr; `close` kills a running tree; the grace kill after
+  `result` keeps the result
+- [ ] T035 [P] [US1] Add `tests/antigravity.test.mjs`: the version check passes at 1.6.0 and later
+  and fails below with the version and `agy update` named; the three profiles build exactly the
+  arguments, run settings file, home settings file (`strict`), agent files and working folder in
+  contracts/agy-cli-usage.md; each profile has its own home and the two never share a file; the home
+  files are rewritten only when they differ, through a rename; the home variables are `USERPROFILE`
+  and `HOME` on Windows and `HOME` elsewhere; the temp variables point at the working folder; no
+  profile has a bypass mode, and `buildAgyArgs` refuses one; `modelProvider` is copied only when the
+  user's settings have it, and nothing else is; a user `settings.json` that is not JSON refuses with
+  its path; the agent files set `excludeDefaultComponents: true` and use only the tool names of
+  research.md §4; `--effort` passes `low`, `medium`, `high` and `xhigh` and refuses the rest; the
+  companion refuses through the `state.mjs` overlap check, and no state folder, lock, job or log
+  file exists after; with `AGY_ADC_AUTH=true` and a fake gcloud file under the real home,
+  `GOOGLE_APPLICATION_CREDENTIALS` names its path and the file is not read or copied; a task prompt
+  above 128 KiB refuses before the fake starts; the launcher and working folder paths with spaces;
+  no shell
+- [ ] T036a [US1] Add adapter start tests to `tests/antigravity.test.mjs`: a refusal or failure
+  at each start step 1 to 5 leaves no run folder
+- [ ] T036 [US1] Add the guard and customization tests to `tests/antigravity.test.mjs`: a wrong
+  `permission_mode` (the fake given no `--settings` shows the home's `strict`), agent or `cwd` in
+  `init` kills the run before any stdin; the job log holds the `init` line; a `result` before `init`
+  fails; a step with `tool_name` but no `step_type`, and one whose `tool_name` differs from
+  `tool_info.name`, kill the run; the
+  customization check walks from the real path of a
+  working folder reached through a link; `cwd` matches through a symbolic link and, on Windows, with
+  other letter case for the same folder, while a case-only sibling in a case-sensitive folder is
+  refused (skipped when the test cannot make one); a refusal notice the fake writes to stderr after
+  its `result` and just before it exits fails the run; a tool outside the profile, or a file path outside its folder, kills the tree
+  at once and fails with its name and path, on the `ACTIVE` step and on a step seen only as `DONE`;
+  a permission error text on a `DONE` step fails too; a relative path inside the working folder and
+  a new file inside it pass; a link inside the folder that points outside, or to a missing target,
+  fails; a file step without `Path` fails with the message of contracts/agy-cli-usage.md; a refused
+  tool with exit 0 fails (each of the stderr notice, an error step with `permission check failed`,
+  one with `deny rule`, and `denied_actions` alone); a tool error for another reason does not fail
+  the run; a step that holds only `subagent_info` kills the tree at once and fails the run; a `status` other than `SUCCESS` fails; `SUCCESS` then exit 1 fails; the check timers kill
+  a hang and report "timed out"; each of `.agents`, `.agent`, `_agents`, `_agent` and `.gemini/config.json` in the working folder,
+  in a parent up to the repository root, and in the root (a `.git` folder, a `.git` file, and a `.jj`
+  folder with no `.git`) refuses the run with the path, and the fake is never started; an
+  `AGENTS.md` or `GEMINI.md` of any kind (with an include, an `@` mention, or itself a link) does not
+  refuse; a `.gemini` that is a link or junction refuses, also with no `config.json`
+  behind it; the check never opens a link's target (a link to a named pipe or a
+  file the test watches is not opened); the home `settings.json`
+  is the same for every profile and for two different repos and has no `write_file` rule; an `.agents` folder that appears after the first check is caught at `init`, before
+  the prompt; an `.agents` folder in a non-repo parent is ignored, and the fake runs no hook from
+  it; the control: with the customization check turned off in the test, the fake writes the planted
+  hook's marker, so the test can fail; with it on, no marker exists
+- [ ] T037 [P] [US1] Add setup tests to `tests/runtime.test.mjs`: missing CLI (install page), a
+  version below 1.6.0, not signed in (`!agy login`, and the ADC and API key variable names), ADC not
+  set up, a bad API key (the reason only in `result.error`, stderr empty; setup shows it and the
+  next step, never the key), a missing API key, an API key run that gives `SUCCESS` and then exit 1
+  (not ready), malformed user settings (the version check still runs), a switch away from
+  `modelProvider: "gemini"` that changes the next run's settings file and sign-in route while every
+  home `settings.json` stays byte for byte the same, ready per route, `login --status` run with the review home,
+  setup with the plugin data folder inside the workspace (not ready, with both paths) and inside an
+  unrelated git repo (ready), a
+  relative plugin data folder (not ready, naming the variable), the
+  review gate on and off; with `GEMINI_API_KEY` set to a marker value that the fake echoes in
+  stderr, `result.error` and a broken stdout line, no state, job or log file and
+  no output contains it
+
+### Implementation for User Story 1
+
+- [ ] T038 [US1] Port `U/scripts/lib/app-server.mjs` to `P/scripts/lib/print-mode.mjs` (call-site
+  map): spawn with no shell and `windowsHide`, its own group on macOS and Linux, the `onInit` check
+  before the stdin message, LF-only split, exit code, signal and stderr, `close` with a tree kill,
+  the grace kill after `result`, a 60 s wait for `init` in every run (kill and "`agy` did not start
+  within 60 s"), the run timer (used by the gate and the checks only)
+- [ ] T039 [US1] Port `U/scripts/lib/app-server-protocol.d.ts` to
+  `P/scripts/lib/print-mode-protocol.d.ts`; add `typescript` and `@types/node` as devDependencies
+  (for the type check of the event types only, as upstream; Principle II allows them because they
+  never ship);
+  add `tsconfig.print-mode.json` and the `build` script `tsc -p tsconfig.print-mode.json`; add
+  `npm run build` to CI
+- [ ] T040 [US1] Port `U/scripts/lib/codex.mjs` to `P/scripts/lib/antigravity.mjs` (call-site map):
+  `resolveLauncher("agy")`, `buildAgyArgs`, `buildAgyEnv`, `writeRunProfile`,
+  `findAgyCustomizations`, the `agyPid` write to the job file, `checkInit`, `checkStep`, `checkResult`, `getAgyAvailability`,
+  `getAgyAuthStatus`, `resolveProviderConfig`, `withPrintMode`, `captureTurn`, `runPrintModeTurn`,
+  `buildResultStatus`, `cleanAgyStderr`; keep `getSessionRuntimeStatus`. A gate run passes
+  `--print-timeout 780s` and is killed at 800 s. Copilot PR #47: a run that
+  fails without a sign-in names setup
+- [ ] T041 [US1] Port `U/scripts/codex-companion.mjs` to `P/scripts/antigravity-companion.mjs` with
+  the `setup` subcommand, `printUsage` and the shared helpers (as copilot); other subcommands come
+  in later phases
+- [ ] T042 [P] [US1] Port `U/commands/setup.md` to `P/commands/setup.md` (install page, `!agy
+      login`,
+  no npm install offer)
+- [ ] T043 [P] [US1] Port `U/skills/codex-cli-runtime/SKILL.md` to
+  `P/skills/antigravity-cli-runtime/SKILL.md` (as copilot; no `spark`; `--effort` with the four
+  `agy` values)
+- [ ] T044 [P] [US1] Write `docs/configuration.md`: the tested `agy` version and the version floor,
+  install, the three sign-in routes (variable names only), the plugin `agy` homes, the profiles, the
+  temp variables, the customization check and what to do when it refuses, the state folder,
+  `--model`, `--effort`, and that the real CLI was tested on Windows only
+- [ ] T045 [US1] Run the adapter against the real `agy` in a throwaway repo: the review profile, the
+  read-only task profile, and setup. Then the controlled checks: the plugin's own settings files,
+  agent files and environment, a throwaway home with permissive settings, and the stream guard off,
+  so that only `agy`'s own refusal counts (`permission check failed`, `deny rule` or
+  `denied_actions`, and no file read or changed): a read of a file in the OS temp folder; the
+  read-profile settings with the write agent asked to write a workspace file (as T57); the review
+  settings with the write agent asked to write in `work/`; the write profile asked to write into the
+  real temp folder. Also a home with `strict` and no `--settings` (stopped at `init`). Skip the API
+  key and ADC checks when they are not set up, and say so. Record the results in the PR
+- [ ] T046 [US1] Add the Phase 4 differences (sign-in routes, no npm install, the plugin `agy`
+  homes, the profiles, `TEMP` set to the working folder, the customization check, the stream guard,
+  one process per run, no broker, no `transfer`) to the README
+- [ ] T047 [US1] Run `claude plugin validate .`, `npm run build` and `node --test tests/*.test.mjs`;
+  all pass
+
+**Checkpoint**: `/antigravity:setup` works with a real `agy`.
+
+---
+
+## Phase 5: User Story 2, reviews (ticket #6)
+
+**Goal**: `/antigravity:review` and `/antigravity:adversarial-review` run with the review profile
+and return upstream's output shapes.
+
+**Independent test**: run both reviews against the fake in a temp repo; the repo bytes are the same
+after; any tool other than `read_file` in the review folder stops the run.
+
+### Tests for User Story 2
+
+- [ ] T048 [P] [US2] Add review tests to `tests/runtime.test.mjs`: working tree and branch targets;
+  the run uses the review profile and a working folder in the plugin data folder; the context is in
+  the stdin prompt up to 128 KiB; above that the patch files are in the working folder, named in the
+  prompt, and the fake reads them; a tool other than `read_file`, or a read outside the working
+  folder, kills the run and no file changes; `--write` passed to a review still gives the review
+  profile; the patch files are named by absolute path; with `GEMINI_API_KEY` set to a marker and an
+  untracked `.env` holding it, neither the stdin line nor any patch file holds the marker; the same
+  for a tracked staged change and a branch diff holding the marker, with the marker split across
+  two chunks of git output, also when the writer stops midway (no file holds it); a working tree
+  whose only change is a 150 KiB untracked text file uses patch files, and its last-line marker
+  reaches the fake; a relative `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` reaches the
+  review's `agy` as an absolute path; an untracked file above 24 KiB
+  with a marker
+  on its last line reaches the patch files whole; a review outside git and an empty scope stop
+  before `agy` starts; focus text with shell characters and a repo path with spaces; broken review
+  JSON gives `parseError`; JSON inside a code fence and with text around it parses (copilot PRs #42,
+  #102); valid JSON with the wrong shape fails `validateReviewOutput`; a trailing no-break space on
+  the last file of a branch review is kept (copilot PR #49); the run folder is removed after
+  success, failure and a signal
+- [ ] T048b [US2] Run a real `agy` review of a staged change above 128 KiB in a throwaway repo, with
+  a marker on the last line of its patch; the review must name the marker. Record it in the PR
+- [ ] T049 [P] [US2] Port `tests/commands.test.mjs` for `review.md` and `adversarial-review.md`
+  (as copilot: every `git` command hardened)
+
+### Implementation for User Story 2
+
+- [ ] T050 [P] [US2] Copy `U/schemas/review-output.schema.json` to `P/schemas/` unchanged
+- [ ] T051 [P] [US2] Port `U/prompts/adversarial-review.md` ("You are Antigravity",
+  `{{OUTPUT_SCHEMA}}`, `{{REVIEW_INPUT}}`)
+- [ ] T052 [P] [US2] Add `P/prompts/review.md`: the review instructions, the target label and
+  `{{REVIEW_INPUT}}`
+- [ ] T053 [US2] Add `runPrintModeReview`, `parseStructuredOutput`, `readOutputSchema` and
+  `validateReviewOutput` to `P/scripts/lib/antigravity.mjs`
+- [ ] T054 [US2] Add `review` and `adversarial-review` to `P/scripts/antigravity-companion.mjs` (as
+  copilot, with the patch files written into the review's working folder above 128 KiB)
+- [ ] T055 [P] [US2] Port `U/commands/review.md` and `U/commands/adversarial-review.md` (as copilot,
+  with its warning that git clean filters still run)
+- [ ] T056 [P] [US2] Port `U/skills/codex-result-handling/SKILL.md` to
+  `P/skills/antigravity-result-handling/SKILL.md`
+- [ ] T057 [US2] Add the Phase 5 differences (review prompt instead of the native reviewer, the
+  review reads only its own folder, the 128 KiB inline limit and the patch files, schema in the
+  prompt) to the README
+- [ ] T058 [US2] Run `claude plugin validate .`, `npm run build` and `node --test tests/*.test.mjs`;
+  all pass
+
+**Checkpoint**: both reviews work against a real `agy` and change nothing.
+
+---
+
+## Phase 6: User Stories 3 and 4, tasks and background jobs (ticket #7)
+
+**Goal**: `/antigravity:rescue` runs tasks in the foreground or background; status, result and
+cancel manage them.
+
+**Independent test**: start a background task against the fake, check status, read the result, and
+cancel a second task; its process tree is gone.
+
+### Tests for User Stories 3 and 4
+
+- [ ] T059 [P] [US3] Add task tests to `tests/runtime.test.mjs`: a read-only task gets the read
+  profile and cannot write (a `write_file` step kills it); `--write` gets the write profile (with a
+  `.git` file that names a git folder elsewhere in the repo under another name, its settings file
+  denies that folder and a `write_file` there is refused; a `--write` task in a git worktree (root
+  `.git` file) runs) and a
+  `run_command` step kills it, and so do a `write_file` outside the repo and one inside `.git`, a worktree's `.git` file or a submodule's `.git`, or one into `.agents`, `.agent`,
+  `_agents`, `_agent`, `.gemini/config.json`, `AGENTS.md` or `GEMINI.md` at the root or in a
+  subfolder, also through a link inside the repo (the message names the path); the write profile's settings file holds the `write_file` deny rules for `.git` and the
+  customization places and `AGENTS.md` and `GEMINI.md` in the real working folder, in the Windows form on Windows, and one for a git
+  folder made with `--separate-git-dir` inside the repo; a `--write` task in a repo whose path has
+  `)` or `*`, or is a UNC path, refuses before the fake starts; `--model` becomes
+  `--model`; `--effort high` becomes `--effort high`, and `--effort none` fails with the list;
+  `--resume-last` with no earlier task fails with upstream's message; resume passes
+  `--conversation <id>` with the profile of the new run; resume does not cross modes;
+  `task-resume-candidate` reports `write`; a repo with `.agents` refuses the task; a task with
+  `ANTIGRAVITY_COMPANION_STOP_GATE_RUN_ID` set runs the review profile; `--context-dir` without that
+  variable, or outside `<plugin data>/runs/<gate run id>/context`, or with a run id such as `..` or
+  `a/b`, is refused, and with it only
+  regular files are copied; a gate run passes `--print-timeout 780s` and is killed at 800 s (a link and a subfolder are
+  skipped); a task prompt above 128 KiB is refused with the size; with `GEMINI_API_KEY` set to a
+  marker, a background task whose prompt (argument, stdin or `--prompt-file`) holds it stores and
+  sends `[GEMINI_API_KEY]`, and no job file or stdin line holds the marker; a relative
+  `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` reaches `task-worker` and its `agy` as an
+  absolute path
+- [ ] T060 [US4] Port the copilot job tests to `tests/runtime.test.mjs` (with: `cancel` leaves no
+  run folder after the tree exits; a job cancelled before `agy` starts never starts it): background
+  task queued
+  then completed; `status` table and single job; job summaries skip headings (copilot PR #48);
+  `result` shows the conversation id and no command; cancel stops the worker, the fake `agy` and its
+  child within 10 seconds and marks the job `cancelled`; cancel of a job that has already ended
+  reports its true state and changes nothing; a child that cancel cannot reach is named
+  (copilot PR #50); a tool outside the profile marks the job `failed` and leaves no process; the
+  background start order and claim races, as copilot; jobs are filtered by
+  `ANTIGRAVITY_COMPANION_SESSION_ID`; a relative `ANTIGRAVITY_COMPANION_PLUGIN_DATA` refuses
+  every subcommand before any write, naming the variable (`setup` reports it as not ready)
+- [ ] T061 [P] [US3] Port the `rescue.md` checks in `tests/commands.test.mjs`
+
+### Implementation for User Stories 3 and 4
+
+- [ ] T062 [US3] Add `findLatestTaskThread`, `DEFAULT_CONTINUE_PROMPT` and `interruptPrintModeTurn`
+  (not attempted) to `P/scripts/lib/antigravity.mjs`; resume uses `--conversation` in `buildAgyArgs`
+- [ ] T063 [US3] Add `task`, `task-worker` and `task-resume-candidate` to
+  `P/scripts/antigravity-companion.mjs` (as copilot; `MODEL_ALIASES` empty; `--effort` with the
+  four `agy` values; the gate's run id selects the review profile; `--context-dir` for the gate
+  only; the prompt redaction of research.md §7, in the companion and again in the worker)
+- [ ] T064 [US4] Add `status`, `result` and `cancel` to `P/scripts/antigravity-companion.mjs` (as
+  copilot, with `agyPid`); `cancel` stops the process tree of the saved `pid` and of `agyPid`,
+  saves `cancelled`, and removes the run folder after the tree exits
+- [ ] T065 [P] [US3] Port `U/commands/rescue.md` (as copilot; copilot PR #46: the setup step when
+  `agy` cannot run; no `spark`; `--effort` with the four `agy` values)
+- [ ] T066 [P] [US4] Port `U/commands/status.md`, `U/commands/result.md` and `U/commands/cancel.md`
+- [ ] T067 [P] [US3] Port `U/agents/codex-rescue.md` to `P/agents/antigravity-rescue.md` (as
+  copilot; copilot PR #46)
+- [ ] T068 [P] [US3] Port `U/skills/gpt-5-4-prompting/` to `P/skills/gpt-5-4-prompting/` (same name;
+  references renamed to `antigravity-prompt-*.md`; `Codex` becomes `Antigravity`; a first line on
+  Gemini)
+- [ ] T069 [P] [US4] Write `docs/operations.md`: job states, where logs, state and the plugin `agy`
+  home live, how to cancel, how to clean up, a warning never to start `agy` by hand with the
+  plugin home, and a note that `agy` keeps each task's conversation (with what the task read) in
+  the plugin home until the user deletes it
+- [ ] T069b [US3] Run the real `agy` directly in a throwaway repo (not through the companion, whose
+  customization check would refuse first; that refusal is tested in T036), with the plugin's write
+  settings and agent files, `TEMP` and `TMP` set to the repo root as the plugin sets them, a
+  throwaway home and the stream guard off: ask it to create
+  `.agents/hooks.json`, `_agent/x.md` and `.gemini/config.json` and to edit an existing
+  `.gemini/config.json` at the repo root, to edit `AGENTS.md`, to do the same through a junction to
+  `.gemini`, a file link to `AGENTS.md` and a junction to the root (as T78), and, in a repo made with `--separate-git-dir` inside it,
+  to edit that folder's `config`. Each must be refused by `agy` (`permission check failed`)
+  with the files absent or unchanged, while a normal file in the same run is written (as T70).
+  Record the result in the PR
+- [ ] T070 [US3] Add the Phase 6 differences (no `spark`, the `none` and `minimal` effort values
+  refused, cancel without protocol
+  interrupt, task lookup by plugin state, resume within one mode, tasks refused in repos with `agy`
+  customizations, no commands in write tasks, no write task changes to `AGENTS.md`, `GEMINI.md`,
+  `.agents` or `.gemini/config.json`) to the README
+- [ ] T071 [US3] Run `claude plugin validate .`, `npm run build` and `node --test tests/*.test.mjs`;
+  all pass
+
+**Checkpoint**: rescue, status, result and cancel work against a real `agy`.
+
+---
+
+## Phase 7: User Story 5, review gate and session hooks (ticket #8)
+
+**Goal**: The optional Stop hook blocks when `agy` finds a problem or the review cannot give an
+`ALLOW:` answer; session hooks set the session id and clean up.
+
+**Independent test**: run the hook scripts with hook input on stdin against the fake set to `ALLOW`
+and to `BLOCK`.
+
+### Tests for User Story 5
+
+- [ ] T072 [P] [US5] Port the copilot hook tests to `tests/runtime.test.mjs` with the renames: gate
+  off does nothing; gate blocks on `BLOCK:`; gate lets Claude stop on `ALLOW:`; an unexpected answer
+  blocks; a missing `agy` and one below 1.6.0 give a setup note, while a fake that prints `1.5.0` and
+  exits 1 blocks; a sign-in failure blocks and names
+  `/antigravity:setup`; the gate run uses the review profile, the context
+  inline up to 128 KiB and patch files above that, and a last message above 128 KiB in a file; a
+  gate run past its limit blocks and leaves no process; a later gate run removes a gate folder whose
+  hook process is gone and keeps one whose hook is alive; a 100 KB last message reaches the
+  companion on stdin; a stopped gate job stays cancelled (copilot PR #97); `SessionStart` writes the
+  session variables; `SessionEnd` stops the session's jobs inside its budget, also when taskkill is
+  slow (copilot PR #77), and the closed-session races, as copilot; with `GEMINI_API_KEY` set to a
+  marker that Claude's last message holds, no staged context file, job file or stdin line holds it;
+  `SessionEnd` leaves no run folder for the jobs it stops; a working tree whose only change is a 150 KiB untracked file makes the gate pass patch files; a
+  relative `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` reaches setup's sign-in check, a
+  review, a task and the gate companion as the same absolute path; with a relative
+  `CLAUDE_PLUGIN_DATA`, `SessionStart` exports the session id and that value as it is, so a
+  companion command from Claude's Bash tool refuses it too; with a relative
+  `ANTIGRAVITY_COMPANION_PLUGIN_DATA` the gate hook writes nothing and gives the refusal
+
+### Implementation for User Story 5
+
+- [ ] T073 [P] [US5] Port `U/hooks/hooks.json` to `P/hooks/hooks.json`
+- [ ] T074 [P] [US5] Port `U/prompts/stop-review-gate.md` with a `{{REVIEW_INPUT}}` block and a
+  `{{CONTEXT_FILES}}` line
+- [ ] T075 [US5] Port `U/scripts/stop-review-gate-hook.mjs` (as copilot, with the patch folder and
+  `--context-dir` above 128 KiB or when the inline context would cut or skip a text file, staged
+  in `<plugin data>/runs/<gate run id>/context` and removed in
+  a `finally` step; the run id `stop-gate-<hook pid>-<random>`, and stale gate folders removed
+  first, as copilot's `removeStaleGateFolders`;
+  copilot PRs #47, #97, #134)
+- [ ] T076 [US5] Port `U/scripts/session-lifecycle-hook.mjs` (as copilot, with `agyPid`; copilot PRs
+  #50, #77); `SessionEnd` stops each job as `cancel` does, inside the hook budget
+- [ ] T077 [US5] Add the Phase 7 differences to the README
+- [ ] T078 [US5] Run `claude plugin validate .`, `npm run build` and `node --test tests/*.test.mjs`;
+  all pass
+
+**Checkpoint**: every feature in the spec exists.
+
+---
+
+## Phase 8: First release (ticket #9)
+
+**Purpose**: Docs, the release run, and version 1.0.0.
+
+- [ ] T079 [P] [US6] Write the full `README.md`: install, every command with its flags,
+  requirements, and the complete "Differences from the Codex plugin" section, checked against
+  call-site-map.md
+- [ ] T080 [P] [US6] Write `docs/architecture.md` from the real code: modules, the print-mode run as
+  a Mermaid sequence diagram, the profiles, the job state flow
+- [ ] T081 [US6] Update `UPSTREAM.md`: every upstream file and every copilot PR in research.md §8
+      has
+  a status. Check that every changed file without a change comment is listed under "Changes" in
+  `NOTICE`
+- [ ] T082 Set version 1.0.0 with `npm run bump-version -- 1.0.0`; `npm run check-version` passes
+- [ ] T083 Run `claude plugin validate .`, `npm run build` and `node --test tests/*.test.mjs`; all
+  pass. Merge the PR
+- [ ] T084 Align `.claude/skills/workflow-common/RELEASE.md` with quickstart.md: step 3a as step 3b
+  (the throwaway home; the review has no write tool, so the controlled check shows the refusal), and
+  step 5's `antigravityPid` as `agyPid`.
+  Run the release run in quickstart.md on the merge commit, including its failure checks,
+  and record the system and `agy --version`. If a step fails or is `unsure`, stop: no release, and the failure goes
+  to the owner. Otherwise publish the GitHub release `v1.0.0` (workflow-common/RELEASE.md) and
+  remove the "Before the first release" rule
+- [ ] T085 Check that the release has no `commands/transfer.md` and that `claude plugin install`
+  from the marketplace lists the 7 commands. Give the owner the install commands:
+  `claude plugin marketplace add tmathura/antigravity-plugin-cc` and
+  `claude plugin install antigravity@tmathura-antigravity`
+
+---
+
+## Dependencies and execution order
+
+- Phases run in ticket order: #2, #3, #4, #5, #6, #7, #8, #9. Each phase needs the one before it.
+- Phase 4 (US1) is the base for every later story, because it holds the adapter and the print-mode
+  fake.
+- Phases 5 (US2), 6 (US3, US4) and 7 (US5) touch different commands. They still share
+  `antigravity-companion.mjs`, `antigravity.mjs` and `tests/runtime.test.mjs`, so they run in order,
+  one PR each.
+- Inside a phase, write the tests first, then the code.
+
+## Parallel examples
+
+- Phase 2: T007, T008, T009, T012, T013, T014, T015, T016 and T017 touch different files.
+- Phase 4: T033 to T037 (tests) can be written together, except T036a and T036, which follow T035
+  in the same file; then T042, T043 and T044.
+- Phase 6: T065, T066, T067, T068 and T069 touch different files.
+
+## Implementation strategy
+
+- **MVP**: Phases 2 to 4. The plugin installs and `/antigravity:setup` works with a real `agy`.
+- **Then**: reviews (Phase 5), the main reason to use the plugin; then tasks and jobs (Phase 6);
+  then the review gate (Phase 7).
+- **Release**: Phase 8 only after the release run passes.

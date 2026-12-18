@@ -1,0 +1,28 @@
+# Contract: `antigravity-companion.mjs`
+
+The commands in `plugins/antigravity/commands/*.md` call this script. Its subcommands, flags and
+output shapes match upstream `codex-companion.mjs`, apart from the rows marked **changed**. Every
+subcommand takes `--cwd <path>` (alias `-C`) and, where upstream does, `--json`.
+
+| Subcommand | Flags | Output | Change from upstream |
+| --- | --- | --- | --- |
+| `setup` | `--enable-review-gate`, `--disable-review-gate`, `--json` | Setup report: `ready`, `node`, `agy` (was `codex`; adds `missing` and `version`), `auth` (with `route`: `google`, `adc` or `api-key`), `sessionRuntime`, `reviewGateEnabled`, `actionsTaken`, `nextSteps` | **changed**: `agy` key, version floor 1.6.0, sign-in routes, no `npm` install offer |
+| `review` | `--wait`, `--background`, `--base <ref>`, `--scope auto\|working-tree\|branch`, `--model`/`-m`, `--json` | Rendered review text, or the payload with `--json` | **changed**: review prompt with the context inline up to 128 KiB, and in patch files in the review folder above that, instead of the native reviewer |
+| `adversarial-review` | Same as `review`, plus focus text | Rendered findings, or the payload | **changed**: schema sent in the prompt |
+| `task` | `--background`, `--write`, `--resume-last`, `--resume`, `--fresh`, `--model`/`-m <model>`, `--effort <low\|medium\|high\|xhigh>`, `--prompt-file <path>`, `--context-dir <path>` (internal, gate only), `--json`, prompt text or stdin | Task output, or "started in the background as <id>" | **changed**: no `spark` alias; `--effort` takes `low`, `medium`, `high`, `xhigh` (other values give an error with that list); refused in a repo with `agy` customizations; with `ANTIGRAVITY_COMPANION_STOP_GATE_RUN_ID` set (the review gate) it runs the review profile, and only then takes `--context-dir`, which must resolve inside `<plugin data>/runs/<gate run id>/context` (the run id must be one segment of letters, digits, `-` and `_`; the hook removes that run folder when it ends) (the hook stages the files there); its regular files (no links, no subfolders) it copies into the review folder and names by absolute path in the prompt; a gate run passes `--print-timeout 780s`; a prompt above 128 KiB is refused |
+| `task-worker` | `--job-id <id>` | None (internal) | none |
+| `task-resume-candidate` | `--json` | `available`, `sessionId`, `candidate`; the candidate also reports its `write` value | **changed**: `write` field (as copilot) |
+| `status` | `[job-id]`, `--all`, `--wait`, `--timeout-ms`, `--poll-interval-ms`, `--json` | Status table or one job report | none |
+| `result` | `[job-id]`, `--json` | Stored output, with `Antigravity conversation ID` | **changed**: no resume command; the conversation lives in the plugin's `agy` home for that mode |
+| `cancel` | `[job-id]`, `--json` | Cancel report; `turnInterruptAttempted` is always `false` | **changed**: no protocol interrupt (as copilot) |
+| `transfer` | | | **dropped** |
+
+Every subcommand, and the `Stop` and `SessionEnd` hooks, first refuse through `state.mjs`, before it writes anything, when
+the plugin data folder and the workspace overlap, a plugin folder resolves outside the plugin data
+folder, or the plugin data folder is not fully qualified (on Windows `\x` and `/x` too). `setup` is the one exception: it writes nothing, and shows the refusal in its report as not
+ready, with the path, and exits 0. The `SessionStart` hook writes nothing in the plugin data
+folder and checks nothing: it exports the session id and `CLAUDE_PLUGIN_DATA` as it is, so a
+companion command from Claude's Bash tool sees a bad value and refuses it.
+
+Exit codes: `0` on success; `1` on an error, with the message on stderr; the job's exit status for a
+failed review or task, as upstream.

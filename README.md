@@ -34,7 +34,8 @@ do. The port is tracked in the GitHub issues of this repo.
 - The [Google Antigravity CLI](https://antigravity.google/docs/cli/reference/) (`agy`), signed in
   with `agy login`. A Gemini API key also works: set `GEMINI_API_KEY` and `modelProvider: gemini`, as
   in [Google's setup guide](https://antigravity.google/docs/install/#using-a-gemini-api-key). Google
-  Cloud credentials work with `AGY_ADC_AUTH=true`.
+  Cloud credentials work with `AGY_ADC_AUTH=true`. So far only the `agy login` route on Windows has
+  been tested with a real `agy`; macOS, Linux, the API key and the Google Cloud routes are not yet.
 
 ## Install
 
@@ -64,8 +65,15 @@ claude plugin install antigravity@tmathura-antigravity
 - The plugin needs Node.js 22, not 18.18. Node 22 expands the `node --test` glob on Windows, and
   Node 18 no longer gets security fixes (platform support and security).
 
-Not decided yet: how the plugin talks to `agy`, and whether `/antigravity:transfer` can exist. The
-options are `agy -p ... --output-format stream-json` and ACP (`agy acp`). Ticket #2 decides.
+Decided in ticket #2: the plugin runs `agy` in print mode with stream JSON, one process per run.
+There is no `/antigravity:transfer`, because `agy` has no documented way to import a Claude Code
+transcript. The design and its evidence are in
+[`.specify/specs/002-antigravity-plugin-port/`](.specify/specs/002-antigravity-plugin-port/).
+
+Known limits, the same as in the Copilot plugin, are listed in the spec under "Accepted limits".
+One of them is about `agy` itself: the repo's `AGENTS.md` and `GEMINI.md` load without checks, as
+the Copilot plugin's instruction files do. An `@` mention in them can make `agy` read a file that a
+link inside the repo points to outside it.
 
 ## Development
 
