@@ -51,7 +51,10 @@ The route follows what `agy` will use (research §5). Limit: 60 seconds.
   1. creates the run folder `<plugin data>/runs/<id>` (owner-only; a job already holds it as
      `runDir`), and adds to it `settings.json` and, for a
      review, `work/` with the context: inline, or patch files when the stdin line would be above
-     128 KiB or the inline context would cut or skip a text file;
+     128 KiB or the inline context would cut or skip a text file (untracked text is streamed into
+     them, up to 16 MiB in all per run, a file past that named as skipped with its size; a failed
+     write removes the partial files and fails the run, and for the gate blocks the stop with the
+     reason);
   2. fills in the file paths and measures the serialized stdin line (when the line with the patch
      paths filled in is above 128 KiB, it writes the repository summary and the paths to `work/patches.txt` and names only that file; for the
      gate, the hook stages its repository summary as a file next to its patch files, and Claude's
@@ -96,7 +99,8 @@ The route follows what `agy` will use (research §5). Limit: 60 seconds.
   (research §4), so a link or junction cannot hide a parent customization folder. (Outside a repo,
   a real path would turn a mapped Windows drive into a UNC path. For a repo the working folder is
   `git rev-parse --show-toplevel`, which gives that UNC path already: a write task refuses it, and a
-  read-only task runs there (a review runs in its own `work/` folder), which no run has tried; research §9 lists it.)
+  read-only task runs there; a review or gate run runs in its own `work/` folder, which is a UNC
+  path too when the plugin data folder is UNC or on a mapped drive (data-model.md accepts that), which no run has tried; research §9 lists it.)
 - Run settings file (every profile): `agentMode: "accept-edits"`, `toolPermission:
   "request-review"`, `allowNonWorkspaceAccess: false`, `disableSlashCommands: true`,
   `permissions.allow: []`, `permissions.ask: []`, and `permissions.deny`: `command(*)`,

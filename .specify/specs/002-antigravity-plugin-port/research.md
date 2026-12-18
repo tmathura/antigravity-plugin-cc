@@ -512,7 +512,11 @@ with all your recommendations", 2026-12-18), and the run report lists it under "
   the review uses patch files even when the prompt is small. Otherwise, the plugin writes the exact
   patches (staged, unstaged and untracked for a working tree; the merge-base range for a branch)
   into the review's working folder, names them in the prompt by absolute path (untracked text files
-  whole, without copilot's 24 KiB cut for inline context; a skipped binary file is named), and the review agent
+  whole, without copilot's 24 KiB cut for inline context, copied as a stream and never read whole
+  into memory, up to 16 MiB of untracked text in all per run; a file that would pass that total is
+  named as skipped with its size, as copilot names a file above 24 KiB; a skipped binary file is
+  named; a failed write, such as a full disk, removes the partial files and fails the review, and
+  the gate blocks the stop with the reason), and the review agent
   reads them with `read_file` (as copilot-plugin-cc does with its patch folder, PR #134). `agy`
   reads a large file in pieces: a 567 KB patch was read to its last line (T54b). The patch folder is
   removed with the run folder. Before git's output is written to a patch file or put in the prompt,
@@ -737,8 +741,9 @@ Not checked live, so the tickets check them:
   recorded, a read or write in the real temp folder could finish before the guard stops the run. The
   README says the real CLI was tested on Windows only. Refusing macOS and Linux until then would
   break Principle V, so the plan lists this for the owner (plan, Complexity Tracking).
-- A run whose working folder is a UNC path: a read-only task in a repo on a mapped network drive
-  (a review runs in its own `work/` folder; its git context collection from a UNC repo, with git's
+- A run whose working folder is a UNC path: a read-only task in a repo on a mapped network drive,
+  and a review or gate run when the plugin data folder is UNC or on a mapped drive (a review runs
+  in its own `work/` folder; its git context collection from a UNC repo, with git's
   ownership check on a network share, is not checked live either), where `git rev-parse --show-toplevel` gives the UNC path (a write task refuses
   it). The read profiles deny every write, and the guard compares real paths, so nothing is
   expected to change, but no run has tried it.

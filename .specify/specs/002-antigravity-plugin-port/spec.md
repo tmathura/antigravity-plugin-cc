@@ -128,7 +128,11 @@ working folder from git, so the round 20 reason holds only outside a repo, and a
 folder is listed as not checked live; T045 and quickstart 3b try `write_file` and `edit_file` in
 separate runs under both read profiles; round 25: only a read-only task runs in a UNC working folder,
 since a review runs in `work/`, and quickstart 3b edits a `work/` file under the review settings; T045 and quickstart 3c check
-that the review settings let `agy` read its own `work/` and refuse a sibling job's); the guard checks path
+that the review settings let `agy` read its own `work/` and refuse a sibling job's; round 26: a review
+or gate run also gets a UNC working folder when the plugin data folder is on a network share, and
+quickstart 3c says the own-folder read must return the text; untracked text in patch files is
+streamed and capped at 16 MiB per run, a failed staging write blocks the gate, and T045 checks that
+`agy` refuses a command under the read-only settings); the guard checks path
 segments only below the working folder; the
 marketplace install is checked before the release is published), a
 `step_update` before `init` or a second `init` kills the run, and
@@ -897,7 +901,8 @@ needs. These are the risks that choice accepts.
   (the agent's tool list, the settings, the working folder, the temp variables) MUST enforce this,
   and the stream guard MUST stop a run that starts any other tool or reads any other path.
 - **FR-018**: A review MUST refuse to run if it cannot run read-only. Context above 128 KiB MUST go
-  into patch files in the review's folder, not be cut.
+  into patch files in the review's folder, not be cut, except that untracked text past 16 MiB in
+  all per run is named as skipped with its size.
 - **FR-019**: Adversarial review results MUST follow the upstream review output schema. The native
   review returns free text, as upstream does. Claude MUST show the result without changes and MUST
   NOT fix anything without the user's choice.

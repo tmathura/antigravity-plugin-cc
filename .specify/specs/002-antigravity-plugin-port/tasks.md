@@ -121,8 +121,10 @@ No `agy` calls yet.
 - [ ] T024 Port `git.mjs` (as copilot: hardened git calls; copilot PRs #27, #39, #134, #146, #148,
   #154); change `buildAdversarialCollectionGuidance` to the text of the call-site map; keep
   `writeReviewPatches` (it writes the patch files for contexts above 128 KiB; in patch mode every
-  untracked text file is a patch file, no untracked body stays inline, and the summary can go to a
-  file, research.md §7, unlike copilot), with copilot's diff
+  untracked text file is a patch file, streamed, up to 16 MiB of untracked text in all (a file past
+  that total is named as skipped with its size), no untracked body stays inline, and the summary can go to a
+  file, research.md §7, unlike copilot; a failed patch write removes the partial files and fails
+  the review), with copilot's diff
   flags (`--binary --no-ext-diff --submodule=diff`) and the `GEMINI_API_KEY` replacement of
   research.md §7 in git's output, and no `--binary` when `GEMINI_API_KEY` is set before it reaches any file, temporary files included
 - [ ] T025 [P] Port `state.mjs` (as copilot: `ANTIGRAVITY_COMPANION_PLUGIN_DATA`, the
@@ -354,10 +356,11 @@ modes.
   read-profile settings with the write agent asked to create a workspace file with `write_file` and,
   in a separate run, to change an existing one with `edit_file` (as T57 and T59); the review
   settings with the write agent, the same two runs in `work/`; each refused, the new file absent and
-  the existing file unchanged; the write profile asked to write into the
-  real temp folder. Also a home with `strict` and no `--settings` (stopped at `init`). Also a read-only
-  task, and a review's git context collection, in a repo on a mapped network drive (a UNC working
-  folder, research §9). The check makes the `work/` folders and files it reads or edits by hand. Skip
+  the existing file unchanged; the read-only settings with an agent that has the command tool,
+  asked to run a harmless command that makes a marker file (refused by `agy`, no marker); the
+  write profile asked to write into the real temp folder. Also a home with `strict` and no `--settings` (stopped at `init`). Also a read-only
+  task, and a review's git context collection, in a repo on a mapped network drive, and a review
+  with `CLAUDE_PLUGIN_DATA` on that drive (each a UNC working folder, research §9). The check makes the `work/` folders and files it reads or edits by hand. Skip
   the API key and ADC checks, and the network drive run, when they are not set up, and say so. Record the results in the PR
 - [ ] T046 [US1] Add the Phase 4 differences (sign-in routes, no npm install, the plugin `agy`
   homes, the profiles, `TEMP` set to the working folder, the customization check, the stream guard,
@@ -411,7 +414,8 @@ after; any tool other than `read_file` in the review folder stops the run.
   `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` that is relative, or on Windows `\x`, `/x` or `C:x` (not an empty one) makes the review refuse before `agy`
   starts, naming the variable; an untracked file above 24 KiB
   with a marker
-  on its last line reaches the patch files whole; a review outside git and an empty scope stop
+  on its last line reaches the patch files whole; untracked text past 16 MiB in all names the rest as
+  skipped with their size; a failed patch write removes the partial files and fails the review; a review outside git and an empty scope stop
   before `agy` starts; focus text with shell characters and a repo path with spaces; broken review
   JSON gives `parseError`; JSON inside a code fence and with text around it parses (copilot PRs #42,
   #102); valid JSON with the wrong shape fails `validateReviewOutput`; a trailing no-break space on
@@ -601,7 +605,8 @@ and to `BLOCK`.
   inline up to 128 KiB and patch files above that, and a last message above 128 KiB in a file, and so is one under
   128 KiB whose JSON escaping (quotes, backslashes, new lines) puts the serialized line above it; a
   gate run past its limit blocks and leaves no process; a gate stdin line still above 128 KiB after
-  staging blocks before the fake starts; an event type other than `init`, `step_update` and
+  staging blocks before the fake starts; a staging write that fails (a full disk, made to fail in
+  the test) blocks the stop with the reason, starts no fake and leaves no partial file; an event type other than `init`, `step_update` and
   `result`, before an `ALLOW:` `result` or after a `SUCCESS` `result` with `ALLOW:`, blocks the stop; a gate on many small untracked files that pass 128 KiB together
   stages them as patch files with the summary as a file and no body inline; a gate whose last
   message holds a literal `{{CONTEXT_FILES}}` sends it unchanged; a gate on a change to so
@@ -638,7 +643,9 @@ and to `BLOCK`.
   `--context-dir` above 128 KiB or when the inline context would cut or skip a text file, staged
   in `<plugin data>/runs/<gate run id>/context`, with the repository summary as one more file and
   no untracked file body inline, and Claude's last message staged as a file when the line measured
-  with the longest staged paths is above 128 KiB with it inline (research §7), and removed in
+  with the longest staged paths is above 128 KiB with it inline (research §7), untracked text
+  streamed and capped at 16 MiB in all as in `git.mjs`, and a failed staging write blocking the stop
+  with the reason and leaving no partial file, and removed in
   a `finally` step; the run id `stop-gate-<hook pid>-<random>`, and stale gate folders removed
   first, as copilot's `removeStaleGateFolders`;
   copilot PRs #47, #97, #134)
