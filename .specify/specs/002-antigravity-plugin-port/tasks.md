@@ -207,7 +207,7 @@ modes.
   passes, and never when it fails; events reach the handler in order; LF-only split (copilot PR
   #144); a line that is not JSON ends the run with an error that quotes it, and so do `{}`, `[]` and
   `"str"` (JSON that is not an object with an `event`), and an event type other than `init`, `step_update` and
-  `result` (also between an `ALLOW:` gate answer and its `result`, where the gate blocks), and an
+  `result` (before or after `result`), and an
   `init`, `step_update` or `result` line whose payload object is missing or not an object (before the prompt for `init`); no `init` within the start limit (a short
   test timer) kills the tree with "`agy` did not start within 60 s"; output cut off before
   `result` fails with the exit code and stderr; `close` kills a running tree; the grace kill after
@@ -469,11 +469,15 @@ cancel a second task; its process tree is gone.
   real working folder (a short name) is judged on its real path: inside and with no forbidden
   segment passes, else killed, and an edit of
   `.agents` inside the repo is still killed; the write profile's settings file holds the `write_file` deny rules, for the real path and also
-  the given path when a link or junction makes them differ, for `.git` and the
+  the given path when they differ (a Windows junction or `subst` drive, or a link to a non-repo
+  folder), with a `subst` drive case that checks both rule sets, for `.git` and the
   customization places and `AGENTS.md` and `GEMINI.md` in the working folder, in the Windows form on Windows, and one for a git
   folder made with `--separate-git-dir` inside the repo; a `--write` task in a repo whose path has
   `)` or `*`, or whose real or given path is a UNC path (as a mapped network drive gives; a `subst` drive does not),
-  or reached through a link whose given path has `)` or `*`, refuses before
+  or reached through a link whose given path has `)` or `*` (where git keeps the given repo root, as
+  through a Windows junction or `subst` drive, or a link to a folder outside a git repo on any
+  system, where the deny rules hold both forms; for a repo on macOS and Linux `git rev-parse
+  --show-toplevel` prints the real path, so only the real path is checked), refuses before
   the fake starts, and so does a clean repo root whose
   in-repo `--separate-git-dir` folder has `)` or `*`; a foreground and a `--background` task with a
   missing `agy`, one below 1.6.0, or a failing `agy --version` exit 1 with the contract's message,
@@ -489,7 +493,8 @@ cancel a second task; its process tree is gone.
   `ANTIGRAVITY_COMPANION_STOP_GATE_RUN_ID` set runs the review profile; `--context-dir` without that
   variable, or outside `<plugin data>/runs/<gate run id>/context`, or with a run id such as `..` or
   `a/b`, is refused, and with it only
-  regular files are copied; a gate run passes `--print-timeout 780s` and is killed at 800 s (a link and a subfolder are
+  regular files are copied; copied files whose paths push the line above 128 KiB are named through
+  one `work/patches.txt`; a gate run passes `--print-timeout 780s` and is killed at 800 s (a link and a subfolder are
   skipped); a task prompt above 128 KiB is refused with the size; with `GEMINI_API_KEY` set to a
   marker, a background task whose prompt (argument, stdin or `--prompt-file`) holds it stores and
   sends `[GEMINI_API_KEY]`, and no job file or stdin line holds the marker; on the ADC route a
@@ -522,7 +527,9 @@ cancel a second task; its process tree is gone.
 - [ ] T063 [US3] Add `task`, `task-worker` and `task-resume-candidate` to
   `P/scripts/antigravity-companion.mjs` (as copilot; `MODEL_ALIASES` empty; `--effort` with the
   four `agy` values; the gate's run id selects the review profile; `--context-dir` for the gate
-  only; the prompt redaction of research.md §7, in the companion and again in the worker)
+  only; the prompt redaction of research.md §7, in the companion and again in the worker; when the copied
+  `--context-dir` paths push the line above 128 KiB, the companion writes `work/patches.txt` and
+  names only it, as contracts/agy-cli-usage.md step 2)
 - [ ] T064 [US4] Add `status`, `result` and `cancel` to `P/scripts/antigravity-companion.mjs` (as
   copilot, with `agyPid`); `cancel` stops the process tree of the saved `pid` and of `agyPid`,
   saves `cancelled`, and removes the run folder after the tree exits
@@ -585,7 +592,8 @@ and to `BLOCK`.
   inline up to 128 KiB and patch files above that, and a last message above 128 KiB in a file, and so is one under
   128 KiB whose JSON escaping (quotes, backslashes, new lines) puts the serialized line above it; a
   gate run past its limit blocks and leaves no process; a gate stdin line still above 128 KiB after
-  staging blocks before the fake starts; a gate on many small untracked files that pass 128 KiB together
+  staging blocks before the fake starts; an event type other than `init`, `step_update` and
+  `result`, before an `ALLOW:` `result` or after a `SUCCESS` `result` with `ALLOW:`, blocks the stop; a gate on many small untracked files that pass 128 KiB together
   stages them as patch files with the summary as a file and no body inline; a gate on a change to so
   many files that the line passes 128 KiB gets one `patches.txt` list file from the companion and the
   fake reads the last patch through it; a later gate run removes a gate folder whose

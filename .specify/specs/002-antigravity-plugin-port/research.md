@@ -313,7 +313,11 @@ inside `.git` by itself, with no rule of the plugin's (T66; not seen in the docs
 profile's run settings also deny `write_file` for `.git`, for `AGENTS.md` and `GEMINI.md` (so a
 write task cannot change the instructions a later run loads), and for each customization place in the
 run's working folder, which is `agy`'s workspace (the repo root that `resolveWorkspaceRoot` gives,
-or the folder itself outside a git repo). The docs say a deny rule takes a folder or file target and covers what is inside, and
+or the folder itself outside a git repo). Each rule is written for the real path of that folder,
+and again for the given path when the two differ (a Windows junction or `subst` drive, or a link
+to a folder outside a git repo on any system; for a repo on macOS and Linux git prints the real
+path). `agy` starts in the given path, so its workspace is the given path there; T78 showed only the
+real-path match, so the second set covers the given form. On macOS and Linux `PWD` is set to it. The docs say a deny rule takes a folder or file target and covers what is inside, and
 that on Windows the path is matched with the drive letter removed and with forward slashes, so the
 plugin writes the rule in that form. With these rules, `agy` refused new files and `edit_file` in
 `.agents`, `_agent` and `.gemini/config.json` before they ran, also with other letter case and an

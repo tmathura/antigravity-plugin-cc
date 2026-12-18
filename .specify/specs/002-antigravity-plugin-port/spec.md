@@ -116,7 +116,11 @@ when they differ; the gate hook stages its summary as a file; many small untrack
 files without `patches.txt`; a `subst` drive gives no UNC path; an
 undocumented event type ends the run; T036 checks the given `cwd` at the spawn call; the
 `)`, `*` and UNC refusal also checks the given path; the gate moves Claude's last message to a file
-whenever the serialized line is above 128 KiB); the guard checks path
+whenever the serialized line is above 128 KiB; round 22: the given-path deny rules apply where git
+keeps the given repo root, and the gate tests cover an unknown event before and after `result`; quickstart steps 2 and 3 check
+the repo as RELEASE.md step 2 does, with every file's hash; the given-path rules also cover a link
+to a non-repo folder on any system, and the companion's `patches.txt` for `--context-dir` is in
+ticket #7's tasks); the guard checks path
 segments only below the working folder; the
 marketplace install is checked before the release is published), a
 `step_update` before `init` or a second `init` kills the run, and

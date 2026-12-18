@@ -104,7 +104,9 @@ The route follows what `agy` will use (research §5). Limit: 60 seconds.
   plus the real git folder and common folder when either is inside the repo root under another name
   (T75; the stream guard gets the same list),
   where `<root>` is the real path of the run's working folder, and each rule is written a second time
-  with the given path (`agy`'s workspace) when the two differ (a link, a junction or a `subst` drive; a mapped network drive refuses, below); on Windows without the drive letter and with
+  with the given path (`agy`'s workspace) when the two differ (a Windows junction or `subst` drive, where git keeps the given repo root, or a
+  link to a folder outside a git repo, on any system; for a repo on macOS and Linux git prints the
+  real path, so they do not differ there; a mapped network drive refuses, below); on Windows without the drive letter and with
   forward slashes, as the docs say rules are matched (research §4, T70). A `--write` task refuses before `agy` starts, naming the path, when the real path or the given path of the repo root or of such a git folder has `)` or `*` in it or is a UNC path (so a write task on a mapped network drive refuses): those would break or widen a deny rule, and T70 tested only a path with a drive letter. Plus `modelProvider: "gemini"` when the user's
   settings have it.
 - Home settings file, the same for every profile: `toolPermission: "strict"`, `agentMode:
