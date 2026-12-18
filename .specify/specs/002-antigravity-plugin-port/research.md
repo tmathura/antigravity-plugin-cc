@@ -323,7 +323,8 @@ plugin writes the rule in that form. With these rules, `agy` refused new files a
   or hooks unseen. Outside a git repository (no `.git` entry in the working folder or a parent, and `git rev-parse` says so) there is no git folder to add; any other `git rev-parse` failure refuses the run before `agy` starts, with git's error. When the git folder or common folder is inside the repo root under another name
   than `.git`, the write profile also gets a deny rule for it: `agy` let a write task change such
   a folder's config and add a hook, and the rule refused both (T75). A `--write` task refuses before `agy` starts, naming the path, when the repo root or such a git folder has `)` or `*` in its path or is a UNC path: those would break or widen a deny rule, and T70 tested only a path with a drive letter;
-- any `write_file` or `edit_file` step whose path, as given or as a real path, has a
+- any `write_file` or `edit_file` step whose path, as given (when it starts with the given or the
+  real working folder; otherwise only the real path is judged) or as a real path, has a
   customization place of the table above (`.agents`, `.agent`, `_agents`, `_agent`, or `.gemini`
   followed by `config.json`) or a rule file (`AGENTS.md`, `GEMINI.md`) as path segments below the working folder
   (only the part of the path below the working folder is checked: a folder above it with such a name is not part of the run, as the customization check stops at the repo root).
@@ -482,7 +483,8 @@ with all your recommendations", 2026-12-18), and the run report lists it under "
   is stored in a job file or sent, because `agy` keeps the prompt in its conversation (T64). The
   rule is general: every text the plugin writes to its files or sends to `agy` (prompts, focus
   text, review context, the gate's `--context-dir` files including Claude's last message, job
-  files and logs) has the value replaced first (git encodes binary patches, so the text replacement cannot see a key in them: when `GEMINI_API_KEY` is set, the git calls run without `--binary`, and git then writes only "Binary files ... differ" for a binary file (an inline submodule diff
+  files and logs) has the value replaced first (git encodes binary patches, so the text replacement cannot see a key in them: when `GEMINI_API_KEY` is set, the git calls run without `--binary`, and git then writes only "Binary files ... differ" for a binary file, and a pure rename only its
+  `rename from` and `rename to` lines (an inline submodule diff
   prints only that line with or without `--binary`). Other secrets in a repo are sent as copilot-plugin-cc
   sends them (spec.md, "Accepted limits"). A task's own `read_file` results are `agy`'s and are not
   changed.
@@ -685,6 +687,12 @@ and no `denied_actions`:
 | Cancel | `taskkill /PID <agy> /T /F` during a run | `agy` and its one child stopped; no `agy` process left |
 
 Not checked live, so the tickets check them:
+
+- That `AGY_CLI_DISABLE_AUTO_UPDATE=true`, which every `agy` child gets, keeps `agy`'s self-updater
+  from running. The CLI troubleshooting docs name the variable and say the updater runs in the
+  background and keeps its lock under `~/.gemini/antigravity-cli/updater/`; replacing the binary
+  would write outside the plugin's job files (Principle IV). Copilot passes `--no-auto-update` the
+  same way.
 
 - A real `agy` on macOS or Linux (Principle V), including whether `TMPDIR` keeps file tools out of
   `/tmp` and whether a process-group cancel stops `agy`'s child. The owner has only Windows. `agy`

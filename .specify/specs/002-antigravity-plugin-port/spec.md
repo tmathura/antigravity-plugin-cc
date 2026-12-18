@@ -89,7 +89,9 @@ command; round 11: a binary file whose bytes hold the `GEMINI_API_KEY` value get
 that names it; the Stop and `SessionEnd` hooks take copilot's `useHookPluginData`
 (round 12: `SessionStart` too, and it exports the resulting folder; the round 11 byte check is
 replaced: when `GEMINI_API_KEY` is set, git runs without `--binary`, which also covers renames,
-converted files and submodules; the guard's as-given prefix falls back to the real one); the guard checks path
+converted files and submodules; the guard's as-given prefix falls back to the real one; round 13: every `agy` child gets
+`AGY_CLI_DISABLE_AUTO_UPDATE=true`, as copilot's `--no-auto-update`; a path that starts with neither
+prefix is judged on its real path, not killed); the guard checks path
 segments only below the working folder; the
 marketplace install is checked before the release is published), a
 `step_update` before `init` or a second `init` kills the run, and

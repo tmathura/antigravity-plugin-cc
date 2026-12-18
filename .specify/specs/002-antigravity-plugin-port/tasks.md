@@ -151,7 +151,10 @@ No `agy` calls yet.
   home's `.gemini` folder) refuses before any write and leaves the workspace untouched; a relative
   `ANTIGRAVITY_COMPANION_PLUGIN_DATA` or `CLAUDE_PLUGIN_DATA` refuses before any write, naming the
   variable; pruning a job removes its `runs/<id>` folder; a finished job with a pending stop (`pid`
-  or `agyPid` left by a failed kill) is never pruned and keeps its folder; and so do `\plugin-data` and `/plugin-data` on Windows
+  or `agyPid` left by a failed kill) is never pruned and keeps its folder; and so do `\plugin-data` and `/plugin-data` on Windows;
+  `tests/git.test.mjs` checks the `GEMINI_API_KEY` replacement in `collectReviewContext` and
+  `writeReviewPatches` (a key split across two chunks, a writer stopped midway leaves no file
+  holding it) and that `--binary` is left out when the key is set and kept when it is unset
 - [ ] T031 Add the Phase 3 differences (no shell in `runCommand`, the state folder, the review
   context text) to the README; mark the ported copilot PRs in `UPSTREAM.md`
 - [ ] T032 Run `claude plugin validate .` and `node --test tests/*.test.mjs`; both pass
@@ -213,7 +216,9 @@ modes.
   checks leave no run folder, and a hung check whose tree stop fails (a failing stop stub in
   `runShortCommand`) settles as timed out and names a folder it cannot remove, a check under
   `SIGTERM` stops its tree, and no check starts once the companion stops, and refuse with the path when the plugin data folder is inside a repo
-  with `.agents`; the three profiles build exactly the
+  with `.agents`; every `agy` child (a run, the version check, `login --status` and the API key
+  sign-in run) gets `AGY_CLI_DISABLE_AUTO_UPDATE=true`, also when the parent sets it to `false`;
+  the three profiles build exactly the
   arguments, run settings file, home settings file (`strict`), agent files and working folder in
   contracts/agy-cli-usage.md; each profile has its own home and the two never share a file; the home
   files are rewritten only when they differ, through a rename; the home variables are `USERPROFILE`
@@ -366,8 +371,9 @@ after; any tool other than `read_file` in the review folder stops the run.
   profile; the patch files are named by absolute path; with `GEMINI_API_KEY` set to a marker and an
   untracked `.env` holding it, neither the stdin line nor any patch file holds the marker; the same
   for a tracked staged change and a branch diff holding the marker, and, with the key set, a staged,
-  unstaged or branch binary change (also a rename, a submodule change and one before the first
-  commit) is named by git's "Binary files ... differ" line with no `GIT binary patch`, inline and in
+  unstaged or branch binary change (also a rename with changed content, a submodule change and
+  one before the first commit) is named by git's "Binary files ... differ" line, and a pure rename by
+  its `rename from` and `rename to` lines, with no `GIT binary patch`, inline and in
   patch files, and with the key unset the patch is sent as in copilot; with the marker split across
   two chunks of git output, also when the writer stops midway (no file holds it); a working tree
   whose only change is a 150 KiB untracked text file uses patch files, and its last-line marker
@@ -439,7 +445,8 @@ cancel a second task; its process tree is gone.
   parent folder is named `.agents`, an edit of a normal file passes, and so does one given with a
   `..` that stays inside the repo, and one in a repo reached through a link whose real parent is
   named `.agents`, given with the real path; a path that starts with neither the given nor the
-  real working folder is killed, and an edit of
+  real working folder (a short name) is judged on its real path: inside and with no forbidden
+  segment passes, else killed, and an edit of
   `.agents` inside the repo is still killed; the write profile's settings file holds the `write_file` deny rules for `.git` and the
   customization places and `AGENTS.md` and `GEMINI.md` in the real working folder, in the Windows form on Windows, and one for a git
   folder made with `--separate-git-dir` inside the repo; a `--write` task in a repo whose path has
@@ -569,9 +576,9 @@ and to `BLOCK`.
   `ANTIGRAVITY_COMPANION_PLUGIN_DATA`, `SessionStart` exports the fallback folder; every hook replaces an inherited
   `ANTIGRAVITY_COMPANION_PLUGIN_DATA` with `CLAUDE_PLUGIN_DATA`, or drop it when that is unset
   (copilot `useHookPluginData`), so a relative or stale override is ignored; with a relative
-  `CLAUDE_PLUGIN_DATA` the gate hook writes nothing and gives the refusal as a note, without
-  blocking (as copilot), and so do the gate hook and `SessionEnd` when the plugin data
-  folder overlaps the workspace or a plugin folder resolves outside it
+  `CLAUDE_PLUGIN_DATA`, a plugin data folder that overlaps the workspace, or a plugin folder that
+  resolves outside it, the gate hook and `SessionEnd` write nothing, give the refusal as a note and
+  exit 0 without blocking (as copilot)
 
 ### Implementation for User Story 5
 

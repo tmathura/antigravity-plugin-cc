@@ -77,7 +77,10 @@ The route follows what `agy` will use (research §5). Limit: 60 seconds.
   route when
   research §5 says so, with the home variables (`USERPROFILE` and `HOME` on Windows,
   `HOME` elsewhere) set to the profile's `agy` home, and the temp variables (`TEMP` and `TMP` on
-  Windows, `TMPDIR` elsewhere) set to the run's working folder (research §4, T61).
+  Windows, `TMPDIR` elsewhere) set to the run's working folder (research §4, T61), and
+  `AGY_CLI_DISABLE_AUTO_UPDATE=true` (the variable in the CLI troubleshooting docs), also for the
+  version and sign-in checks, so no run starts `agy`'s self-updater, which writes to its install
+  folder; it replaces an inherited value, as copilot passes `--no-auto-update` on every launch.
 - Working folder: the profile's (data-model.md, run profile).
 - Run settings file (every profile): `agentMode: "accept-edits"`, `toolPermission:
   "request-review"`, `allowNonWorkspaceAccess: false`, `disableSlashCommands: true`,
@@ -117,7 +120,8 @@ whose payload object is missing or is not an object fails the run, before the pr
 | `step_update` | `conversation_id`, `step_type`, `tool_name`, `state`, `tool_info.name`, `tool_info.parameters.Path`, `tool_info.error.message`, `subagent_info` | Conversation id; progress; a step with `subagent_info` (a subagent launch, documented) kills the process tree at once and fails the run, as no profile allows one; a tool step is any `step_update` with `step_type: "tool"`, a `tool_name` or a `tool_info`. The guard kills the run at any tool step, in any state, whose `tool_name` and `tool_info.name` differ (when both are present), whose tool name is empty or outside the profile, whose file path is inside the repo's git folder (`git rev-parse --git-dir` and `--git-common-dir`; Outside a git repository (no `.git` entry in the working folder or a parent, and `git rev-parse` says so) there is no git folder to add; any other `git rev-parse` failure refuses the run before `agy` starts, with git's error), or has a `.git` path segment below the working folder (no case on Windows and macOS), or a `write_file` or `edit_file` path that, as given or as a real path, has `.agents`, `.agent`, `_agents`, `_agent`, `.gemini` then `config.json`, `AGENTS.md` or `GEMINI.md` as path segments below the working folder (the path is made absolute against the working folder,
   `.` and `..` resolved, and the working folder's prefix, compared as the case rule says, taken
   off in its given form for the as-given path (or in its real form when the as-given path starts
-  with that instead; a path that starts with neither is killed) and in its real form for the real path, so short
+  with that instead; when it starts with neither, as with a short name or another link, the
+  as-given check is skipped and the path is judged on its real path only) and in its real form for the real path, so short
   names and links are judged on the real path; only the part of the path below the working folder is checked: a folder above it with such a name is not part of the run, as the customization check stops at the repo root) (no case on Windows and macOS; the failure message names the path, which may have been written), or whose file path is missing or, as a real path, outside the profile's folder (relative paths against the working folder; a new file through its nearest existing parent; a link to a missing target counts as outside; real paths from `fs.realpathSync.native`, compared exactly). On any tool step, whatever its state, an error message with `permission check failed` or `deny rule` fails the run; other tool errors do not. `tool_info.parameters` and `tool_info.error` are documented; `state: "ERROR"`, the `Path` key name and the error texts are not. File steps need `Path` to go on (research §4) |
 | `result` | `status`, `response`, `error`, `conversation_id`, `denied_actions` | End of the run. `error` (documented) is shown on failure, so setup and jobs give the reason even when stderr is empty. `denied_actions` is not documented and only fails a run |
 
