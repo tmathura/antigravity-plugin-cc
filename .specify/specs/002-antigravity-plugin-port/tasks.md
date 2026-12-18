@@ -386,7 +386,7 @@ after; any tool other than `read_file` in the review folder stops the run.
   reaches the fake; an adversarial review whose focus text holds the `GEMINI_API_KEY` marker sends
   and stores `[GEMINI_API_KEY]`; a review whose stdin line is still above 128 KiB after the context
   moved to patch files (a very long focus text) refuses before the fake starts; on the ADC route a
-  `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` that is relative, or on Windows `\x`, `/x` or `C:x` makes the review refuse before `agy`
+  `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` that is relative, or on Windows `\x`, `/x` or `C:x` (not an empty one) makes the review refuse before `agy`
   starts, naming the variable; an untracked file above 24 KiB
   with a marker
   on its last line reaches the patch files whole; a review outside git and an empty scope stop
@@ -398,7 +398,8 @@ after; any tool other than `read_file` in the review folder stops the run.
 - [ ] T048b [US2] Run a real `agy` review of a staged change above 128 KiB in a throwaway repo, with
   a plain defect that holds a random marker on the last line of its patch (as quickstart 3d); the
   review must name the defect or quote the marker, and one that names neither is recorded as
-  `unsure`. Also run quickstart step 2's updater check. Record it in the PR
+  `unsure`. Also record quickstart step 2's binary hash, time and `updater` folder result; it is
+  not proof (research "Documented but not checked live"). Record it in the PR
 - [ ] T049 [P] [US2] Port `tests/commands.test.mjs` for `review.md` and `adversarial-review.md`
   (as copilot: every `git` command hardened)
 
@@ -475,7 +476,7 @@ cancel a second task; its process tree is gone.
   skipped); a task prompt above 128 KiB is refused with the size; with `GEMINI_API_KEY` set to a
   marker, a background task whose prompt (argument, stdin or `--prompt-file`) holds it stores and
   sends `[GEMINI_API_KEY]`, and no job file or stdin line holds the marker; on the ADC route a
-  `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` that is relative, or on Windows `\x`, `/x` or `C:x` makes the `task` call refuse before `agy`
+  `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` that is relative, or on Windows `\x`, `/x` or `C:x` (not an empty one) makes the `task` call refuse before `agy`
   or `task-worker` starts, naming the variable
 - [ ] T060 [US4] Port the copilot job tests to `tests/runtime.test.mjs` (with: `cancel` leaves no
   run folder after the tree exits; a job cancelled before `agy` starts never starts it; a failed

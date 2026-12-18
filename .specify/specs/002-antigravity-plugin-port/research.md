@@ -685,7 +685,9 @@ and no `denied_actions`:
 | T81 | `agy` mid-answer (agent `no-tools`, then `ro-reviewer` after a `read_file`); its child processes listed, then only `agy.exe` killed (`taskkill /PID <agy> /F`, no `/T`) | The only child was `conhost.exe`; 5 s later no child was alive. Version 1.6.0 starts no lasting child process of its own, so the companion's wait on `agy` covers the run |
 | Cancel | `taskkill /PID <agy> /T /F` during a run | `agy` and its one child stopped; no `agy` process left |
 
-Not checked live, so the tickets check them:
+Documented but not checked live, and no ticket can close it; it stays under "To verify" until the
+owner sees a review run while a newer `agy` build is on offer and quickstart step 2 still shows the
+binary unchanged:
 
 - That `AGY_CLI_DISABLE_AUTO_UPDATE=true`, which every `agy` child gets, keeps `agy`'s self-updater
   from running. The CLI troubleshooting docs name the variable and say the updater runs in the
@@ -697,6 +699,8 @@ Not checked live, so the tickets check them:
   and that no `updater` folder appeared in the plugin's homes. The "too old" text asks the user to
   check `agy --version` in their own terminal after updating, so it makes no claim about how
   `agy update` applies a build.
+
+Not checked live, so the tickets check them:
 
 - A real `agy` on macOS or Linux (Principle V), including whether `TMPDIR` keeps file tools out of
   `/tmp` and whether a process-group cancel stops `agy`'s child. The owner has only Windows. `agy`

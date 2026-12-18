@@ -852,7 +852,7 @@ needs. These are the risks that choice accepts.
 
 - **FR-012**: `/antigravity:setup` MUST report a clear error, with the next step, when the CLI is
   missing, older than 1.6.0, or the user is not signed in on the route in use, or when, on the
-  ADC route, `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` is not fully qualified (it names
+  ADC route, `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` is set and not fully qualified (an empty value counts as unset; it names
   the variable).
 - **FR-013**: `/antigravity:setup` MUST link the `agy` install page when the CLI is missing.
 - **FR-014**: `/antigravity:setup` MUST turn the review gate on and off.

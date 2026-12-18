@@ -73,7 +73,7 @@ The route follows what `agy` will use (research §5). Limit: 60 seconds.
   --agent <profile agent>`, then `--print-timeout 780s` for a gate run only, then
   `--model <m>`, `--effort <e>` and `--conversation <id>` when set. No `-p` (research §7, T67).
 - Environment: the parent environment (on the ADC route, a `GOOGLE_APPLICATION_CREDENTIALS` or
-  `CLOUDSDK_CONFIG` that is not fully qualified (relative, and on Windows also `\x`, `/x` and `C:x`, the plugin data folder's rule) is refused, naming the variable, by
+  `CLOUDSDK_CONFIG` that is not fully qualified (relative, and on Windows also `\x`, `/x` and `C:x`, the plugin data folder's rule; an empty value counts as unset) is refused, naming the variable, by
   `getAgyAuthStatus` once it has resolved the ADC route and before each `agy` run, never in the
   version check, which does not sign in; setup reports it as not ready and the review gate
   blocks on it, as on a sign-in failure; research §5), plus `GOOGLE_APPLICATION_CREDENTIALS` for the ADC
