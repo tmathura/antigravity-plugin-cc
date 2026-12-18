@@ -34,7 +34,8 @@ do. The port is tracked in the GitHub issues of this repo.
 - The [Google Antigravity CLI](https://antigravity.google/docs/cli/reference/) (`agy`), signed in
   with `agy login`. A Gemini API key also works: set `GEMINI_API_KEY` and `modelProvider: gemini`, as
   in [Google's setup guide](https://antigravity.google/docs/install/#using-a-gemini-api-key). Google
-  Cloud credentials work with `AGY_ADC_AUTH=true`.
+  Cloud credentials work with `AGY_ADC_AUTH=true`. So far only the `agy login` route on Windows has
+  been tested with a real `agy`; macOS, Linux, the API key and the Google Cloud routes are not yet.
 
 ## Install
 
@@ -49,11 +50,10 @@ claude plugin install antigravity@tmathura-antigravity
 
 - Reviews, the review gate and tasks without `--write` are read-only. `agy` has no read-only mode, so
   the plugin sets the mode and the permission rules on every call (security). It does not trust the
-  CLI defaults, your `agy` settings or the settings of the repo under review. It does not let that
-  repo's `agy` hooks, plugins, MCP servers, skills or workflows run. If it cannot make a run
-  read-only, it refuses to run.
-- No run, read-only or `--write`, may read or write files outside the workspace (security). `--write`
-  gives `agy` the fewest permissions that do the job.
+  CLI defaults or your `agy` settings. It refuses to run in a repo whose `.agents`, `.agent`,
+  `_agents` or `_agent` folder or `.gemini/config.json` `agy` would load, because those can run code
+  or change settings. If it cannot make a run read-only, it refuses to run.
+- `--write` gives `agy` the fewest permissions that do the job (security).
 - The plugin stops `agy` as soon as it sees an unsafe mode or tool. It does not trust the exit code
   alone, because `agy` exits with 0 when it refuses a tool (correctness).
 - `--dangerously-skip-permissions`, `--mode auto`, `always-proceed` and flags with the same effect
@@ -64,8 +64,18 @@ claude plugin install antigravity@tmathura-antigravity
 - The plugin needs Node.js 22, not 18.18. Node 22 expands the `node --test` glob on Windows, and
   Node 18 no longer gets security fixes (platform support and security).
 
-Not decided yet: how the plugin talks to `agy`, and whether `/antigravity:transfer` can exist. The
-options are `agy -p ... --output-format stream-json` and ACP (`agy acp`). Ticket #2 decides.
+Decided in ticket #2: the plugin runs `agy` in print mode with stream JSON, one process per run.
+There is no `/antigravity:transfer`, because `agy` has no documented way to import a Claude Code
+transcript. The design and its evidence are in
+[`.specify/specs/002-antigravity-plugin-port/`](.specify/specs/002-antigravity-plugin-port/).
+
+Known limits, the same as in the Copilot plugin, are listed in the spec under "Accepted limits".
+One of them is about `agy` itself: the repo's `AGENTS.md` and `GEMINI.md` load without checks, as
+the Copilot plugin's instruction files do. An `@` mention in them can make `agy` read a file that a
+link inside the repo points to outside it.
+
+Start Claude Code in a project folder. In your home folder, outside a repository, the plugin
+refuses every command, because its own data folder would be inside the folder `agy` works in.
 
 ## Development
 

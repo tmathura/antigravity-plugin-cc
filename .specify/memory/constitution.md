@@ -66,37 +66,28 @@ Why: the owner follows upstream releases. An upstream change must land in the sa
 
 ### IV. Safe by default
 
-- A read-only run is `review`, `adversarial-review`, the review gate, or a task without `--write`.
-  The rules below for a read-only run apply to all four.
-- A read-only run MUST NOT change the target repo or any remote. The `agy` controls (deny rules, the
-  mode, workspace limits) MUST enforce this. Words in the prompt are not enough.
+- `review`, `adversarial-review`, the review gate and a task without `--write` are read-only runs.
+  A read-only run MUST NOT change the target repo or any remote. The `agy` controls MUST enforce
+  this: the plugin's own `agy` home for each profile, the agent's tool list, the deny rules and the
+  mode. Words in the prompt are not enough.
 - If a run cannot be made read-only, it MUST refuse to run.
 - The only files a read-only run may write are the plugin's own job files.
-- No run, read-only or `--write`, may read or write files outside the workspace, on any transport.
-  The adapter MUST set this limit and check it before the prompt runs, or refuse the run.
 - `agy -p` runs in `auto` mode when no mode is set (v1.5.7 and later). The adapter MUST set the mode
-  and the permission rules on every call. It MUST NOT rely on the CLI defaults, on the user's
-  `settings.json`, or on any settings file in the target repo. A target repo is untrusted: if its
-  own `agy` settings can weaken the adapter's rules, any call, read-only or `--write`, MUST refuse
-  to run.
-- The target repo's own `agy` hooks, plugins, MCP servers, skills and workflows MUST NOT run during
-  any call. `agy` can run a repo hook before the first prompt, so the adapter MUST stop this before
-  the session starts, and refuse the run if it cannot. Tests MUST prove it with a harmless repo
-  hook.
+  and the permission rules on every call. It MUST NOT rely on the CLI defaults or on the user's
+  `settings.json`.
+- Before the prompt runs, the adapter MUST check in the run's `init` event that `agy` took the
+  plugin's rules. If it cannot, the run MUST refuse to run.
 - A refused tool in print mode does not change the exit code. The adapter MUST NOT judge a run by its
-  exit code alone. It MUST read the run's status, its permission mode and the refused-tool notices.
-- Each transport MUST set up a read-only run's rules, and check that `agy` took them, before the
-  prompt runs. If it cannot, the run MUST refuse to run.
+  exit code alone.
 - A read-only run MUST stop its `agy` process at once when the output shows a permission mode that
-  is not read-only, or the start of a tool that can write, run a command or reach a URL. The run
-  then fails. Checking only after the run ends is not enough.
-- With any transport that asks the plugin to approve a tool (such as ACP), a read-only run MUST
-  refuse every request that is not a read inside the workspace, and every request it does not know.
-  It MUST check that the session is read-only before it sends the prompt.
+  is not read-only, or the start of a tool outside its profile. The run then fails.
+- `agy` loads a repo's `.agents`, `.agent`, `_agents` and `_agent` folders and its
+  `.gemini/config.json` with no documented way to turn them off, and they can run code or change
+  settings. Every run MUST refuse to run when its working folder, or a parent folder up to the repo
+  root, has one of them.
 - The companion MUST run read-only unless `--write` is passed. This matches the upstream `task`
   command. The rescue subagent may add `--write` under the upstream rule.
-- `--write` MUST give the fewest `agy` permissions that do the job. It MUST NOT allow file access
-  outside the workspace.
+- `--write` MUST give the fewest `agy` permissions that do the job.
 - `--dangerously-skip-permissions`, `--mode auto`, `toolPermission` `always-proceed`, or anything
   with the same effect, MUST NOT run outside a throwaway test repo without the user's approval. An
   approval never removes the rules for a read-only run.
@@ -205,4 +196,4 @@ Why: the owner follows upstream releases. An upstream change must land in the sa
 Why: the agent trusts the spec folder at the start of each session. A decision changed in one file
 only leaves stale copies in the others, and reviews then find them one at a time.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-17 | **Last Amended**: 2026-12-17
+**Version**: 2.0.0 | **Ratified**: 2026-12-17 | **Last Amended**: 2026-12-18
