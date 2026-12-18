@@ -211,7 +211,8 @@ modes.
   read the `agy` version", and a non-zero exit, a start error and a timeout give "Could not run
   `agy --version`", never "too old", in setup and in the adapter; the version and `login --status`
   checks leave no run folder, and a hung check whose tree stop fails (a failing stop stub in
-  `runShortCommand`) settles as timed out and names a folder it cannot remove, and refuse with the path when the plugin data folder is inside a repo
+  `runShortCommand`) settles as timed out and names a folder it cannot remove, a check under
+  `SIGTERM` stops its tree, and no check starts once the companion stops, and refuse with the path when the plugin data folder is inside a repo
   with `.agents`; the three profiles build exactly the
   arguments, run settings file, home settings file (`strict`), agent files and working folder in
   contracts/agy-cli-usage.md; each profile has its own home and the two never share a file; the home
@@ -288,7 +289,8 @@ modes.
   map): spawn with no shell and `windowsHide`, its own group on macOS and Linux, the `onInit` check
   before the stdin message, LF-only split, exit code, signal and stderr, `close` with a tree kill,
   the grace kill after `result`, a 60 s wait for `init` in every run (kill and "`agy` did not start
-  within 60 s"), the run timer (used by the gate and the checks only), and copilot's
+  within 60 s"), the run timer (used by the gate and the API key sign-in run only; the
+  version and `login --status` checks use `runShortCommand`), and copilot's
   `prompt-mode.mjs` (`5fef77a`) process handling: the stdin error handler and the failed-kill
   settle (call-site map, `close`), and `runShortCommand` for the version and `login --status`
   checks
@@ -532,7 +534,8 @@ and to `BLOCK`.
 - [ ] T072 [P] [US5] Port the copilot hook tests to `tests/runtime.test.mjs` with the renames: gate
   off does nothing; gate blocks on `BLOCK:`; gate lets Claude stop on `ALLOW:`; an unexpected answer
   blocks; a gate run whose fake sends `SUCCESS` with `ALLOW:` just before the time limit and then
-  hangs blocks with "timed out"; a gate run whose fake sends `BLOCK:` and then a second `result`
+  hangs blocks with "timed out"; a gate run whose fake sends `SUCCESS` with `ALLOW:` and then a tool step
+  outside the review profile before it exits is stopped and blocks; a gate run whose fake sends `BLOCK:` and then a second `result`
   with `ALLOW:` blocks; a gate run in a repo with a planted `.agents/hooks.json`
   `SessionStart` hook at the repo root runs and the hook's marker file never exists, while the
   control (the fake run directly in that repo) writes it; a missing `agy`, one below 1.6.0, a fake that prints `1.5.0` and exits 1, a version check
@@ -548,7 +551,8 @@ and to `BLOCK`.
   slow (copilot PR #77), and the closed-session races, as copilot; with `GEMINI_API_KEY` set to a
   marker that Claude's last message holds, no staged context file, job file or stdin line holds it;
   `SessionEnd` leaves no run folder for the jobs it stops, and leaves a job with a pending stop
-  alone (as copilot); a working tree whose only change is a 150 KiB untracked file makes the gate pass patch files; a
+  alone (as copilot); a job whose `SessionEnd` stop fails or runs out of the budget keeps its pids
+  and `runDir`, and its folder stays; a working tree whose only change is a 150 KiB untracked file makes the gate pass patch files; a
   relative `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` reaches setup's sign-in check, a
   review, a task and the gate companion as the same absolute path; with a relative
   `CLAUDE_PLUGIN_DATA`, `SessionStart` exports the session id and that value as it is, so a

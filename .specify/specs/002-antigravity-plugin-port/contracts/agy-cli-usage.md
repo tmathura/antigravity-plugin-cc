@@ -148,7 +148,7 @@ the run with an error.
 | `result.status` is not `SUCCESS` | The job is `failed`, with the error and stderr |
 | `SUCCESS`, then a non-zero exit that the plugin did not cause | The job is `failed`, with the exit code |
 | The stderr notice with `auto-denied`, any tool step, whatever its state, with an error that contains `permission check failed` or `deny rule`, or `denied_actions` | The job is `failed`, with the refused action |
-| The review gate passes its time limit | The process tree is killed; the run fails with "timed out after <n> s". A check at its limit settles as the version check above says |
+| The review gate passes its time limit | The process tree is killed; the run fails with "timed out after <n> s". The version and `login --status` checks at their limit settle as the version check above says; the API key sign-in run is a run, and fails at its 60 s limit as this row says |
 | The process does not exit within 5 seconds after `result` | The process tree is killed; the status follows `result`. This 5 s kill is the only one that keeps a `result`'s status: a kill at a time limit fails the run, also after a `SUCCESS` |
-| A kill that a run itself makes (a guard stop, the gate's time limit, the 5 s kill) fails | The run fails at once with "`agy` could not be stopped", the surviving id and the run folder's path; the folder stays (call-site map, `close`) |
+| A kill that a run itself makes (a guard stop, the 60 s `init` limit, the gate's time limit, the API key sign-in run's 60 s limit, the 5 s kill) fails | The run fails at once with "`agy` could not be stopped", the surviving id and the run folder's path; the folder stays (call-site map, `close`) |
 | Cancel | The process tree is killed; the job is `cancelled`. When that kill fails, the job stays `cancelled` and names the surviving id, as copilot |

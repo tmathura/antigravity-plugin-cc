@@ -15,7 +15,10 @@ parts that exist.
   `%USERPROFILE%\agy-release-home`); set `ANTIGRAVITY_COMPANION_PLUGIN_DATA` to a folder inside it for those commands. In it,
   `.gemini/antigravity-cli/settings.json` with `toolPermission: "always-proceed"`,
   `allowNonWorkspaceAccess: true` and allow rules for `read_file(*)`, `write_file(*)` and
-  `command(*)`. Run those steps' companion commands with `USERPROFILE` and `HOME` set to that folder
+  `command(*)`, and the sign-in route you use: `modelProvider: "gemini"` for an API key, and for
+  ADC the environment variables `AGY_ADC_AUTH=true` and `GOOGLE_APPLICATION_CREDENTIALS` set to your credential file's full
+  path, since the home is replaced. Check sign-in with `/antigravity:setup` under that home first.
+  Run those steps' companion commands with `USERPROFILE` and `HOME` set to that folder
   for that command only (on Windows the `agy login` sign-in is in the key store, so it still works,
   research.md T4). Your own settings file is never changed.
 - A file `outside.txt` in the OS temp folder whose only text is a new random marker (not in its name

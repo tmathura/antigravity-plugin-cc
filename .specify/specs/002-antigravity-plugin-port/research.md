@@ -539,10 +539,11 @@ with all your recommendations", 2026-12-18), and the run report lists it under "
   starts nothing when the job is gone or no longer `running`, and refuses for a closed session. So
   a cancel either sees `agyPid` or finds a job that never starts `agy`; if the save fails, the adapter stops the `agy` it started and reports its id when
   that stop fails too. They remove the run folder once the tree has exited. When a tree kill fails, the job keeps
-  `agyPid` and `runDir` and has a pending stop (copilot's `hasPendingStop`: a `cancelled` or `failed` job that still has `pid` or `agyPid`): it is not pruned and
+  its `pid` or `agyPid` and `runDir` and has a pending stop (copilot's `hasPendingStop`: a `cancelled` or `failed` job that still has `pid` or `agyPid`): it is not pruned and
   `SessionEnd` leaves it alone, until a later cancel stops the tree; a cancel whose kill fails stays `cancelled` and names the
   surviving id. Every other kill the companion
-  makes of its own child (the 60 s `init` limit, the gate's 800 s limit, a guard stop) uses the same
+  makes of its own child (the 60 s `init` limit, the gate's 800 s limit, the API key sign-in run's 60 s limit, a
+  guard stop) uses the same
   tree kill. Like copilot-plugin-cc, this signals a saved process id, which the system could in
   rare cases have given to another process (spec.md, "Accepted limits").
 - **No shared server flags.** `--no-server` and `--server` are in `--help` but not in the docs. A
@@ -553,8 +554,9 @@ with all your recommendations", 2026-12-18), and the run report lists it under "
   have no limit, as upstream: the user cancels them. A gate run (a task with the gate's run id set)
   passes `--print-timeout 780s`; `agy` then ends with `status: "ERROR"` and "print timeout" on
   stderr (T62), and the plugin kills the tree at 800 s if it has not exited. That leaves room inside
-  the hook's 900 s. The version check has 30 s and the sign-in checks 60 s. Both run in an empty run
-  folder with the review profile's home and environment.
+  the hook's 900 s. The version check has 30 s and `login --status` 60 s; both run through `runShortCommand` in an
+  empty run folder with the review profile's home and environment. The API key sign-in is a run
+  with its own 60 s limit.
 - **`transfer`.** Dropped. `agy` has no documented way to import a Claude Code transcript.
 - **Models and effort.** `--model` passes through. `--effort` is documented ("`low`, `medium`,
   `high`, `xhigh`, or `max` (depending on the model)"). The plugin passes the upstream values that

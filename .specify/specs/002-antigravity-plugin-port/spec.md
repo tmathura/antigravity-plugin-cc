@@ -81,7 +81,10 @@ the run (round 6; round 7: `captureTurn` reads to the process exit; a job whose 
 `agyPid` and `runDir` until a later cancel; a cancel stays `cancelled`; a check names its leftover
 folder; quickstart 6 expects copilot's background subagent, not a `task-…` line; round 8: as
 copilot, `SessionEnd` skips a job with a pending stop, which counts `pid` or `agyPid`, and the
-checks run through `runShortCommand`, not `runCommand`), a
+checks run through `runShortCommand`, not `runCommand`; round 9: `runShortCommand` comes in #5,
+the run timer is the gate's and the API key sign-in run's, and the failed-kill row names the
+`init` and sign-in limits; quickstart's throwaway home keeps the sign-in route; a gate test for a
+tool step after `ALLOW:`), a
 `step_update` before `init` or a second `init` kills the run, and
 reviews and tasks get tests for a missing or old `agy` (round 5); a `git rev-parse` failure inside a repository refuses the run; T040 and the
 call-site map name the locked start guard; reviews and the gate get planted-hook tests.
