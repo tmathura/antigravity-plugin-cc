@@ -111,7 +111,12 @@ to a Remote Control in the user's home is listed under "To verify"; every
 `agy` starts in the given folder again, since a real path turns a mapped drive into a UNC path, and
 the customization check walks up from both the given and the real path; `patches.txt` also takes
 the repository summary, and no untracked file body is inline in patch mode; on macOS and Linux `PWD` is set to the given
-working folder); the guard checks path
+working folder; round 21: write-task deny rules are written for both the real and the given path
+when they differ; the gate hook stages its summary as a file; many small untracked files go to patch
+files without `patches.txt`; a `subst` drive gives no UNC path; an
+undocumented event type ends the run; T036 checks the given `cwd` at the spawn call; the
+`)`, `*` and UNC refusal also checks the given path; the gate moves Claude's last message to a file
+whenever the serialized line is above 128 KiB); the guard checks path
 segments only below the working folder; the
 marketplace install is checked before the release is published), a
 `step_update` before `init` or a second `init` kills the run, and

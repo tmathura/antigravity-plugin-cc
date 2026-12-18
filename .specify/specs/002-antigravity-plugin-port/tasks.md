@@ -120,7 +120,9 @@ No `agy` calls yet.
   `SIGKILL` fallback; copilot PRs #43, #50, #75, #77)
 - [ ] T024 Port `git.mjs` (as copilot: hardened git calls; copilot PRs #27, #39, #134, #146, #148,
   #154); change `buildAdversarialCollectionGuidance` to the text of the call-site map; keep
-  `writeReviewPatches` (it writes the patch files for contexts above 128 KiB), with copilot's diff
+  `writeReviewPatches` (it writes the patch files for contexts above 128 KiB; in patch mode every
+  untracked text file is a patch file, no untracked body stays inline, and the summary can go to a
+  file, research.md §7, unlike copilot), with copilot's diff
   flags (`--binary --no-ext-diff --submodule=diff`) and the `GEMINI_API_KEY` replacement of
   research.md §7 in git's output, and no `--binary` when `GEMINI_API_KEY` is set before it reaches any file, temporary files included
 - [ ] T025 [P] Port `state.mjs` (as copilot: `ANTIGRAVITY_COMPANION_PLUGIN_DATA`, the
@@ -204,8 +206,9 @@ modes.
   (quotes, `&`, `|`, `%`, non-ASCII text, a 120 KiB prompt); the message is sent only after `onInit`
   passes, and never when it fails; events reach the handler in order; LF-only split (copilot PR
   #144); a line that is not JSON ends the run with an error that quotes it, and so do `{}`, `[]` and
-  `"str"` (JSON that is not an object with an `event`), and an `init`, `step_update` or `result` line
-  whose payload object is missing or not an object (before the prompt for `init`); no `init` within the start limit (a short
+  `"str"` (JSON that is not an object with an `event`), and an event type other than `init`, `step_update` and
+  `result` (also between an `ALLOW:` gate answer and its `result`, where the gate blocks), and an
+  `init`, `step_update` or `result` line whose payload object is missing or not an object (before the prompt for `init`); no `init` within the start limit (a short
   test timer) kills the tree with "`agy` did not start within 60 s"; output cut off before
   `result` fails with the exit code and stderr; `close` kills a running tree; the grace kill after
   `result` keeps the result
@@ -250,9 +253,10 @@ modes.
   customization check walks from the real path of a
   working folder reached through a link, and also from the given path: a customization folder
   above the given path but not above the real path (a link or, on Windows, a junction into a clean
-  folder) refuses, for a run and for the version check's run folder; the fake's `cwd` and temp variables
-  are the given working folder, also through a link, for a run, the version check and `login
-  --status`; on macOS and Linux the fake sees `PWD` equal to the given working folder, also when the parent's `PWD` is a link to it; `cwd` matches through a symbolic link and, on Windows, with
+  folder) refuses, for a run and for the version check's run folder; the adapter passes the given working
+  folder as `spawn`'s `cwd` (checked at the spawn call), the fake's own `cwd` resolves to the same
+  real folder, and its temp variables keep the given path, also through a link, for a run, the
+  version check and `login --status`; on macOS and Linux the fake sees `PWD` equal to the given working folder, also when the parent's `PWD` is a link to it; `cwd` matches through a symbolic link and, on Windows, with
   other letter case for the same folder, while a case-only sibling in a case-sensitive folder is
   refused (skipped when the test cannot make one); a refusal notice the fake writes to stderr after
   its `result` and just before it exits fails the run; a tool outside the profile, or a file path outside its folder, kills the tree
@@ -393,8 +397,9 @@ after; any tool other than `read_file` in the review folder stops the run.
   moved to patch files (a very long focus text) refuses before the fake starts; a change to so
   many files that the line with the patch paths passes 128 KiB (also when the path list alone stays
   just under it) names one `patches.txt` list file holding the summary and the paths, and the fake
-  reads the last patch through it; so do many untracked text files each under 24 KiB that pass
-  128 KiB together (no file body inline); on the ADC route a
+  reads the last patch through it; many untracked text files each under 24 KiB that pass 128 KiB
+  together go to patch files, with no file body inline and no `patches.txt` while the line stays
+  under 128 KiB; on the ADC route a
   `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` that is relative, or on Windows `\x`, `/x` or `C:x` (not an empty one) makes the review refuse before `agy`
   starts, naming the variable; an untracked file above 24 KiB
   with a marker
@@ -463,10 +468,12 @@ cancel a second task; its process tree is gone.
   named `.agents`, given with the real path; a path that starts with neither the given nor the
   real working folder (a short name) is judged on its real path: inside and with no forbidden
   segment passes, else killed, and an edit of
-  `.agents` inside the repo is still killed; the write profile's settings file holds the `write_file` deny rules for `.git` and the
-  customization places and `AGENTS.md` and `GEMINI.md` in the real working folder, in the Windows form on Windows, and one for a git
+  `.agents` inside the repo is still killed; the write profile's settings file holds the `write_file` deny rules, for the real path and also
+  the given path when a link or junction makes them differ, for `.git` and the
+  customization places and `AGENTS.md` and `GEMINI.md` in the working folder, in the Windows form on Windows, and one for a git
   folder made with `--separate-git-dir` inside the repo; a `--write` task in a repo whose path has
-  `)` or `*`, or whose real path is a UNC path (as a `subst` or mapped drive can give), refuses before
+  `)` or `*`, or whose real or given path is a UNC path (as a mapped network drive gives; a `subst` drive does not),
+  or reached through a link whose given path has `)` or `*`, refuses before
   the fake starts, and so does a clean repo root whose
   in-repo `--separate-git-dir` folder has `)` or `*`; a foreground and a `--background` task with a
   missing `agy`, one below 1.6.0, or a failing `agy --version` exit 1 with the contract's message,
@@ -575,11 +582,13 @@ and to `BLOCK`.
   that times out and one that prints no `x.y.z` each give a setup note and let Claude stop (as
   copilot), while a version check refused by the customization check blocks; a sign-in failure blocks and names
   `/antigravity:setup`; the gate run uses the review profile, the context
-  inline up to 128 KiB and patch files above that, and a last message above 128 KiB in a file; a
+  inline up to 128 KiB and patch files above that, and a last message above 128 KiB in a file, and so is one under
+  128 KiB whose JSON escaping (quotes, backslashes, new lines) puts the serialized line above it; a
   gate run past its limit blocks and leaves no process; a gate stdin line still above 128 KiB after
-  staging blocks before the fake starts; a gate on a change to so many files, or so many small untracked
-  files, that the line passes 128 KiB gets one `patches.txt` list file from the companion and the fake reads
-  the last patch through it; a later gate run removes a gate folder whose
+  staging blocks before the fake starts; a gate on many small untracked files that pass 128 KiB together
+  stages them as patch files with the summary as a file and no body inline; a gate on a change to so
+  many files that the line passes 128 KiB gets one `patches.txt` list file from the companion and the
+  fake reads the last patch through it; a later gate run removes a gate folder whose
   hook process is gone and keeps one whose hook is alive; a 100 KB last message reaches the
   companion on stdin; a stopped gate job stays cancelled (copilot PR #97); `SessionStart` writes the
   session variables; `SessionEnd` stops the session's jobs inside its budget, also when taskkill is
@@ -608,7 +617,9 @@ and to `BLOCK`.
   `{{CONTEXT_FILES}}` line
 - [ ] T075 [US5] Port `U/scripts/stop-review-gate-hook.mjs` (as copilot, with the patch folder and
   `--context-dir` above 128 KiB or when the inline context would cut or skip a text file, staged
-  in `<plugin data>/runs/<gate run id>/context` and removed in
+  in `<plugin data>/runs/<gate run id>/context`, with the repository summary as one more file and
+  no untracked file body inline, and Claude's last message staged as a file when the line measured
+  with the longest staged paths is above 128 KiB with it inline (research §7), and removed in
   a `finally` step; the run id `stop-gate-<hook pid>-<random>`, and stale gate folders removed
   first, as copilot's `removeStaleGateFolders`;
   copilot PRs #47, #97, #134)

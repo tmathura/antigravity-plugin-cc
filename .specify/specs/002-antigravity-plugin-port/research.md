@@ -324,7 +324,7 @@ plugin writes the rule in that form. With these rules, `agy` refused new files a
   file, a submodule's `.git`), so a later `agy` without that protection still cannot change git's config
   or hooks unseen. Outside a git repository (no `.git` entry in the working folder or a parent, and `git rev-parse` says so) there is no git folder to add; any other `git rev-parse` failure refuses the run before `agy` starts, with git's error. When the git folder or common folder is inside the repo root under another name
   than `.git`, the write profile also gets a deny rule for it: `agy` let a write task change such
-  a folder's config and add a hook, and the rule refused both (T75). A `--write` task refuses before `agy` starts, naming the path, when the repo root or such a git folder has `)` or `*` in its path or is a UNC path: those would break or widen a deny rule, and T70 tested only a path with a drive letter;
+  a folder's config and add a hook, and the rule refused both (T75). A `--write` task refuses before `agy` starts, naming the path, when the real or given path of the repo root or such a git folder has `)` or `*` in it or is a UNC path: those would break or widen a deny rule, and T70 tested only a path with a drive letter;
 - any `write_file` or `edit_file` step whose path, as given (when it starts with the given or the
   real working folder; otherwise only the real path is judged) or as a real path, has a
   customization place of the table above (`.agents`, `.agent`, `_agents`, `_agent`, or `.gemini`
@@ -474,7 +474,8 @@ with all your recommendations", 2026-12-18), and the run report lists it under "
   program, so there is no `.cmd` shim; `resolveLauncher` from copilot-plugin-cc finds `agy.exe` on
   the PATH. On macOS and Linux the process starts as its own group, so a cancel reaches its child.
 - **Events.** Split stdout at LF only (copilot-plugin-cc PR #144). A line that is not JSON, or JSON
-  that is not an object with an `event`, ends the run with an error that quotes it.
+  that is not an object with an `event`, or an event type other than the three the headless docs
+  name (`init`, `step_update`, `result`), ends the run with an error that quotes it.
 - **Secrets in output.** Before any child output (stdout lines, stderr, `result.error`, `response`)
   is shown, logged or stored, the plugin replaces the value of `GEMINI_API_KEY`, when set, with
   `[GEMINI_API_KEY]`. It does the same to the review context before it is put in the prompt or
@@ -519,7 +520,8 @@ with all your recommendations", 2026-12-18), and the run report lists it under "
   body is ever inline, as above (for the gate, the companion
   writes it after it copies the hook's files). A line still above 128 KiB after
   the context moved into files is refused with its size and the limit. A line above 128 KiB never
-  goes to `agy`: a review or the gate moves the context (and, for the gate, Claude's last message)
+  goes to `agy`: a review or the gate moves the context (and, for the gate, Claude's last message,
+  whenever the serialized line with it inline is above 128 KiB, also when the raw message is smaller)
   into files in the working folder; a task refuses with "The task prompt is <n> KiB; the limit is
   128 KiB", so nothing is cut without notice.
 - **The review gate.** The gate hook starts the companion's `task --json` with
@@ -531,7 +533,11 @@ with all your recommendations", 2026-12-18), and the run report lists it under "
   set, only when that variable is one path segment of letters, digits, `-` and `_` (no `.` or
   `..`), and only when `--context-dir` resolves inside that folder, copies only regular files from it (no links, no subfolders) into
   the review's working folder, and then writes their absolute paths into the prompt, where the
-  gate prompt has a `{{CONTEXT_FILES}}` line. It measures the stdin line after that.
+  gate prompt has a `{{CONTEXT_FILES}}` line. When the hook stages patch files, it also writes its
+  repository summary (git status and the file lists) as one more file there, and `{{REVIEW_INPUT}}`
+  keeps only Claude's last message and a line naming the files; no untracked file body stays inline
+  (copilot keeps each one up to 24 KiB inline). The hook measures the line as the companion will send it, with each staged file named by the longest path it can get (`<plugin data>/runs/<run id of the longest form>/work/<file>`); when that line with Claude's last message inline is above 128 KiB, it stages the message as a file too, and `{{REVIEW_INPUT}}` names that file instead. The companion measures the stdin line again
+  after that.
 - **Gate staging cleanup.** The gate run id is `stop-gate-<hook pid>-<random>`. The gate hook removes
   `<plugin data>/runs/<gate run id>` in a `finally` step, after success, failure, a time-out or a
   cancel. A hook stopped by force skips that step, so each gate run first removes every
