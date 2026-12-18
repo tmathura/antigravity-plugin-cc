@@ -350,10 +350,12 @@ and macOS; the real-path checks compare exactly.
 
 A run passes only when all of these hold:
 
-- an `init` event came and passed the check above (a `result` before that kills the run);
+- an `init` event came and passed the check above (a `result` or a `step_update` before that, or a
+  second `init`, kills the run);
 
 - the `result` event has `status: "SUCCESS"`;
-- the process exited with code 0, or the plugin killed it in the 5 seconds after `result`;
+- the process exited with code 0, or the plugin killed it with its 5 s kill after `result` (a kill
+  at a time limit fails the run, also within those 5 s);
 - no refusal was seen: no `denied_actions`, no tool step with a `tool_info.error.message` that
   contains `permission check failed` (T29, T57) or `deny rule` (T3), and no stderr line that
   contains `auto-denied`. The error texts are checked on every tool step, whatever its `state`. A

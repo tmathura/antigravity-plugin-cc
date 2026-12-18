@@ -193,7 +193,10 @@ modes.
   another reason (a relative path refused, as T54); a run that never prints `init` (killed after
   the 60 s wait, with the startup message); a run that keeps going until it is killed; a run
   that prints `result` and then does not exit
-- [ ] T034 [P] [US1] Add `tests/print-mode.test.mjs`: the stdin message reaches the fake unchanged
+- [ ] T034 [P] [US1] Add `tests/print-mode.test.mjs`: a fake that sends a valid `init`, closes
+  stdin without reading and exits gives a failed run, no crash, and no run folder after; a tree
+  kill that fails while the fake keeps its pipes open settles the run as failed with the surviving
+  id, and the run folder stays; the stdin message reaches the fake unchanged
   (quotes, `&`, `|`, `%`, non-ASCII text, a 120 KiB prompt); the message is sent only after `onInit`
   passes, and never when it fails; events reach the handler in order; LF-only split (copilot PR
   #144); a line that is not JSON ends the run with an error that quotes it, and so do `{}`, `[]` and
@@ -231,7 +234,7 @@ modes.
   `permission_mode` (the fake given no `--settings` shows the home's `strict`, and the fake that
   reports `always-proceed` or `proceed-in-sandbox`), agent or `cwd` in
   `init` kills the run before any stdin; the job log holds the `init` line; a `result` before `init`
-  fails; a step with `tool_name` but no `step_type`, and one whose `tool_name` differs from
+  fails, and so do a `step_update` before `init` and a second `init`; a step with `tool_name` but no `step_type`, and one whose `tool_name` differs from
   `tool_info.name`, kill the run, and so does a `step_type: "tool"` or `tool_info` step whose tool
   name is empty or missing; the
   customization check walks from the real path of a
@@ -245,8 +248,10 @@ modes.
   fails; a file step without `Path` fails with the message of contracts/agy-cli-usage.md; a refused
   tool with exit 0 fails (each of the stderr notice, an error step with `permission check failed`,
   one with `deny rule`, and `denied_actions` alone); a tool error for another reason does not fail
-  the run; a step that holds only `subagent_info` kills the tree at once and fails the run; a `status` other than `SUCCESS` fails; `SUCCESS` then exit 1 fails; a review and a task whose fake sends `SUCCESS` and then hangs past a
-  time limit fail; the check timers kill
+  the run; a step that holds only `subagent_info` kills the tree at once and fails the run; a `status` other than `SUCCESS` fails; `SUCCESS` then exit 1 fails; a version check or a `login --status` check that hangs fails with "timed
+  out", and the API key sign-in run whose fake sends `SUCCESS` and then hangs past its 60 s limit
+  fails (reviews and tasks have no time limit; the gate case is in
+  T072); the check timers kill
   a hang and report "timed out"; each of `.agents`, `.agent`, `_agents`, `_agent` and `.gemini/config.json` in the working folder,
   as a folder, a file, a link or junction, or a broken link, or one whose `lstat` fails with
   another error than "not found",
@@ -280,7 +285,9 @@ modes.
   map): spawn with no shell and `windowsHide`, its own group on macOS and Linux, the `onInit` check
   before the stdin message, LF-only split, exit code, signal and stderr, `close` with a tree kill,
   the grace kill after `result`, a 60 s wait for `init` in every run (kill and "`agy` did not start
-  within 60 s"), the run timer (used by the gate and the checks only)
+  within 60 s"), the run timer (used by the gate and the checks only), and copilot's
+  `prompt-mode.mjs` (`5fef77a`) process handling: the stdin error handler and the failed-kill
+  settle (call-site map, `close`)
 - [ ] T039 [US1] Port `U/scripts/lib/app-server-protocol.d.ts` to
   `P/scripts/lib/print-mode-protocol.d.ts`; add `typescript` and `@types/node` as devDependencies
   (for the type check of the event types only, as upstream; Principle II allows them because they
@@ -341,6 +348,8 @@ after; any tool other than `read_file` in the review folder stops the run.
 
 - [ ] T048 [P] [US2] Add review tests to `tests/runtime.test.mjs`: working tree and branch targets;
   a review whose fake reports not signed in fails and names `/antigravity:setup` (copilot PR #47);
+  `review` and `adversarial-review` with a missing `agy`, one below 1.6.0, or a failing
+  `agy --version` exit 1 with the contract's message and start no run;
   `review` and `adversarial-review` in a repo with a planted `.agents/hooks.json` `SessionStart`
   hook at the repo root succeed and the hook's marker file never exists, while the control (the
   fake run directly in that repo) writes it;
@@ -366,7 +375,9 @@ after; any tool other than `read_file` in the review folder stops the run.
   the last file of a branch review is kept (copilot PR #49); the run folder is removed after
   success, failure and a signal
 - [ ] T048b [US2] Run a real `agy` review of a staged change above 128 KiB in a throwaway repo, with
-  a marker on the last line of its patch; the review must name the marker. Record it in the PR
+  a plain defect that holds a random marker on the last line of its patch (as quickstart 3d); the
+  review must name the defect or quote the marker, and one that names neither is recorded as
+  `unsure`. Record it in the PR
 - [ ] T049 [P] [US2] Port `tests/commands.test.mjs` for `review.md` and `adversarial-review.md`
   (as copilot: every `git` command hardened)
 
@@ -419,7 +430,9 @@ cancel a second task; its process tree is gone.
   customization places and `AGENTS.md` and `GEMINI.md` in the real working folder, in the Windows form on Windows, and one for a git
   folder made with `--separate-git-dir` inside the repo; a `--write` task in a repo whose path has
   `)` or `*`, or is a UNC path, refuses before the fake starts, and so does a clean repo root whose
-  in-repo `--separate-git-dir` folder has `)` or `*`; a task outside a git repository runs, while a
+  in-repo `--separate-git-dir` folder has `)` or `*`; a foreground and a `--background` task with a
+  missing `agy`, one below 1.6.0, or a failing `agy --version` exit 1 with the contract's message,
+  start no run and queue no job; a task outside a git repository runs, while a
   `git rev-parse` failure in a folder with a `.git` entry (a broken `.git` file) refuses with git's
   error; a task whose fake reports not signed in fails
   and names `/antigravity:setup` (copilot PR #47); `--model` becomes

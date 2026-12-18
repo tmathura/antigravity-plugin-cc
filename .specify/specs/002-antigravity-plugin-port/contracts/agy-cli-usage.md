@@ -139,6 +139,7 @@ the run with an error.
 | A gate run passes 800 s (it passes `--print-timeout 780s`) | The process tree is killed; the gate blocks with "timed out" |
 | No `init` within 60 s | The process tree is killed; "`agy` did not start within 60 s" |
 | A `result` event before `init` passed | The process tree is killed; the run fails |
+| A `step_update` before `init` passed, or a second `init` | The process tree is killed; the run fails |
 | The process exits before a `result` event | The run fails with the exit code and the cleaned stderr |
 | `result.status` is not `SUCCESS` | The job is `failed`, with the error and stderr |
 | `SUCCESS`, then a non-zero exit that the plugin did not cause | The job is `failed`, with the exit code |
