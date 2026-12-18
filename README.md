@@ -50,11 +50,10 @@ claude plugin install antigravity@tmathura-antigravity
 
 - Reviews, the review gate and tasks without `--write` are read-only. `agy` has no read-only mode, so
   the plugin sets the mode and the permission rules on every call (security). It does not trust the
-  CLI defaults, your `agy` settings or the settings of the repo under review. It does not let that
-  repo's `agy` hooks, plugins, MCP servers, skills or workflows run. If it cannot make a run
-  read-only, it refuses to run.
-- No run, read-only or `--write`, may read or write files outside the workspace (security). `--write`
-  gives `agy` the fewest permissions that do the job.
+  CLI defaults or your `agy` settings. It refuses to run in a repo whose `.agents`, `.agent`,
+  `_agents` or `_agent` folder or `.gemini/config.json` `agy` would load, because those can run code
+  or change settings. If it cannot make a run read-only, it refuses to run.
+- `--write` gives `agy` the fewest permissions that do the job (security).
 - The plugin stops `agy` as soon as it sees an unsafe mode or tool. It does not trust the exit code
   alone, because `agy` exits with 0 when it refuses a tool (correctness).
 - `--dangerously-skip-permissions`, `--mode auto`, `always-proceed` and flags with the same effect

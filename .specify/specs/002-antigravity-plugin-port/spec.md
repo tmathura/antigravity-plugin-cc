@@ -66,6 +66,11 @@ decision below is listed under "To verify" in the run report, so the owner can c
 
 Codex, Copilot and `/speckit-analyze` reviewed the first plan. These answers changed:
 
+Constitution 2.0.0 (same day): owner decision. Principle IV now has copilot-plugin-cc's wording,
+adapted for `agy`. It keeps the profiles, deny rules, `init` checks, stream guard and the refusal
+of the customization folders and `.gemini/config.json`, and drops the rule that no run may read
+outside the workspace. The design is unchanged; plan.md's Principle IV row cites the new wording.
+
 `/speckit-analyze` after round 48 (same day): no CRITICAL issue. Fixed the wording of FR-002,
 FR-038, the quickstart stop rule, the `[P]` markers, the Principle III row, the FR-017 checklist
 note and a few unclear sentences.
