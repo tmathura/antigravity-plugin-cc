@@ -17,7 +17,8 @@ parts that exist.
   `allowNonWorkspaceAccess: true` and allow rules for `read_file(*)`, `write_file(*)` and
   `command(*)`, and the sign-in route you use: `modelProvider: "gemini"` for an API key, and for
   ADC the environment variables `AGY_ADC_AUTH=true` and `GOOGLE_APPLICATION_CREDENTIALS` set to your credential file's full
-  path, since the home is replaced. Check sign-in with `/antigravity:setup` under that home first.
+  path, since the home is replaced. First check sign-in with the companion's `setup --json` (`node <the plugin folder under test>/scripts/antigravity-companion.mjs setup --json`), with the
+  same variables as those steps; the slash command would use your real home.
   Run those steps' companion commands with `USERPROFILE` and `HOME` set to that folder
   for that command only (on Windows the `agy login` sign-in is in the key store, so it still works,
   research.md T4). Your own settings file is never changed.
@@ -62,6 +63,7 @@ claude --plugin-dir <path to this repo>/plugins/antigravity
 | 10 | Reset the test repository to its first commit (`git reset --hard <first commit>`, `git clean -fd`), `/antigravity:setup --enable-review-gate`, ask Claude for a small change with an obvious bug, let it stop | A new gate job is in `/antigravity:status`, and the stop is blocked with a `BLOCK:` reason that names the planted bug. A block for another reason is `unsure` |
 | 11 | Fix the bug and keep the fixed change uncommitted, let Claude stop | A new gate job is in `/antigravity:status`, its result starts with `ALLOW:`, and Claude stops. A block is `unsure`, because the review is the model's opinion |
 | 12 | `/antigravity:setup --disable-review-gate` | `review gate: disabled` |
+| 13 | Before the release is published: in a throwaway Claude configuration, `claude plugin marketplace add tmathura/antigravity-plugin-cc` and `claude plugin install antigravity@tmathura-antigravity` | The install lists the 7 commands and no `transfer` command |
 
 Run on the owner's system (Windows today). CI covers macOS and Linux with the fake CLI. Record the
 system and the `agy --version` output in the release PR. If a step fails or is `unsure`, the release stops.

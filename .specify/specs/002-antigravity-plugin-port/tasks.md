@@ -122,7 +122,7 @@ No `agy` calls yet.
   #154); change `buildAdversarialCollectionGuidance` to the text of the call-site map; keep
   `writeReviewPatches` (it writes the patch files for contexts above 128 KiB), with copilot's diff
   flags (`--binary --no-ext-diff --submodule=diff`) and the `GEMINI_API_KEY` replacement of
-  research.md §7 in git's output before it reaches any file, temporary files included
+  research.md §7 (text only) in git's output before it reaches any file, temporary files included
 - [ ] T025 [P] Port `state.mjs` (as copilot: `ANTIGRAVITY_COMPANION_PLUGIN_DATA`, the
   `~/.antigravity-companion` fallback, locked updates, `closedSessions`; copilot PRs #37, #145,
   #150); field `agyPid` in place of `copilotPid`; add the overlap check of research.md §4 (plugin
@@ -608,9 +608,10 @@ and to `BLOCK`.
   pass. Merge the PR
 - [ ] T084 Run the release run in quickstart.md on the merge commit, including its failure checks,
   and record the system and `agy --version`. If a step fails or is `unsure`, stop: no release, and the failure goes
-  to the owner. Otherwise publish the GitHub release `v1.0.0` (workflow-common/RELEASE.md)
-- [ ] T085 Check that the release has no `commands/transfer.md` and that `claude plugin install`
-  from the marketplace lists the 7 commands. Give the owner the install commands:
+  to the owner. Otherwise publish the GitHub release `v1.0.0` (workflow-common/RELEASE.md); the
+  marketplace install is quickstart step 13, so it passes before the release is published
+- [ ] T085 Check that the merge commit has no `commands/transfer.md` (the install itself is
+  quickstart step 13, in T084). Give the owner the install commands:
   `claude plugin marketplace add tmathura/antigravity-plugin-cc` and
   `claude plugin install antigravity@tmathura-antigravity`
 

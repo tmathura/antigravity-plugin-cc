@@ -481,7 +481,7 @@ with all your recommendations", 2026-12-18), and the run report lists it under "
   is stored in a job file or sent, because `agy` keeps the prompt in its conversation (T64). The
   rule is general: every text the plugin writes to its files or sends to `agy` (prompts, focus
   text, review context, the gate's `--context-dir` files including Claude's last message, job
-  files and logs) has the value replaced first. Other secrets in a repo are sent as copilot-plugin-cc
+  files and logs) has the value replaced first (text only: a binary patch's encoded content is not searched; spec.md, "Accepted limits"). Other secrets in a repo are sent as copilot-plugin-cc
   sends them (spec.md, "Accepted limits"). A task's own `read_file` results are `agy`'s and are not
   changed.
 - **Answer text.** The `response` of the `result` event. Progress comes from `step_update` events:

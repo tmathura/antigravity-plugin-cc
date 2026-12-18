@@ -118,7 +118,7 @@ whose payload object is missing or is not an object fails the run, before the pr
 | `result` | `status`, `response`, `error`, `conversation_id`, `denied_actions` | End of the run. `error` (documented) is shown on failure, so setup and jobs give the reason even when stderr is empty. `denied_actions` is not documented and only fails a run |
 
 Before any child output is shown, logged or stored, the value of `GEMINI_API_KEY` (when set) is
-replaced with `[GEMINI_API_KEY]`, and so is the review context before it goes into the prompt or
+replaced with `[GEMINI_API_KEY]` (text only: a binary patch's encoded content is not searched; spec.md, "Accepted limits"), and so is the review context before it goes into the prompt or
 the patch files, a task prompt, focus text and the gate's `--context-dir` files: every text the
 plugin stores or sends. Other secrets are not looked for (spec.md, "Accepted limits"). Every other
 event, and every other field, is ignored. A JSON line that is not an object with an `event` ends
