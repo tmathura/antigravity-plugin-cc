@@ -53,7 +53,7 @@ A summary lives in `state.json`. The full record lives in `jobs/<id>.json`, and 
 | `phase` | string | `queued`, `starting`, `reviewing`, `investigating`, `editing`, `finalizing`, `done`, `failed`, `cancelled` |
 | `threadId` | string or null | **`agy` conversation id**, from the first event that carries `conversation_id` (upstream: Codex thread id) |
 | `turnId` | string or null | Always `null`: print mode has one turn per run (upstream: Codex turn id) |
-| `pid` | number or null | The process to kill on cancel: the worker for background jobs, the companion for foreground jobs (as copilot) |
+| `pid` | number or null | The process to kill on cancel: the worker for background jobs, the companion for foreground jobs (as copilot). Kept on a finished job only when a stop did not finish (a pending stop) |
 | `agyPid` | number or null | The `agy` child's process id while a run is active, saved in the job file and the `state.json` summary in the same locked update that starts `agy`; cancel stops its tree too (as copilot's `copilotPid`). Kept on a finished job only when `agy` could not be stopped |
 | `write` | boolean | `true` only for `task --write` |
 | `runDir` | string or null | The run folder `<plugin data>/runs/<id>` while a run is active, so `cancel` and `SessionEnd` remove it after the process tree exits; `pruneJobs` also removes it with the job. Kept on a finished job only when `agy` could not be stopped, as `agyPid` |

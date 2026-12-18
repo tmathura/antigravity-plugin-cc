@@ -150,8 +150,8 @@ No `agy` calls yet.
   junction or symbolic link from the plugin data folder into the workspace, and one nested in an `agy`
   home's `.gemini` folder) refuses before any write and leaves the workspace untouched; a relative
   `ANTIGRAVITY_COMPANION_PLUGIN_DATA` or `CLAUDE_PLUGIN_DATA` refuses before any write, naming the
-  variable; pruning a job removes its `runs/<id>` folder; a finished job that still has `agyPid` and
-  `runDir` (a failed kill) is never pruned and keeps its folder; and so do `\plugin-data` and `/plugin-data` on Windows
+  variable; pruning a job removes its `runs/<id>` folder; a finished job with a pending stop (`pid`
+  or `agyPid` left by a failed kill) is never pruned and keeps its folder; and so do `\plugin-data` and `/plugin-data` on Windows
 - [ ] T031 Add the Phase 3 differences (no shell in `runCommand`, the state folder, the review
   context text) to the README; mark the ported copilot PRs in `UPSTREAM.md`
 - [ ] T032 Run `claude plugin validate .` and `node --test tests/*.test.mjs`; both pass
@@ -197,9 +197,7 @@ modes.
 - [ ] T034 [P] [US1] Add `tests/print-mode.test.mjs`: a fake that sends a valid `init`, closes
   stdin without reading and exits gives a failed run, no crash, and no run folder after; a tree
   kill that fails while the fake keeps its pipes open settles the run as failed with the surviving
-  id and the run folder's path, and the folder stays; for a job, `agyPid` and `runDir` stay and
-  `pruneJobs` keeps it until a later cancel stops the tree and removes the folder; a cancel whose
-  kill fails leaves the job `cancelled` with the surviving id; the stdin message reaches the fake unchanged
+  id and the run folder's path, and the folder stays; the stdin message reaches the fake unchanged
   (quotes, `&`, `|`, `%`, non-ASCII text, a 120 KiB prompt); the message is sent only after `onInit`
   passes, and never when it fails; events reach the handler in order; LF-only split (copilot PR
   #144); a line that is not JSON ends the run with an error that quotes it, and so do `{}`, `[]` and
@@ -212,8 +210,8 @@ modes.
   and fails below with the version and `agy update` named; exit 0 with no `x.y.z` gives "Could not
   read the `agy` version", and a non-zero exit, a start error and a timeout give "Could not run
   `agy --version`", never "too old", in setup and in the adapter; the version and `login --status`
-  checks leave no run folder, and a hung check whose tree kill fails (a failing kill stub in
-  `runCommand`) fails with "`agy` could not be stopped", the id and the folder's path, which stays, and refuse with the path when the plugin data folder is inside a repo
+  checks leave no run folder, and a hung check whose tree stop fails (a failing stop stub in
+  `runShortCommand`) settles as timed out and names a folder it cannot remove, and refuse with the path when the plugin data folder is inside a repo
   with `.agents`; the three profiles build exactly the
   arguments, run settings file, home settings file (`strict`), agent files and working folder in
   contracts/agy-cli-usage.md; each profile has its own home and the two never share a file; the home
@@ -292,7 +290,8 @@ modes.
   the grace kill after `result`, a 60 s wait for `init` in every run (kill and "`agy` did not start
   within 60 s"), the run timer (used by the gate and the checks only), and copilot's
   `prompt-mode.mjs` (`5fef77a`) process handling: the stdin error handler and the failed-kill
-  settle (call-site map, `close`)
+  settle (call-site map, `close`), and `runShortCommand` for the version and `login --status`
+  checks
 - [ ] T039 [US1] Port `U/scripts/lib/app-server-protocol.d.ts` to
   `P/scripts/lib/print-mode-protocol.d.ts`; add `typescript` and `@types/node` as devDependencies
   (for the type check of the event types only, as upstream; Principle II allows them because they
@@ -463,9 +462,12 @@ cancel a second task; its process tree is gone.
   then completed; `status` table and single job; job summaries skip headings (copilot PR #48);
   `result` shows the conversation id and no command; cancel stops the worker, the fake `agy` and its
   child within 10 seconds and marks the job `cancelled`; cancel of a job that has already ended
-  reports its true state and changes nothing, except a job that still has `agyPid` (a failed
-  kill): cancel stops its tree, keeps its status, clears `agyPid` and `runDir` and removes the
-  folder, and keeps both when the stop fails again; `SessionEnd` does the same; a child that cancel cannot reach is named
+  reports its true state and changes nothing, except a job with a pending stop (`pid` or
+  `agyPid` left by a failed kill, also only the worker `pid`): cancel stops its tree, keeps its
+  status, clears the pids and `runDir` and removes the folder, and keeps them when the stop fails
+  again; a cancel whose kill fails leaves the job `cancelled` with the surviving id; a job run
+  whose tree kill fails (a failing kill stub) keeps `agyPid` and `runDir` and `pruneJobs` keeps
+  it; a job with a pending stop is not a resume candidate and counts as active, as copilot; a child that cancel cannot reach is named
   (copilot PR #50); a tool outside the profile marks the job `failed` and leaves no process; the
   background start order and claim races, as copilot; jobs are filtered by
   `ANTIGRAVITY_COMPANION_SESSION_ID`; a relative `ANTIGRAVITY_COMPANION_PLUGIN_DATA` refuses
@@ -545,7 +547,8 @@ and to `BLOCK`.
   session variables; `SessionEnd` stops the session's jobs inside its budget, also when taskkill is
   slow (copilot PR #77), and the closed-session races, as copilot; with `GEMINI_API_KEY` set to a
   marker that Claude's last message holds, no staged context file, job file or stdin line holds it;
-  `SessionEnd` leaves no run folder for the jobs it stops; a working tree whose only change is a 150 KiB untracked file makes the gate pass patch files; a
+  `SessionEnd` leaves no run folder for the jobs it stops, and leaves a job with a pending stop
+  alone (as copilot); a working tree whose only change is a 150 KiB untracked file makes the gate pass patch files; a
   relative `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` reaches setup's sign-in check, a
   review, a task and the gate companion as the same absolute path; with a relative
   `CLAUDE_PLUGIN_DATA`, `SessionStart` exports the session id and that value as it is, so a
@@ -566,7 +569,8 @@ and to `BLOCK`.
   first, as copilot's `removeStaleGateFolders`;
   copilot PRs #47, #97, #134)
 - [ ] T076 [US5] Port `U/scripts/session-lifecycle-hook.mjs` (as copilot, with `agyPid`; copilot PRs
-  #50, #77); `SessionEnd` stops each job as `cancel` does, inside the hook budget
+  #50, #77); `SessionEnd` stops each job as `cancel` does, inside the hook budget, and skips a job
+  with a pending stop (`hasPendingStop`), as copilot
 - [ ] T077 [US5] Add the Phase 7 differences to the README
 - [ ] T078 [US5] Run `claude plugin validate .`, `npm run build` and `node --test tests/*.test.mjs`;
   all pass

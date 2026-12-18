@@ -13,9 +13,9 @@ Everything here was seen on `agy` 1.6.0 and is in the docs, unless a row says ot
   `settings.json` is not valid JSON; the sign-in check and the runs refuse that case), with the
   review profile's home and environment, in an empty run folder that is
   removed after, and after the customization check of that folder. The checks run through
-  `runCommand` in `process.mjs`; when the tree kill of a hung check fails, the check fails with
-  "`agy` could not be stopped", the surviving id and the folder's path in its detail (the gate's
-  setup note shows that detail), and the folder stays.
+  `runShortCommand` in print-mode.mjs, as copilot's (`prompt-mode.mjs`): at the time limit it stops
+  the tree and settles as timed out, also when that stop fails. The folder is then removed; a
+  folder that cannot be removed (a process still holds it) stays, and the check's detail names it.
 - The output is read only after exit code 0. A start error, the time limit or another exit code is
   a failed check ("Could not run `agy --version`", with the code and output), never "too old". The
   gate gives the setup note for every failed version check, as copilot; it blocks only on a
@@ -148,7 +148,7 @@ the run with an error.
 | `result.status` is not `SUCCESS` | The job is `failed`, with the error and stderr |
 | `SUCCESS`, then a non-zero exit that the plugin did not cause | The job is `failed`, with the exit code |
 | The stderr notice with `auto-denied`, any tool step, whatever its state, with an error that contains `permission check failed` or `deny rule`, or `denied_actions` | The job is `failed`, with the refused action |
-| The review gate or a check passes its time limit | The process tree is killed; the run fails with "timed out after <n> s" |
+| The review gate passes its time limit | The process tree is killed; the run fails with "timed out after <n> s". A check at its limit settles as the version check above says |
 | The process does not exit within 5 seconds after `result` | The process tree is killed; the status follows `result`. This 5 s kill is the only one that keeps a `result`'s status: a kill at a time limit fails the run, also after a `SUCCESS` |
-| A kill that the run itself makes (a guard stop, a time limit, the 5 s kill) fails | The run fails at once with "`agy` could not be stopped", the surviving id and the run folder's path; the folder stays (call-site map, `close`) |
+| A kill that a run itself makes (a guard stop, the gate's time limit, the 5 s kill) fails | The run fails at once with "`agy` could not be stopped", the surviving id and the run folder's path; the folder stays (call-site map, `close`) |
 | Cancel | The process tree is killed; the job is `cancelled`. When that kill fails, the job stays `cancelled` and names the surviving id, as copilot |

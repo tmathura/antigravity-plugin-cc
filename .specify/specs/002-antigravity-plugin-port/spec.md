@@ -79,7 +79,9 @@ the review must name it, or the step is `unsure`); print-mode.mjs takes copilot'
 handler and failed-kill settle (round 6: the run folder then stays and the message names it), a second `result` kills
 the run (round 6; round 7: `captureTurn` reads to the process exit; a job whose kill failed keeps
 `agyPid` and `runDir` until a later cancel; a cancel stays `cancelled`; a check names its leftover
-folder; quickstart 6 expects copilot's background subagent, not a `task-…` line), a
+folder; quickstart 6 expects copilot's background subagent, not a `task-…` line; round 8: as
+copilot, `SessionEnd` skips a job with a pending stop, which counts `pid` or `agyPid`, and the
+checks run through `runShortCommand`, not `runCommand`), a
 `step_update` before `init` or a second `init` kills the run, and
 reviews and tasks get tests for a missing or old `agy` (round 5); a `git rev-parse` failure inside a repository refuses the run; T040 and the
 call-site map name the locked start guard; reviews and the gate get planted-hook tests.
