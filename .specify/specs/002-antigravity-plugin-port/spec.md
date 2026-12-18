@@ -75,7 +75,9 @@ A kill at a time limit fails a run also after `SUCCESS` (code review round 5: on
 the checks have time limits, and research.md, the call-site map and the clarification say the
 same); quickstart 3d puts a random marker in a plain defect on the patch's last line (round 5:
 the review must name it, or the step is `unsure`); print-mode.mjs takes copilot's stdin error
-handler and failed-kill settle, a `step_update` before `init` or a second `init` kills the run, and
+handler and failed-kill settle (round 6: the run folder then stays and the message names it), a second `result` kills
+the run (round 6), a
+`step_update` before `init` or a second `init` kills the run, and
 reviews and tasks get tests for a missing or old `agy` (round 5); a `git rev-parse` failure inside a repository refuses the run; T040 and the
 call-site map name the locked start guard; reviews and the gate get planted-hook tests.
 

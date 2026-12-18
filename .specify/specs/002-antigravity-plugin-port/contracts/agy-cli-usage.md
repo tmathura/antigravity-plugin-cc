@@ -60,7 +60,8 @@ The route follows what `agy` will use (research §5). Limit: 60 seconds.
      session is closed, so a job cancelled before this step never starts `agy`; a failed save stops
      the `agy` just started (research.md §7, Cancel).
   One cleanup path covers steps 1 to 5: a refusal or failure at any of them, and the end of the
-  run, removes the run folder after `agy`'s process tree has exited. `cancel` works as in
+  run, removes the run folder after `agy`'s process tree has exited (when the tree kill fails, the folder
+  stays and the failure names it; call-site map, `close`). `cancel` works as in
   copilot-plugin-cc: it stops the process tree of the saved `pid` and of `agyPid`, marks the job
   `cancelled`, and removes the run folder after the tree exits (research.md §7, Cancel).
 - Command: the resolved launcher with
@@ -139,11 +140,12 @@ the run with an error.
 | A gate run passes 800 s (it passes `--print-timeout 780s`) | The process tree is killed; the gate blocks with "timed out" |
 | No `init` within 60 s | The process tree is killed; "`agy` did not start within 60 s" |
 | A `result` event before `init` passed | The process tree is killed; the run fails |
-| A `step_update` before `init` passed, or a second `init` | The process tree is killed; the run fails |
+| A `step_update` before `init` passed, a second `init`, or a second `result` | The process tree is killed; the run fails (a review gate run blocks) |
 | The process exits before a `result` event | The run fails with the exit code and the cleaned stderr |
 | `result.status` is not `SUCCESS` | The job is `failed`, with the error and stderr |
 | `SUCCESS`, then a non-zero exit that the plugin did not cause | The job is `failed`, with the exit code |
 | The stderr notice with `auto-denied`, any tool step, whatever its state, with an error that contains `permission check failed` or `deny rule`, or `denied_actions` | The job is `failed`, with the refused action |
 | The review gate or a check passes its time limit | The process tree is killed; the run fails with "timed out after <n> s" |
 | The process does not exit within 5 seconds after `result` | The process tree is killed; the status follows `result`. This 5 s kill is the only one that keeps a `result`'s status: a kill at a time limit fails the run, also after a `SUCCESS` |
+| The tree kill fails | The run fails at once with "`agy` could not be stopped", the surviving id and the run folder's path; the folder stays (call-site map, `close`) |
 | Cancel | The process tree is killed; the job is `cancelled` |

@@ -196,7 +196,7 @@ modes.
 - [ ] T034 [P] [US1] Add `tests/print-mode.test.mjs`: a fake that sends a valid `init`, closes
   stdin without reading and exits gives a failed run, no crash, and no run folder after; a tree
   kill that fails while the fake keeps its pipes open settles the run as failed with the surviving
-  id, and the run folder stays; the stdin message reaches the fake unchanged
+  id and the run folder's path, and the folder stays; the stdin message reaches the fake unchanged
   (quotes, `&`, `|`, `%`, non-ASCII text, a 120 KiB prompt); the message is sent only after `onInit`
   passes, and never when it fails; events reach the handler in order; LF-only split (copilot PR
   #144); a line that is not JSON ends the run with an error that quotes it, and so do `{}`, `[]` and
@@ -209,7 +209,7 @@ modes.
   and fails below with the version and `agy update` named; exit 0 with no `x.y.z` gives "Could not
   read the `agy` version", and a non-zero exit, a start error and a timeout give "Could not run
   `agy --version`", never "too old", in setup and in the adapter; the version and `login --status`
-  checks leave no run folder, and refuse with the path when the plugin data folder is inside a repo
+  checks leave no run folder (unless the kill of a hung check fails, see T034), and refuse with the path when the plugin data folder is inside a repo
   with `.agents`; the three profiles build exactly the
   arguments, run settings file, home settings file (`strict`), agent files and working folder in
   contracts/agy-cli-usage.md; each profile has its own home and the two never share a file; the home
@@ -234,7 +234,7 @@ modes.
   `permission_mode` (the fake given no `--settings` shows the home's `strict`, and the fake that
   reports `always-proceed` or `proceed-in-sandbox`), agent or `cwd` in
   `init` kills the run before any stdin; the job log holds the `init` line; a `result` before `init`
-  fails, and so do a `step_update` before `init` and a second `init`; a step with `tool_name` but no `step_type`, and one whose `tool_name` differs from
+  fails, and so do a `step_update` before `init`, a second `init` and a second `result`; a step with `tool_name` but no `step_type`, and one whose `tool_name` differs from
   `tool_info.name`, kill the run, and so does a `step_type: "tool"` or `tool_info` step whose tool
   name is empty or missing; the
   customization check walks from the real path of a
@@ -249,8 +249,9 @@ modes.
   tool with exit 0 fails (each of the stderr notice, an error step with `permission check failed`,
   one with `deny rule`, and `denied_actions` alone); a tool error for another reason does not fail
   the run; a step that holds only `subagent_info` kills the tree at once and fails the run; a `status` other than `SUCCESS` fails; `SUCCESS` then exit 1 fails; a version check or a `login --status` check that hangs fails with "timed
-  out", and the API key sign-in run whose fake sends `SUCCESS` and then hangs past its 60 s limit
-  fails (reviews and tasks have no time limit; the gate case is in
+  out", and the API key sign-in run whose fake sends `SUCCESS` in the last 5 s before its 60 s limit
+  and then hangs fails, while one that sends `SUCCESS` early and then hangs passes after the 5 s
+  kill (reviews and tasks have no time limit; the gate case is in
   T072); the check timers kill
   a hang and report "timed out"; each of `.agents`, `.agent`, `_agents`, `_agent` and `.gemini/config.json` in the working folder,
   as a folder, a file, a link or junction, or a broken link, or one whose `lstat` fails with
@@ -523,7 +524,8 @@ and to `BLOCK`.
 - [ ] T072 [P] [US5] Port the copilot hook tests to `tests/runtime.test.mjs` with the renames: gate
   off does nothing; gate blocks on `BLOCK:`; gate lets Claude stop on `ALLOW:`; an unexpected answer
   blocks; a gate run whose fake sends `SUCCESS` with `ALLOW:` just before the time limit and then
-  hangs blocks with "timed out"; a gate run in a repo with a planted `.agents/hooks.json`
+  hangs blocks with "timed out"; a gate run whose fake sends `BLOCK:` and then a second `result`
+  with `ALLOW:` blocks; a gate run in a repo with a planted `.agents/hooks.json`
   `SessionStart` hook at the repo root runs and the hook's marker file never exists, while the
   control (the fake run directly in that repo) writes it; a missing `agy`, one below 1.6.0, a fake that prints `1.5.0` and exits 1, a version check
   that times out and one that prints no `x.y.z` each give a setup note and let Claude stop (as

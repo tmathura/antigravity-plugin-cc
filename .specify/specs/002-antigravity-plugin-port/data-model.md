@@ -75,7 +75,7 @@ stateDiagram-v2
   [*] --> running: foreground review or task
   queued --> running: task-worker starts
   running --> completed: result SUCCESS, no refusal
-  running --> failed: non-zero exit, no result event, broken JSON, wrong, early or repeated init, a failed tree kill, tool or path outside profile, refused tool, gate timeout
+  running --> failed: non-zero exit, no result event, broken JSON, wrong, early or repeated init, a second result, a failed tree kill, tool or path outside profile, refused tool, gate timeout
   [*] --> failed: customization check or other refusal before start
   queued --> cancelled: cancel
   running --> cancelled: cancel (process tree killed)
