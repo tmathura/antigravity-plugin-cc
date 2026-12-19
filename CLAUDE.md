@@ -16,8 +16,8 @@ This file only gives directions. The rules live in the files below.
 
 ## Layout
 
-The port tickets add the plugin, `scripts/`, `UPSTREAM.md` and the plugin docs. Until then those
-parts of the layout below do not exist.
+Ticket #3 added the marketplace, an empty plugin, `scripts/bump-version.mjs`, `UPSTREAM.md` and the
+test setup. The later port tickets add the plugin's code and docs.
 
 ```
 .claude-plugin/marketplace.json   marketplace entry
@@ -46,8 +46,7 @@ docs/                             architecture, configuration, operations, conve
 | Check versions | `npm run check-version` |
 | Validate plugin | `claude plugin validate .` |
 
-The base layout ticket of the port adds `build`, `check-version` and the plugin to validate. Until
-then, only `npm test` runs.
+Ticket #5 of the port adds `build`. Until then, the other three run.
 
 ## Shared settings
 

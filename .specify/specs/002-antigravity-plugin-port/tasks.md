@@ -65,46 +65,105 @@ touches.
 **Purpose**: The repo is a valid marketplace with an empty plugin, a version check, CI and the test
 setup.
 
-- [ ] T007 [P] Add `P/LICENSE`, `P/NOTICE` and `P/CHANGELOG.md` from `U/LICENSE`, `U/NOTICE` and
-  `U/CHANGELOG.md`; the changelog starts an Antigravity section. Add a "Changes" heading to the root
-  `NOTICE` for files that cannot hold a change comment
-- [ ] T008 [P] Port root `.claude-plugin/marketplace.json`: marketplace `tmathura-antigravity`,
-      owner
-  tmathura, one plugin `antigravity` with `source: "./plugins/antigravity"`, version `0.1.0`
-- [ ] T009 [P] Port `U/.claude-plugin/plugin.json` to `P/.claude-plugin/plugin.json`: `name:
-  "antigravity"`, version `0.1.0`, author tmathura
-- [ ] T010 Port the root `package.json` scripts `bump-version` and `check-version` as upstream, set
-  the version to `0.1.0`, keep `test`; no `build` yet (Phase 4 adds it); run `npm install` to update
-  `package-lock.json`
-- [ ] T011 Port root `scripts/bump-version.mjs` (as copilot) with `plugins/antigravity` paths
-- [ ] T012 [P] Port `tests/bump-version.test.mjs` (as copilot), including a test that `--check`
-      fails
-  when one manifest version differs
-- [ ] T013 [P] Merge copilot's `tests/helpers.mjs` (temp folders and git repos; `run()` never uses a
-  shell) into the existing `tests/helpers.mjs`, and port `tests/helpers.test.mjs`: spaces and shell
-  characters reach the child unchanged
-- [ ] T014 [P] Add `tests/fake-agy-fixture.mjs` that answers `--version` (a version set by the test)
-  and `login --status`; it reads its behaviour from an environment
-  variable so later tests can make it fail. No print mode yet
-- [ ] T015 [P] Port `.github/workflows/pull-request-ci.yml` (as copilot): pinned actions, Node 22, a
-  matrix of `ubuntu-latest`, `macos-latest` and `windows-latest`, `npm ci`, `npm test`,
-  `npm run check-version`, `persist-credentials: false`, no `agy` install
-- [ ] T016 [P] Check root `.gitignore` has `node_modules/`; do not add upstream's `.generated` line
-- [ ] T017 [P] Add `UPSTREAM.md`: checked commit `db52e28f4d9ded852ab3942cea316258ae4ef346`
-      (v1.0.6),
-  the status table format (ported, pending, skipped with a reason), and the sister repo commit
-  `5fef77a` with the copilot PRs of research.md §8 as "pending"
-- [ ] T018 Update the README: the install commands stay under "From the first release"; the
-  "Differences" section gets the transport, the dropped broker, the dropped `transfer` and the CI
-  matrix
-- [ ] T019 Change the "Before the plugin exists" rule in
-      `.claude/skills/workflow-common/REFERENCE.md`
-  so that only `npm run build` waits for #5 (it comes with T039); change the matching text in
-  `.claude/skills/workflow-auto/SKILL.md` and steps 5 and 10 of `docs/development.md`; add
-  `npm run check-version` to the "Commands" table and to `CLAUDE.md`
-- [ ] T020 Run `claude plugin validate .` and `node --test tests/*.test.mjs`; both pass
+- [x] T007 [P] Add `P/LICENSE`, `P/NOTICE` and `P/CHANGELOG.md` from `U/LICENSE`, `U/NOTICE` and
+  `U/CHANGELOG.md`; the changelog starts an "Antigravity plugin" section with a `0.1.0` entry (an empty plugin:
+  manifests, license files and the version check) above upstream's Codex section, as copilot; the
+  first release entry comes with #9. `P/NOTICE` gets a "Changes" list
+  of the plugin files that cannot hold a change comment (`.claude-plugin/plugin.json`,
+  `CHANGELOG.md`), as copilot. Replace the prose under the root `NOTICE` "Changes" heading with a
+  list of the changed root files that hold no change comment (`.claude-plugin/marketplace.json`,
+  `.github/workflows/pull-request-ci.yml`, `README.md`, `package.json`, `package-lock.json`), as
+  copilot, and a pointer to `P/NOTICE`
+- [x] T008 [P] Port root `.claude-plugin/marketplace.json`: marketplace `tmathura-antigravity`,
+  owner tmathura, one plugin `antigravity` with `source: "./plugins/antigravity"`, version `0.1.0`
+  (both `metadata.version` and the entry's `version`), author tmathura; the metadata description names Antigravity, not Codex, and the entry's description is the
+  README's first sentence (as copilot)
+- [x] T009 [P] Port `U/.claude-plugin/plugin.json` to `P/.claude-plugin/plugin.json`: `name:
+  "antigravity"`, version `0.1.0`, author tmathura, the description from the README's first sentence (the line under the title),
+  the same text as the marketplace entry's description
+- [x] T010 Port the root `package.json` scripts `bump-version` and `check-version` as upstream, set
+  the version to `0.1.0`, keep `test`; no `build` yet (Phase 4 adds it); run
+  `npm install --package-lock-only` to update `package-lock.json` (no dependencies yet)
+- [x] T011 Port root `scripts/bump-version.mjs` (as copilot) with `plugins/antigravity` paths
+- [x] T012 [P] Port `tests/bump-version.test.mjs` (as copilot), and add check-mode tests: `--check`
+  with the expected version given fails when any one checked field differs (each field of each
+  manifest, one at a time), names that field only and leaves all four files unchanged, passes
+  when all match, refuses a version that is not semver (`1.2`) in both modes, a bump with no
+  version, an unknown option, a second version and `--root` with no folder, each with exit 1, its
+  message and the files unchanged, and fails with its message for each
+  broken manifest (one table). In both modes: a missing file, JSON that does not parse, a lockfile
+  with no `packages[""]`, a marketplace with no `metadata` or no `antigravity` entry, a `metadata` or `packages[""]` that is an
+  array. In check mode
+  without a version only: a `package.json` version that is missing, not a string, or `1.2` in every
+  field; a `plugin.json` with no `version` (named, with `<missing>`) (bump mode sets
+  it, as upstream does)
+- [x] T013 [P] Merge copilot's `tests/helpers.mjs` (temp folders and git repos; `run()` never uses a
+  shell) into the existing `tests/helpers.mjs`, update its top comment, and port
+  `tests/helpers.test.mjs`: spaces and shell characters reach the child unchanged
+- [x] T014 Add `tests/fake-agy-fixture.mjs` (after T013: it uses `writeExecutable`), with the change
+  comment at the top. It answers `--version` (`1.6.0`, or a version set by the test) and
+  `login --status` (exit 0, "Signed in as ..."); its behaviour comes from an environment variable
+  so tests can make it fail (`not-signed-in`: exit 1 with an error on stderr; a behaviour it does not know also exits 1, so a misspelt one cannot pass as signed in); it matches its arguments exactly, so other
+  arguments (also `unsupported --version`) exit 1 with an error on stderr and nothing on stdout. No print mode yet. As copilot: on Windows it also writes the
+  npm-style `agy.cmd` wrapper that copilot's `resolveLauncher` reads, and `buildEnv` drops the
+  machine's sign-in and plugin variables (`GEMINI_API_KEY`, `AGY_ADC_AUTH`,
+  `GOOGLE_APPLICATION_CREDENTIALS`, `CLOUDSDK_CONFIG`, `CLAUDE_PLUGIN_DATA`,
+  `ANTIGRAVITY_COMPANION_*`, `FAKE_AGY_*`) and keeps one `PATH` key, with the fake's folder first.
+  `tests/fake-agy-fixture.test.mjs` checks each answer, and that `buildEnv` drops each listed
+  variable when the test has set it, and an unused name under each of the two prefixes (on
+  Windows also in mixed case) while an override passed to it
+  reaches the fake, and that the `buildEnv` result has one `PATH` key: the fake's folder, then the
+  whole `PATH` the test set before the call (on Windows the test deletes the inherited key, sets `Path`, checks that spelling,
+  and counts the keys with case ignored; the mixed-case sign-in variables are set the same way;
+  `process.env` is the same after the call as before it; the test puts the environment back
+  afterwards). On macOS
+  and Linux it links `node` (the running `process.execPath`) into the fake's folder and starts `agy`
+  by name with no shell and a `PATH` of only that folder, so the shebang and the file mode are
+  tested and a real `agy` can never answer; on Windows it runs the script with `node` and checks the wrapper line and the one
+  `PATH` key. T030 starts the wrapper through `resolveLauncher`. The version failure modes come with
+  T033
+- [x] T015 [P] Port `.github/workflows/pull-request-ci.yml` (as copilot): on each PR and each push to
+  `main`, pinned actions, Node 22, a matrix of `ubuntu-latest`, `macos-latest` and `windows-latest`
+  (jobs `CI (<os>)`), `npm ci`, `npm test`, `npm run check-version`, `persist-credentials: false`,
+  no `agy` install. No `npm run build` step yet (T039 adds it)
+- [x] T016 [P] Check root `.gitignore` has `node_modules/`; do not add upstream's `.generated` line
+- [x] T017 [P] Add `UPSTREAM.md` (as copilot): checked commit
+  `db52e28f4d9ded852ab3942cea316258ae4ef346` (v1.0.6); the table of upstream files at that commit
+  (one row per file that `git ls-tree -r --name-only db52e28f4d9ded852ab3942cea316258ae4ef346` lists in a
+  clone of upstream, checked against that list: this ticket's files `ported`, files already here `ported` with
+  where they came from (the root `LICENSE`: the first commit `8d36065`; the root `NOTICE` and
+  `tests/helpers.mjs`: #11), upstream `.gitignore` `skipped` (this repo keeps its own), dropped files `skipped` with the
+  reason, later files `pending` with their ticket; a file split over tickets, such as
+  `package.json`, `package-lock.json` and the fake, is `ported` with the part still `pending` and
+  its ticket); the empty table of later changes (ported, pending, skipped with a reason);
+  and a separate section for the sister repo commit `5fef77a` with the copilot PRs of
+  research.md §8, `pending` with their ticket, except #152 and #157, `skipped` with the reasons
+  there; a fix split over tickets (such as #50) keeps each part's ticket and stays `pending` until
+  its last part lands. Each later port PR updates the rows of the files and fixes it ports. The sister repo section is not part of the upstream sync; say so in
+  `docs/development.md` "Sister repo", which now says `UPSTREAM.md` tracks only codex-plugin-cc
+- [x] T018 Update the README: the install commands stay under "From the first release"; the
+  "Differences" section gets each change of this ticket's call-site map rows that it does not list
+  yet, each with its reason (the transport and `transfer` notes from #2 stay; the broker comes
+  with #5, T046): the CI matrix with no CLI install, CI also on each push to `main` (so each merge commit gets its run),
+  `persist-credentials: false` (the checkout keeps no git token), no Codex type generation (no
+  `prebuild` and no `.generated` line in `.gitignore`: `agy` has no types to generate),
+  the `check-version` step in CI (version drift fails before a merge), and the tests that start no
+  shell and use a fake `agy`
+- [x] T019 Change the "Before the plugin exists" rule in `.claude/skills/workflow-common/REFERENCE.md`
+  so that only `npm run build` waits for #5 (it comes with T039): skip Build and say so in the
+  PR's "Testing". CI and the three jobs apply from this PR on; the owner adds the ruleset after it
+  merges. Remove the CI skip from `.claude/skills/workflow-auto/SKILL.md` ("Ready for the next
+  ticket") and step 10 of `docs/development.md`, where step 10 then says that the workflow needs
+  the three CI jobs from #3 on and the owner turns on the ruleset after #3 merges; narrow step 5 of `docs/development.md` and the
+  note under the `CLAUDE.md` "Commands" table to the build
+- [x] T020 Run `npm ci --include=dev`, `npm test`, `npm run check-version` and
+  `claude plugin validate .`; all pass
 
-**Checkpoint**: `claude plugin marketplace add` of the branch works; the plugin has no commands yet.
+
+**Checkpoint**: with a throwaway `CLAUDE_CONFIG_DIR`, `claude plugin marketplace add` of a clean clone
+of the committed branch (so only tracked files count; the PR names the commit) and
+`claude plugin install antigravity@tmathura-antigravity` work; the installed plugin is `0.1.0` and
+has no commands yet.
 
 ---
 
@@ -156,6 +215,7 @@ No `agy` calls yet.
   `ANTIGRAVITY_COMPANION_PLUGIN_DATA` or `CLAUDE_PLUGIN_DATA` refuses before any write, naming the
   variable; pruning a job removes its `runs/<id>` folder; a finished job with a pending stop (`pid`
   or `agyPid` left by a failed kill) is never pruned and keeps its folder; and so do `\plugin-data` and `/plugin-data` on Windows;
+  on Windows, `resolveLauncher("agy")` with the `buildEnv` of the T014 fake finds its `agy.cmd` wrapper, and the resolved command, run with no shell, answers `--version`;
   `tests/git.test.mjs` checks the `GEMINI_API_KEY` replacement in `collectReviewContext` and
   `writeReviewPatches` (a key split across two chunks, a writer stopped midway leaves no file
   holding it) and that `--binary` is left out when the key is set and kept when it is unset
@@ -202,7 +262,8 @@ modes.
   step without `Path`; a permission error step without `denied_actions` (as T57); a tool error for
   another reason (a relative path refused, as T54); a run that never prints `init` (killed after
   the 60 s wait, with the startup message); a run that keeps going until it is killed; a run
-  that prints `result` and then does not exit
+  that prints `result` and then does not exit. For T035's version check, `--version` also has modes
+  that print no `x.y.z`, exit non-zero, and never answer (the #3 fake has only the version answer)
 - [ ] T034 [P] [US1] Add `tests/print-mode.test.mjs`: a fake that sends a valid `init`, closes
   stdin without reading and exits gives a failed run, no crash, and no run folder after; a tree
   kill that fails while the fake keeps its pipes open settles the run as failed with the surviving
@@ -323,8 +384,7 @@ modes.
   never ship);
   add `tsconfig.print-mode.json` and the `build` script `tsc -p tsconfig.print-mode.json`; add
   `npm run build` to CI; remove T019's "only `npm run build` waits for #5" exception from
-  `.claude/skills/workflow-common/REFERENCE.md`, `.claude/skills/workflow-auto/SKILL.md` and
-  `docs/development.md`
+  `.claude/skills/workflow-common/REFERENCE.md`, `CLAUDE.md` and step 5 of `docs/development.md`
 - [ ] T040 [US1] Port `U/scripts/lib/codex.mjs` to `P/scripts/lib/antigravity.mjs` (call-site map):
   `resolveLauncher("agy")`, `buildAgyArgs`, `buildAgyEnv`, `writeRunProfile`,
   `findAgyCustomizations`, the locked start guard of contracts/agy-cli-usage.md step 5 (as copilot's
@@ -670,8 +730,7 @@ and to `BLOCK`.
 - [ ] T080 [P] [US6] Write `docs/architecture.md` from the real code: modules, the print-mode run as
   a Mermaid sequence diagram, the profiles, the job state flow
 - [ ] T081 [US6] Update `UPSTREAM.md`: every upstream file and every copilot PR in research.md §8
-      has
-  a status. Check that every changed file without a change comment is listed under "Changes" in
+  has a status, and none is still `pending`. Check that every changed file without a change comment is listed under "Changes" in
   `NOTICE`
 - [ ] T082 Set version 1.0.0 with `npm run bump-version -- 1.0.0`; `npm run check-version` passes.
   In the same PR, align `.claude/skills/workflow-common/RELEASE.md` with quickstart.md: step 3a as
@@ -706,7 +765,8 @@ and to `BLOCK`.
 
 ## Parallel examples
 
-- Phase 2: T007, T008, T009, T012, T013, T014, T015, T016 and T017 touch different files.
+- Phase 2: T007, T008, T009, T012, T013, T015, T016 and T017 touch different files. T014 follows
+  T013 (it uses `writeExecutable`).
 - Phase 4: T033 to T037 (tests) can be written together, except T036a and T036, which follow T035
   in the same file; then T042, T043 and T044.
 - Phase 6: T065, T066, T067, T068 and T069 touch different files.

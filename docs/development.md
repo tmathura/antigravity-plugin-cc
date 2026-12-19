@@ -42,8 +42,8 @@ How work moves from an idea to `main`. The rules behind these steps are in the
    version and add the `CHANGELOG.md` entry ("Release", below).
 5. Run `npm ci --include=dev` (it installs the dev dependencies that the build needs), then
    `npm run build`, `npm test`, `npm run check-version` and `claude plugin validate .`. They must
-   pass. Do this before every commit, also in the review rounds below. Until the plugin exists,
-   only `npm ci` and `npm test` run ("Before the plugin exists" under "Commands" in
+   pass. Do this before every commit, also in the review rounds below. Until ticket #5 adds the
+   build, `npm run build` does not run ("Before the build exists" under "Commands" in
    `.claude/skills/workflow-common/REFERENCE.md`).
 6. Commit with the subject `[#n] Imperative description`.
 7. Review the branch in rounds. In each round, run three reviews at the same time:
@@ -65,8 +65,8 @@ How work moves from an idea to `main`. The rules behind these steps are in the
     critical level, every review thread is resolved, and its branch has the latest `main`. CodeQL
     runs through GitHub's default setup, with no workflow file. When `main` has moved on,
     merge `origin/main` into the branch, test, review, push, and wait for the reviews and CI again.
-    Before the plugin exists there is no CI and no ruleset yet ("Before the plugin exists" under
-    "Commands" in `.claude/skills/workflow-common/REFERENCE.md`).
+    The workflow needs the three CI jobs to pass from ticket #3 on. The owner turns on the
+    ruleset after #3 merges.
 11. Remove the worktree and the branch, and pull `main`. CI
     (`.github/workflows/pull-request-ci.yml`) also runs on each push to `main`, so the merge commit
     gets its own run. If the PR raised the plugin version, do the release run and, only if it and
@@ -331,8 +331,9 @@ Each port ticket is planned by the table in "Ticket workflow", step 1. Its PR ch
 ## Sister repo
 
 [copilot-plugin-cc](https://github.com/tmathura/copilot-plugin-cc) is the owner's port of the same
-upstream to the GitHub Copilot CLI. It is not an upstream. `UPSTREAM.md` tracks only
-codex-plugin-cc.
+upstream to the GitHub Copilot CLI. It is not an upstream, and the upstream sync does not cover it. The
+"Fixes from the sister repo" section of `UPSTREAM.md` lists the copilot fixes that the port takes
+from commit `5fef77a`, with their tickets.
 
 Read it for ideas and for fixes to code that both ports share, such as the job files, `git.mjs` and
 the process helpers. To take a fix from it:
