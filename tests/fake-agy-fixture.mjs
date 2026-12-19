@@ -18,7 +18,7 @@ export const FAKE_AGY_VERSION = "1.6.0";
 export function installFakeAgy(binDir, behavior = "ok") {
   const scriptPath = path.join(binDir, "agy");
   const source = `#!/usr/bin/env node
-const BEHAVIOR = process.env.FAKE_AGY_BEHAVIOR || ${JSON.stringify(behavior)};
+const BEHAVIOR = process.env.FAKE_AGY_BEHAVIOR ?? ${JSON.stringify(behavior)};
 const args = JSON.stringify(process.argv.slice(2));
 
 if (BEHAVIOR !== "ok" && BEHAVIOR !== "not-signed-in") {
