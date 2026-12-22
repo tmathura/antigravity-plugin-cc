@@ -1746,3 +1746,49 @@ for (const method of ["readFileSync", "rmSync"]) {
     assert.equal(loadState(workspace).config.stopReviewGate, true);
   });
 }
+
+test("on Windows, a busy state lock is still freed when the update has used up its deadline", { skip: process.platform !== "win32" }, (t) => {
+  const workspace = makeTempDir();
+  updateState(workspace, () => {});
+  const lockFile = `${resolveStateFile(workspace)}.lock`;
+  const { rmSync } = fs;
+  let failures = 0;
+  t.mock.method(fs, "rmSync", (file, ...rest) => {
+    if (file === lockFile && failures === 0) {
+      failures += 1;
+      throw Object.assign(new Error("EBUSY: mocked"), { code: "EBUSY" });
+    }
+    return rmSync(file, ...rest);
+  });
+
+  updateState(workspace, () => {}, { deadline: Date.now() - 1 });
+
+  assert.equal(failures, 1);
+  assert.equal(fs.existsSync(lockFile), false);
+});
+
+test("a state lock that cannot be freed does not make a saved update fail, and the next update names its holder", (t) => {
+  const workspace = makeTempDir();
+  updateState(workspace, () => {});
+  const lockFile = `${resolveStateFile(workspace)}.lock`;
+  const hits = failFor(t, "rmSync", lockFile, "EBUSY");
+
+  updateState(workspace, (state) => {
+    state.config.stopReviewGate = true;
+  });
+
+  assert.ok(hits() > 0);
+  assert.equal(loadState(workspace).config.stopReviewGate, true);
+  assert.throws(
+    () => updateState(workspace, () => {}, { lockTimeoutMs: 0 }),
+    new RegExp(`Process ${process.pid} holds the lock`)
+  );
+});
+
+test("a workspace opened through a link has the same state folder as its real path", () => {
+  const workspace = makeTempDir();
+  const link = path.join(makeTempDir(), "other-name");
+  fs.symlinkSync(workspace, link, "junction");
+
+  assert.equal(resolveStateDir(link), resolveStateDir(workspace));
+});

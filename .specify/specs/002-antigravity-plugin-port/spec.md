@@ -653,6 +653,7 @@ cannot let a refused tool run (research.md §4, §6).
 - A job id with path parts gives no job file and no job log (research.md §7).
 - On Windows, the release of the state lock is tried again for a short time when another program holds
   the lock file (research.md §7).
+- A workspace opened through a link or a short Windows name has one job list (research.md §7).
 
 ### Session 2026-12-18 (ticket #3 plan review)
 

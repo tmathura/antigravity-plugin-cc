@@ -9,7 +9,7 @@
 // and jobs folders, the job files, the run folders and the agy homes are owner-only on macOS and Linux,
 // also under CLAUDE_PLUGIN_DATA; a data folder path that is not fully qualified, a data folder that
 // overlaps the workspace, and a link in place of a folder in the data folder are refused, and so is a
-// job id with path parts.
+// job id with path parts; the name of the state folder comes from the real path of the workspace.
 import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
@@ -32,6 +32,7 @@ const DEFAULT_LOCK_TIMEOUT_MS = 5000;
 const LOCK_RETRY_MS = 25;
 const WINDOWS_RETRY_MS = 2000;
 const WINDOWS_RETRY_STEP_MS = 5;
+const LOCK_RELEASE_RETRY_MS = 250;
 const CLOSED_SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
 function nowIso() {
@@ -68,8 +69,8 @@ function resolveWorkspaceRoots(cwd) {
 }
 
 export function resolveStateDir(cwd) {
-  const { workspaceRoot, canonicalWorkspaceRoot } = resolveWorkspaceRoots(cwd);
-  const slugSource = path.basename(workspaceRoot) || "workspace";
+  const { canonicalWorkspaceRoot } = resolveWorkspaceRoots(cwd);
+  const slugSource = path.basename(canonicalWorkspaceRoot) || "workspace";
   const slug = slugSource.replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^-+|-+$/g, "") || "workspace";
   const hash = createHash("sha256").update(canonicalWorkspaceRoot).digest("hex").slice(0, 16);
   return path.join(resolvePluginDataDir(), "state", `${slug}-${hash}`);
@@ -416,17 +417,22 @@ function tryLinkLock(ownerFile, lockFile) {
   }
 }
 
-// A lock that stays behind names this live process, so no later update could take it.
-function releaseLock(lockFile, token, deadline) {
-  retryOnWindows(
-    () => {
-      if (fs.existsSync(lockFile) && fs.readFileSync(lockFile, "utf8").includes(token)) {
-        fs.rmSync(lockFile, { force: true });
-      }
-    },
-    isBusyFileError,
-    deadline
-  );
+// A lock that stays behind blocks each later update while this process lives, so the release has its own
+// time, also when the caller's deadline has passed.
+function releaseLock(lockFile, token) {
+  try {
+    retryOnWindows(
+      () => {
+        if (fs.readFileSync(lockFile, "utf8").includes(token)) {
+          fs.rmSync(lockFile, { force: true });
+        }
+      },
+      isBusyFileError,
+      Date.now() + LOCK_RELEASE_RETRY_MS
+    );
+  } catch {
+    // The update's own result or error must not be lost; the next update names the process of the lock.
+  }
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -659,7 +665,7 @@ export function updateState(cwd, mutate, options = {}) {
     }
     return nextState;
   } finally {
-    releaseLock(lock.lockFile, lock.token, options.deadline);
+    releaseLock(lock.lockFile, lock.token);
   }
 }
 
