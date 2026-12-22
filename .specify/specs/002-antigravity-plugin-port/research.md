@@ -204,7 +204,7 @@ took the plugin's rules before the prompt runs. `init` cannot show the deny rule
    that is not valid JSON stops `agy` before `init` (T53). The deny rules, `allowNonWorkspaceAccess`
    and `agentMode` are in that same object, and `--settings` replaces the home's values for them
    (T49). If `--settings` were ignored, `init` would show `strict`, the plugin stops the run, and
-   the fallback holds `strict` (every tool refused) with empty allow and ask and the six shared
+   the fallback holds `strict` (reads, writes and commands refused; `search_web` ran under it in T3, so the stop at `init` is what counts) with empty allow and ask and the six shared
    deny rules. With neither file loaded, `init` would show the default
    `request-review` too (T52); check 2 rules that out, because the agent in `init` comes only from
    the home whose `settings.json` holds `strict`, and `agy` loaded that home's settings whenever it
@@ -229,7 +229,9 @@ them"), which is no longer needed.
 
 Before every run, and again at the `init` check, the adapter resolves the run's working folder to
 its real path and looks in it and in each folder above it up to the root of its repository (the
-folder with `.git`, a folder or a file, or with a Jujutsu `.jj` folder, as the docs name), or only
+folder with `.git`, a folder or a file, or with a Jujutsu `.jj` folder, as the docs name; a `.jj` file or link does not end the walk; with no
+root above it, the folders up to it are checked too, which can refuse more than needed, because `agy` could follow
+such a link), or only
 in the working folder when it is not in a repository. It walks twice: from the real path, and from
 the given path made absolute (`path.resolve`, links not followed), because `agy` starts in the given
 path and could walk its parent chain; a customization found on either walk refuses. This is what the docs say `agy` does, and
@@ -310,7 +312,7 @@ step ends. It resolves the path to a real path (symbolic links and Windows short
 `USERNA~1` resolved): a relative path against the working folder; a path that does not exist yet (a
 new file) through its nearest existing parent. A link whose target does not exist counts as outside.
 Paths are resolved with `fs.realpathSync.native`, which gives the letter case stored on disk, and then compared exactly (a case-sensitive folder on Windows stays apart from its case-only sibling). A file step without `Path` fails the run with "`agy` changed
-its stream output: a file tool step has no `Path`. The plugin was tested with `agy` 1.6.0", so a
+its stream output: a file tool step has no `Path`. The plugin was tested with `agy` 1.6.2", so a
 change in a later `agy` stops runs with a clear reason and never lets an unchecked path through.
 
 The guard is a second layer. `agy`'s own rules refuse a tool before it runs; the guard sees a tool
@@ -339,7 +341,7 @@ plugin writes the rule in that form. With these rules, `agy` refused new files a
   or hooks unseen. Outside a git repository (no `.git` entry in the working folder or a parent, and `git rev-parse` says so) there is no git folder to add; any other `git rev-parse` failure refuses the run before `agy` starts, with git's error. When the git folder or common folder is inside the repo root under another name
   than `.git`, the write profile also gets a deny rule for it: `agy` let a write task change such
   a folder's config and add a hook, and the rule refused both (T75). A `--write` task refuses before `agy` starts, naming the path, when the real or given path of the working folder (the repo root, or the folder itself outside a
-git repo) or such a git folder has `)` or `*` in it or is a UNC path: those would break or widen a deny rule, and T70 tested only a path with a drive letter;
+git repo), or the real path of such a git folder, has `)`, `*` or a line break in it or is a UNC path: those would break or widen a deny rule, and T70 tested only a path with a drive letter;
 - any `write_file` or `edit_file` step whose path, as given (when it starts with the given or the
   real working folder; otherwise only the real path is judged) or as a real path, has a
   customization place of the table above (`.agents`, `.agent`, `_agents`, `_agent`, or `.gemini`
@@ -369,12 +371,13 @@ and macOS; the real-path checks compare exactly.
 
 A run passes only when all of these hold:
 
-- an `init` event came and passed the check above (a `result` or a `step_update` before that, or a
-  second `init`, kills the run), and exactly one `result` came (a second one kills the run);
+- an `init` event came and passed the check above (a `SUCCESS` result or a `step_update` before that, or a
+  second `init`, kills the run; a failed `result` before it is `agy`'s own error, and no time limit hides it), and exactly one `result` came (a second one kills the run);
 
-- the `result` event has `status: "SUCCESS"`;
+- the `result` event has `status: "SUCCESS"` and no text in `error`;
 - the process exited with code 0, or the plugin killed it with its 5 s kill after `result` (a kill
   at a time limit fails the run, also within those 5 s);
+- the prompt was written to stdin in full, and no child of `agy` kept the output open for 5 s after `agy` ended (§7);
 - no refusal was seen: no `denied_actions`, no tool step with a `tool_info.error.message` that
   contains `permission check failed` (T29, T57) or `deny rule` (T3), and no stderr line that
   contains `auto-denied`. The error texts are checked on every tool step, whatever its `state`. A
@@ -416,7 +419,7 @@ run relies on that default: every run sets `agentMode` in `--settings`, and the 
 started in `proceed-in-sandbox` and wrote a file (T8); with the plugin's `--settings` it did not.
 
 No profile uses `--dangerously-skip-permissions`, `--mode auto`, `agentMode: "auto"`,
-`toolPermission: "always-proceed"` or `proceed-in-sandbox`. The adapter refuses to build such a run.
+`toolPermission: "always-proceed"` or `proceed-in-sandbox`. The adapter has no option for such a run, and it refuses a value that looks like a flag.
 
 ## 5. Sign-in
 
@@ -428,7 +431,10 @@ The route follows what `agy` will use for a run:
    environment variable is not set"). If it is set, setup runs one tiny review-profile run with the
    prompt `Reply with OK`. Ready means the run passes by the same rules as every run (§4). Any other
    result is not ready, with the error text (a bad key gave `API_KEY_INVALID`, T17). `agy login
-   --status` does not check the key (T17), so it is not used for this route.
+   --status` does not check the key (T17), so it is not used for this route. With `AGY_ADC_AUTH=true`
+   set too, `agy` tries ADC and ignores the key (T82), so on every route but ADC the plugin starts `agy`
+   without that variable. Decision (2026-12-22, ticket #5 plan review); rejected: passing both on, as
+   first planned, because a valid key would then fail.
 2. **Google Cloud ADC**, when `AGY_ADC_AUTH=true`: `agy login --status`. The plugin's home hides the
    user's gcloud folder on macOS and Linux (`~/.config/gcloud`; on Windows it is under `%APPDATA%`,
    which the plugin does not change, so on Windows it looks for no default file and sets nothing).
@@ -439,7 +445,7 @@ The route follows what `agy` will use for a run:
    in that folder instead, on every system. A `GOOGLE_APPLICATION_CREDENTIALS` that is already set
    is kept as it is. It sets the variable only when the file exists; otherwise `agy`'s normal
    ADC lookup goes on (for example to a metadata server). It never copies or reads the file. 
-   An empty `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` counts as unset, for this rule and for the default-file lookup above, as Google's ADC lookup and gcloud treat it. On this route only, a `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` that is not fully qualified (relative, and on Windows also `\x`, `/x` and `C:x`, the plugin data folder's rule) is refused: setup reports not ready and every run refuses before `agy` starts, naming the variable and asking for a full path, because setup, the commands, the worker and the hooks start in different folders (and drives) and such a path cannot name the same file for all of them. The review gate blocks the stop on it, as on a sign-in failure. The other routes do not read these variables, so they ignore them. Exit 0 is ready. Exit 1 is not ready, with its stderr ("application
+   An empty `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` counts as unset, for this rule and for the default-file lookup above, as Google's ADC lookup and gcloud treat it. On this route only, a `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` that is not fully qualified (relative, and on Windows also `\x`, `/x` and `C:x`, the plugin data folder's rule) is refused: setup reports not ready and every run refuses before `agy` starts in print mode, naming the variable and asking for a full path, because setup, the commands, the worker and the hooks start in different folders (and drives) and such a path cannot name the same file for all of them. The review gate blocks the stop on it, as on a sign-in failure. The other routes do not read these variables, so they ignore them. Exit 0 is ready. Exit 1 is not ready, with its stderr ("application
    default credentials (ADC) are not configured or invalid ...", T17).
 3. **Google account** otherwise: `agy login --status`. Exit 0 with "Signed in as ..." is ready (T4);
    exit 1 is not ready, and setup names `!agy login`.
@@ -450,19 +456,19 @@ every run). The plugin reads no other undocumented exit code: a run passes
 or fails by the rules in §4. Setup and the docs name the variables,
 never their values. The plugin never writes or logs a key. Only the Google account route has a live
 "ready" answer; the ADC and API key "ready" answers are open (§9). Until a real run of each is
-recorded, the README says that only the Google account route was tested with a real `agy`.
+recorded, the README says that they were not tested (a wrong API key was: `agy` refuses it, T82).
 
 ## 6. Supported `agy` versions
 
 - `agy --version` prints the version (`1.6.0`). It is documented on the ACP page ("confirm that
   `agy` is on your `PATH`: `agy --version`"). `agy changelog` showed 1.5.32 as its top entry while
   1.6.0 was installed, so it is not used.
-- Setup parses the first `x.y.z` in the output and refuses versions below 1.6.0, the version these
+- Setup parses the first `x.y.z` on stdout (not on stderr, where a warning can hold another version) and refuses versions below 1.6.0, the version these
   checks ran on, with "`agy` <found> is older than 1.6.0, the oldest version the plugin supports",
   and the update step (update it with `agy update`, check `agy --version` in your own terminal,
   then run setup again).
-- A later version is supported while the tests and the release run pass on it. The docs say
-  "tested with 1.6.0".
+- A later version is supported while the tests and the release run pass on it. The docs name
+  the version of the last real run (1.6.2, ticket #5).
 
 ## 7. Decision: option A, print mode with stream JSON
 
@@ -576,7 +582,8 @@ with all your recommendations", 2026-12-18), and the run report lists it under "
   locked state update that saves `agyPid` in the job file and the `state.json` summary; the update
   starts nothing when the job is gone or no longer `running`, and refuses for a closed session. So
   a cancel either sees `agyPid` or finds a job that never starts `agy`; if the save fails, the adapter stops the `agy` it started and reports its id when
-  that stop fails too (its error has `agyStillRunning` and `agyPid`, and the job saves that id, also when it was cancelled meanwhile). They remove the run folder once the tree has exited. When a tree kill fails, the job keeps
+  that stop fails too (its error has `agyStillRunning` and `agyPid`, and the job saves that id, also when it was cancelled meanwhile).
+  `cancel` and `SessionEnd` remove the run folder once the tree has exited. When a tree kill fails and `agy` still runs, the job keeps
   its `pid` or `agyPid` and `runDir` and has a pending stop (copilot's `hasPendingStop`: a `cancelled` or `failed` job that still has `pid` or `agyPid`): it is not pruned and
   `SessionEnd` leaves it alone, until a later cancel stops the tree; a cancel whose kill fails stays `cancelled` and names the
   surviving id. Every other kill the companion
@@ -584,6 +591,10 @@ with all your recommendations", 2026-12-18), and the run report lists it under "
   guard stop) uses the same
   tree kill. Like copilot-plugin-cc, this signals a saved process id, which the system could in
   rare cases have given to another process (spec.md, "Accepted limits").
+  Decision (2026-12-22, ticket #5 plan review): when `agy` itself has ended and its stop failed (only its children
+  are left, or the stop failed for another reason meanwhile), the error has neither `agyStillRunning` nor
+  `agyPid`, and it names the children when the stop gave their ids. Rejected: keeping the id, because a
+  later cancel could then stop another program that got it.
 - **No shared server flags.** `--no-server` and `--server` are in `--help` and the 1.6.0 launch
   post ("Agent View in Antigravity CLI"), but not in the CLI docs (antigravity.google/docs/cli), so
   Principle III keeps them out. The post says local CLI sessions attach to a running Remote Control
@@ -595,13 +606,19 @@ with all your recommendations", 2026-12-18), and the run report lists it under "
   checked live: it is listed under "To verify". If the CLI docs add `--no-server`, every run passes
   it.
 - **Time limits.** Every run waits at most 60 s for `init` (it came after 1.5 s in T9); then it
-  kills the tree and fails with "`agy` did not start within 60 s". After `init`, reviews and tasks
+  kills the tree and fails with "`agy` did not start within 60 s". A failed `result` with no `init` ends this limit
+  and the one of the API key sign-in run: then only the 5 s wait after a `result` counts, so that `agy`'s own error is shown. After `init`, reviews and tasks
   have no limit, as upstream: the user cancels them. A gate run (a task with the gate's run id set)
   passes `--print-timeout 780s`; `agy` then ends with `status: "ERROR"` and "print timeout" on
   stderr (T62), and the plugin kills the tree at 800 s if it has not exited. That leaves room inside
   the hook's 900 s. The version check has 30 s and `login --status` 60 s; both run through `runShortCommand` in an
   empty run folder with the review profile's home and environment. The API key sign-in is a run
   with its own 60 s limit.
+- **A child of `agy` that outlives it.** Decision (2026-12-22, ticket #5 plan review): when the output is
+  still open 5 seconds after `agy` has exited, the plugin closes the pipes and fails the run, also after a
+  `SUCCESS`. On macOS and Linux it first stops the rest of the process group. It never signals the pid of an
+  ended `agy`. Rejected: waiting for the output to end, as copilot does, because a review or a task has no
+  time limit and would hang; and a pass after a `SUCCESS`, because the notice of a refused tool can be missing.
 - **`transfer`.** Dropped. `agy` has no documented way to import a Claude Code transcript.
 - **Models and effort.** `--model` passes through. `--effort` is documented ("`low`, `medium`,
   `high`, `xhigh`, or `max` (depending on the model)"). The plugin passes the upstream values that
@@ -616,7 +633,9 @@ Decision (2026-12-21 and 2026-12-22, ticket #4), for the programs that the plugi
   `NoDefaultCurrentDirectoryInExePath` for its own process, because the variable has no effect when
   only the child has it. Rejected: the bare lookup, as copilot does, because a `git.exe` in a repo
   would run. A relative folder that the user put on the PATH, such as `.`, still counts: it is the
-  user's own setting, and every shell follows it.
+  user's own setting, and every shell follows it. On macOS and Linux the adapter makes such an entry absolute
+  from the caller's folder (2026-12-22, ticket #5), so the version check and the run, which have different
+  working folders, start the same `agy`.
 - **Git's own output.** Every git call gets an environment without `GIT_REDIRECT_*` and
   `GIT_TRACE*`, and with the Trace2 targets set to `0`, which wins over the git config. Forced colours
   are off, and the commit list checks no signature. Rejected: the user's environment as it is, as
@@ -797,6 +816,7 @@ and no `denied_actions`:
 | T79 | `modelProvider: "gemini"` only in `--settings`: no key, a wrong key, and none | No key: exit 1 with `agy`'s error; wrong key: `API_KEY_INVALID`, key not echoed; none: Google sign-in, `SUCCESS` |
 | T80 | A parent repo with `.agents` hooks; `agy` started in a worktree inside it (`.git` file) and in a nested repo (`.git` folder) | No hook ran from either; from the parent root, three hook markers |
 | T81 | `agy` mid-answer (agent `no-tools`, then `ro-reviewer` after a `read_file`); its child processes listed, then only `agy.exe` killed (`taskkill /PID <agy> /F`, no `/T`) | The only child was `conhost.exe`; 5 s later no child was alive. Version 1.6.0 starts no lasting child process of its own, so the companion's wait on `agy` covers the run |
+| T82 | 1.6.2, 2026-12-22: `modelProvider: "gemini"` with a made-up key, with and without `AGY_ADC_AUTH=true`; ADC with no credentials | With the variable: the same end as ADC alone, a `result` with `ERROR` ("authentication failed or timed out") and no `init`, exit 1, stderr "authentication required". Without it: `init`, then `API_KEY_INVALID`. No file in the profile home (conversations, logs) held the key |
 | Cancel | `taskkill /PID <agy> /T /F` during a run | `agy` and its one child stopped; no `agy` process left |
 
 Documented but not checked live, and no ticket can close it; it stays under "To verify" until the

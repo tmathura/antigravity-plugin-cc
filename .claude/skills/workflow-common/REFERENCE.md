@@ -124,12 +124,6 @@ WT_ROOT="$MAIN/.claude/worktrees"                                               
 | Test | `npm test` and `npm run check-version` |
 | Validate | `claude plugin validate .` (skip with a note if `claude` is not on the PATH) |
 
-**Before the build exists.** Until ticket #5 adds the `build` script (task T039), skip Build and
-say so in the PR's "Testing". Run the other commands. CI and its three jobs apply from ticket #3 on,
-so `workflow-manual` Step 9 needs them to pass. The owner adds the ruleset ("Branch rules") after
-#3 merges. Ticket #5 removes this rule, and the references to it in `docs/development.md` (step 5)
-and the note under the `CLAUDE.md` "Commands" table.
-
 **Before the first release.** While the version in `package.json` on `main` is below `1.0.0` (the
 port, until ticket #9), no ticket is a release, also when it raises the version (ticket #3 sets
 `0.1.0`): nothing gets a release run, `workflow-manual` Step 9 point 7 and `docs/development.md`

@@ -43,4 +43,7 @@
   `--write` under the upstream rule, except for review, diagnosis or research without edits.
 - FR-032 limits tasks: a repo with `agy` customizations cannot run tasks (research.md §4). The
   README lists it.
+- Ticket #5 plan review (2026-12-22): the spec gained the results of a run whose child outlives `agy`, of a
+  prompt that was not written in full, of a stop that failed after `agy` ended, and of a refused review gate
+  change (spec.md, session 2026-12-22). Each has a test in T034 to T037. No item above changes.
 - FR-033 was resolved: port `gpt-5-4-prompting` with the same name (Principle I).

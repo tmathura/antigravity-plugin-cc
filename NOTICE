@@ -26,6 +26,7 @@ the Google Antigravity CLI instead of Codex:
 - README.md
 - package.json
 - package-lock.json
+- tsconfig.print-mode.json (upstream: tsconfig.app-server.json)
 
 The plugin folder has its own NOTICE for the files in it.
 
@@ -39,7 +40,7 @@ The repo tooling below comes from copilot-plugin-cc
 - .claude/skills/spec-review-page/, .claude/skills/workflow-*
 - .github/ISSUE_TEMPLATE/bug_report.yml, .github/dependabot.yml
 - .specify/memory/constitution.md
-- CLAUDE.md, SECURITY.md, docs/conventions.md, docs/development.md
+- CLAUDE.md, SECURITY.md, docs/configuration.md, docs/conventions.md, docs/development.md
 - tests/collect-rejected.test.mjs, tests/helpers.mjs (first changed from upstream
   codex-plugin-cc at db52e28), tests/poll-reviews.test.mjs,
   tests/shared-settings.test.mjs, tests/spec-review-page.test.mjs

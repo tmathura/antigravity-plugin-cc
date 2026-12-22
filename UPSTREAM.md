@@ -25,13 +25,13 @@ Each port PR updates the rows of the files it ports. The details of each change 
 | Upstream file | Status | File here, ticket, PR or reason |
 | --- | --- | --- |
 | `.claude-plugin/marketplace.json` | ported | ticket #3 |
-| `.github/workflows/pull-request-ci.yml` | ported | ticket #3; the `npm run build` step is pending, ticket #5 |
+| `.github/workflows/pull-request-ci.yml` | ported | ticket #3; the `npm run build` step in ticket #5 |
 | `.gitignore` | skipped | This repo keeps its own `.gitignore`. Upstream's only plugin line ignores the generated Codex types, and nothing is generated here. |
 | `LICENSE` | ported | first commit `8d36065` |
 | `NOTICE` | ported | PR #11; its "Changes" list in ticket #3 |
 | `README.md` | ported | Written for `agy`. Each ticket adds its differences; ticket #9 completes it. |
-| `package-lock.json` | ported | ticket #3; the devDependencies are pending, ticket #5 |
-| `package.json` | ported | ticket #3; the `build` script is pending, ticket #5 |
+| `package-lock.json` | ported | ticket #3; the devDependencies in ticket #5 |
+| `package.json` | ported | ticket #3; the `build` script in ticket #5 |
 | `P/.claude-plugin/plugin.json` | ported | ticket #3 |
 | `P/CHANGELOG.md` | ported | ticket #3 |
 | `P/LICENSE` | ported | ticket #3 |
@@ -42,7 +42,7 @@ Each port PR updates the rows of the files it ports. The details of each change 
 | `P/commands/rescue.md` | pending | ticket #7 |
 | `P/commands/result.md` | pending | ticket #7 |
 | `P/commands/review.md` | pending | ticket #6 |
-| `P/commands/setup.md` | pending | ticket #5 |
+| `P/commands/setup.md` | ported | ticket #5 |
 | `P/commands/status.md` | pending | ticket #7 |
 | `P/commands/transfer.md` | skipped | `agy` has no documented way to import a Claude Code transcript. |
 | `P/hooks/hooks.json` | pending | ticket #8 |
@@ -50,26 +50,26 @@ Each port PR updates the rows of the files it ports. The details of each change 
 | `P/prompts/stop-review-gate.md` | pending | ticket #8 |
 | `P/schemas/review-output.schema.json` | pending | ticket #6 |
 | `P/scripts/app-server-broker.mjs` | skipped | Print mode has no long-lived server to share. |
-| `P/scripts/codex-companion.mjs` | pending | `P/scripts/antigravity-companion.mjs`, tickets #5 to #8 |
-| `P/scripts/lib/app-server-protocol.d.ts` | pending | `P/scripts/lib/print-mode-protocol.d.ts`, ticket #5 |
-| `P/scripts/lib/app-server.mjs` | pending | `P/scripts/lib/print-mode.mjs`, ticket #5 |
+| `P/scripts/codex-companion.mjs` | ported | `P/scripts/antigravity-companion.mjs`, ticket #5 (`setup`); the rest is pending, tickets #6 to #8 |
+| `P/scripts/lib/app-server-protocol.d.ts` | ported | `P/scripts/lib/print-mode-protocol.d.ts`, ticket #5 |
+| `P/scripts/lib/app-server.mjs` | ported | `P/scripts/lib/print-mode.mjs`, ticket #5 |
 | `P/scripts/lib/args.mjs` | ported | ticket #4 |
 | `P/scripts/lib/broker-endpoint.mjs` | skipped | No broker. |
 | `P/scripts/lib/broker-lifecycle.mjs` | skipped | No broker. |
 | `P/scripts/lib/claude-session-transfer.mjs` | skipped | No `transfer` command. |
-| `P/scripts/lib/codex.mjs` | ported | `P/scripts/lib/antigravity.mjs`, ticket #4 (`getSessionRuntimeStatus`); the rest is pending, tickets #5 to #8 |
-| `P/scripts/lib/fs.mjs` | ported | ticket #4 |
-| `P/scripts/lib/git.mjs` | ported | ticket #4 |
+| `P/scripts/lib/codex.mjs` | ported | `P/scripts/lib/antigravity.mjs`, tickets #4 and #5; the review output is pending, ticket #6, and resume, ticket #7 |
+| `P/scripts/lib/fs.mjs` | ported | tickets #4 and #5 |
+| `P/scripts/lib/git.mjs` | ported | tickets #4 and #5 |
 | `P/scripts/lib/job-control.mjs` | ported | ticket #4 |
-| `P/scripts/lib/process.mjs` | ported | ticket #4 |
+| `P/scripts/lib/process.mjs` | ported | tickets #4 and #5 |
 | `P/scripts/lib/prompts.mjs` | ported | ticket #4, unchanged |
 | `P/scripts/lib/render.mjs` | ported | ticket #4 |
-| `P/scripts/lib/state.mjs` | ported | ticket #4 |
+| `P/scripts/lib/state.mjs` | ported | tickets #4 and #5 |
 | `P/scripts/lib/tracked-jobs.mjs` | ported | ticket #4 |
 | `P/scripts/lib/workspace.mjs` | ported | ticket #4 |
 | `P/scripts/session-lifecycle-hook.mjs` | pending | ticket #8 |
 | `P/scripts/stop-review-gate-hook.mjs` | pending | ticket #8 |
-| `P/skills/codex-cli-runtime/SKILL.md` | pending | `P/skills/antigravity-cli-runtime/SKILL.md`, tickets #5 and #7 |
+| `P/skills/codex-cli-runtime/SKILL.md` | ported | `P/skills/antigravity-cli-runtime/SKILL.md`, ticket #5; the changes for the rescue subagent are pending, ticket #7 |
 | `P/skills/codex-result-handling/SKILL.md` | pending | `P/skills/antigravity-result-handling/SKILL.md`, ticket #6 |
 | `P/skills/gpt-5-4-prompting/SKILL.md` | pending | ticket #7 |
 | `P/skills/gpt-5-4-prompting/references/codex-prompt-antipatterns.md` | pending | `.../antigravity-prompt-antipatterns.md`, ticket #7 |
@@ -79,14 +79,14 @@ Each port PR updates the rows of the files it ports. The details of each change 
 | `tests/broker-endpoint.test.mjs` | skipped | No broker. |
 | `tests/bump-version.test.mjs` | ported | ticket #3 |
 | `tests/commands.test.mjs` | pending | tickets #6 and #7 |
-| `tests/fake-codex-fixture.mjs` | ported | `tests/fake-agy-fixture.mjs`, ticket #3 (`--version` and `login --status`); print mode is pending, ticket #5 |
+| `tests/fake-codex-fixture.mjs` | ported | `tests/fake-agy-fixture.mjs`, ticket #3 (`--version` and `login --status`) and ticket #5 (print mode) |
 | `tests/git.test.mjs` | ported | ticket #4 |
 | `tests/helpers.mjs` | ported | PR #11; the other helpers in ticket #3 |
 | `tests/process.test.mjs` | ported | ticket #4 |
 | `tests/render.test.mjs` | ported | ticket #4 |
-| `tests/runtime.test.mjs` | pending | tickets #5 to #8 |
+| `tests/runtime.test.mjs` | ported | ticket #5 (the setup tests); the rest is pending, tickets #6 to #8 |
 | `tests/state.test.mjs` | ported | ticket #4 |
-| `tsconfig.app-server.json` | pending | `tsconfig.print-mode.json`, ticket #5 |
+| `tsconfig.app-server.json` | ported | `tsconfig.print-mode.json`, ticket #5 |
 
 ## Changes since the checked commit
 
@@ -120,7 +120,7 @@ pending until its last part is in.
 | tmathura/copilot-plugin-cc#42 | Get a verdict when a review ends without valid JSON | pending | ticket #6 |
 | tmathura/copilot-plugin-cc#43 | Accept a taskkill failure for children that already exited | ported | ticket #4 |
 | tmathura/copilot-plugin-cc#46 | Show the setup step when rescue cannot run the CLI | pending | ticket #7 |
-| tmathura/copilot-plugin-cc#47 | Name setup when a run fails without a login | pending | ticket #5 (companion, adapter), ticket #6 and ticket #7 (the signed-out tests of the review and task commands), ticket #8 (gate hook) |
+| tmathura/copilot-plugin-cc#47 | Name setup when a run fails without a login | pending | ticket #5 (companion and adapter, ported), ticket #6 and ticket #7 (the signed-out tests of the review and task commands), ticket #8 (gate hook) |
 | tmathura/copilot-plugin-cc#48 | Skip headings and label lines when picking a job summary | pending | ticket #7 |
 | tmathura/copilot-plugin-cc#49 | Keep a trailing no-break space on the last file of a branch review | pending | ticket #6 |
 | tmathura/copilot-plugin-cc#50 | Name a child that a cancel cannot reach after its parent exits | pending | ticket #4 (process, ported), ticket #7, ticket #8 |
@@ -130,7 +130,7 @@ pending until its last part is in.
 | tmathura/copilot-plugin-cc#102 | Read the review verdict when the model writes text around the JSON | pending | ticket #6 |
 | tmathura/copilot-plugin-cc#104 | Escape backslashes in status table cells | ported | ticket #4 |
 | tmathura/copilot-plugin-cc#134 | Give reviews the whole diff of a large change | pending | ticket #4 (`git.mjs`, ported), ticket #6, ticket #8 |
-| tmathura/copilot-plugin-cc#144 | Split JSON events at LF only | pending | ticket #5 |
+| tmathura/copilot-plugin-cc#144 | Split JSON events at LF only | ported | ticket #5 |
 | tmathura/copilot-plugin-cc#145 | Go past a reclaim lock whose owner is dead | ported | ticket #4 |
 | tmathura/copilot-plugin-cc#146 | Use the remote branch when the default branch has no local ref | ported | ticket #4 |
 | tmathura/copilot-plugin-cc#148 | Skip untracked files whose real path is outside the repo | pending | ticket #4 (`git.mjs`, ported), ticket #6 (the review safety test) |

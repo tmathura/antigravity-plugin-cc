@@ -46,8 +46,6 @@ docs/                             architecture, configuration, operations, conve
 | Check versions | `npm run check-version` |
 | Validate plugin | `claude plugin validate .` |
 
-Ticket #5 of the port adds `build`. Until then, the other three run.
-
 ## Shared settings
 
 `.claude/settings.json` is tracked, so every clone gets it. It holds two settings:

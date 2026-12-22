@@ -656,6 +656,32 @@ cannot let a refused tool run (research.md §4, §6).
 - A workspace opened through a link or a short Windows name has one job list (research.md §7).
 - A workspace with a very long folder name also gets a state folder (research.md §7).
 
+### Session 2026-12-22 (ticket #5 plan review)
+
+- Q: Which route does `agy` take with both `modelProvider: "gemini"` and `AGY_ADC_AUTH=true`? → A: ADC, and it
+  ignores the key (research.md T82). The plugin uses the API key route then, so it starts `agy` without
+  `AGY_ADC_AUTH`. Rejected: passing both on, because a valid key would fail.
+- Q: What does a run look like when nobody is signed in? → A: A `result` with `ERROR` and no `init` (T82). The run
+  fails with `agy`'s own error and the setup note. Rejected: "a result before init", which hid the reason.
+- Q: What does a job keep when its stop fails, but `agy` itself has ended (only its children are left, or the
+  stop failed for another reason meanwhile)? → A: No `agyPid`. The error names the children when their ids are known. A new cancel cannot reach them, and the id can go to
+  another program. Rejected: keeping the id, as for an `agy` that still runs.
+- Q: How does the plugin see a missing `agy` on macOS and Linux? → A: By `ENOENT` when the program
+  starts. The text is the same as on Windows, where the PATH lookup finds nothing.
+- Q: What ends a run when `agy` has exited but a child of it keeps the output open? → A: 5 seconds after
+  the exit, the plugin closes the pipes and fails the run. On macOS and Linux it first stops what is left of the process
+  group. It never signals the pid of an ended `agy`, because another program can have it by then. Rejected: waiting for the output to
+  end, as copilot does, because a review or a task has no time limit and would hang. Also rejected: a pass
+  after a `SUCCESS`, because the notice of a refused tool can still be missing. On Windows, `taskkill` cannot find that child once
+  `agy` has ended, so the child can still run. The run folder stays, and the error names it.
+- Q: Which subcommands does the companion's help list before all of them exist? → A: Only the ones
+  that exist. Rejected: the full list, because the others give an error.
+- Q: What does `setup --enable-review-gate` or `--disable-review-gate` do when the plugin data folder is refused? → A: It
+  gives the refusal as an error with exit 1. Rejected: a report with exit 0, as plain `setup` gives, because the
+  change that the user asked for was not saved.
+- Q: Does a `SUCCESS` count when the prompt could not be written in full to `agy`? → A: No, the run fails. Rejected:
+  ignoring the write error, because the answer can then be about a part of the prompt.
+
 ### Session 2026-12-18 (ticket #3 plan review)
 
 The blind plans and two plan review rounds of ticket #3 refined Phase 2 of tasks.md (T007, T010,
@@ -853,7 +879,8 @@ the matching function names in it.
   non-zero code. The plugin reports a failure in each case.
 - `agy` hangs. Reviews and tasks have no time limit, as upstream; the user cancels them. The review
   gate stops 840 s after its hook starts, the version check after 30 s and the sign-in checks after
-  60 s, and each reports the time limit.
+  60 s, and each reports the time limit. One exception: when the API key check got a failed result with no
+  `init` before its limit, it shows `agy`'s own error, and can end about 5 s later (contract, failures).
 - The user cancels a job whose process has already ended. Cancel reports the true state and
   changes nothing.
 - There is nothing to review. The command says so only when the chosen scope is really empty,
@@ -983,7 +1010,7 @@ needs. These are the risks that choice accepts.
 - **FR-029**: The plugin MUST work the same on macOS, Linux and Windows, with Node 22 or later and
   no runtime npm dependencies.
 - **FR-030**: The plugin MUST NOT run `agy` with `--dangerously-skip-permissions`, `auto` mode,
-  `always-proceed` or `proceed-in-sandbox`. The adapter refuses to build such a run.
+  `always-proceed` or `proceed-in-sandbox`. The adapter has no option for such a run, and it refuses a value that looks like a flag.
 - **FR-031**: Every run MUST use the plugin's own `agy` home for its profile, so the user's
   settings, hooks, agents, skills and MCP servers never apply. Only `modelProvider` is read from the
   user's settings.
@@ -1061,7 +1088,8 @@ needs. These are the risks that choice accepts.
   from other Antigravity ports is never copied.
 - Upstream behaviour that `agy` supports (conversation resume, `task-resume-candidate`) is in scope.
 - The `spark` model alias is upstream-specific and has no `agy` match.
-- The tested `agy` version is 1.6.0 (research.md §6).
+- The oldest supported `agy` version is 1.6.0, which the research used (research.md §6). The real runs of
+  ticket #5 used 1.6.2.
 - Repos that hold `agy` customizations (`.agents`) cannot run tasks. This is the price of
   Principle IV until `agy` documents a way to turn them off.
 - The plugin accepts the same risks as copilot-plugin-cc in the areas listed under "Accepted
@@ -1069,7 +1097,9 @@ needs. These are the risks that choice accepts.
 - A hard link in the workspace to a file elsewhere is not detected; only the user's own account can
   make one (research.md §4).
 - Write tasks cannot change `AGENTS.md`, `GEMINI.md`, `.agents` (and its aliases),
-  `.gemini/config.json` or a git folder in the working folder: `agy` refuses those writes by rule.
+  `.gemini/config.json` or the repo's own `.git` and git folder: `agy` refuses those writes by rule. For the
+  git folder of a nested repo there is no rule. The plugin stops the run when it sees such a step, but the
+  write can be done by then ("Accepted limits").
 - The work is split into 8 tickets: #2 transport and call-site map; #3 base layout, version check,
   CI and test setup; #4 shared runtime modules; #5 adapter and setup; #6 review commands; #7 rescue
   and background jobs; #8 review gate and session hooks; #9 first release.

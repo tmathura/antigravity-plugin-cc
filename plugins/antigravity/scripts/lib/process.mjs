@@ -195,10 +195,12 @@ export function resolveLauncher(name, options = {}) {
   const env = options.env ?? process.env;
   const pathValue = env.PATH ?? env.Path ?? "";
   for (const rawDir of pathValue.split(";")) {
-    const dir = rawDir.trim().replace(/^"(.*)"$/, "$1");
-    if (!dir) {
+    const entry = rawDir.trim().replace(/^"(.*)"$/, "$1");
+    if (!entry) {
       continue;
     }
+    // The program starts in another folder, where a relative path would not be found.
+    const dir = path.resolve(entry);
 
     const exePath = path.join(dir, `${baseName}.exe`);
     if (fs.existsSync(exePath)) {
