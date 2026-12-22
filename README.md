@@ -76,10 +76,11 @@ claude plugin install antigravity@tmathura-antigravity
 - The plugin refuses to run, and writes nothing, when its data folder overlaps the workspace, when a
   folder or a job log in it is a link, or when its path is not a full path. A read-only run would
   otherwise write into your project (security).
-- The plugin refuses a job id with path parts, because a damaged job record could otherwise name a file
-  outside the plugin's folder (security).
+- The plugin refuses a job id with path parts, because a damaged id could otherwise name a file outside
+  the plugin's folder (security).
 - Each change to the job state takes a lock file and replaces the state file in one step, so two
-  commands at the same time lose no job (correctness).
+  commands at the same time lose no job. On Windows, the plugin tries again for a short time when another
+  program holds one of these files (correctness).
 - A cancelled job never starts again, and a job of a Claude session that has ended never starts. A job
   whose `agy` could not be stopped stays in the list, so you can cancel it again (correctness).
 - A run that ended does not stay "running" when its job file cannot be written. The job log names the

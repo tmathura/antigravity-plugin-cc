@@ -1721,3 +1721,28 @@ test("a job id with path parts gives no job file and no job log", () => {
     assert.throws(() => writeJobFile(workspace, id, { id }), /cannot be used as a folder name/, String(id));
   }
 });
+
+for (const method of ["readFileSync", "rmSync"]) {
+  test(`on Windows, a state lock whose ${method} fails once at the release is still freed`, { skip: process.platform !== "win32" }, (t) => {
+    const workspace = makeTempDir();
+    updateState(workspace, () => {});
+    const lockFile = `${resolveStateFile(workspace)}.lock`;
+    const real = fs[method];
+    let failures = 0;
+    t.mock.method(fs, method, (file, ...rest) => {
+      if (file === lockFile && failures === 0) {
+        failures += 1;
+        throw Object.assign(new Error("EBUSY: mocked"), { code: "EBUSY" });
+      }
+      return real(file, ...rest);
+    });
+
+    updateState(workspace, (state) => {
+      state.config.stopReviewGate = true;
+    });
+
+    assert.equal(failures, 1);
+    assert.equal(fs.existsSync(lockFile), false);
+    assert.equal(loadState(workspace).config.stopReviewGate, true);
+  });
+}
