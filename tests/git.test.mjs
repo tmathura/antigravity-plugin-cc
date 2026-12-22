@@ -1758,3 +1758,21 @@ test("a review from a subfolder sees an untracked file elsewhere in the reposito
   assert.equal(target.mode, "working-tree");
   assert.match(collectReviewContext(sub, target).content, /SUBFOLDER_MARKER/);
 });
+
+test("an untracked nested repository alone does not take the review away from the branch", () => {
+  const cwd = makeCommittedRepo();
+  git(cwd, "checkout", "-qb", "feature/nested");
+  fs.writeFileSync(path.join(cwd, "app.js"), "v2\n");
+  git(cwd, "commit", "-qam", "change");
+  const nested = path.join(cwd, "tools", "nested");
+  fs.mkdirSync(nested, { recursive: true });
+  initGitRepo(nested);
+  fs.mkdirSync(path.join(cwd, "sub"));
+
+  for (const dir of [cwd, path.join(cwd, "sub")]) {
+    assert.equal(resolveReviewTarget(dir).mode, "branch");
+  }
+
+  fs.writeFileSync(path.join(cwd, "new.txt"), "text\n");
+  assert.equal(resolveReviewTarget(cwd).mode, "working-tree");
+});

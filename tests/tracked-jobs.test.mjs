@@ -553,14 +553,36 @@ test("the API key in a runner that rejects with a string does not reach the call
   );
 });
 
-test("a progress line that cannot be logged does not stop the run or the next steps", () => {
+test("a progress line that cannot be logged does not stop the run, and the first error is shown once", (t) => {
   const logFile = path.join(makeTempDir(), "missing", "job.log");
   const events = [];
-  const report = createProgressReporter({ logFile, onEvent: (event) => events.push(event.message) });
+  const shown = [];
+  t.mock.method(process.stderr, "write", (text) => shown.push(text));
+  const report = createProgressReporter({ stderr: true, logFile, onEvent: (event) => events.push(event.message) });
 
   report("first");
   report({ message: "second", logTitle: "Output", logBody: "text" });
+  t.mock.restoreAll();
 
   assert.deepEqual(events, ["first", "second"]);
-  assert.equal(fs.existsSync(logFile), false);
+  assert.equal(shown.filter((text) => text.startsWith("[antigravity] The job log is not complete: ")).length, 1);
+  assert.equal(shown.length, 3);
+});
+
+test("a surviving agy pid is saved for cancel also when the job file cannot be replaced", async () => {
+  const workspace = makeTempDir();
+  const runDir = resolveRunDir("task-blocked");
+
+  await assert.rejects(
+    runTrackedJob({ id: "task-blocked", workspaceRoot: workspace, runDir }, async () => {
+      const jobFile = resolveJobFile(workspace, "task-blocked");
+      fs.rmSync(jobFile);
+      fs.mkdirSync(path.join(jobFile, "blocker"), { recursive: true });
+      throw Object.assign(new Error("agy could not be stopped"), { agyStillRunning: true, agyPid: 4242 });
+    }),
+    /could not be stopped/
+  );
+
+  const job = findJob(workspace, "task-blocked");
+  assert.deepEqual([job.agyPid, job.runDir], [4242, runDir]);
 });

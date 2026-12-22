@@ -623,6 +623,19 @@ Decision (2026-12-21 and 2026-12-22, ticket #4), for the programs that the plugi
   cleaned, colours break the split of a diff into files, and the signature check starts a program that
   the repo's config can name.
 
+Decision (2026-12-22, ticket #4 code review), where the copied code gave a wrong result:
+
+- **What counts as a change.** A review that starts in a subfolder looks for untracked files in the
+  whole repo, and an untracked nested repo alone is no change, because the review skips it. Rejected:
+  copilot's look below the starting folder only, which can pick the wrong target.
+- **An ended process on Windows.** `taskkill` answers in the system's language. Exit code 128, a root
+  that is gone and a message with no number but the root's pid mean "already ended". Anything else is
+  an error. Rejected: copilot's check of the English text only.
+- **A log that cannot be written.** The run goes on, and stderr shows the first error. Rejected:
+  copilot's error, which fails a healthy run.
+- **A surviving `agy`.** Its pid is saved in `state.json` also when the job file cannot be written,
+  because `cancel` needs it there. Rejected: both records or none.
+
 ## 8. Fixes from the sister repo
 
 copilot-plugin-cc fixed these defects in shared code after its 1.0.0. They also exist upstream, so

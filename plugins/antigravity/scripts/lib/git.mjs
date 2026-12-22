@@ -10,7 +10,7 @@
 // writeReviewPatches streams to disk, and no untracked file body stays inline; the value of
 // GEMINI_API_KEY is replaced in every text and patch file, and git then runs without --binary;
 // git sends neither its output nor its trace to a file that the user's settings name; a review from a
-// subfolder sees the untracked files of the whole repository.
+// subfolder sees the untracked files of the whole repository; a nested repository alone is no change.
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
@@ -208,7 +208,8 @@ export function getWorkingTreeState(cwd) {
     unstaged,
     untracked,
     linkFolders,
-    isDirty: staged.length > 0 || unstaged.length > 0 || untracked.length > 0
+    // Git lists a nested repository as "name/". The review skips it, so alone it is nothing to review.
+    isDirty: staged.length > 0 || unstaged.length > 0 || untracked.some((name) => !name.endsWith("/"))
   };
 }
 

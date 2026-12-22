@@ -161,7 +161,11 @@ function saveSurvivingAgy(job, agyPid) {
     }
     const kept = { agyPid, runDir: job.runDir ?? null };
     const storedJob = readJobFileOrNull(resolveJobFile(job.workspaceRoot, job.id)) ?? state.jobs[index];
-    writeJobFile(job.workspaceRoot, job.id, { ...storedJob, ...kept });
+    try {
+      writeJobFile(job.workspaceRoot, job.id, { ...storedJob, ...kept });
+    } catch {
+      // Cancel finds the pid in the state entry, which is saved next.
+    }
     state.jobs[index] = { ...state.jobs[index], ...kept, updatedAt: nowIso() };
   });
 }
@@ -197,6 +201,7 @@ export function createProgressReporter({ stderr = false, logFile = null, onEvent
     return null;
   }
 
+  let logErrorShown = false;
   return (eventOrMessage) => {
     const event = normalizeProgressEvent(eventOrMessage);
     const stderrMessage = event.stderrMessage ?? event.message;
@@ -206,8 +211,12 @@ export function createProgressReporter({ stderr = false, logFile = null, onEvent
     try {
       appendLogLine(logFile, event.message);
       appendLogBlock(logFile, event.logTitle, event.logBody);
-    } catch {
+    } catch (error) {
       // A log that cannot be written, such as on a full disk, must not fail a healthy run.
+      if (stderr && !logErrorShown) {
+        logErrorShown = true;
+        process.stderr.write(`[antigravity] The job log is not complete: ${replaceApiKey(messageOf(error))}\n`);
+      }
     }
     onEvent?.(event);
   };

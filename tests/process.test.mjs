@@ -1053,15 +1053,8 @@ console.log(JSON.stringify([
 });
 
 test("terminateProcessTree on Windows knows an ended process in any system language", async () => {
-  const run = (command, args) => ({
-    command,
-    args,
-    status: 128,
-    signal: null,
-    stdout: "",
-    stderr: 'FEHLER: Der Prozess "1234" wurde nicht gefunden.',
-    error: null
-  });
+  const answer = (stderr) => (command, args) => ({ command, args, status: 128, signal: null, stdout: "", stderr, error: null });
+  const run = answer('FEHLER: Der Prozess "1234" wurde nicht gefunden.');
   const gone = () => {
     throw Object.assign(new Error("no such process"), { code: "ESRCH" });
   };
@@ -1073,4 +1066,11 @@ test("terminateProcessTree on Windows knows an ended process in any system langu
     terminateProcessTree(1234, { platform: "win32", runCommandImpl: run, killImpl: () => true }),
     /taskkill .*exit=128/
   );
+  // The root has exited, but the output does not show that nothing else was left.
+  for (const text of ["", "FEHLER: Prozess 5678 (Kind von 1234) konnte nicht beendet werden."]) {
+    await assert.rejects(
+      terminateProcessTree(1234, { platform: "win32", runCommandImpl: answer(text), killImpl: gone }),
+      /taskkill .*exit=128/
+    );
+  }
 });

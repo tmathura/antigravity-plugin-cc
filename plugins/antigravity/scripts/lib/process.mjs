@@ -385,8 +385,11 @@ export async function terminateProcessTree(pid, options = {}) {
     const named = namedByTaskkill(result);
     // Output that names no process cannot show that the tree stopped, unless the root was already gone.
     if (named.length === 0) {
-      // The message is in the system's language; the exit code is not.
-      const endedBefore = result.status === 128 && !isAlive(pid, killImpl);
+      // The message is in the system's language, so only its numbers can show that it is about the root
+      // and no child.
+      const numbers = combinedOutput.match(/\d+/g) ?? [];
+      const onlyRoot = numbers.length > 0 && numbers.every((number) => Number(number) === pid);
+      const endedBefore = result.status === 128 && onlyRoot && !isAlive(pid, killImpl);
       if (endedBefore || looksLikeMissingProcessMessage(combinedOutput)) {
         return { attempted: true, delivered: false, method: "taskkill", result };
       }
