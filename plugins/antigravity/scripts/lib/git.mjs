@@ -127,7 +127,11 @@ function measureCombinedGitOutputBytes(cwd, argSets, maxBytes) {
 }
 
 function buildBranchComparison(cwd, baseRef) {
-  const mergeBase = gitChecked(cwd, ["merge-base", "HEAD", baseRef]).stdout.trim();
+  // For a short name, git takes a tag before a branch.
+  const branch = [`refs/heads/${baseRef}`, `refs/remotes/${baseRef}`].find(
+    (ref) => git(cwd, ["show-ref", "--verify", "--quiet", ref]).status === 0
+  );
+  const mergeBase = gitChecked(cwd, ["merge-base", "HEAD", branch ?? baseRef]).stdout.trim();
   return {
     mergeBase,
     commitRange: `${mergeBase}..HEAD`,

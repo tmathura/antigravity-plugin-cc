@@ -97,7 +97,8 @@ claude plugin install antigravity@tmathura-antigravity
   review would get no text, or the file would hold text that is not cleaned (correctness, security).
 - A review that you start in a subfolder also sees new files in the rest of the repo. A nested repo
   that git does not track is no change by itself. A review with `--base` or `--scope branch` does not
-  look at files that are not committed (correctness).
+  look at files that are not committed. When a tag has the same name as the base branch, the review uses
+  the branch (correctness).
 - File names with accents are shown as they are, the status column of each changed file is kept, and
   the default branch is found also when it exists only on the remote. Forced git colours are off, so they
   do not get into the review context (correctness).

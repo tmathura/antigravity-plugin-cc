@@ -1820,3 +1820,20 @@ test("many small untracked files above the limit are not inline, and the files p
   assert.doesNotMatch(context.content, /xxxx/);
   assert.equal(bodies.length, 7);
 });
+
+test("a tag with the name of the base branch does not hide the change of a branch review", () => {
+  const cwd = makeCommittedRepo();
+  git(cwd, "update-ref", "refs/remotes/origin/main", "HEAD");
+  git(cwd, "checkout", "-qb", "feature/tagged");
+  fs.writeFileSync(path.join(cwd, "app.js"), "TAGGED_MARKER\n");
+  git(cwd, "commit", "-qam", "change");
+  git(cwd, "tag", "main");
+  git(cwd, "tag", "origin/main");
+
+  for (const options of [{}, { base: "main" }, { base: "origin/main" }]) {
+    const context = collectReviewContext(cwd, resolveReviewTarget(cwd, options));
+    assert.match(context.content, /\+TAGGED_MARKER/, JSON.stringify(options));
+  }
+  const tagged = collectReviewContext(cwd, resolveReviewTarget(cwd, { base: "tags/main" }));
+  assert.doesNotMatch(tagged.content, /TAGGED_MARKER/);
+});
