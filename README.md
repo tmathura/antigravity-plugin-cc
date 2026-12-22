@@ -62,7 +62,8 @@ claude plugin install antigravity@tmathura-antigravity
   for a read-only run (security).
 - The plugin starts every child process, such as `agy` and `git`, without a shell, also on Windows. A
   shell could run text from the repo as a command (security).
-- On Windows, a program such as `git.exe` in your repo never runs in place of the real one (security).
+- On Windows, a program such as `git.exe` in your repo does not run in place of the real one, unless
+  your own PATH names that folder, such as with `.` (security).
 - When `taskkill` fails, the plugin waits a short time for the processes of the job to end, and names
   each one that still runs. It counts a child that already ended as stopped, and knows an ended process
   in any system language (correctness).

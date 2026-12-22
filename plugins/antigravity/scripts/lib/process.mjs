@@ -4,8 +4,8 @@
 // group whose members have exited; a failed taskkill counts only for processes still alive after a wait,
 // and its error marks children whose root has exited; taskkill runs through runCommandAsync, so stops
 // started together run at the same time; taskkill has a time limit, and a deadline option bounds the whole
-// stop; adds runCommandStreaming; on Windows, never starts a program from the working folder,
-// and knows an ended process in any system language.
+// stop; adds runCommandStreaming; on Windows, starts no program from the working folder
+// unless the user's PATH names it, and knows an ended process in any system language.
 import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
