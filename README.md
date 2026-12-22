@@ -149,6 +149,9 @@ claude plugin install antigravity@tmathura-antigravity
 - Results and `/antigravity:status` show the Antigravity conversation ID and no resume command. The
   conversations are in the plugin's own `agy` home folders, so a command that you run by hand would
   not find them (`agy` cannot do the same thing).
+- A command keeps the backslashes of a Windows path, an apostrophe in a word and an empty value in quotes
+  (correctness, platform support). A backslash only escapes a quote after it, so use quotes
+  for a value with spaces.
 - An option value keeps every equals sign in it. A job ID is looked up in all jobs before its status is
   checked, so the message is about the job that you named. A backslash in a job title does not break
   the status table. When git fails, the plugin finds the workspace by its `.git` folder, so a job keeps its place (correctness).

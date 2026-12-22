@@ -142,7 +142,7 @@ at the repo root.
 | `scripts/lib/tracked-jobs.mjs` | Session variable, progress reporter, `runTrackedJob` | As copilot: `ANTIGRAVITY_COMPANION_SESSION_ID`, `[antigravity]`, never revive a cancelled job, owner-only job files (PR #150). Unlike copilot, a log that is a link is refused, a progress line that cannot be logged does not fail the run, an ended run is saved in the state also when its job file cannot be written, and the `GEMINI_API_KEY` value is replaced in logs and job records (research §4, §7) | 4 |
 | `scripts/lib/job-control.mjs` | Job lists, cancel selection, legacy phases | As copilot: an explicit reference matches all jobs first (PR #41); unlike copilot, a log that cannot be read gives no progress lines, not an error (research §7); "starting agy", "agy error:" | 4 |
 | `scripts/lib/render.mjs` | `formatCodexResumeCommand`, titles, hints | Shows only the conversation id, never an `agy` command: conversations live in the plugin home (§7). Backslashes escaped in status cells (PR #104). Titles renamed | 4 |
-| `scripts/lib/args.mjs` | Argument parser | As copilot: equals signs kept in long option values (PR #38) | 4 |
+| `scripts/lib/args.mjs` | Argument parser | As copilot: equals signs kept in long option values (PR #38). The splitter of the raw text also keeps Windows paths, apostrophes and empty values (research §7) | 4, 15 |
 | `scripts/lib/prompts.mjs` | Template loader | Copied unchanged | 4 |
 | `scripts/lib/workspace.mjs` | `resolveWorkspaceRoot` | As copilot (`.git` marker fallback) | 4 |
 | `scripts/lib/claude-session-transfer.mjs` | Finds the Claude transcript for `transfer` | Dropped | 4 |

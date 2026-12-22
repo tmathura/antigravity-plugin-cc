@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { parseArgs } from "../plugins/antigravity/scripts/lib/args.mjs";
+import { parseArgs, splitRawArgumentString } from "../plugins/antigravity/scripts/lib/args.mjs";
 
 const config = { valueOptions: ["option"], booleanOptions: ["flag"], aliasMap: { x: "option" } };
 
@@ -26,3 +26,18 @@ test("flags, separate values, short aliases and -- keep their behaviour", () => 
   assert.deepEqual(parseArgs(["--other=a=b", "word"], config), { options: {}, positionals: ["--other=a=b", "word"] });
   assert.throws(() => parseArgs(["--option"], config), /Missing value for --option/);
 });
+
+for (const [name, raw, expected] of [
+  ["a Windows path", String.raw`--cwd C:\Users\me\repo --json`, ["--cwd", String.raw`C:\Users\me\repo`, "--json"]],
+  ["an apostrophe inside a word", "fix the user's login --background", ["fix", "the", "user's", "login", "--background"]],
+  ["an empty value in quotes", '--model "" --json', ["--model", "", "--json"]],
+  ["quoted text with spaces", `focus "on the login" 'and logout'`, ["focus", "on the login", "and logout"]],
+  ["a quoted value after an equals sign", String.raw`--cwd="C:\my repo" --json`, [String.raw`--cwd=C:\my repo`, "--json"]],
+  ["a quoted path that ends in a backslash", '--cwd "C:\\my repo\\" --json', ["--cwd", "C:\\my repo\\", "--json"]],
+  ["an escaped quote", String.raw`say \"hi\" "a \"b\" c"`, ["say", '"hi"', 'a "b" c']],
+  ["a quote that never closes", "'tis broken --background", ["'tis", "broken", "--background"]]
+]) {
+  test(`the raw text of a command keeps ${name}`, () => {
+    assert.deepEqual(splitRawArgumentString(raw), expected);
+  });
+}

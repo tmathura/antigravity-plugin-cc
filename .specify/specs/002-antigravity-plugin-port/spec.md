@@ -682,6 +682,11 @@ cannot let a refused tool run (research.md §4, §6).
 - Q: Does a `SUCCESS` count when the prompt could not be written in full to `agy`? → A: No, the run fails. Rejected:
   ignoring the write error, because the answer can then be about a part of the prompt.
 
+### Session 2026-12-23 (ticket #15)
+
+- The text after a slash command keeps the backslashes of a Windows path, an apostrophe in a word and an
+  empty value in quotes. Upstream and copilot damage all three (research.md §7).
+
 ### Session 2026-12-18 (ticket #3 plan review)
 
 The blind plans and two plan review rounds of ticket #3 refined Phase 2 of tasks.md (T007, T010,

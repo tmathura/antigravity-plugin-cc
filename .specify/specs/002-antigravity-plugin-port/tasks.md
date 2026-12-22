@@ -175,6 +175,8 @@ No `agy` calls yet.
 
 - [x] T021 [P] Port `args.mjs` (copilot PR #38) and `workspace.mjs` to `P/scripts/lib/` (as copilot), and copy
   upstream `prompts.mjs` unchanged
+- [x] T021b Keep Windows paths, apostrophes and empty values in `splitRawArgumentString` (ticket #15,
+  research.md §7), with tests in `tests/args.test.mjs`
 - [x] T022 [P] Port `fs.mjs` (as copilot, temp prefix `antigravity-plugin-`, `readStdinSync`)
 - [x] T023 Port `process.mjs` (as copilot: `shell: false`, `resolveLauncher`, the tree stop with the
   `SIGKILL` fallback; copilot PRs #43, #50, #75, #77); unlike copilot, on Windows a bare program
