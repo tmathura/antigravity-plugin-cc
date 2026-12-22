@@ -196,6 +196,7 @@ test("a short command whose output cannot be read and whose stop fails gives the
   const started = runShortCommand(makeTempDir(), {
     command: process.execPath,
     args: ["-e", "setTimeout(() => {}, 60000)"],
+    timeoutMs: 20000,
     terminateImpl: async (target) => {
       pid = target;
       throw new Error("access denied");

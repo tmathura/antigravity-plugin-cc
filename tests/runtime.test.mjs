@@ -82,7 +82,7 @@ test("setup without agy names the install page and no npm package", () => {
   const payload = report(agy);
 
   assert.deepEqual([payload.ready, payload.agy.missing], [false, true]);
-  assert.ok(payload.nextSteps.some((step) => step.includes("https://antigravity.google/")));
+  assert.ok(payload.nextSteps.some((step) => step.split(" ").some((word) => word.startsWith("https://antigravity.google/"))));
   assert.ok(!JSON.stringify(payload).includes("npm install"));
   assert.ok(!payload.nextSteps.some((step) => step.includes("agy login")));
 });

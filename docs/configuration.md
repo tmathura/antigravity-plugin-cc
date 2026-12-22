@@ -96,7 +96,7 @@ it is `~/.antigravity-companion`. `ANTIGRAVITY_COMPANION_PLUGIN_DATA` wins over 
 the plugin itself, so leave it unset. The folder must be a full path, and must not overlap the workspace. On
 macOS and Linux, only your user can read these folders.
 
-When `agy` cannot be stopped, its run folder stays, and the error names the folder and the process. On
+When the `agy` of a task or a review cannot be stopped, its run folder stays, and the error names the folder and the process. On
 Windows the folder also stays when `agy` has ended but a program that it started keeps its output open.
 
 ## Model and effort

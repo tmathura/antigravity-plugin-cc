@@ -11,7 +11,11 @@ export const IS_WINDOWS = process.platform === "win32";
 
 // The children of this process that gave their close event, which can come some time after their exit.
 export const closedPids = new Set();
-subscribe("child_process", ({ process: child }) => child.once("close", () => closedPids.add(child.pid)));
+subscribe("child_process", ({ process: child }) => {
+  // Windows gives a freed pid to a new process.
+  child.once("spawn", () => closedPids.delete(child.pid));
+  child.once("close", () => closedPids.add(child.pid));
+});
 
 export function isAlive(pid) {
   try {

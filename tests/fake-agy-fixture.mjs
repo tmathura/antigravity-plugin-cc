@@ -267,7 +267,9 @@ async function printMode(options) {
 
   await run(script.preInit ?? []);
   const init = { cwd: process.cwd(), agent, tools: ["read_file", "write_file"], permission_mode: settings.toolPermission ?? "request-review", ...fill(script.init ?? {}) };
-  print(JSON.stringify({ event: "init", conversation_id: script.noInitId ? undefined : id, init }));
+  if (script.init !== null) {
+    print(JSON.stringify({ event: "init", conversation_id: script.noInitId ? undefined : id, init }));
+  }
   await run(script.preRead ?? []);
   record({ stdin: await readLine() });
   await run(script.actions ?? RUNS.ok.actions);
