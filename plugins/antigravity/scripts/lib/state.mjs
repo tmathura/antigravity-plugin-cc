@@ -496,6 +496,11 @@ function reclaimDeadLock(lockFile, options) {
     if (current && !isAlive(current.pid)) {
       fs.rmSync(lockFile, { force: true });
     }
+  } catch (error) {
+    // The caller's wait loop tries a busy lock file again, within its own time limit.
+    if (process.platform !== "win32" || !isBusyFileError(error)) {
+      throw error;
+    }
   } finally {
     releaseLock(reclaimFile, reclaimer.token);
   }

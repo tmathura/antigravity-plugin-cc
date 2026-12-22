@@ -1833,3 +1833,32 @@ test("a state lock that this process could not free is tried once per pass and d
 
   assert.equal(hits() - before, 1);
 });
+
+test("on Windows, the lock of an ended process that is busy once is still taken over", { skip: process.platform !== "win32" }, (t) => {
+  const workspace = makeTempDir();
+  updateState(workspace, () => {});
+  const lockFile = `${resolveStateFile(workspace)}.lock`;
+  const deadPid = 999999;
+  fs.writeFileSync(lockFile, JSON.stringify({ pid: deadPid, token: "dead" }));
+  const { rmSync } = fs;
+  let failures = 0;
+  t.mock.method(fs, "rmSync", (file, ...rest) => {
+    if (file === lockFile && failures === 0) {
+      failures += 1;
+      throw Object.assign(new Error("EBUSY: mocked"), { code: "EBUSY" });
+    }
+    return rmSync(file, ...rest);
+  });
+
+  updateState(
+    workspace,
+    (state) => {
+      state.config.stopReviewGate = true;
+    },
+    { isPidAliveImpl: (pid) => pid !== deadPid }
+  );
+
+  assert.equal(failures, 1);
+  assert.equal(loadState(workspace).config.stopReviewGate, true);
+  assert.equal(fs.existsSync(lockFile), false);
+});
