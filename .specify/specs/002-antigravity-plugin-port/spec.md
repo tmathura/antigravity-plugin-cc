@@ -630,8 +630,8 @@ cannot let a refused tool run (research.md §4, §6).
   (research.md §4).
 - The configured plugin data folder is made plain once, so the check and every write use the same
   folder (research.md §4).
-- On Windows, a program such as `git` is never taken from the working folder, which is the reviewed
-  repo (research.md §7).
+- On Windows, a program such as `git` is not taken from the working folder, which is the reviewed
+  repo, unless the user's own PATH names that folder, such as with `.` (research.md §7).
 - Git's output and trace files that the user's settings name are turned off for the plugin's git calls
   (research.md §7).
 - The tests of copilot PRs #75, #148 and #154 that need a hook or a command come with #8 and #6

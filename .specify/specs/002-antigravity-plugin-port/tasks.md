@@ -177,7 +177,8 @@ No `agy` calls yet.
 - [x] T022 [P] Port `fs.mjs` (as copilot, temp prefix `antigravity-plugin-`, `readStdinSync`)
 - [x] T023 Port `process.mjs` (as copilot: `shell: false`, `resolveLauncher`, the tree stop with the
   `SIGKILL` fallback; copilot PRs #43, #50, #75, #77); unlike copilot, on Windows a bare program
-  name is never looked up in the working folder, which is the reviewed repo
+  name is not looked up in the working folder, which is the reviewed repo, unless the user's PATH
+  names it
 - [x] T024 Port `git.mjs` (as copilot: hardened git calls; copilot PRs #27, #39, #134, #146, #148,
   #154); change `buildAdversarialCollectionGuidance` to the text of the call-site map; keep
   `writeReviewPatches` (it writes the patch files for contexts above 128 KiB; in patch mode every

@@ -630,7 +630,7 @@ Decision (2026-12-22, ticket #4 code review), where the copied code gave a wrong
   whole repo, and an untracked nested repo alone is no change, because the review skips it. Rejected:
   copilot's look below the starting folder only, which can pick the wrong target.
 - **An ended process on Windows.** `taskkill` answers in the system's language. Exit code 128, a root
-  that is gone and a message with no number but the root's pid mean "already ended", and so does the
+  that is gone and a message with no number but the root's pid mean "already ended", and so do the
   English "not found" texts, as in copilot. Any other message that names no process is an error. Rejected: copilot's check of the English text only.
 - **A log that cannot be written.** The run goes on, and a run that prints its progress on stderr shows
   the first error there. Rejected:
