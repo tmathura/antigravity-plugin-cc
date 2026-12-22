@@ -642,7 +642,8 @@ Decision (2026-12-22, ticket #4 code review), where the copied code gave a wrong
   none, which leaves an ended job "running" with pids that another program can get.
 - **The collector's default size limit** for an inline diff is 128 KiB, the limit of a whole prompt. The
   text of new files counts too, and the files past the limit are not read. Rejected: copilot's 256 KiB,
-  which can never fit, for tracked files only, because a large tree of new files can fill the memory.
+  which can never fit. Also rejected: a limit for tracked files only, because a large tree of new files
+  can fill the memory.
 - **A target that the user names.** `--base` and `--scope branch` do not look at the working tree, so a
   file there that git cannot read does not stop a branch review. Rejected: copilot's scan first.
 - **A job log that cannot be read.** The status shows that job with no progress lines. Rejected:
