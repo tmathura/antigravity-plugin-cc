@@ -98,7 +98,8 @@ claude plugin install antigravity@tmathura-antigravity
 - A review that you start in a subfolder also sees new files in the rest of the repo. A nested repo
   that git does not track is no change by itself. A review with `--base` or `--scope branch` does not
   look at files that are not committed. When a tag has the same name as the default branch, a
-  review without `--base` uses the branch (correctness).
+  review without `--base` uses the branch. With `--base`, git's own rule applies and takes the tag;
+  `--base heads/<name>` names the branch (correctness).
 - File names with accents are shown as they are, the status column of each changed file is kept, and
   the default branch is found also when it exists only on the remote. Forced git colours are off, so they
   do not get into the review context (correctness).
