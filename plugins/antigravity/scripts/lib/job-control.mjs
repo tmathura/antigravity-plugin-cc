@@ -1,7 +1,8 @@
 // Changed from upstream codex-plugin-cc (Apache-2.0), through copilot-plugin-cc: renamed for the
 // antigravity plugin; cancel and result match an explicit job reference against every job before they check
 // the job's status; a stored job is read through the state module, which retries a read that meets a file
-// replace on Windows; a job log that cannot be read gives no progress lines, not an error.
+// replace on Windows; a job log that cannot be read gives no progress lines, not an error;
+// a progress limit of 0 gives no lines.
 import fs from "node:fs";
 
 import { getSessionRuntimeStatus } from "./antigravity.mjs";
