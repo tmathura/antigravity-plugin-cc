@@ -92,7 +92,8 @@ claude plugin install antigravity@tmathura-antigravity
   exception on Windows: when you replace a folder that git tracks with a junction, the review shows the
   changes of its tracked files, as `git diff` does. Clean
   filters, such as Git LFS, still run, and so does a text converter that your own git config sets for a
-  changed submodule (security).
+  changed submodule. When you turned on its cache (`cachetextconv`), git stores its output in the
+  submodule, as your own `git diff` does (security).
 - These git calls also ignore git settings of yours that send git's output or trace to a file. The
   review would get no text, or the file would hold text that is not cleaned (correctness, security).
 - A review that you start in a subfolder also sees new files in the rest of the repo. A nested repo
