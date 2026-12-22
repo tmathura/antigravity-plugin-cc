@@ -638,7 +638,7 @@ Decision (2026-12-22, ticket #4 code review), where the copied code gave a wrong
 - **A job file that cannot be written at the end of a run.** `state.json` still gets the final status
   and loses the pids of the ended processes, and the job log names the error. The result is then
   only in the job log, and the job's error message says so. The pid of an `agy` that
-  could not be stopped is kept there, because `cancel` needs it. Rejected: copilot's both records or
+  could not be stopped is kept in `state.json`, because `cancel` needs it. Rejected: copilot's both records or
   none, which leaves an ended job "running" with pids that another program can get.
 - **The collector's default size limit** for an inline diff is 128 KiB, the limit of a whole prompt.
   Rejected: copilot's 256 KiB, which can never fit.

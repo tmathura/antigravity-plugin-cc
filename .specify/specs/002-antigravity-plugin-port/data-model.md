@@ -66,7 +66,7 @@ A summary lives in `state.json`. The full record lives in `jobs/<id>.json`, and 
 | `logFile` | string | Path of `jobs/<id>.log` |
 | `request` | object | Background tasks only: the stored task request for `task-worker` |
 | `createdAt`, `startedAt`, `updatedAt`, `completedAt`, `cancelledAt` | ISO string | |
-| `errorMessage` | string | On failure or cancel. A refused tool names the tool |
+| `errorMessage` | string | On failure or cancel, and on a job whose result could not be saved (research.md §7). A refused tool names the tool |
 | `result` | object | Full record only: the command payload (see below) |
 | `rendered` | string | Full record only: the text the command printed |
 
