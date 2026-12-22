@@ -32,7 +32,12 @@ See `test.md`.
 
 ## Deviations from Assessment
 
-None.
+- 2026-12-23: the assessment says that the command files pass `"$ARGUMENTS"` as one argument. Only
+  `setup.md` exists now, and it passes `$ARGUMENTS` without quotes. The commands of #6 and #7 will pass one
+  argument, as in both source plugins.
+- 2026-12-23: a quoted path that ends in `\` keeps it only when no later value uses the same quote.
+  `--cwd "C:\my repo\" --model "x"` still splits wrongly, because the `\"` can also be an escaped quote. Accepted
+  as a rare case.
 
 ## Follow-ups
 

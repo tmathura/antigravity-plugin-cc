@@ -23,6 +23,7 @@ The three inputs of the report give the arguments as typed. No other test broke.
 
 ## Residual Risks
 
+- A quoted path that ends in `\`, with a later value in the same quotes, splits wrongly (see `fix.md`).
 - No slash command passes its text as one argument yet. The commands of #6 and #7 will.
 - The shell reads the command line before the companion does. It can still change quotes or
   backslashes in it.

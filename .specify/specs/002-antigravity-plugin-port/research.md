@@ -691,7 +691,7 @@ Decision (2026-12-23, ticket #15), for the text after a slash command:
 
 - **Splitting the text into arguments.** A backslash escapes only a quote after it. A quote opens quoted text
   only at the start of a word or after `=`, and only when the same quote comes again later. The last such quote
-  always ends the text, so a quoted folder path can end in a backslash. `""` is an empty
+  always ends the text, so a quoted folder path can end in a backslash when no later value uses the same quote. `""` is an empty
   argument. Rejected: the copied rules of upstream and copilot, which damage a Windows path, let an apostrophe hide
   each option after it, and drop an empty value. Also rejected: a backslash that keeps a space in a
   word, because a Windows folder path can end in a backslash.
