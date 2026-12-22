@@ -1820,3 +1820,16 @@ test("a state lock that this process could not free is freed by its next update"
   assert.equal(loadState(workspace).config.stopReviewGate, true);
   assert.equal(fs.existsSync(lockFile), false);
 });
+
+test("a state lock that this process could not free is tried once per pass and does not stretch the lock timeout", (t) => {
+  const workspace = makeTempDir();
+  updateState(workspace, () => {});
+  const lockFile = `${resolveStateFile(workspace)}.lock`;
+  const hits = failFor(t, "rmSync", lockFile, "EBUSY");
+  updateState(workspace, () => {});
+  const before = hits();
+
+  assert.throws(() => updateState(workspace, () => {}, { lockTimeoutMs: 0 }), /holds the lock/);
+
+  assert.equal(hits() - before, 1);
+});

@@ -423,7 +423,7 @@ function tryLinkLock(ownerFile, lockFile) {
 const unreleasedLocks = new Map();
 
 // The release has its own time, also when the caller's deadline has passed.
-function releaseLock(lockFile, token) {
+function releaseLock(lockFile, token, retryMs = LOCK_RELEASE_RETRY_MS) {
   try {
     retryOnWindows(
       () => {
@@ -432,7 +432,7 @@ function releaseLock(lockFile, token) {
         }
       },
       isBusyFileError,
-      Date.now() + LOCK_RELEASE_RETRY_MS
+      Date.now() + retryMs
     );
     unreleasedLocks.delete(lockFile);
   } catch (error) {
@@ -556,7 +556,8 @@ function acquireStateLock(cwd, options) {
   try {
     for (;;) {
       for (const [file, token] of [...unreleasedLocks]) {
-        releaseLock(file, token);
+        // One try: this loop is the retry, and it has the caller's time limit.
+        releaseLock(file, token, 0);
       }
       if (tryLinkLock(ownerFile, lockFile)) {
         return { lockFile, token: owner.token };
