@@ -650,6 +650,9 @@ Decision (2026-12-22, ticket #4 code review), where the copied code gave a wrong
   detects the default branch, it gives git the full name of the branch. Rejected: the short name, as
   copilot has it, for which git takes the tag first, so the review can be empty; and a branch-first
   lookup for `--base`, because a value that the user names must be what git takes it for.
+- **A job id with path parts.** The job file and the job log refuse it, by the rule of the run folder:
+  letters, digits, `-` and `_`. Rejected: copilot's paths without a check, because a damaged id could
+  name a file outside the plugin's folder.
 - **A job log that cannot be read.** The status shows that job with no progress lines. Rejected:
   copilot's error, which hides every job.
 

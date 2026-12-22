@@ -8,7 +8,7 @@
 // linked into place with its owner already written; the state and jobs folders, the job files, the run
 // folders and the agy homes are owner-only on macOS and Linux, also under CLAUDE_PLUGIN_DATA; a data
 // folder path that is not fully qualified, a data folder that overlaps the workspace, and a link in
-// place of a folder in the data folder are refused.
+// place of a folder in the data folder are refused, and so is a job id with path parts.
 import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
@@ -744,11 +744,13 @@ function removeJobFile(jobFile) {
 }
 
 export function resolveJobLogFile(cwd, jobId) {
+  assertFolderName(jobId);
   ensureStateDir(cwd);
   return path.join(resolveJobsDir(cwd), `${jobId}.log`);
 }
 
 export function resolveJobFile(cwd, jobId) {
+  assertFolderName(jobId);
   ensureStateDir(cwd);
   return path.join(resolveJobsDir(cwd), `${jobId}.json`);
 }

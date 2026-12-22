@@ -1711,3 +1711,13 @@ test("a data folder path with a link and .. in it is checked and used as the sam
   assert.equal(fs.existsSync(resolveStateFile(workspace)), true);
   assert.ok(fs.readdirSync(outside).includes("data"));
 });
+
+test("a job id with path parts gives no job file and no job log", () => {
+  const workspace = makeTempDir();
+  for (const id of ["../state", "..\\state", "../../../outside", "a/b", "..", "", null]) {
+    for (const resolve of [resolveJobFile, resolveJobLogFile]) {
+      assert.throws(() => resolve(workspace, id), /cannot be used as a folder name/, String(id));
+    }
+    assert.throws(() => writeJobFile(workspace, id, { id }), /cannot be used as a folder name/, String(id));
+  }
+});
