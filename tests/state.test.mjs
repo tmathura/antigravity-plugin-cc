@@ -1792,3 +1792,31 @@ test("a workspace opened through a link has the same state folder as its real pa
 
   assert.equal(resolveStateDir(link), resolveStateDir(workspace));
 });
+
+test("a state lock that this process could not free is freed by its next update", (t) => {
+  const workspace = makeTempDir();
+  updateState(workspace, () => {});
+  const lockFile = `${resolveStateFile(workspace)}.lock`;
+  const { rmSync } = fs;
+  let busy = true;
+  t.mock.method(fs, "rmSync", (file, ...rest) => {
+    if (file === lockFile && busy) {
+      throw Object.assign(new Error("EBUSY: mocked"), { code: "EBUSY" });
+    }
+    return rmSync(file, ...rest);
+  });
+  updateState(workspace, () => {});
+  assert.equal(fs.existsSync(lockFile), true);
+
+  busy = false;
+  updateState(
+    workspace,
+    (state) => {
+      state.config.stopReviewGate = true;
+    },
+    { lockTimeoutMs: 1000 }
+  );
+
+  assert.equal(loadState(workspace).config.stopReviewGate, true);
+  assert.equal(fs.existsSync(lockFile), false);
+});

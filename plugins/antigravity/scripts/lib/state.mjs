@@ -418,8 +418,11 @@ function tryLinkLock(ownerFile, lockFile) {
   }
 }
 
-// A lock that stays behind blocks each later update while this process lives, so the release has its own
-// time, also when the caller's deadline has passed.
+// The locks that this process could not free, with their tokens. They name a live process, so no process
+// reclaims them; the next update of this one tries again.
+const unreleasedLocks = new Map();
+
+// The release has its own time, also when the caller's deadline has passed.
 function releaseLock(lockFile, token) {
   try {
     retryOnWindows(
@@ -431,8 +434,14 @@ function releaseLock(lockFile, token) {
       isBusyFileError,
       Date.now() + LOCK_RELEASE_RETRY_MS
     );
-  } catch {
-    // The update's own result or error must not be lost; the next update names the process of the lock.
+    unreleasedLocks.delete(lockFile);
+  } catch (error) {
+    // The update's own result or error must not be lost.
+    if (error?.code === "ENOENT") {
+      unreleasedLocks.delete(lockFile);
+    } else {
+      unreleasedLocks.set(lockFile, token);
+    }
   }
 }
 
@@ -546,6 +555,9 @@ function acquireStateLock(cwd, options) {
   const ownerFile = writeOwnerFile(lockFile, owner);
   try {
     for (;;) {
+      for (const [file, token] of [...unreleasedLocks]) {
+        releaseLock(file, token);
+      }
       if (tryLinkLock(ownerFile, lockFile)) {
         return { lockFile, token: owner.token };
       }

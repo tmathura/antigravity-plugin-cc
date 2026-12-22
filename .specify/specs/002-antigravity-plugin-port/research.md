@@ -651,8 +651,9 @@ Decision (2026-12-22, ticket #4 code review), where the copied code gave a wrong
   copilot has it, for which git takes the tag first, so the review can be empty; and a branch-first
   lookup for `--base`, because a value that the user names must be what git takes it for.
 - **A state lock that is busy when it is released.** On Windows, another program can hold the lock file
-  for a moment. The release tries again for up to 250 ms, also when the caller's deadline has passed, and a
-  release that fails does not change the result of the update. Rejected: copilot's single try, after which
+  for a moment. The release tries again for up to 250 ms, also when the caller's deadline has passed. A
+  release that fails does not change the result of the update, and the next update of the same process
+  tries it again. Rejected: copilot's single try, after which
   the lock names a live process and blocks each later update.
 - **A workspace opened by another name.** The whole name of the state folder comes from the real path.
   Rejected: upstream's folder name from the path as given, because a link or a short Windows name then
