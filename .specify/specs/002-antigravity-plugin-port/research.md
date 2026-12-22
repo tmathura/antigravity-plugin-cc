@@ -646,9 +646,10 @@ Decision (2026-12-22, ticket #4 code review), where the copied code gave a wrong
   can fill the memory.
 - **A target that the user names.** `--base` and `--scope branch` do not look at the working tree, so a
   file there that git cannot read does not stop a branch review. Rejected: copilot's scan first.
-- **A tag with the name of the base branch.** The review compares with the branch; `--base tags/<name>`
-  still names the tag. Rejected: git's own order, as copilot has it, which takes the tag first and can
-  give an empty review.
+- **A tag with the name of the base branch.** When the plugin itself
+  detects the default branch, it gives git the full name of the branch. Rejected: the short name, as
+  copilot has it, for which git takes the tag first, so the review can be empty; and a branch-first
+  lookup for `--base`, because a value that the user names must be what git takes it for.
 - **A job log that cannot be read.** The status shows that job with no progress lines. Rejected:
   copilot's error, which hides every job.
 

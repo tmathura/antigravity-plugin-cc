@@ -1821,7 +1821,7 @@ test("many small untracked files above the limit are not inline, and the files p
   assert.equal(bodies.length, 7);
 });
 
-test("a tag with the name of the base branch does not hide the change of a branch review", () => {
+test("a tag with the name of the detected base branch does not hide the change of a branch review", () => {
   const cwd = makeCommittedRepo();
   git(cwd, "update-ref", "refs/remotes/origin/main", "HEAD");
   git(cwd, "checkout", "-qb", "feature/tagged");
@@ -1830,10 +1830,26 @@ test("a tag with the name of the base branch does not hide the change of a branc
   git(cwd, "tag", "main");
   git(cwd, "tag", "origin/main");
 
-  for (const options of [{}, { base: "main" }, { base: "origin/main" }]) {
-    const context = collectReviewContext(cwd, resolveReviewTarget(cwd, options));
-    assert.match(context.content, /\+TAGGED_MARKER/, JSON.stringify(options));
+  const changeIn = (options) => collectReviewContext(cwd, resolveReviewTarget(cwd, options)).content.includes("+TAGGED_MARKER");
+  assert.deepEqual([{}, { scope: "branch" }].map(changeIn), [true, true]);
+  git(cwd, "branch", "-D", "main");
+  assert.equal(resolveReviewTarget(cwd).baseRef, "origin/main");
+  assert.equal(changeIn({}), true);
+});
+
+test("a base that the user names is what git takes it for, also when a branch has that name", () => {
+  const cwd = makeCommittedRepo();
+  const first = git(cwd, "rev-parse", "HEAD").trim();
+  fs.writeFileSync(path.join(cwd, "app.js"), "NAMED_MARKER\n");
+  git(cwd, "commit", "-qam", "change");
+  git(cwd, "tag", "V2", first);
+  git(cwd, "update-ref", "refs/remotes/origin/main", first);
+  for (const name of [first, "v2", "refs/remotes/origin/main"]) {
+    git(cwd, "update-ref", `refs/heads/${name}`, "HEAD");
   }
-  const tagged = collectReviewContext(cwd, resolveReviewTarget(cwd, { base: "tags/main" }));
-  assert.doesNotMatch(tagged.content, /TAGGED_MARKER/);
+
+  for (const base of [first, "V2", "refs/remotes/origin/main"]) {
+    const context = collectReviewContext(cwd, resolveReviewTarget(cwd, { base }));
+    assert.match(context.content, /\+NAMED_MARKER/, base);
+  }
 });

@@ -12,7 +12,7 @@
 // git sends neither its output nor its trace to a file that the user's settings name; a review from a
 // subfolder sees the untracked files of the whole repository; a nested repository alone is no change;
 // a review target that the user names needs no look at the working tree;
-// a base branch wins over a tag of the same name.
+// the default branch that the plugin detects wins over a tag of the same name.
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
@@ -127,12 +127,8 @@ function measureCombinedGitOutputBytes(cwd, argSets, maxBytes) {
   return totalBytes;
 }
 
-function buildBranchComparison(cwd, baseRef) {
-  // For a short name, git takes a tag before a branch.
-  const branch = [`refs/heads/${baseRef}`, `refs/remotes/${baseRef}`].find(
-    (ref) => git(cwd, ["show-ref", "--verify", "--quiet", ref]).status === 0
-  );
-  const mergeBase = gitChecked(cwd, ["merge-base", "HEAD", branch ?? baseRef]).stdout.trim();
+function buildBranchComparison(cwd, base) {
+  const mergeBase = gitChecked(cwd, ["merge-base", "HEAD", base]).stdout.trim();
   return {
     mergeBase,
     commitRange: `${mergeBase}..HEAD`
@@ -161,14 +157,15 @@ export function getRepoRoot(cwd) {
   return readRootPath(gitChecked(cwd, ["rev-parse", "--show-toplevel"]).stdout);
 }
 
-export function detectDefaultBranch(cwd) {
+// Gives the full ref, because for a short name git takes a tag before a branch.
+function detectDefaultRef(cwd) {
   const symbolic = git(cwd, ["symbolic-ref", "refs/remotes/origin/HEAD"]);
   if (symbolic.status === 0) {
     const remoteHead = symbolic.stdout.trim();
     if (remoteHead.startsWith("refs/remotes/origin/")) {
       const name = remoteHead.replace("refs/remotes/origin/", "");
       const local = git(cwd, ["show-ref", "--verify", "--quiet", `refs/heads/${name}`]);
-      return local.status === 0 ? name : `origin/${name}`;
+      return local.status === 0 ? `refs/heads/${name}` : remoteHead;
     }
   }
 
@@ -176,15 +173,29 @@ export function detectDefaultBranch(cwd) {
   for (const candidate of candidates) {
     const local = git(cwd, ["show-ref", "--verify", "--quiet", `refs/heads/${candidate}`]);
     if (local.status === 0) {
-      return candidate;
+      return `refs/heads/${candidate}`;
     }
     const remote = git(cwd, ["show-ref", "--verify", "--quiet", `refs/remotes/origin/${candidate}`]);
     if (remote.status === 0) {
-      return `origin/${candidate}`;
+      return `refs/remotes/origin/${candidate}`;
     }
   }
 
   throw new Error("Unable to detect the repository default branch. Pass --base <ref> or use --scope working-tree.");
+}
+
+function detectedBranchTarget(cwd, explicit) {
+  const fullRef = detectDefaultRef(cwd);
+  const baseRef = fullRef.replace(/^refs\/(heads|remotes)\//, "");
+  // origin/HEAD can name a branch that is gone; git's error then shows the short name.
+  const exists = git(cwd, ["show-ref", "--verify", "--quiet", fullRef]).status === 0;
+  return {
+    mode: "branch",
+    label: replaceApiKey(`branch diff against ${baseRef}`),
+    baseRef,
+    ...(exists && { fullBaseRef: fullRef }),
+    explicit
+  };
 }
 
 export function getCurrentBranch(cwd) {
@@ -341,13 +352,7 @@ export function resolveReviewTarget(cwd, options = {}) {
   }
 
   if (requestedScope === "branch") {
-    const detectedBase = detectDefaultBranch(cwd);
-    return {
-      mode: "branch",
-      label: replaceApiKey(`branch diff against ${detectedBase}`),
-      baseRef: detectedBase,
-      explicit: true
-    };
+    return detectedBranchTarget(cwd, true);
   }
 
   // git lists only the untracked files below the folder it runs in.
@@ -359,13 +364,7 @@ export function resolveReviewTarget(cwd, options = {}) {
     };
   }
 
-  const detectedBase = detectDefaultBranch(cwd);
-  return {
-    mode: "branch",
-    label: replaceApiKey(`branch diff against ${detectedBase}`),
-    baseRef: detectedBase,
-    explicit: false
-  };
+  return detectedBranchTarget(cwd, false);
 }
 
 // Only trailing new lines go: a leading space is the staged column of `git status --short`, and a
@@ -843,7 +842,7 @@ export function collectReviewContext(cwd, target, options = {}) {
         untrackedTextFits(repoRoot, state.untracked, maxInlineDiffBytes - diffBytes));
     details = collectWorkingTreeContext(repoRoot, state, { includeDiff });
   } else {
-    const comparison = buildBranchComparison(repoRoot, target.baseRef);
+    const comparison = buildBranchComparison(repoRoot, target.fullBaseRef ?? target.baseRef);
     const fileCount = gitChecked(repoRoot, ["diff", "--name-only", comparison.commitRange]).stdout.split("\n").filter(Boolean).length;
     diffBytes = measureGitOutputBytes(repoRoot, diffArgs(comparison.commitRange), maxInlineDiffBytes);
     includeDiff = options.includeDiff ?? (fileCount <= maxInlineFiles && diffBytes <= maxInlineDiffBytes);
