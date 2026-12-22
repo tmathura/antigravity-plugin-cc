@@ -588,3 +588,30 @@ test("a surviving agy pid is saved for cancel also when the job file cannot be r
   assert.equal(job.errorMessage, "agy could not be stopped");
   assert.equal(hasPendingStop(job), true);
 });
+
+for (const [name, runner, status] of [
+  ["finished", async () => execution, "completed"],
+  ["failed", async () => Promise.reject(new Error("agy failed")), "failed"]
+]) {
+  test(`a ${name} run whose job file cannot be replaced is not left running, and the log says so`, async () => {
+    const workspace = makeTempDir();
+    const logFile = createJobLogFile(workspace, "task-ended", "Task");
+    const run = runTrackedJob(
+      { id: "task-ended", workspaceRoot: workspace, runDir: resolveRunDir("task-ended") },
+      async () => {
+        guardAgyStart(workspace, "task-ended")(() => 4242);
+        const jobFile = resolveJobFile(workspace, "task-ended");
+        fs.rmSync(jobFile);
+        fs.mkdirSync(path.join(jobFile, "blocker"), { recursive: true });
+        return runner();
+      },
+      { logFile }
+    );
+
+    await (status === "completed" ? run : assert.rejects(run, /agy failed/));
+
+    const job = findJob(workspace, "task-ended");
+    assert.deepEqual([job.status, job.pid, job.agyPid, job.runDir], [status, null, null, null]);
+    assert.match(fs.readFileSync(logFile, "utf8"), /Could not save the (final|failed) job status/);
+  });
+}

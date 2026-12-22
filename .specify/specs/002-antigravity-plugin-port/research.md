@@ -635,8 +635,10 @@ Decision (2026-12-22, ticket #4 code review), where the copied code gave a wrong
 - **A log that cannot be written.** The run goes on, and a run that prints its progress on stderr shows
   the first error there. Rejected:
   copilot's error, which fails a healthy run.
-- **A surviving `agy`.** Its pid and the job's failed status are saved in `state.json` also when the job file cannot be written,
-  because `cancel` needs it there. Rejected: both records or none.
+- **A job file that cannot be written at the end of a run.** `state.json` still gets the final status
+  and loses the pids of the ended processes, and the job log names the error. The pid of an `agy` that
+  could not be stopped is kept there, because `cancel` needs it. Rejected: copilot's both records or
+  none, which leaves an ended job "running" with pids that another program can get.
 - **A target that the user names.** `--base` and `--scope branch` do not look at the working tree, so a
   file there that git cannot read does not stop a branch review. Rejected: copilot's scan first.
 - **A job log that cannot be read.** The status shows that job with no progress lines. Rejected:

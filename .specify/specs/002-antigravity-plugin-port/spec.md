@@ -646,8 +646,8 @@ cannot let a refused tool run (research.md §4, §6).
   process means "already ended", also when the message is not in English (research.md §7).
 - A progress line that cannot be logged does not fail the run; a run that prints its progress on
   stderr shows the first error there (research.md §7).
-- The pid of an `agy` that could not be stopped, and the job's failed status, are saved in `state.json`
-  also when the job file cannot be written (research.md §7).
+- The final status of a run, and the pid of an `agy` that could not be stopped, are saved in
+  `state.json` also when the job file cannot be written (research.md §7).
 - `--base` and `--scope branch` do not look at the working tree, and a job log that cannot be read hides
   only its own progress in the status (research.md §7).
 

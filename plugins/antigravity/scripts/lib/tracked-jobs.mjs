@@ -3,7 +3,7 @@
 // cancelled or missing job; a job starts agy inside a locked update and saves its pid there; a job record
 // keeps the review gate's run id; the job log is owner-only on macOS and Linux; a job record keeps its run
 // folder while agy may still run; the value of GEMINI_API_KEY is replaced in progress, logs and job
-// records.
+// records; a run that ended is saved in the state also when its job file cannot be written.
 import fs from "node:fs";
 import process from "node:process";
 
@@ -113,6 +113,7 @@ function readJobFileOrNull(jobFile) {
 
 // Writes the job file and its state entry only while the job is still running, so a cancel stays.
 function updateRunningJob(workspaceRoot, jobId, buildRecord, statePatch, options = {}) {
+  let jobFileError = null;
   updateState(workspaceRoot, (state) => {
     const index = state.jobs.findIndex((job) => job.id === jobId);
     if (index === -1 || state.jobs[index].status !== "running") {
@@ -124,9 +125,11 @@ function updateRunningJob(workspaceRoot, jobId, buildRecord, statePatch, options
       try {
         writeJobFile(workspaceRoot, jobId, record);
       } catch (error) {
-        if (!options.jobFileOptional) {
+        if (!options.ended) {
           throw error;
         }
+        // An ended run must not stay "running" with pids that another program can get.
+        jobFileError = error;
       }
     }
     state.jobs[index] = {
@@ -135,6 +138,9 @@ function updateRunningJob(workspaceRoot, jobId, buildRecord, statePatch, options
       updatedAt: nowIso()
     };
   });
+  if (jobFileError) {
+    throw jobFileError;
+  }
 }
 
 // Cancel reads a job's pids under the same lock, so it either sees the agy pid or finds a job that
@@ -331,8 +337,7 @@ export async function runTrackedJob(job, runner, options = {}) {
           errorMessage,
           completedAt
         },
-        // Only a failed job with a pid counts as a stop that did not finish, and cancel looks in the state entry.
-        { jobFileOptional: Boolean(error?.agyStillRunning) }
+        { ended: true }
       );
     } catch (saveError) {
       // The runner's own error is the one the caller must see.
@@ -384,7 +389,8 @@ export async function runTrackedJob(job, runner, options = {}) {
         agyPid: null,
         runDir: null,
         completedAt
-      }
+      },
+      { ended: true }
     );
   } catch (error) {
     logQuietly(logFile, `Could not save the final job status: ${messageOf(error)}`);

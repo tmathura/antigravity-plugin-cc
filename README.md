@@ -80,6 +80,8 @@ claude plugin install antigravity@tmathura-antigravity
   commands at the same time lose no job (correctness).
 - A cancelled job never starts again, and a job of a Claude session that has ended never starts. A job
   whose `agy` could not be stopped stays in the list, so you can cancel it again (correctness).
+- A run that ended does not stay "running" when its job file cannot be written. The job log names the
+  error (correctness).
 - The review context gives `agy` no git commands to run, because a read-only run has no shell. A change
   up to 128 KiB is in the prompt. A larger one is in one patch file for each changed or new file, and
   `agy` reads those (`agy` cannot do the same thing). New text files go in up to 16 MiB in all, and
