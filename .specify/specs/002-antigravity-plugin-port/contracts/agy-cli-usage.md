@@ -44,7 +44,7 @@ The route follows what `agy` will use (research §5). Limit: 60 seconds.
   folder and the workspace (as real paths) are the same or one is inside the other, and when a state
   folder, run folder, `agy` home or any folder below them that the plugin writes into resolves (as a
   real path, through its nearest existing parent) outside the plugin data folder, for example through
-  a junction; checked right before each write. It also refuses a plugin data folder that is not fully qualified (data-model.md; on Windows
+  a junction, or is a link to another folder inside it; checked right before each write. It also refuses a plugin data folder that is not fully qualified (data-model.md; on Windows
   `\x` and `/x` too), naming the variable. The refusal is printed and not
   stored.
 - Then, for every review, gate run and task (foreground and background), the adapter, in this order:

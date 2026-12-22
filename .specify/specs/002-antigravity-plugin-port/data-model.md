@@ -23,8 +23,10 @@ One file per workspace, at `<state root>/<slug>-<hash>/state.json`.
   `context` staging folder and `agy-home/` with each profile home: on macOS and Linux the plugin
   creates them with mode `0700` and sets `0700` again when they already exist, before it writes
   context or starts `agy`. On Windows the plugin sets no ACL: the folders get the ACL of their
-  parent, which is the user's profile folder for the defaults, as with copilot's state folders. Other checks of
-  the plugin data folder's place are not made (spec.md, "Accepted limits").
+  parent, which is the user's profile folder for the defaults, as with copilot's state folders. The
+  plugin also refuses, before it writes anything, when the plugin data folder and the workspace
+  overlap, and when a folder below the plugin data folder is a link (2026-12-21, ticket #4;
+  research.md §4). It makes no other check of the folder's place (spec.md, "Accepted limits").
 - `<slug>` is the workspace folder name with unsafe characters replaced.
 - `<hash>` is the first 16 hex characters of the SHA-256 of the real workspace path.
 
