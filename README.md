@@ -81,13 +81,15 @@ claude plugin install antigravity@tmathura-antigravity
 - A cancelled job never starts again, and a job of a Claude session that has ended never starts. A job
   whose `agy` could not be stopped stays in the list, so you can cancel it again (correctness).
 - A run that ended does not stay "running" when its job file cannot be written. The job log names the
-  error (correctness).
+  error and holds the final output, and the job says so (correctness).
 - The review context gives `agy` no git commands to run, because a read-only run has no shell. A change
   up to 128 KiB is in the prompt. A larger one is in one patch file for each changed or new file, and
   `agy` reads those (`agy` cannot do the same thing). New text files go in up to 16 MiB in all, and
   the review context names each file that is left out (correctness).
 - The git calls for a review start no hook, fsmonitor, signature check or text converter of the repo and
-  do not change the git index. The review does not read links, or files that are really outside the repo. Clean
+  do not change the git index. The review does not read links, or files that are really outside the repo. One
+  exception on Windows: when you replace a folder that git tracks with a junction, the review shows the
+  changes of its tracked files, as `git diff` does. Clean
   filters, such as Git LFS, still run, and so does a text converter that your own git config sets for a
   changed submodule (security).
 - These git calls also ignore git settings of yours that send git's output or trace to a file. The

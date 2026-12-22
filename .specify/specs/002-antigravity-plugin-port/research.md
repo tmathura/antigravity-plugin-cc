@@ -636,9 +636,12 @@ Decision (2026-12-22, ticket #4 code review), where the copied code gave a wrong
   the first error there. Rejected:
   copilot's error, which fails a healthy run.
 - **A job file that cannot be written at the end of a run.** `state.json` still gets the final status
-  and loses the pids of the ended processes, and the job log names the error. The pid of an `agy` that
+  and loses the pids of the ended processes, and the job log names the error. The result is then
+  only in the job log, and the job's error message says so. The pid of an `agy` that
   could not be stopped is kept there, because `cancel` needs it. Rejected: copilot's both records or
   none, which leaves an ended job "running" with pids that another program can get.
+- **The collector's default size limit** for an inline diff is 128 KiB, the limit of a whole prompt.
+  Rejected: copilot's 256 KiB, which can never fit.
 - **A target that the user names.** `--base` and `--scope branch` do not look at the working tree, so a
   file there that git cannot read does not stop a branch review. Rejected: copilot's scan first.
 - **A job log that cannot be read.** The status shows that job with no progress lines. Rejected:

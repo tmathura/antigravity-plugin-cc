@@ -27,7 +27,8 @@ const PATCH_LIST_FILE = "patches.txt";
 // Codex runs git itself above upstream's 2 files. The agy review can only read files, so any number of
 // files stays inline up to the byte limit.
 const DEFAULT_INLINE_DIFF_MAX_FILES = Infinity;
-const DEFAULT_INLINE_DIFF_MAX_BYTES = 256 * 1024;
+// agy drops the end of a long message, so a prompt has at most 128 KiB.
+const DEFAULT_INLINE_DIFF_MAX_BYTES = 128 * 1024;
 // Reviews run these calls before agy starts, so no agy control covers what git itself starts.
 // git diff refreshes .git/index even with --no-optional-locks unless diff.autoRefreshIndex is off.
 const SAFE_GIT_OPTIONS = ["--no-optional-locks", "-c", "core.fsmonitor=false", "-c", "diff.autoRefreshIndex=false"];

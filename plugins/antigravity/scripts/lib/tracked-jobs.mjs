@@ -132,8 +132,15 @@ function updateRunningJob(workspaceRoot, jobId, buildRecord, statePatch, options
         jobFileError = error;
       }
     }
+    const { logFile } = state.jobs[index];
     state.jobs[index] = {
       ...state.jobs[index],
+      // Only the job file holds the result, so the user must learn where else it is.
+      ...(jobFileError && {
+        errorMessage: replaceApiKey(
+          `The result could not be saved: ${messageOf(jobFileError)}${logFile ? `\nThe final output is in the job log: ${logFile}` : ""}`
+        )
+      }),
       ...statePatch,
       updatedAt: nowIso()
     };

@@ -15,6 +15,7 @@ import {
   guardAgyStart,
   runTrackedJob
 } from "../plugins/antigravity/scripts/lib/tracked-jobs.mjs";
+import { renderStoredJobResult } from "../plugins/antigravity/scripts/lib/render.mjs";
 import {
   hasPendingStop,
   listJobs,
@@ -613,5 +614,12 @@ for (const [name, runner, status] of [
     const job = findJob(workspace, "task-ended");
     assert.deepEqual([job.status, job.pid, job.agyPid, job.runDir], [status, null, null, null]);
     assert.match(fs.readFileSync(logFile, "utf8"), /Could not save the (final|failed) job status/);
+    const shown = renderStoredJobResult(job, null);
+    if (status === "failed") {
+      assert.match(shown, /\n\nagy failed\n/);
+    } else {
+      assert.ok(shown.includes(`The final output is in the job log: ${logFile}`), shown);
+      assert.match(fs.readFileSync(logFile, "utf8"), /Final output\ndone/);
+    }
   });
 }

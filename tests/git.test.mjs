@@ -1789,3 +1789,12 @@ test("a branch review that the user names does not depend on the working tree", 
   assert.equal(resolveReviewTarget(cwd, { base: "main" }).baseRef, "main");
   assert.equal(resolveReviewTarget(cwd, { scope: "branch" }).baseRef, "main");
 });
+
+test("a diff above 128 KiB is not inline when the caller gives no limit", () => {
+  const cwd = makeCommittedRepo();
+  const modes = [100, 150].map((kib) => {
+    fs.writeFileSync(path.join(cwd, "app.js"), `${"x".repeat(1023)}\n`.repeat(kib));
+    return collectReviewContext(cwd, resolveReviewTarget(cwd)).inputMode;
+  });
+  assert.deepEqual(modes, ["inline-diff", "self-collect"]);
+});
