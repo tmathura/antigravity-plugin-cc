@@ -11,7 +11,8 @@
 // GEMINI_API_KEY is replaced in every text and patch file, and git then runs without --binary;
 // git sends neither its output nor its trace to a file that the user's settings name; a review from a
 // subfolder sees the untracked files of the whole repository; a nested repository alone is no change;
-// a review target that the user names needs no look at the working tree.
+// a review target that the user names needs no look at the working tree;
+// a base branch wins over a tag of the same name.
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
@@ -134,8 +135,7 @@ function buildBranchComparison(cwd, baseRef) {
   const mergeBase = gitChecked(cwd, ["merge-base", "HEAD", branch ?? baseRef]).stdout.trim();
   return {
     mergeBase,
-    commitRange: `${mergeBase}..HEAD`,
-    reviewRange: `${baseRef}...HEAD`
+    commitRange: `${mergeBase}..HEAD`
   };
 }
 
