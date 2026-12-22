@@ -1,5 +1,6 @@
 // Changed from upstream codex-plugin-cc (Apache-2.0), through copilot-plugin-cc: a long option is split at
-// the first "=" only, so its value keeps any later "=".
+// the first "=" only, so its value keeps any later "="; the raw text keeps Windows paths, apostrophes and
+// empty values in quotes.
 export function parseArgs(argv, config = {}) {
   const valueOptions = new Set(config.valueOptions ?? []);
   const booleanOptions = new Set(config.booleanOptions ?? []);
@@ -79,19 +80,18 @@ export function parseArgs(argv, config = {}) {
 
 export function splitRawArgumentString(raw) {
   const tokens = [];
-  let current = "";
+  let current = null;
   let quote = null;
-  let escaping = false;
 
-  for (const character of raw) {
-    if (escaping) {
-      current += character;
-      escaping = false;
-      continue;
-    }
+  for (let index = 0; index < raw.length; index += 1) {
+    const character = raw[index];
+    const next = raw[index + 1];
 
-    if (character === "\\") {
-      escaping = true;
+    // Any other backslash can be part of a Windows path, also the one before the quote that ends it.
+    const endsQuote = next === quote && !raw.includes(quote, index + 2);
+    if (character === "\\" && (next === "'" || next === "\"") && !endsQuote) {
+      current = (current ?? "") + next;
+      index += 1;
       continue;
     }
 
@@ -104,27 +104,29 @@ export function splitRawArgumentString(raw) {
       continue;
     }
 
-    if (character === "'" || character === "\"") {
+    // An apostrophe in ordinary text must not hide the options after it.
+    if (
+      (character === "'" || character === "\"") &&
+      (current === null || current.endsWith("=")) &&
+      raw.includes(character, index + 1)
+    ) {
       quote = character;
+      current ??= "";
       continue;
     }
 
     if (/\s/.test(character)) {
-      if (current) {
+      if (current !== null) {
         tokens.push(current);
-        current = "";
+        current = null;
       }
       continue;
     }
 
-    current += character;
+    current = (current ?? "") + character;
   }
 
-  if (escaping) {
-    current += "\\";
-  }
-
-  if (current) {
+  if (current !== null) {
     tokens.push(current);
   }
 

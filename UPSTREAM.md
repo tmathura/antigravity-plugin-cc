@@ -53,7 +53,7 @@ Each port PR updates the rows of the files it ports. The details of each change 
 | `P/scripts/codex-companion.mjs` | ported | `P/scripts/antigravity-companion.mjs`, ticket #5 (`setup`); the rest is pending, tickets #6 to #8 |
 | `P/scripts/lib/app-server-protocol.d.ts` | ported | `P/scripts/lib/print-mode-protocol.d.ts`, ticket #5 |
 | `P/scripts/lib/app-server.mjs` | ported | `P/scripts/lib/print-mode.mjs`, ticket #5 |
-| `P/scripts/lib/args.mjs` | ported | ticket #4 |
+| `P/scripts/lib/args.mjs` | ported | tickets #4 and #15 |
 | `P/scripts/lib/broker-endpoint.mjs` | skipped | No broker. |
 | `P/scripts/lib/broker-lifecycle.mjs` | skipped | No broker. |
 | `P/scripts/lib/claude-session-transfer.mjs` | skipped | No `transfer` command. |
