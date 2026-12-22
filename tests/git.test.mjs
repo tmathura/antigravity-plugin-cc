@@ -1776,3 +1776,16 @@ test("an untracked nested repository alone does not take the review away from th
   fs.writeFileSync(path.join(cwd, "new.txt"), "text\n");
   assert.equal(resolveReviewTarget(cwd).mode, "working-tree");
 });
+
+test("a branch review that the user names does not depend on the working tree", () => {
+  const cwd = makeCommittedRepo();
+  // A required clean filter that fails makes git diff fail for the changed file.
+  fs.writeFileSync(path.join(cwd, ".gitattributes"), "app.js filter=broken\n");
+  git(cwd, "config", "filter.broken.clean", "exit 1");
+  git(cwd, "config", "filter.broken.required", "true");
+  fs.writeFileSync(path.join(cwd, "app.js"), "v2 with another length\n");
+
+  assert.throws(() => resolveReviewTarget(cwd));
+  assert.equal(resolveReviewTarget(cwd, { base: "main" }).baseRef, "main");
+  assert.equal(resolveReviewTarget(cwd, { scope: "branch" }).baseRef, "main");
+});

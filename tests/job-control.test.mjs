@@ -136,3 +136,16 @@ test("status reports direct startup and filters jobs by the Claude session", () 
   assert.equal(snapshot.sessionRuntime.label, "direct startup");
   assert.deepEqual(snapshot.running.map((job) => job.id), ["task-mine"]);
 });
+
+test("a job log that cannot be read hides only its own progress in the status", () => {
+  const folder = makeTempDir();
+  const workspace = workspaceWithJobs([
+    { id: "task-bad", status: "running", logFile: folder },
+    { id: "task-good", status: "running" }
+  ]);
+
+  const { running } = buildStatusSnapshot(workspace);
+
+  assert.deepEqual(running.map((job) => job.id).sort(), ["task-bad", "task-good"]);
+  assert.deepEqual(running.find((job) => job.id === "task-bad").progressPreview, []);
+});

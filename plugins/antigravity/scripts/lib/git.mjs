@@ -10,7 +10,8 @@
 // writeReviewPatches streams to disk, and no untracked file body stays inline; the value of
 // GEMINI_API_KEY is replaced in every text and patch file, and git then runs without --binary;
 // git sends neither its output nor its trace to a file that the user's settings name; a review from a
-// subfolder sees the untracked files of the whole repository; a nested repository alone is no change.
+// subfolder sees the untracked files of the whole repository; a nested repository alone is no change;
+// a review target that the user names needs no look at the working tree.
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
@@ -309,8 +310,6 @@ export function resolveReviewTarget(cwd, options = {}) {
 
   const requestedScope = options.scope ?? "auto";
   const baseRef = options.base ?? null;
-  // git lists only the untracked files below the folder it runs in.
-  const state = getWorkingTreeState(repoRoot);
   const supportedScopes = new Set(["auto", "working-tree", "branch"]);
 
   if (baseRef) {
@@ -346,7 +345,8 @@ export function resolveReviewTarget(cwd, options = {}) {
     };
   }
 
-  if (state.isDirty) {
+  // git lists only the untracked files below the folder it runs in.
+  if (getWorkingTreeState(repoRoot).isDirty) {
     return {
       mode: "working-tree",
       label: "working tree diff",

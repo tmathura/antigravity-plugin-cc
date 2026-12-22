@@ -67,7 +67,8 @@ claude plugin install antigravity@tmathura-antigravity
   each one that still runs. It counts a child that already ended as stopped, and knows an ended process
   in any system language (correctness).
 - A progress line that cannot be written to the job log does not fail the run. A run that prints
-  its progress shows the first such error (correctness).
+  its progress shows the first such error. A log that cannot be read hides only the progress of its own
+  job in the status (correctness).
 - Job state is in the plugin data folder of Claude Code, or in `~/.antigravity-companion` when there is
   none, not in the shared temp folder. On macOS and Linux, only your user can read the folders and
   files with prompts and answers (security).
@@ -89,7 +90,8 @@ claude plugin install antigravity@tmathura-antigravity
 - These git calls also ignore git settings of yours that send git's output or trace to a file. The
   review would get no text, or the file would hold text that is not cleaned (correctness, security).
 - A review that you start in a subfolder also sees new files in the rest of the repo. A nested repo
-  that git does not track is no change by itself (correctness).
+  that git does not track is no change by itself. A review with `--base` or `--scope branch` does not
+  look at files that are not committed (correctness).
 - File names with accents are shown as they are, the status column of each changed file is kept, and
   the default branch is found also when it exists only on the remote. Forced git colours are off, so they
   do not get into the review context (correctness).

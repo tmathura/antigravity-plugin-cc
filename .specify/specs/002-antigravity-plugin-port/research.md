@@ -615,7 +615,8 @@ Decision (2026-12-21 and 2026-12-22, ticket #4), for the programs that the plugi
   first, and that folder is the reviewed repo. `process.mjs` sets
   `NoDefaultCurrentDirectoryInExePath` for its own process, because the variable has no effect when
   only the child has it. Rejected: the bare lookup, as copilot does, because a `git.exe` in a repo
-  would run.
+  would run. A relative folder that the user put on the PATH, such as `.`, still counts: it is the
+  user's own setting, and every shell follows it.
 - **Git's own output.** Every git call gets an environment without `GIT_REDIRECT_*` and
   `GIT_TRACE*`, and with the Trace2 targets set to `0`, which wins over the git config. Forced colours
   are off, and the commit list checks no signature. Rejected: the user's environment as it is, as
@@ -630,12 +631,16 @@ Decision (2026-12-22, ticket #4 code review), where the copied code gave a wrong
   copilot's look below the starting folder only, which can pick the wrong target.
 - **An ended process on Windows.** `taskkill` answers in the system's language. Exit code 128, a root
   that is gone and a message with no number but the root's pid mean "already ended", and so does the
-  English "not found" text, as in copilot. Any other message that names no process is an error. Rejected: copilot's check of the English text only.
+  English "not found" texts, as in copilot. Any other message that names no process is an error. Rejected: copilot's check of the English text only.
 - **A log that cannot be written.** The run goes on, and a run that prints its progress on stderr shows
   the first error there. Rejected:
   copilot's error, which fails a healthy run.
 - **A surviving `agy`.** Its pid and the job's failed status are saved in `state.json` also when the job file cannot be written,
   because `cancel` needs it there. Rejected: both records or none.
+- **A target that the user names.** `--base` and `--scope branch` do not look at the working tree, so a
+  file there that git cannot read does not stop a branch review. Rejected: copilot's scan first.
+- **A job log that cannot be read.** The status shows that job with no progress lines. Rejected:
+  copilot's error, which hides every job.
 
 ## 8. Fixes from the sister repo
 

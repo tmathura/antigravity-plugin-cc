@@ -1,7 +1,7 @@
 // Changed from upstream codex-plugin-cc (Apache-2.0), through copilot-plugin-cc: renamed for the
 // antigravity plugin; cancel and result match an explicit job reference against every job before they check
 // the job's status; a stored job is read through the state module, which retries a read that meets a file
-// replace on Windows.
+// replace on Windows; a job log that cannot be read gives no progress lines, not an error.
 import fs from "node:fs";
 
 import { getSessionRuntimeStatus } from "./antigravity.mjs";
@@ -63,12 +63,15 @@ function isProgressBlockTitle(line) {
 }
 
 export function readJobProgressPreview(logFile, maxLines = DEFAULT_MAX_PROGRESS_LINES) {
-  if (!logFile || !fs.existsSync(logFile)) {
+  let text;
+  try {
+    text = logFile ? fs.readFileSync(logFile, "utf8") : "";
+  } catch {
+    // One log that cannot be read must not hide the status of the other jobs.
     return [];
   }
 
-  const lines = fs
-    .readFileSync(logFile, "utf8")
+  const lines = text
     .split(/\r?\n/)
     .map((line) => line.trimEnd())
     .filter(Boolean)

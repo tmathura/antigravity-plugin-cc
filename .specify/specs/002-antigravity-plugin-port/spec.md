@@ -648,6 +648,8 @@ cannot let a refused tool run (research.md §4, §6).
   stderr shows the first error there (research.md §7).
 - The pid of an `agy` that could not be stopped, and the job's failed status, are saved in `state.json`
   also when the job file cannot be written (research.md §7).
+- `--base` and `--scope branch` do not look at the working tree, and a job log that cannot be read hides
+  only its own progress in the status (research.md §7).
 
 ### Session 2026-12-18 (ticket #3 plan review)
 
