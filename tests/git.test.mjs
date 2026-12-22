@@ -1798,3 +1798,25 @@ test("a diff above 128 KiB is not inline when the caller gives no limit", () => 
   });
   assert.deepEqual(modes, ["inline-diff", "self-collect"]);
 });
+
+test("many small untracked files above the limit are not inline, and the files past it are not read", (t) => {
+  const cwd = makeCommittedRepo();
+  const addFiles = (from, to) => {
+    for (let index = from; index < to; index += 1) {
+      fs.writeFileSync(path.join(cwd, `new-${index}.txt`), "x".repeat(20 * 1024));
+    }
+  };
+  addFiles(0, 3);
+  assert.equal(collectReviewContext(cwd, resolveReviewTarget(cwd)).inputMode, "inline-diff");
+
+  addFiles(3, 20);
+  const target = resolveReviewTarget(cwd);
+  const read = t.mock.method(fs, "readFileSync");
+  const context = collectReviewContext(cwd, target);
+  const bodies = read.mock.calls.filter((call) => /new-\d+\.txt$/.test(String(call.arguments[0])));
+  t.mock.restoreAll();
+
+  assert.equal(context.inputMode, "self-collect");
+  assert.doesNotMatch(context.content, /xxxx/);
+  assert.equal(bodies.length, 7);
+});

@@ -446,6 +446,12 @@ function formatUntrackedFile(cwd, relativePath) {
   return { text: `### ${relativePath}\n\`\`\`\n${body}${end}\`\`\``, omitsText: false };
 }
 
+// Stops at the limit, so a large untracked tree is never read whole.
+function untrackedTextFits(cwd, files, maxBytes) {
+  let total = 0;
+  return files.every((file) => (total += Buffer.byteLength(formatUntrackedFile(cwd, file).text)) <= maxBytes);
+}
+
 function collectWorkingTreeContext(cwd, state, options = {}) {
   const includeDiff = options.includeDiff !== false;
   // A colour code before "??" would hide a line from the link filter.
@@ -829,7 +835,8 @@ export function collectReviewContext(cwd, target, options = {}) {
     includeDiff =
       options.includeDiff ??
       (listUniqueFiles(state.staged, state.unstaged, state.untracked).length <= maxInlineFiles &&
-        diffBytes <= maxInlineDiffBytes);
+        diffBytes <= maxInlineDiffBytes &&
+        untrackedTextFits(repoRoot, state.untracked, maxInlineDiffBytes - diffBytes));
     details = collectWorkingTreeContext(repoRoot, state, { includeDiff });
   } else {
     const comparison = buildBranchComparison(repoRoot, target.baseRef);

@@ -188,7 +188,7 @@ test("a finished run returns its result even when the state and the log cannot b
   const logFile = createJobLogFile(workspace, "task-full-disk", "Antigravity Task");
 
   const result = await runTrackedJob({ id: "task-full-disk", workspaceRoot: workspace }, async () => {
-    for (const method of ["renameSync", "appendFileSync"]) {
+    for (const method of ["renameSync", "writeFileSync"]) {
       t.mock.method(fs, method, () => {
         throw Object.assign(new Error("disk full"), { code: "ENOSPC" });
       });
@@ -623,3 +623,34 @@ for (const [name, runner, status] of [
     }
   });
 }
+
+test("a finished run whose job file and log cannot be written names no log for its output", async (t) => {
+  const workspace = makeTempDir();
+  const logFile = createJobLogFile(workspace, "task-lost", "Task");
+
+  const result = await runTrackedJob(
+    { id: "task-lost", workspaceRoot: workspace },
+    async () => {
+      const jobFile = resolveJobFile(workspace, "task-lost");
+      fs.rmSync(jobFile);
+      fs.mkdirSync(path.join(jobFile, "blocker"), { recursive: true });
+      const writeFileSync = fs.writeFileSync;
+      t.mock.method(fs, "writeFileSync", (file, ...rest) => {
+        if (file === logFile) {
+          throw Object.assign(new Error("disk full"), { code: "ENOSPC" });
+        }
+        return writeFileSync(file, ...rest);
+      });
+      return execution;
+    },
+    { logFile }
+  );
+  t.mock.restoreAll();
+
+  assert.equal(result, execution);
+  const job = findJob(workspace, "task-lost");
+  assert.equal(job.status, "completed");
+  assert.match(job.errorMessage, /^The result could not be saved: /);
+  assert.doesNotMatch(job.errorMessage, /job log/);
+  assert.doesNotMatch(fs.readFileSync(logFile, "utf8"), /Final output/);
+});

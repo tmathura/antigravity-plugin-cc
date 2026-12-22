@@ -132,13 +132,12 @@ function updateRunningJob(workspaceRoot, jobId, buildRecord, statePatch, options
         jobFileError = error;
       }
     }
-    const { logFile } = state.jobs[index];
     state.jobs[index] = {
       ...state.jobs[index],
       // Only the job file holds the result, so the user must learn where else it is.
       ...(jobFileError && {
         errorMessage: replaceApiKey(
-          `The result could not be saved: ${messageOf(jobFileError)}${logFile ? `\nThe final output is in the job log: ${logFile}` : ""}`
+          `The result could not be saved: ${messageOf(jobFileError)}${options.outputLog ? `\nThe final output is in the job log: ${options.outputLog}` : ""}`
         )
       }),
       ...statePatch,
@@ -369,6 +368,14 @@ export async function runTrackedJob(job, runner, options = {}) {
     payload: execution.payload,
     rendered: execution.rendered
   };
+  // Before the status, because the status can name the log as the only place that has the output.
+  let outputLog = execution.rendered ? logFile : null;
+  try {
+    appendLogBlock(logFile, "Final output", execution.rendered);
+  } catch {
+    // A log write never hides a finished run's result.
+    outputLog = null;
+  }
   try {
     updateRunningJob(
       job.workspaceRoot,
@@ -397,15 +404,10 @@ export async function runTrackedJob(job, runner, options = {}) {
         runDir: null,
         completedAt
       },
-      { ended: true }
+      { ended: true, outputLog }
     );
   } catch (error) {
     logQuietly(logFile, `Could not save the final job status: ${messageOf(error)}`);
-  }
-  try {
-    appendLogBlock(logFile, "Final output", execution.rendered);
-  } catch {
-    // A log write never hides a finished run's result.
   }
   return execution;
 }
