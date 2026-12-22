@@ -53,20 +53,20 @@ Each port PR updates the rows of the files it ports. The details of each change 
 | `P/scripts/codex-companion.mjs` | pending | `P/scripts/antigravity-companion.mjs`, tickets #5 to #8 |
 | `P/scripts/lib/app-server-protocol.d.ts` | pending | `P/scripts/lib/print-mode-protocol.d.ts`, ticket #5 |
 | `P/scripts/lib/app-server.mjs` | pending | `P/scripts/lib/print-mode.mjs`, ticket #5 |
-| `P/scripts/lib/args.mjs` | pending | ticket #4 |
+| `P/scripts/lib/args.mjs` | ported | ticket #4 |
 | `P/scripts/lib/broker-endpoint.mjs` | skipped | No broker. |
 | `P/scripts/lib/broker-lifecycle.mjs` | skipped | No broker. |
 | `P/scripts/lib/claude-session-transfer.mjs` | skipped | No `transfer` command. |
-| `P/scripts/lib/codex.mjs` | pending | `P/scripts/lib/antigravity.mjs`, tickets #4 to #8 |
-| `P/scripts/lib/fs.mjs` | pending | ticket #4 |
-| `P/scripts/lib/git.mjs` | pending | ticket #4 |
-| `P/scripts/lib/job-control.mjs` | pending | ticket #4 |
-| `P/scripts/lib/process.mjs` | pending | ticket #4 |
-| `P/scripts/lib/prompts.mjs` | pending | ticket #4 |
-| `P/scripts/lib/render.mjs` | pending | ticket #4 |
-| `P/scripts/lib/state.mjs` | pending | ticket #4 |
-| `P/scripts/lib/tracked-jobs.mjs` | pending | ticket #4 |
-| `P/scripts/lib/workspace.mjs` | pending | ticket #4 |
+| `P/scripts/lib/codex.mjs` | ported | `P/scripts/lib/antigravity.mjs`, ticket #4 (`getSessionRuntimeStatus`); the rest is pending, tickets #5 to #8 |
+| `P/scripts/lib/fs.mjs` | ported | ticket #4 |
+| `P/scripts/lib/git.mjs` | ported | ticket #4 |
+| `P/scripts/lib/job-control.mjs` | ported | ticket #4 |
+| `P/scripts/lib/process.mjs` | ported | ticket #4 |
+| `P/scripts/lib/prompts.mjs` | ported | ticket #4, unchanged |
+| `P/scripts/lib/render.mjs` | ported | ticket #4 |
+| `P/scripts/lib/state.mjs` | ported | ticket #4 |
+| `P/scripts/lib/tracked-jobs.mjs` | ported | ticket #4 |
+| `P/scripts/lib/workspace.mjs` | ported | ticket #4 |
 | `P/scripts/session-lifecycle-hook.mjs` | pending | ticket #8 |
 | `P/scripts/stop-review-gate-hook.mjs` | pending | ticket #8 |
 | `P/skills/codex-cli-runtime/SKILL.md` | pending | `P/skills/antigravity-cli-runtime/SKILL.md`, tickets #5 and #7 |
@@ -80,12 +80,12 @@ Each port PR updates the rows of the files it ports. The details of each change 
 | `tests/bump-version.test.mjs` | ported | ticket #3 |
 | `tests/commands.test.mjs` | pending | tickets #6 and #7 |
 | `tests/fake-codex-fixture.mjs` | ported | `tests/fake-agy-fixture.mjs`, ticket #3 (`--version` and `login --status`); print mode is pending, ticket #5 |
-| `tests/git.test.mjs` | pending | ticket #4 |
+| `tests/git.test.mjs` | ported | ticket #4 |
 | `tests/helpers.mjs` | ported | PR #11; the other helpers in ticket #3 |
-| `tests/process.test.mjs` | pending | ticket #4 |
-| `tests/render.test.mjs` | pending | ticket #4 |
+| `tests/process.test.mjs` | ported | ticket #4 |
+| `tests/render.test.mjs` | ported | ticket #4 |
 | `tests/runtime.test.mjs` | pending | tickets #5 to #8 |
-| `tests/state.test.mjs` | pending | ticket #4 |
+| `tests/state.test.mjs` | ported | ticket #4 |
 | `tsconfig.app-server.json` | pending | `tsconfig.print-mode.json`, ticket #5 |
 
 ## Changes since the checked commit
@@ -112,29 +112,29 @@ pending until its last part is in.
 
 | Copilot PR | Fix | Status | Ticket, PR or reason |
 | --- | --- | --- | --- |
-| tmathura/copilot-plugin-cc#27 | Show non-ASCII file names unquoted in the review context | pending | ticket #4 |
-| tmathura/copilot-plugin-cc#37 | Create the state lock with its owner already written | pending | ticket #4 |
-| tmathura/copilot-plugin-cc#38 | Keep equals signs in long option values | pending | ticket #4 |
-| tmathura/copilot-plugin-cc#39 | Keep the leading status column in the review context | pending | ticket #4 |
-| tmathura/copilot-plugin-cc#41 | Match an explicit result reference against all jobs first | pending | ticket #4 |
+| tmathura/copilot-plugin-cc#27 | Show non-ASCII file names unquoted in the review context | ported | ticket #4 |
+| tmathura/copilot-plugin-cc#37 | Create the state lock with its owner already written | ported | ticket #4 |
+| tmathura/copilot-plugin-cc#38 | Keep equals signs in long option values | ported | ticket #4 |
+| tmathura/copilot-plugin-cc#39 | Keep the leading status column in the review context | ported | ticket #4 |
+| tmathura/copilot-plugin-cc#41 | Match an explicit result reference against all jobs first | ported | ticket #4 |
 | tmathura/copilot-plugin-cc#42 | Get a verdict when a review ends without valid JSON | pending | ticket #6 |
-| tmathura/copilot-plugin-cc#43 | Accept a taskkill failure for children that already exited | pending | ticket #4 |
+| tmathura/copilot-plugin-cc#43 | Accept a taskkill failure for children that already exited | ported | ticket #4 |
 | tmathura/copilot-plugin-cc#46 | Show the setup step when rescue cannot run the CLI | pending | ticket #7 |
 | tmathura/copilot-plugin-cc#47 | Name setup when a run fails without a login | pending | ticket #5 (companion, adapter), ticket #6 and ticket #7 (the signed-out tests of the review and task commands), ticket #8 (gate hook) |
 | tmathura/copilot-plugin-cc#48 | Skip headings and label lines when picking a job summary | pending | ticket #7 |
 | tmathura/copilot-plugin-cc#49 | Keep a trailing no-break space on the last file of a branch review | pending | ticket #6 |
-| tmathura/copilot-plugin-cc#50 | Name a child that a cancel cannot reach after its parent exits | pending | ticket #4 (process), ticket #7, ticket #8 |
-| tmathura/copilot-plugin-cc#75 | Run Windows stops at the same time; three timing tests | pending | ticket #4 |
-| tmathura/copilot-plugin-cc#77 | Keep the SessionEnd hook inside its timeout when taskkill is slow | pending | ticket #4, ticket #8 |
+| tmathura/copilot-plugin-cc#50 | Name a child that a cancel cannot reach after its parent exits | pending | ticket #4 (process, ported), ticket #7, ticket #8 |
+| tmathura/copilot-plugin-cc#75 | Run Windows stops at the same time; three timing tests | pending | ticket #4 (process and state, ported), ticket #8 (the SessionEnd test) |
+| tmathura/copilot-plugin-cc#77 | Keep the SessionEnd hook inside its timeout when taskkill is slow | pending | ticket #4 (process and state, ported), ticket #8 |
 | tmathura/copilot-plugin-cc#97 | Keep a stopped gate job cancelled when it was saved as failed | pending | ticket #8 |
 | tmathura/copilot-plugin-cc#102 | Read the review verdict when the model writes text around the JSON | pending | ticket #6 |
-| tmathura/copilot-plugin-cc#104 | Escape backslashes in status table cells | pending | ticket #4 |
-| tmathura/copilot-plugin-cc#134 | Give reviews the whole diff of a large change | pending | ticket #4, ticket #6, ticket #8 |
+| tmathura/copilot-plugin-cc#104 | Escape backslashes in status table cells | ported | ticket #4 |
+| tmathura/copilot-plugin-cc#134 | Give reviews the whole diff of a large change | pending | ticket #4 (`git.mjs`, ported), ticket #6, ticket #8 |
 | tmathura/copilot-plugin-cc#144 | Split JSON events at LF only | pending | ticket #5 |
-| tmathura/copilot-plugin-cc#145 | Go past a reclaim lock whose owner is dead | pending | ticket #4 |
-| tmathura/copilot-plugin-cc#146 | Use the remote branch when the default branch has no local ref | pending | ticket #4 |
-| tmathura/copilot-plugin-cc#148 | Skip untracked files whose real path is outside the repo | pending | ticket #4 |
-| tmathura/copilot-plugin-cc#150 | Make the state folders and job files owner-only | pending | ticket #4 |
+| tmathura/copilot-plugin-cc#145 | Go past a reclaim lock whose owner is dead | ported | ticket #4 |
+| tmathura/copilot-plugin-cc#146 | Use the remote branch when the default branch has no local ref | ported | ticket #4 |
+| tmathura/copilot-plugin-cc#148 | Skip untracked files whose real path is outside the repo | pending | ticket #4 (`git.mjs`, ported), ticket #6 (the review safety test) |
+| tmathura/copilot-plugin-cc#150 | Make the state folders and job files owner-only | ported | ticket #4 |
 | tmathura/copilot-plugin-cc#152 | Keep the session name free of characters the CLI refuses | skipped | Not needed: `agy` takes no session name |
-| tmathura/copilot-plugin-cc#154 | Show an untracked folder link once, with nothing behind it | pending | ticket #4 |
+| tmathura/copilot-plugin-cc#154 | Show an untracked folder link once, with nothing behind it | pending | ticket #4 (`git.mjs`, ported), ticket #6 (the review safety test) |
 | tmathura/copilot-plugin-cc#157 | Copy the logged-in account names into the plugin's CLI folder | skipped | Not needed: the Google sign-in is in the key store (T4) |

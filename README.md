@@ -60,8 +60,66 @@ claude plugin install antigravity@tmathura-antigravity
 - `--dangerously-skip-permissions`, `--mode auto`, `always-proceed` and flags with the same effect
   never run outside a throwaway test repo without your approval. An approval never removes the rules
   for a read-only run (security).
-- On Windows, the plugin starts every child process, such as `agy` and `git`, without a shell. A
+- The plugin starts every child process, such as `agy` and `git`, without a shell, also on Windows. A
   shell could run text from the repo as a command (security).
+- On Windows, a program such as `git.exe` in your repo does not run in place of the real one, unless
+  your own PATH names that folder, such as with `.` (security).
+- When `taskkill` fails, the plugin waits a short time for the processes of the job to end, and names
+  each one that still runs. It counts a child that already ended as stopped, and knows an ended process
+  in any system language (correctness).
+- A progress line that cannot be written to the job log does not fail the run. A run that prints
+  its progress shows the first such error. A log that cannot be read hides only the progress of its own
+  job in the status (correctness).
+- Job state is in the plugin data folder of Claude Code, or in `~/.antigravity-companion` when there is
+  none, not in the shared temp folder. On macOS and Linux, only your user can read the folders and
+  files with prompts and answers (security).
+- The plugin refuses to run, and writes nothing, when its data folder overlaps the workspace, when a
+  folder or a job log in it is a link, or when its path is not a full path. A read-only run would
+  otherwise write into your project (security).
+- The plugin refuses a job id with path parts, because a damaged id could otherwise name a file outside
+  the plugin's folder (security).
+- Each change to the job state takes a lock file and replaces the state file in one step, so two
+  commands at the same time lose no job. On Windows, the plugin tries again for a short time when another
+  program holds one of these files (correctness).
+- A project that you open through a link or a short Windows name has the same job list as its real path
+  (correctness).
+- The plugin also works in a project folder with a very long name (correctness).
+- A cancelled job never starts again, and a job of a Claude session that has ended never starts. A job
+  whose `agy` could not be stopped stays in the list, so you can cancel it again (correctness).
+- A run that ended does not stay "running" when its job file cannot be written. The job log names the
+  error. The job says that its result was not saved, and names the log when the final output is there
+  (correctness).
+- The review context gives `agy` no git commands to run, because a read-only run has no shell. A change
+  up to 128 KiB is in the prompt. A larger one is in one patch file for each changed or new file, and
+  `agy` reads those (`agy` cannot do the same thing). New text files go in up to 16 MiB in all, and
+  the review context names each file that is left out (correctness).
+- The git calls for a review start no hook, fsmonitor, signature check or text converter of the repo and
+  do not change the git index. The review does not read links, or files that are really outside the repo. One
+  exception on Windows: when you replace a folder that git tracks with a junction, the review shows the
+  changes of its tracked files, as `git diff` does. Clean
+  filters, such as Git LFS, still run, and so does a text converter that your own git config sets for a
+  changed submodule. When you turned on its cache (`cachetextconv`), git stores its output in the
+  submodule, as your own `git diff` does. The plugin cannot replace your `GEMINI_API_KEY` in that stored
+  text (security).
+- These git calls also ignore git settings of yours that send git's output or trace to a file. The
+  review would get no text, or the file would hold text that is not cleaned (correctness, security).
+- A review that you start in a subfolder also sees new files in the rest of the repo. A nested repo
+  that git does not track is no change by itself. A review with `--base` or `--scope branch` does not
+  look at files that are not committed. When a tag has the same name as the default branch, a
+  review without `--base` uses the branch. With `--base`, git's own rule applies and takes the tag;
+  `--base heads/<name>` names the branch (correctness).
+- File names with accents are shown as they are, the status column of each changed file is kept, and
+  the default branch is found also when it exists only on the remote. Forced git colours are off, so they
+  do not get into the review context (correctness).
+- When `GEMINI_API_KEY` is set, the plugin writes `[GEMINI_API_KEY]` in place of its value in review
+  contexts, patch files, job records and logs. git then shows a changed binary file only by name,
+  because the key could be hidden in its encoded text (security).
+- Results and `/antigravity:status` show the Antigravity conversation ID and no resume command. The
+  conversations are in the plugin's own `agy` home folders, so a command that you run by hand would
+  not find them (`agy` cannot do the same thing).
+- An option value keeps every equals sign in it. A job ID is looked up in all jobs before its status is
+  checked, so the message is about the job that you named. A backslash in a job title does not break
+  the status table. When git fails, the plugin finds the workspace by its `.git` folder, so a job keeps its place (correctness).
 - The plugin needs Node.js 22, not 18.18. Node 22 expands the `node --test` glob on Windows, and
   Node 18 no longer gets security fixes (platform support and security).
 - There is no type generation step (`prebuild`) and no `.generated` folder. `agy` has no types to

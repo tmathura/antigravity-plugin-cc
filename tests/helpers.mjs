@@ -1,6 +1,6 @@
 // Changed from upstream codex-plugin-cc (Apache-2.0), through copilot-plugin-cc: renamed for the
 // antigravity plugin; run() never uses a shell; test repositories run no background git
-// maintenance; adds countLines, DIFF_ARGS and gitBytes.
+// maintenance; adds countLines, DIFF_ARGS, gitBytes and skipFileLinks.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -13,6 +13,21 @@ delete process.env.ANTIGRAVITY_COMPANION_PLUGIN_DATA;
 export function makeTempDir(prefix = "antigravity-plugin-test-") {
   return fs.mkdtempSync(path.join(os.tmpdir(), prefix));
 }
+
+// Windows makes a link to a file only in developer mode or as administrator.
+function fileLinksWork() {
+  const dir = makeTempDir();
+  try {
+    fs.symlinkSync("missing-target", path.join(dir, "link"));
+    return true;
+  } catch {
+    return false;
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+export const skipFileLinks = !fileLinksWork() && "this system does not let the user make a link to a file";
 
 export function writeExecutable(filePath, source) {
   fs.writeFileSync(filePath, source, { encoding: "utf8", mode: 0o755 });

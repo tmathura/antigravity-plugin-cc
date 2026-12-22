@@ -622,6 +622,40 @@ cannot let a refused tool run (research.md §4, §6).
   the start of `agy`. `agy` has no documented way, the process already runs as the user, and
   refusing every task would drop a feature (research.md §4).
 
+### Session 2026-12-21 (ticket #4 plan review)
+
+- A folder below the plugin data folder that is a link is refused also when the link stays inside the
+  plugin data folder, because pruning through it could delete the state folder (research.md §4).
+- A job log that is a link, or that cannot be checked, is refused, because the log is written in place
+  (research.md §4).
+- The configured plugin data folder is made plain once, so the check and every write use the same
+  folder (research.md §4).
+- On Windows, a program such as `git` is not taken from the working folder, which is the reviewed
+  repo, unless the user's own PATH names that folder, such as with `.` (research.md §7).
+- Git's output and trace files that the user's settings name are turned off for the plugin's git calls
+  (research.md §7).
+- The tests of copilot PRs #75, #148 and #154 that need a hook or a command come with #8 and #6
+  (research.md §8).
+
+### Session 2026-12-22 (ticket #4 code review)
+
+- A review that starts in a subfolder looks for untracked files in the whole repo; copilot looks only
+  below that folder and can then pick the wrong target. An untracked nested repo alone is no change
+  (research.md §7).
+- On Windows, `taskkill`'s exit code 128 with a process that is gone and a message that names only that
+  process means "already ended", also when the message is not in English (research.md §7).
+- A progress line that cannot be logged does not fail the run; a run that prints its progress on
+  stderr shows the first error there (research.md §7).
+- The final status of a run, and the pid of an `agy` that could not be stopped, are saved in
+  `state.json` also when the job file cannot be written (research.md §7).
+- `--base` and `--scope branch` do not look at the working tree, and a job log that cannot be read hides
+  only its own progress in the status (research.md §7).
+- A job id with path parts gives no job file and no job log (research.md §7).
+- On Windows, the release of the state lock is tried again for a short time when another program holds
+  the lock file (research.md §7).
+- A workspace opened through a link or a short Windows name has one job list (research.md §7).
+- A workspace with a very long folder name also gets a state folder (research.md §7).
+
 ### Session 2026-12-18 (ticket #3 plan review)
 
 The blind plans and two plan review rounds of ticket #3 refined Phase 2 of tasks.md (T007, T010,
@@ -850,7 +884,7 @@ needs. These are the risks that choice accepts.
 | Secrets in review context | Sends the diff as it is | Private keys, tokens or a credential file in the repo or the diff reach the model. Only the `GEMINI_API_KEY` value is replaced |
 | Files that change during collection | No check | A file changed while the review collects it can give a mixed diff |
 | Diff flags | `--binary`, `--submodule=diff` | Binary patches and submodule diffs reach the prompt as in copilot. When `GEMINI_API_KEY` is set, `--binary` is left out, so a binary change is named with no content (FR-028, research.md §7) |
-| Plugin data folder | Normal state folder with owner-only files | No check that the folder sits outside other repositories or that its parent folders are safe; only the overlap with the workspace, a plugin folder resolving outside it and a path that is not fully qualified are refused |
+| Plugin data folder | Normal state folder with owner-only files | No check that the folder sits outside other repositories or that its parent folders are safe; only the overlap with the workspace, a plugin folder that is a link or resolves outside it and a path that is not fully qualified are refused |
 | Review gate state | A state file that cannot be read gives a note, and the stop is not blocked | With an unreadable state file, an enabled gate lets Claude stop without a review |
 | Review gate time limit | The gate's 840 s limit counts from the hook's start, but only the companion run is stopped by it, after context collection | A `git` call that hangs while the gate collects context can run until Claude's 900 s hook limit |
 | Rule files (`AGENTS.md`, `GEMINI.md`) | Never inspects its instruction files; only turns off code-running repo extensions and uses its own home | The plugin does not check them. Its agents set `excludeDefaultComponents: true`, so the model does not get their rules (T68), but `agy` still loads them, also from folders above the working folder, and an `@` mention or include in them can make `agy` open a file that a link inside the repo points to outside it (T73, T74). Only the customization folders and `.gemini/config.json`, which can run code or change settings, refuse a run |
@@ -962,8 +996,9 @@ needs. These are the risks that choice accepts.
 - **FR-037**: Every run MUST set the temp folder variables to its working folder, and the stream
   guard MUST stop a run whose file tool names a path outside the profile's folder.
 - **FR-038**: The companion MUST refuse, before it writes any state, when the plugin data folder and
-  the workspace are the same folder or one is inside the other, and when the plugin data folder is
-  not fully qualified (on Windows `\x` and `/x` too).
+  the workspace are the same folder or one is inside the other, when a folder below the plugin data
+  folder is a link or resolves outside it, and when the plugin data folder is not fully qualified (on
+  Windows `\x` and `/x` too).
 - **FR-039**: No stdin message to `agy` may be larger than 128 KiB. Larger review context goes into
   files in the review's folder; a larger task prompt is refused.
 

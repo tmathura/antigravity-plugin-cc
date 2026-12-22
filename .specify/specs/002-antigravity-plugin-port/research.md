@@ -276,6 +276,15 @@ state folder, the run folder and its `work/`, the `agy` home and its `.gemini/co
 is printed and not stored. The companion and the hooks both go through it, so nothing is written in
 the workspace.
 
+Decision (2026-12-21, ticket #4): each folder below the plugin data folder must resolve to its own
+place there, so a link is refused also when it stays inside the plugin data folder. With `runs/`
+linked to the plugin data folder itself, pruning a damaged job record with the id `state` would
+delete the state folder. Rejected: refusing only a link that leads outside.
+The configured path is made plain once (`path.resolve`), so the check and every write use the same
+folder, also when a `..` follows a link in it.
+A job log that is a link is refused too: the log is the one job file that is written in place, so the
+text would go to the link's target.
+
 A read-only run then writes only under the plugin data folder: the job record and log, the run
 folder (settings file and, for a review, the context files) and, in the profile's `agy` home, the
 conversation and log that `agy` keeps for that job's run. This plan reads Principle IV's "the
@@ -567,7 +576,7 @@ with all your recommendations", 2026-12-18), and the run report lists it under "
   locked state update that saves `agyPid` in the job file and the `state.json` summary; the update
   starts nothing when the job is gone or no longer `running`, and refuses for a closed session. So
   a cancel either sees `agyPid` or finds a job that never starts `agy`; if the save fails, the adapter stops the `agy` it started and reports its id when
-  that stop fails too. They remove the run folder once the tree has exited. When a tree kill fails, the job keeps
+  that stop fails too (its error has `agyStillRunning` and `agyPid`, and the job saves that id, also when it was cancelled meanwhile). They remove the run folder once the tree has exited. When a tree kill fails, the job keeps
   its `pid` or `agyPid` and `runDir` and has a pending stop (copilot's `hasPendingStop`: a `cancelled` or `failed` job that still has `pid` or `agyPid`): it is not pruned and
   `SessionEnd` leaves it alone, until a later cancel stops the tree; a cancel whose kill fails stays `cancelled` and names the
   surviving id. Every other kill the companion
@@ -600,6 +609,65 @@ with all your recommendations", 2026-12-18), and the run report lists it under "
   that names the accepted values. `max` is not added, as copilot-plugin-cc did not add its own
   extra value.
 
+Decision (2026-12-21 and 2026-12-22, ticket #4), for the programs that the plugin starts itself:
+
+- **Program lookup on Windows.** Windows looks for a bare name such as `git` in the working folder
+  first, and that folder is the reviewed repo. `process.mjs` sets
+  `NoDefaultCurrentDirectoryInExePath` for its own process, because the variable has no effect when
+  only the child has it. Rejected: the bare lookup, as copilot does, because a `git.exe` in a repo
+  would run. A relative folder that the user put on the PATH, such as `.`, still counts: it is the
+  user's own setting, and every shell follows it.
+- **Git's own output.** Every git call gets an environment without `GIT_REDIRECT_*` and
+  `GIT_TRACE*`, and with the Trace2 targets set to `0`, which wins over the git config. Forced colours
+  are off, and the commit list checks no signature. Rejected: the user's environment as it is, as
+  copilot does: a redirect leaves the review with no output, a trace writes text that nothing has
+  cleaned, colours break the split of a diff into files, and the signature check starts a program that
+  the repo's config can name.
+
+Decision (2026-12-22, ticket #4 code review), where the copied code gave a wrong result:
+
+- **What counts as a change.** A review that starts in a subfolder looks for untracked files in the
+  whole repo, and an untracked nested repo alone is no change, because the review skips it. Rejected:
+  copilot's look below the starting folder only, which can pick the wrong target.
+- **An ended process on Windows.** `taskkill` answers in the system's language. Exit code 128, a root
+  that is gone and a message with no number but the root's pid mean "already ended", and so do the
+  English "not found" texts, as in copilot. Any other message that names no process is an error. Rejected: copilot's check of the English text only.
+- **A log that cannot be written.** The run goes on, and a run that prints its progress on stderr shows
+  the first error there. Rejected:
+  copilot's error, which fails a healthy run.
+- **A job file that cannot be written at the end of a run.** `state.json` still gets the final status
+  and loses the pids of the ended processes, and the job log names the error. The result is then
+  only in the job log, and the job's error message says so when the log has it. The pid of an `agy` that
+  could not be stopped is kept in `state.json`, because `cancel` needs it. Rejected: copilot's both records or
+  none, which leaves an ended job "running" with pids that another program can get.
+- **The collector's default size limit** for an inline diff is 128 KiB, the limit of a whole prompt. The
+  text of new files counts too, and the files past the limit are not read. Rejected: copilot's 256 KiB,
+  which can never fit. Also rejected: a limit for tracked files only, because a large tree of new files
+  can fill the memory.
+- **A target that the user names.** `--base` and `--scope branch` do not look at the working tree, so a
+  file there that git cannot read does not stop a branch review. Rejected: copilot's scan first.
+- **A tag with the name of the base branch.** When the plugin itself
+  detects the default branch, it gives git the full name of the branch. Rejected: the short name, as
+  copilot has it, for which git takes the tag first, so the review can be empty; and a branch-first
+  lookup for `--base`, because a value that the user names must be what git takes it for.
+- **A state lock that is busy when it is released.** On Windows, another program can hold the lock file
+  for a moment. The release tries again for up to 250 ms, also when the caller's deadline has passed. A
+  release that fails does not change the result of the update, and the next update of the same process
+  tries it again. The lock of an ended process that is busy is tried again until the update's lock
+  timeout. Rejected: copilot's single try, after which the lock names a live process and blocks each
+  later update.
+- **A workspace opened by another name.** The whole name of the state folder comes from the real path.
+  Rejected: upstream's folder name from the path as given, because a link or a short Windows name then
+  gives a second job list for the same folder.
+- **A job id with path parts.** The job file and the job log refuse it, by the rule of the run folder:
+  letters, digits, `-` and `_`. Rejected: copilot's paths without a check, because a damaged id could
+  name a file outside the plugin's folder.
+- **A workspace with a very long folder name.** The slug of the state folder has at most 200 characters.
+  Rejected: the copied slug with no limit, because with a name of 239 characters or more the system refuses
+  the state folder, and no command can run.
+- **A job log that cannot be read.** The status shows that job with no progress lines. Rejected:
+  copilot's error, which hides every job.
+
 ## 8. Fixes from the sister repo
 
 copilot-plugin-cc fixed these defects in shared code after its 1.0.0. They also exist upstream, so
@@ -620,7 +688,7 @@ at `5fef77a` (Principle II), and the PR lists the copilot PR.
 | #48 | Skip headings and label lines when picking a job summary | companion | #7 |
 | #49 | Keep a trailing no-break space on the last file of a branch review | companion | #6 |
 | #50 | Name a child that a cancel cannot reach after its parent exits | companion, `process.mjs`, session hook | #4 (process), #7, #8 |
-| #75 | Run Windows stops at the same time; three timing tests | `process.mjs` | #4 |
+| #75 | Run Windows stops at the same time; three timing tests | `process.mjs`, session hook test | #4, #8 (the SessionEnd test) |
 | #77 | Keep the SessionEnd hook inside its timeout when taskkill is slow | `process.mjs`, session hook | #4, #8 |
 | #97 | Keep a stopped gate job cancelled when it was saved as failed | companion, gate hook | #8 |
 | #102 | Read the review verdict when the model writes text around the JSON | adapter | #6 |
@@ -629,10 +697,10 @@ at `5fef77a` (Principle II), and the PR lists the copilot PR.
 | #144 | Split JSON events at LF only | transport helper | #5 |
 | #145 | Go past a reclaim lock whose owner is dead | `state.mjs` | #4 |
 | #146 | Use the remote branch when the default branch has no local ref | `git.mjs` | #4 |
-| #148 | Skip untracked files whose real path is outside the repo | `git.mjs` | #4 |
+| #148 | Skip untracked files whose real path is outside the repo | `git.mjs`, review safety test | #4, #6 (the review safety test) |
 | #150 | Make the state folders and job files owner-only | `state.mjs`, `tracked-jobs.mjs` | #4 |
 | #152 | Keep the session name free of characters the CLI refuses | adapter | not needed: `agy` takes no session name |
-| #154 | Show an untracked folder link once, with nothing behind it | `git.mjs` | #4 |
+| #154 | Show an untracked folder link once, with nothing behind it | `git.mjs`, review safety test | #4, #6 (the review safety test) |
 | #157 | Copy the logged-in account names into the plugin's CLI folder | setup, adapter, `state.mjs` | not needed: the Google sign-in is in the key store (T4) |
 
 The fixes that copilot-plugin-cc made before its 1.0.0, while it ported the same files (locked

@@ -18,8 +18,8 @@ subcommand takes `--cwd <path>` (alias `-C`) and, where upstream does, `--json`.
 | `transfer` | | | **dropped** |
 
 Every subcommand, and the `Stop` and `SessionEnd` hooks, first refuse through `state.mjs`, before it writes anything, when
-the plugin data folder and the workspace overlap, a plugin folder resolves outside the plugin data
-folder, or the plugin data folder is not fully qualified (on Windows `\x` and `/x` too). The hooks first
+the plugin data folder and the workspace overlap, a folder below the plugin data folder is a link or
+resolves outside it, or the plugin data folder is not fully qualified (on Windows `\x` and `/x` too). The hooks first
 apply copilot's `useHookPluginData` (data-model.md), so for them only a bad `CLAUDE_PLUGIN_DATA`
 can cause this refusal. The
 `Stop` and `SessionEnd` hooks write nothing either, give the refusal as a note on stderr, and exit

@@ -172,12 +172,14 @@ has no commands yet.
 **Purpose**: The modules that every command needs, ported with their tests and the copilot fixes.
 No `agy` calls yet.
 
-- [ ] T021 [P] Port `args.mjs` (copilot PR #38), `prompts.mjs` and `workspace.mjs` to
-  `P/scripts/lib/` (as copilot)
-- [ ] T022 [P] Port `fs.mjs` (as copilot, temp prefix `antigravity-plugin-`, `readStdinSync`)
-- [ ] T023 Port `process.mjs` (as copilot: `shell: false`, `resolveLauncher`, the tree stop with the
-  `SIGKILL` fallback; copilot PRs #43, #50, #75, #77)
-- [ ] T024 Port `git.mjs` (as copilot: hardened git calls; copilot PRs #27, #39, #134, #146, #148,
+- [x] T021 [P] Port `args.mjs` (copilot PR #38) and `workspace.mjs` to `P/scripts/lib/` (as copilot), and copy
+  upstream `prompts.mjs` unchanged
+- [x] T022 [P] Port `fs.mjs` (as copilot, temp prefix `antigravity-plugin-`, `readStdinSync`)
+- [x] T023 Port `process.mjs` (as copilot: `shell: false`, `resolveLauncher`, the tree stop with the
+  `SIGKILL` fallback; copilot PRs #43, #50, #75, #77); unlike copilot, on Windows a bare program
+  name is not looked up in the working folder, which is the reviewed repo, unless the user's PATH
+  names it
+- [x] T024 Port `git.mjs` (as copilot: hardened git calls; copilot PRs #27, #39, #134, #146, #148,
   #154); change `buildAdversarialCollectionGuidance` to the text of the call-site map; keep
   `writeReviewPatches` (it writes the patch files for contexts above 128 KiB; in patch mode every
   untracked text file is a patch file, streamed, up to 16 MiB of untracked text in all (a file past
@@ -186,30 +188,31 @@ No `agy` calls yet.
   the review), with copilot's diff
   flags (`--binary --no-ext-diff --submodule=diff`) and the `GEMINI_API_KEY` replacement of
   research.md §7 in git's output, and no `--binary` when `GEMINI_API_KEY` is set before it reaches any file, temporary files included
-- [ ] T025 [P] Port `state.mjs` (as copilot: `ANTIGRAVITY_COMPANION_PLUGIN_DATA`, the
+- [x] T025 [P] Port `state.mjs` (as copilot: `ANTIGRAVITY_COMPANION_PLUGIN_DATA`, the
   `~/.antigravity-companion` fallback, locked updates, `closedSessions`; copilot PRs #37, #145,
   #150); field `agyPid` in place of `copilotPid`; add the overlap check of research.md §4 (plugin
   data folder and workspace, and every state folder, run folder and `agy` home resolved through its
-  nearest existing parent), which the companion and the hooks pass before they write anything; the
+  nearest existing parent; a link in place of one of these folders is refused also when it stays
+  inside the plugin data folder), which the companion and the hooks pass before they write anything; the
   owner-only folders of data-model.md (`0700` on macOS and Linux), and the refusal of a relative
   plugin data folder
-- [ ] T026 [P] Port `tracked-jobs.mjs` (as copilot: `ANTIGRAVITY_COMPANION_SESSION_ID`,
+- [x] T026 [P] Port `tracked-jobs.mjs` (as copilot: `ANTIGRAVITY_COMPANION_SESSION_ID`,
   `[antigravity]`, never revive a cancelled job; copilot PR #150)
-- [ ] T027 Create `P/scripts/lib/antigravity.mjs` with only `getSessionRuntimeStatus` ("direct
+- [x] T027 Create `P/scripts/lib/antigravity.mjs` with only `getSessionRuntimeStatus` ("direct
   startup")
-- [ ] T028 Port `job-control.mjs` (as copilot; copilot PR #41; "starting agy", "agy error:")
-- [ ] T029 Port `render.mjs` (as copilot; copilot PR #104); results show "Antigravity conversation
+- [x] T028 Port `job-control.mjs` (as copilot; copilot PR #41; "starting agy", "agy error:")
+- [x] T029 Port `render.mjs` (as copilot; copilot PR #104); results show "Antigravity conversation
       ID"
   and no resume command
-- [ ] T030a [P] Add to `tests/state.test.mjs`: on macOS and Linux, with a plugin data folder made
+- [x] T030a [P] Add to `tests/state.test.mjs`: on macOS and Linux, with a plugin data folder made
   `0755` before the test, `runs/`, a run folder, a gate `context` folder, `agy-home/` and a
   profile home are `0700` before any context file is written or `agy` starts; a folder that
   already exists with `0755` is set to `0700`
-- [ ] T030 Port the copilot tests `tests/process.test.mjs`, `tests/git.test.mjs`,
+- [x] T030 Port the copilot tests `tests/process.test.mjs`, `tests/git.test.mjs`,
   `tests/state.test.mjs`, `tests/render.test.mjs`, `tests/tracked-jobs.test.mjs`,
   `tests/job-control.test.mjs` and `tests/args.test.mjs` with the renames. Failure paths: a non-zero
   exit, spaces and shell characters in arguments, a process tree kill, concurrent state updates, and
-  one test for each copilot fix in this phase; the overlap check (equal, either inside the other, a
+  one test for each copilot fix in this phase (the stdin reader in a new `tests/fs.test.mjs`); the overlap check (equal, either inside the other, a
   junction or symbolic link from the plugin data folder into the workspace, and one nested in an `agy`
   home's `.gemini` folder) refuses before any write and leaves the workspace untouched; a relative
   `ANTIGRAVITY_COMPANION_PLUGIN_DATA` or `CLAUDE_PLUGIN_DATA` refuses before any write, naming the
@@ -219,9 +222,9 @@ No `agy` calls yet.
   `tests/git.test.mjs` checks the `GEMINI_API_KEY` replacement in `collectReviewContext` and
   `writeReviewPatches` (a key split across two chunks, a writer stopped midway leaves no file
   holding it) and that `--binary` is left out when the key is set and kept when it is unset
-- [ ] T031 Add the Phase 3 differences (no shell in `runCommand`, the state folder, the review
+- [x] T031 Add the Phase 3 differences (no shell in `runCommand`, the state folder, the review
   context text) to the README; mark the ported copilot PRs in `UPSTREAM.md`
-- [ ] T032 Run `claude plugin validate .` and `node --test tests/*.test.mjs`; both pass
+- [x] T032 Run `claude plugin validate .` and `node --test tests/*.test.mjs`; both pass
 
 **Checkpoint**: shared modules are ported and tested.
 
@@ -443,6 +446,8 @@ after; any tool other than `read_file` in the review folder stops the run.
 ### Tests for User Story 2
 
 - [ ] T048 [P] [US2] Add review tests to `tests/runtime.test.mjs`: working tree and branch targets;
+  no file behind a folder link or junction that leads outside the repo reaches the prompt or a patch
+  file (copilot PRs #148 and #154, `runtime-review-safety.test.mjs`);
   a review whose fake reports not signed in fails and names `/antigravity:setup` (copilot PR #47);
   `review` and `adversarial-review` with a missing `agy`, one below 1.6.0, or a failing
   `agy --version` exit 1 with the contract's message and start no run;
@@ -650,7 +655,8 @@ and to `BLOCK`.
 
 ### Tests for User Story 5
 
-- [ ] T072 [P] [US5] Port the copilot hook tests to `tests/runtime.test.mjs` with the renames: gate
+- [ ] T072 [P] [US5] Port the copilot hook tests to `tests/runtime.test.mjs` with the renames (the `SessionEnd` test
+  of an unwritable job file leaves the stop time out of its limit, copilot PR #75): gate
   off does nothing; gate blocks on `BLOCK:`; gate lets Claude stop on `ALLOW:`; an unexpected answer
   blocks; a gate run whose fake sends `SUCCESS` with `ALLOW:` just before the time limit and then
   hangs blocks with "timed out"; with `GEMINI_API_KEY` set, a staged binary change reaches neither the gate's prompt nor its

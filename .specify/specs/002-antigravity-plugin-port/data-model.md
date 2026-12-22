@@ -23,9 +23,12 @@ One file per workspace, at `<state root>/<slug>-<hash>/state.json`.
   `context` staging folder and `agy-home/` with each profile home: on macOS and Linux the plugin
   creates them with mode `0700` and sets `0700` again when they already exist, before it writes
   context or starts `agy`. On Windows the plugin sets no ACL: the folders get the ACL of their
-  parent, which is the user's profile folder for the defaults, as with copilot's state folders. Other checks of
-  the plugin data folder's place are not made (spec.md, "Accepted limits").
-- `<slug>` is the workspace folder name with unsafe characters replaced.
+  parent, which is the user's profile folder for the defaults, as with copilot's state folders. The
+  plugin also refuses, before it writes anything, when the plugin data folder and the workspace
+  overlap, and when a folder below the plugin data folder is a link (2026-12-21, ticket #4;
+  research.md §4). It makes no other check of the folder's place (spec.md, "Accepted limits").
+- `<slug>` is the folder name of the workspace's real path with unsafe characters
+  replaced, cut to 200 characters.
 - `<hash>` is the first 16 hex characters of the SHA-256 of the real workspace path.
 
 | Field | Type | Notes |
@@ -64,7 +67,7 @@ A summary lives in `state.json`. The full record lives in `jobs/<id>.json`, and 
 | `logFile` | string | Path of `jobs/<id>.log` |
 | `request` | object | Background tasks only: the stored task request for `task-worker` |
 | `createdAt`, `startedAt`, `updatedAt`, `completedAt`, `cancelledAt` | ISO string | |
-| `errorMessage` | string | On failure or cancel. A refused tool names the tool |
+| `errorMessage` | string | On failure or cancel, and on a job whose result could not be saved (research.md §7). A refused tool names the tool |
 | `result` | object | Full record only: the command payload (see below) |
 | `rendered` | string | Full record only: the text the command printed |
 
