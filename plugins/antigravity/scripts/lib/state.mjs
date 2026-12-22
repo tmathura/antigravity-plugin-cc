@@ -4,12 +4,13 @@
 // run folder and deletes nothing outside the plugin data folder; state records closed Claude sessions;
 // on Windows, a file replace or read, or a lock release, that meets another process is retried; a
 // companion that a hook starts counts from the hook's start for the closed-session check; a caller's
-// deadline also limits the Windows retries of an update; the companion's own data folder export wins
-// over CLAUDE_PLUGIN_DATA; a lock file is linked into place with its owner already written; the state
-// and jobs folders, the job files, the run folders and the agy homes are owner-only on macOS and Linux,
-// also under CLAUDE_PLUGIN_DATA; a data folder path that is not fully qualified, a data folder that
-// overlaps the workspace, and a link in place of a folder in the data folder are refused, and so is a
-// job id with path parts; the name of the state folder comes from the real path of the workspace.
+// deadline also limits the Windows retries of an update, but not the release of its lock; the
+// companion's own data folder export wins over CLAUDE_PLUGIN_DATA; a lock file is linked into place
+// with its owner already written; the state and jobs folders, the job files, the run folders and the
+// agy homes are owner-only on macOS and Linux, also under CLAUDE_PLUGIN_DATA; a data folder path that
+// is not fully qualified, a data folder that overlaps the workspace, and a link in place of a folder in
+// the data folder are refused, and so is a job id with path parts; the name of the state folder comes
+// from the real path of the workspace.
 import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
