@@ -112,7 +112,7 @@ function readJobFileOrNull(jobFile) {
 }
 
 // Writes the job file and its state entry only while the job is still running, so a cancel stays.
-function updateRunningJob(workspaceRoot, jobId, buildRecord, statePatch) {
+function updateRunningJob(workspaceRoot, jobId, buildRecord, statePatch, options = {}) {
   updateState(workspaceRoot, (state) => {
     const index = state.jobs.findIndex((job) => job.id === jobId);
     if (index === -1 || state.jobs[index].status !== "running") {
@@ -121,7 +121,13 @@ function updateRunningJob(workspaceRoot, jobId, buildRecord, statePatch) {
     const jobFile = resolveJobFile(workspaceRoot, jobId);
     const record = buildRecord(readJobFileOrNull(jobFile), state.jobs[index]);
     if (record) {
-      writeJobFile(workspaceRoot, jobId, record);
+      try {
+        writeJobFile(workspaceRoot, jobId, record);
+      } catch (error) {
+        if (!options.jobFileOptional) {
+          throw error;
+        }
+      }
     }
     state.jobs[index] = {
       ...state.jobs[index],
@@ -324,7 +330,9 @@ export async function runTrackedJob(job, runner, options = {}) {
           ...ended,
           errorMessage,
           completedAt
-        }
+        },
+        // Only a failed job with a pid counts as a stop that did not finish, and cancel looks in the state entry.
+        { jobFileOptional: Boolean(error?.agyStillRunning) }
       );
     } catch (saveError) {
       // The runner's own error is the one the caller must see.

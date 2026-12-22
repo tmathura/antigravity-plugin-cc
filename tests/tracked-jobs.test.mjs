@@ -584,5 +584,7 @@ test("a surviving agy pid is saved for cancel also when the job file cannot be r
   );
 
   const job = findJob(workspace, "task-blocked");
-  assert.deepEqual([job.agyPid, job.runDir], [4242, runDir]);
+  assert.deepEqual([job.status, job.pid, job.agyPid, job.runDir], ["failed", null, 4242, runDir]);
+  assert.equal(job.errorMessage, "agy could not be stopped");
+  assert.equal(hasPendingStop(job), true);
 });

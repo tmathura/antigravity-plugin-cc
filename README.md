@@ -66,8 +66,8 @@ claude plugin install antigravity@tmathura-antigravity
 - When `taskkill` fails, the plugin waits a short time for the processes of the job to end, and names
   each one that still runs. It counts a child that already ended as stopped, and knows an ended process
   in any system language (correctness).
-- A progress line that cannot be written to the job log does not fail the run. The plugin shows the first
-  such error (correctness).
+- A progress line that cannot be written to the job log does not fail the run. A run that prints
+  its progress shows the first such error (correctness).
 - Job state is in the plugin data folder of Claude Code, or in `~/.antigravity-companion` when there is
   none, not in the shared temp folder. On macOS and Linux, only your user can read the folders and
   files with prompts and answers (security).

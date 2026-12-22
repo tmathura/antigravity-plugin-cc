@@ -644,10 +644,10 @@ cannot let a refused tool run (research.md §4, §6).
   (research.md §7).
 - On Windows, `taskkill`'s exit code 128 with a process that is gone and a message that names only that
   process means "already ended", also when the message is not in English (research.md §7).
-- A progress line that cannot be logged does not fail the run; stderr shows the first error
-  (research.md §7).
-- The pid of an `agy` that could not be stopped is saved in `state.json` also when the job file cannot
-  be written (research.md §7).
+- A progress line that cannot be logged does not fail the run; a run that prints its progress on
+  stderr shows the first error there (research.md §7).
+- The pid of an `agy` that could not be stopped, and the job's failed status, are saved in `state.json`
+  also when the job file cannot be written (research.md §7).
 
 ### Session 2026-12-18 (ticket #3 plan review)
 
