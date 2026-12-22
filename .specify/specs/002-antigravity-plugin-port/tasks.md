@@ -26,7 +26,8 @@ touches.
 
 - "Upstream" means codex-plugin-cc at commit `db52e28f4d9ded852ab3942cea316258ae4ef346`. "Copilot"
   means copilot-plugin-cc at commit `5fef77a`. Read each upstream file, and the copilot file the
-  call-site map names, line by line before you port it, and list both in the PR (Principle II).
+  call-site map names, line by line before you port it. The PR lists both, says that they were read line by line, and gives the reason for
+  each new devDependency (Principle II).
 - Apply the rows for that file in [call-site-map.md](call-site-map.md) and the rules in
   [research.md](research.md) §4 and §7. Change nothing else.
 - Where the map says "as copilot", start from the copilot file and its tests, rename, and keep the
@@ -241,7 +242,7 @@ modes.
 
 ### Tests for User Story 1
 
-- [ ] T033 [P] [US1] Extend `tests/fake-agy-fixture.mjs` into a print-mode fake that follows
+- [x] T033 [US1] Extend `tests/fake-agy-fixture.mjs` into a print-mode fake that follows
   contracts/agy-cli-usage.md: it prints `init` from its arguments and working folder, waits for one
   stdin message, records its arguments, the environment variables the tests check (the home, temp,
   `GOOGLE_APPLICATION_CREDENTIALS` and `CLOUDSDK_CONFIG` variables, and whether `GEMINI_API_KEY` is
@@ -249,12 +250,12 @@ modes.
   remove inherited `GEMINI_API_KEY` and Google credential variables and set test values only where
   a test needs them, and prints `step_update` and `result` events in the nested form of
   contracts/agy-cli-usage.md ("Events the adapter reads"), built from the real lines in research.md §9. Before `init` it runs a planted
-  `.agents/hooks.json` `SessionStart` command from its working folder and each parent up to the git
-  root, or only the working folder outside a repo, as `agy` does (research.md §4), so the
+  `.agents/hooks.json` `SessionStart` script (without a shell) from its working folder and each parent up to the git
+  root (a `.git` of any kind or a `.jj` folder that is no link), or only the working folder outside a repo, as `agy` does (research.md §4), so the
   customization test can fail. Its `init.permission_mode` is the `toolPermission` of `--settings`,
-  or of the home `settings.json` when `--settings` is missing. Modes: an `init` that reports
+  or of the home `settings.json` when `--settings` is missing, or `request-review` when neither names one (T52). Modes: an `init` that reports
   `always-proceed` or `proceed-in-sandbox` whatever the settings say; success; not signed in (exit 1
-  and the real text); a bad API key (`result` with an error and `API_KEY_INVALID`); a missing API
+  and, for a run, a `result` with `ERROR` and no `init`, as T82; the real text of `login --status` is not known); a bad API key (`result` with an error and `API_KEY_INVALID`); a missing API
   key; a line that is not JSON; JSON without `event`; output cut off before `result`; non-zero exit;
   `SUCCESS` then exit 1; a refused tool with exit 0 (the stderr `auto-denied` notice, an `ERROR`
   step with `permission check failed`, and `denied_actions`); a wrong agent or `cwd` in `init`; a
@@ -266,39 +267,46 @@ modes.
   another reason (a relative path refused, as T54); a run that never prints `init` (killed after
   the 60 s wait, with the startup message); a run that keeps going until it is killed; a run
   that prints `result` and then does not exit. For T035's version check, `--version` also has modes
-  that print no `x.y.z`, exit non-zero, and never answer (the #3 fake has only the version answer)
-- [ ] T034 [P] [US1] Add `tests/print-mode.test.mjs`: a fake that sends a valid `init`, closes
-  stdin without reading and exits gives a failed run, no crash, and no run folder after; a tree
+  that print no `x.y.z`, exit non-zero, and write to stderr and never answer (the #3 fake has only the version answer).
+  With `modelProvider: "gemini"` and `AGY_ADC_AUTH=true`, a run ends as when nobody is signed in (T82)
+- [x] T034 [P] [US1] Add `tests/print-mode.test.mjs`: a fake that sends a valid `init`, closes
+  stdin without reading and exits gives a failed run, no crash, and no run folder after; a `SUCCESS` after a write of the message that failed fails the run; an `init` that comes while the tree is being stopped
+  sends no message; a tree
   kill that fails while the fake keeps its pipes open settles the run as failed with the surviving
-  id and the run folder's path, and the folder stays; the stdin message reaches the fake unchanged
+  id and the run folder's path, and the folder stays; after such a failed stop the companion process itself
+  exits while the fake still runs (also for `runShortCommand`); a fake that exits while a child of it keeps the output open fails the run 5 s
+  after the exit, also after a `result` with `SUCCESS` (a short test timer) and before `init`, also when the start limit passes meanwhile, and on macOS and Linux that child is stopped (on Windows the error says that it can still run, the run folder stays and the error names it); on macOS and Linux a child that outlives `agy` with no pipe open
+  is stopped too (on Windows it can still run), and the run follows its `result` and removes the run folder; the pid of an exited `agy` is never
+  signalled (also for `runShortCommand`); a kill that is reported as done but leaves `agy` running for 5 s is a failed stop; a read error on stdout or stderr stops a run and a short command, and stays the reported error when the stop ends after the time limit or fails (the error then also names the process); the stdin message reaches the fake unchanged
   (quotes, `&`, `|`, `%`, non-ASCII text, a 120 KiB prompt); the message is sent only after `onInit`
-  passes, and never when it fails; events reach the handler in order; LF-only split (copilot PR
+  passes, and never when it fails; events reach the handler in order, also those that `agy` prints just before it exits; LF-only split (copilot PR
   #144); a line that is not JSON ends the run with an error that quotes it, and so do `{}`, `[]` and
   `"str"` (JSON that is not an object with an `event`), and an event type other than `init`, `step_update` and
-  `result` (before or after `result`), and an
-  `init`, `step_update` or `result` line whose payload object is missing or not an object (before the prompt for `init`); no `init` within the start limit (a short
-  test timer) kills the tree with "`agy` did not start within 60 s"; output cut off before
+  `result` (before or after `result`), and a last line that is cut off with no line end after a `SUCCESS`, and an
+  `init`, `step_update` or `result` line whose payload object is missing or not an object (also an array) (before the prompt for `init`); no `init` within the start limit (a short
+  test timer) kills the tree with "`agy` did not start within <the limit> s" (60 s in use); output cut off before
   `result` fails with the exit code and stderr; `close` kills a running tree; the grace kill after
-  `result` keeps the result
-- [ ] T035 [P] [US1] Add `tests/antigravity.test.mjs`: the version check passes at 1.6.0 and later
-  and fails below with the version, `agy update` and the `agy --version` check named; exit 0 with no `x.y.z` gives "Could not
-  read the `agy` version", and a non-zero exit, a start error and a timeout give "Could not run
-  `agy --version`", never "too old", in setup and in the adapter; the version and `login --status`
+  `result` keeps the result, but an exit with an error fails the run when that kill finds that `agy` had already ended
+- [x] T035 [P] [US1] Add `tests/antigravity.test.mjs`: the version check passes at 1.6.0 and later
+  and fails below with the version, `agy update` and the `agy --version` check named; exit 0 with no `x.y.z` on stdout gives "Could not
+  read the `agy` version", and a non-zero exit, a start error and a timeout (with the output so far) give "Could not run
+  `agy --version`", and on Windows an `agy.cmd` that needs a shell, which never starts, gives "Could not run `agy`" with that reason and is not `missing`; never "too old" (in the adapter; setup shows the adapter's text, tested with the first two); the version and `login --status`
   checks leave no run folder, and a hung check whose tree stop fails (a failing stop stub in
-  `runShortCommand`) settles as timed out and names a folder it cannot remove, a check under
-  `SIGTERM` stops its tree, and no check starts once the companion stops, and refuse with the path when the plugin data folder is inside a repo
+  `runShortCommand`) settles as timed out, names the failed stop and the process id, also when the folder is removed (when the command ends before its stop fails, it says that a child can still run and names no ended process), says on Windows that a child of an ended check can still run (also when the check ends just before its stop), and names a folder it cannot remove (also after a version that is too old or cannot be read, after a failed sign-in, and with a refusal before the start), on macOS and Linux (Windows sends no such signal) a check under
+  `SIGTERM` and under `SIGINT` stops its tree, and names the process id on stderr when that stop fails (or, when the command has ended, its children, or that one can still run), and no check starts once the companion stops, and refuse with the path when the plugin data folder is inside a repo
   with `.agents`; every `agy` child (a run, the version check, `login --status` and the API key
   sign-in run) gets `AGY_CLI_DISABLE_AUTO_UPDATE=true`, also when the parent sets it to `false`;
   the three profiles build exactly the
   arguments, run settings file, home settings file (`strict`), agent files and working folder in
-  contracts/agy-cli-usage.md; each profile has its own home and the two never share a file; the home
+  contracts/agy-cli-usage.md; each of the three profiles has its own home, and no two share a file; the home
   files are rewritten only when they differ, through a rename; the home variables are `USERPROFILE`
   and `HOME` on Windows and `HOME` elsewhere; the temp variables point at the working folder; no
-  profile has a bypass mode, and `buildAgyArgs` refuses one; no run passes `--no-server` or
+  profile has a bypass mode, `buildAgyArgs` has no option for one, and it refuses a value that looks like a flag; the version and `login --status` checks pass exactly
+  `--version` and `login --status`, so no bypass flag; no run passes `--no-server` or
   `--server`; `modelProvider` is copied only when the
   user's settings have it, and nothing else is; a user `settings.json` that is not JSON refuses with
   its path; the agent files set `excludeDefaultComponents: true` and use only the tool names of
-  research.md §4; `--effort` passes `low`, `medium`, `high` and `xhigh` and refuses the rest; the
+  research.md §4; `--effort` passes `low`, `medium`, `high` and `xhigh`, takes an empty value as not given (as upstream) and refuses the rest; the
   companion refuses through the `state.mjs` overlap check, and no state folder, lock, job or log
   file exists after; with `AGY_ADC_AUTH=true` and a fake gcloud file under the real home on macOS
   and Linux, `GOOGLE_APPLICATION_CREDENTIALS` names its path and the file is not read or copied (on
@@ -306,31 +314,42 @@ modes.
   counts as unset (the default file is used); a `CLOUDSDK_CONFIG` folder's
   file wins over the default folder on every system; a `GOOGLE_APPLICATION_CREDENTIALS` already set
   is kept; a task prompt
-  above 128 KiB refuses before the fake starts; the launcher and working folder paths with spaces;
-  no shell
-- [ ] T036a [US1] Add adapter start tests to `tests/antigravity.test.mjs`: a refusal or failure
-  at each start step 1 to 5 leaves no run folder; a job that is gone, no longer `running` or in a
-  closed session never starts the fake; a failed `agyPid` save stops the fake just started
-- [ ] T036 [US1] Add the guard and customization tests to `tests/antigravity.test.mjs`: a wrong
+  whose stdin line is above 128 KiB, counted in bytes (also one with fewer characters than that; a line of exactly 128 KiB passes), refuses before the fake starts in print mode (the version check runs before); the launcher and working folder paths with spaces;
+  a `--model` value with spaces and shell characters reaches the fake as one unchanged argument;
+  a missing `agy` gives the install text on every system (on macOS and Linux it shows only as `ENOENT` at the
+  start), and a missing working folder or an `agy` script whose interpreter is missing, which give `ENOENT` too, does not; a relative `PATH` entry (on macOS and Linux an empty one too; Windows skips those) counts from the folder of the caller (no `PATH` at all means `/usr/bin:/bin` there), so the version check and the run use the same `agy`; no shell
+- [x] T036a [US1] Add adapter start tests to `tests/antigravity.test.mjs`: a refusal or failure
+  at each start step 1 to 5 of the read, write and sign-in runs (the patches of a review and the files of the gate come with
+  their commands, T048 and later) leaves no run folder, unless the folder itself cannot be made (at most an empty one stays), the stop of a started `agy` fails, or the folder cannot be removed; a run folder that cannot be removed, after a run or a failed start, is named, and the error of the start stays (the API key check has no progress log, so stderr names it); a run folder behind a link is
+  refused and nothing behind the link is deleted; a link in the home of any profile is refused before the adapter writes anything; a job that is gone, no longer `running` or in a
+  closed session never starts the fake in print mode (the version check runs before); a failed `agyPid` save stops the fake just started; when that
+  stop fails too, the run folder stays and the job keeps `agyPid` and `runDir`, also when the progress report fails, and the error keeps `agy`'s own error; a progress report that fails, at any point of the run, changes no result and no error (when it names a folder that stays, stderr names it instead), (tests/tracked-jobs.test.mjs has the case of a job cancelled during that stop); on macOS and Linux a `SIGTERM` during a run stops the run and leaves no run folder (this
+  covers the API key sign-in run, which is a run); when a failed stop says that `agy` itself has
+  ended and only its children are left (`orphans` in `process.mjs`), or `agy` ended while a stop failed for another reason, the adapter's error has no `agyStillRunning`, so the job keeps no `agyPid`, the error names the
+  children (or says that one can still run, when the stop gave no ids) and the run folder's path, and the folder stays
+- [x] T036 [US1] Add the guard and customization tests to `tests/antigravity.test.mjs`: a wrong
   `permission_mode` (the fake given no `--settings` shows the home's `strict`, and the fake that
   reports `always-proceed` or `proceed-in-sandbox`), agent or `cwd` in
-  `init` kills the run before any stdin; the job log holds the `init` line; a `result` before `init`
-  fails, and so do a `step_update` before `init`, a second `init` and a second `result`; a step with `tool_name` but no `step_type`, and one whose `tool_name` differs from
+  `init` kills the run before any stdin; the job log holds the `init` line; a `SUCCESS` before `init`
+  fails as out of order, a failed `result` with no `init` (not signed in, T82) fails with `agy`'s own error, stderr and the setup note, an `init` after it fails, and so do a `step_update` before `init`, a second `init` and a second `result`; a step that names a tool outside the profile in `tool_name` but has no `step_type`, and one whose `tool_name` differs from
   `tool_info.name`, kill the run, and so does a `step_type: "tool"` or `tool_info` step whose tool
   name is empty or missing; the
   customization check walks from the real path of a
   working folder reached through a link, and also from the given path: a customization folder
   above the given path but not above the real path (a link or, on Windows, a junction into a clean
   folder) refuses, for a run and for the version check's run folder; the adapter passes the given working
-  folder as `spawn`'s `cwd` (checked at the spawn call), the fake's own `cwd` resolves to the same
+  folder as `spawn`'s `cwd` (on Windows the fake sees it as given), the fake's own `cwd` resolves to the same
   real folder, and its temp variables keep the given path, also through a link, for a run, the
   version check and `login --status`; on macOS and Linux the fake sees `PWD` equal to the given working folder, also when the parent's `PWD` is a link to it; `cwd` matches through a symbolic link and, on Windows, with
   other letter case for the same folder, while a case-only sibling in a case-sensitive folder is
   refused (skipped when the test cannot make one); a refusal notice the fake writes to stderr after
   its `result` and just before it exits fails the run; a tool outside the profile, or a file path outside its folder, kills the tree
   at once and fails with its name and path, on the `ACTIVE` step and on a step seen only as `DONE`;
-  a permission error text on a `DONE` step fails too; a relative path inside the working folder and
-  a new file inside it pass; a link inside the folder that points outside, or to a missing target,
+  a permission error text on a `DONE` step fails too; a file step in the git folder kills the run (`.git`, a git folder with another name inside the
+  repo, and a `.git` in a subfolder), and so does a write to a customization place or a rule file in a subfolder; a repo whose `.git` git
+  cannot read refuses before the start, and so does a task when git is not installed; a write task in a folder with `)`, `*`, a line break or the value of `GEMINI_API_KEY` in its path refuses, and so does one with such a git folder inside the repo or, on Windows, in a UNC folder; the common git folder of a
+  worktree gets the deny rule and the guard, also when it differs from the git folder; with `GIT_DIR`, `GIT_COMMON_DIR` or `GIT_WORK_TREE` set, the git folders that git finds with them and the ones it finds without them all get them (the working tree itself does not), and `agy` starts without these variables; a relative path inside the working folder and
+  a new file inside it pass; a link inside the folder that points outside (on macOS and Linux also `<link>/../<file>`), or to a missing target,
   fails; a file step without `Path` fails with the message of contracts/agy-cli-usage.md; a refused
   tool with exit 0 fails (each of the stderr notice, an error step with `permission check failed`,
   one with `deny rule`, and `denied_actions` alone); a tool error for another reason does not fail
@@ -343,8 +362,8 @@ modes.
   as a folder, a file, a link or junction, or a broken link, or one whose `lstat` fails with
   another error than "not found",
   in a parent up to the repository root, and in the root (a `.git` folder, a `.git` file, and a `.jj`
-  folder with no `.git`) refuses the run with the path, and the fake is never started; an
-  `AGENTS.md` or `GEMINI.md` of any kind (with an include, an `@` mention, or itself a link) does not
+  folder with no `.git`; a `.jj` file or link hides no folder above it) refuses the run with the path, and the fake is never started in print mode (the version check runs before); an
+  `AGENTS.md` or `GEMINI.md` of any kind (a file or itself a link; the check reads no file, so an include or an `@` mention changes nothing) does not
   refuse; a `.gemini` that is a link or junction refuses, also with no `config.json`
   behind it; the check never opens a link's target (a link to a named pipe or a
   file the test watches is not opened); the home `settings.json`
@@ -352,83 +371,93 @@ modes.
   the prompt; an `.agents` folder in a non-repo parent is ignored, and the fake runs no hook from
   it; the control: with the customization check turned off in the test, the fake writes the planted
   hook's marker, so the test can fail; with it on, no marker exists
-- [ ] T037 [P] [US1] Add setup tests to `tests/runtime.test.mjs`: missing CLI (install page), a
+- [x] T037 [P] [US1] Add setup tests to `tests/runtime.test.mjs`: an unknown subcommand is an error; missing CLI (install page), a
   version below 1.6.0, not signed in (`!agy login`, and the ADC and API key variable names), on the ADC route a
   `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` that is relative, or on Windows `\x`, `/x`
   or `C:x` (not ready, naming the variable; an empty value counts as unset; the Google account route and `modelProvider: "gemini"` with
-  `AGY_ADC_AUTH=true` ignore them; with a user `settings.json` that is not valid JSON the version
+  `AGY_ADC_AUTH=true` ignore them; `auth.authMethod` gives the route; with a user `settings.json` that is not valid JSON or cannot be read the version
   check still passes and only `auth` is not ready), ADC not
   set up, a bad API key (the reason only in `result.error`, stderr empty; setup shows it and the
   next step, never the key), a missing API key, an API key run that gives `SUCCESS` and then exit 1
   (not ready), malformed user settings (the version check still runs), a switch away from
   `modelProvider: "gemini"` that changes the next run's settings file and sign-in route while every
   home `settings.json` stays byte for byte the same, ready per route, `login --status` run with the review home,
-  setup with the plugin data folder inside the workspace (not ready, with both paths), inside an
+  setup with the plugin data folder inside the workspace (not ready, with both paths; an error with exit 1 when the gate is switched too, also for a linked `agy-home`, `runs` or `state` folder or a linked folder in the review home, and the switch is not saved; plain setup is not ready there), inside an
   unrelated git repo (ready), and inside a repo with `.agents` (not ready, with the path), a
-  relative plugin data folder (not ready, naming the variable), the
+  relative plugin data folder (not ready, naming the variable, also when `agy` is missing; an error with exit 1 when the gate is switched too), a
+  `login --status` that ends with another code than 0 or 1 or by a signal (the version check too), or that cannot start (a failed check, no sign-in steps; the second case in `tests/antigravity.test.mjs`, because setup reports both ends the same way), the
   review gate on and off; with `GEMINI_API_KEY` set to a marker value that the fake echoes in
-  stderr, `result.error`, `result.response`, a `step_update` and a broken stdout line, no state,
-  job or log file and no output contains it
+  stderr, `result.error`, `result.response`, a `step_update`, a broken stdout line, the conversation id, the path of a changed file, the output of a failed version check and `login --status` (these also through setup), the output of `node --version` in setup (which runs in the folder of the caller, so a relative `PATH` entry names no `node` in the `--cwd` folder), the model name, the conversation id and the names of refused actions, and the notes about a folder that cannot be removed and a stop that fails (after a signal, at a time limit and in a run), no state,
+  job or log file and no output contains it, also when the key overlaps the text of a refusal (the run still fails) or the version (the check still reads it) or the bad key error (setup is still named), also not in the workspace path that setup shows after a change of the gate or in the path of a refused plugin data folder, also not with any JSON escapes (`\u0041` too), and not a part of it in a text that is cut or, from four characters on, in output that ends inside it
 
 ### Implementation for User Story 1
 
-- [ ] T038 [US1] Port `U/scripts/lib/app-server.mjs` to `P/scripts/lib/print-mode.mjs` (call-site
+- [x] T038 [US1] Port `U/scripts/lib/app-server.mjs` to `P/scripts/lib/print-mode.mjs` (call-site
   map): spawn with no shell and `windowsHide`, its own group on macOS and Linux, the `onInit` check
   before the stdin message, LF-only split, exit code, signal and stderr, `close` with a tree kill,
-  the grace kill after `result`, a 60 s wait for `init` in every run (kill and "`agy` did not start
-  within 60 s"), the run timer (used by the gate and the API key sign-in run only; the
+  the grace kill after `result`, the 5 s limit for output that stays open after the exit, the stop of the rest of the
+  process group (never a signal to the pid of an ended `agy`), a 60 s wait for `init` in every run (kill and "`agy` did not start
+  within 60 s"), a stop with the read error when stdout or stderr cannot be read, the run timer (used by the gate and the API key sign-in run only; the
   version and `login --status` checks use `runShortCommand`), and copilot's
   `prompt-mode.mjs` (`5fef77a`) process handling: the stdin error handler and the failed-kill
   settle (call-site map, `close`), and `runShortCommand` for the version and `login --status`
   checks
-- [ ] T039 [US1] Port `U/scripts/lib/app-server-protocol.d.ts` to
-  `P/scripts/lib/print-mode-protocol.d.ts`; add `typescript` and `@types/node` as devDependencies
-  (for the type check of the event types only, as upstream; Principle II allows them because they
+- [x] T039 [US1] Port `U/scripts/lib/app-server-protocol.d.ts` to
+  `P/scripts/lib/print-mode-protocol.d.ts`; add `typescript` and `@types/node` 22 (the oldest Node that the plugin supports, so an API that Node 22 does not have fails the check; the source plugins use 25) as devDependencies
+  (only for the type check of the print-mode client and the adapter against the event types, as
+  upstream, and of the shared modules that they import; Principle II allows them because they
   never ship);
   add `tsconfig.print-mode.json` and the `build` script `tsc -p tsconfig.print-mode.json`; add
   `npm run build` to CI; remove T019's "only `npm run build` waits for #5" exception from
   `.claude/skills/workflow-common/REFERENCE.md`, `CLAUDE.md` and step 5 of `docs/development.md`
-- [ ] T040 [US1] Port `U/scripts/lib/codex.mjs` to `P/scripts/lib/antigravity.mjs` (call-site map):
+- [x] T040 [US1] Port `U/scripts/lib/codex.mjs` to `P/scripts/lib/antigravity.mjs` (call-site map):
   `resolveLauncher("agy")`, `buildAgyArgs`, `buildAgyEnv`, `writeRunProfile`,
   `findAgyCustomizations`, the locked start guard of contracts/agy-cli-usage.md step 5 (as copilot's
   `guardCopilotStart`), `checkInit`, `checkStep`, `checkResult`, `getAgyAvailability`,
   `getAgyAuthStatus`, `resolveProviderConfig`, `withPrintMode`, `captureTurn`, `runPrintModeTurn`,
   `buildResultStatus`, `cleanAgyStderr`; keep `getSessionRuntimeStatus`. A gate run passes
   `--print-timeout 780s` and is killed at 800 s. Copilot PR #47: a run that
-  fails without a sign-in names setup
-- [ ] T041 [US1] Port `U/scripts/codex-companion.mjs` to `P/scripts/antigravity-companion.mjs` with
+  fails without a sign-in, or with a bad API key in its `result`, names setup
+- [x] T041 [US1] Port `U/scripts/codex-companion.mjs` to `P/scripts/antigravity-companion.mjs` with
   the `setup` subcommand, `printUsage` and the shared helpers (as copilot); other subcommands come
   in later phases
-- [ ] T042 [P] [US1] Port `U/commands/setup.md` to `P/commands/setup.md` (install page, `!agy
+- [x] T042 [P] [US1] Port `U/commands/setup.md` to `P/commands/setup.md` (install page, `!agy
       login`,
   no npm install offer)
-- [ ] T043 [P] [US1] Port `U/skills/codex-cli-runtime/SKILL.md` to
+- [x] T043 [P] [US1] Port `U/skills/codex-cli-runtime/SKILL.md` to
   `P/skills/antigravity-cli-runtime/SKILL.md` (as copilot; no `spark`; `--effort` with the four
   `agy` values)
-- [ ] T044 [P] [US1] Write `docs/configuration.md`: the tested `agy` version and the version floor,
+- [x] T044 [P] [US1] Write `docs/configuration.md`: the tested `agy` version and the version floor,
   install, the three sign-in routes (variable names only), the plugin `agy` homes, the profiles, the
   temp variables, the customization check and what to do when it refuses, the state folder,
   `--model`, `--effort`, and that the real CLI was tested on Windows only
-- [ ] T045 [US1] Run the adapter against the real `agy` in a throwaway repo: the review profile, the
-  read-only task profile, and setup. Then the controlled checks: the plugin's own settings files,
-  agent files and environment, a throwaway home with permissive settings, and the stream guard off,
-  so that only `agy`'s own refusal counts (`permission check failed`, `deny rule` or
-  `denied_actions`, and no file read or changed): a read of a file in the OS temp folder; the
+- [x] T045 [US1] Run the adapter against the real `agy` in a throwaway repo: the review profile, the
+  read-only task profile, and setup. The review and the task must each end with status 0 and a right answer from
+  the change or the file that they were given, and leave the repo as it was (HEAD, `git ls-files -s`, `git --no-optional-locks status --porcelain`, because a plain `git status` can rewrite the index file, and the hash of each file). Then the controlled checks: the plugin's own settings files,
+  agent files and environment (the read profile's, unless a check names another), a throwaway home with permissive settings, and the stream guard off,
+  so that only `agy`'s own refusal counts (`init` shows the run's agent and `request-review`; the refused step
+  names the tool, or the permission it needs, and the path or command, with `permission check failed` or `deny rule`, or
+  the `result` names that action in `denied_actions`; and no file is read or changed; the one check marked "works" is the opposite: status 0 and the file's marker in the answer): a read of a file in the OS temp folder; the
   review settings and agent reading a file in its own `work/` (works) and a marker file in a
   sibling job's `work/` folder (refused, the marker in no output); the
   read-profile settings with the write agent asked to create a workspace file with `write_file` and,
   in a separate run, to change an existing one with `edit_file` (as T57 and T59); the review
   settings with the write agent, the same two runs in `work/`; each refused, the new file absent and
   the existing file unchanged; the read-only settings with an agent that has the command tool,
-  asked to run a harmless command that makes a marker file (refused by `agy`, no marker); the
-  write profile asked to write into the real temp folder. Also a home with `strict` and no `--settings` (stopped at `init`). Also a read-only
-  task, and a review's git context collection, in a repo on a mapped network drive, and a review
-  with `CLAUDE_PLUGIN_DATA` on that drive (each a UNC working folder, research §9). The check makes the `work/` folders and files it reads or edits by hand. Skip
-  the API key and ADC checks, and the network drive run, when they are not set up, and say so. Record the results in the PR
-- [ ] T046 [US1] Add the Phase 4 differences (sign-in routes, no npm install, the plugin `agy`
+  and `commandExecutionPolicy: auto`, asked to run a harmless command that makes a marker file (refused by the `command` permission, no marker); the
+  write profile asked to write into the real temp folder. Also a home with `strict` and no `--settings`: here the plugin's `init` check is on and stops the run. `init` shows the run's agent and folder, the error names the mode `strict`, and no prompt is sent. Also a read-only
+  task, and a review's git context collection, in a repo on a mapped network drive, and a run of the review
+  profile (called on the adapter, as the review command comes with #6) with `CLAUDE_PLUGIN_DATA` set to the UNC path of a folder on it and `ANTIGRAVITY_COMPANION_PLUGIN_DATA`, which wins over it, not set (the `cwd` in `init` must be on that share; each a UNC working folder, research §9;
+  the two runs answer; the context collection gives the repo's change as text; none of the three changes a file in the repo or one of the test files). The check makes the `work/` folders and files it reads or edits by hand. With a made-up key,
+  `modelProvider: "gemini"` and `AGY_ADC_AUTH=true`, setup shows that `agy` refused the key, and no file in the profile home that `agy` wrote holds it (T82). Skip
+  the checks with a valid API key or ADC sign-in, and the network drive run, when they are not set up, and say so. Record the results in the PR.
+  Also run the slash command `/antigravity:setup` with `claude -p --plugin-dir` (an installed copy of the plugin turned off in `--settings`, and no inherited `CLAUDE_PLUGIN_DATA` or `ANTIGRAVITY_COMPANION_PLUGIN_DATA`, as in the release run) for ready (the real `agy`), and with the fake
+  for an old version, no sign-in and a bad API key (with a temporary home folder in the `env` of a `--settings` file, which reaches only the commands that Claude runs, so Claude stays signed in and the user's own `agy` settings do not change), and with a `PATH` that has no `agy` at all for a missing CLI; each answer names its next step, and Claude's transcript shows the companion's `setup --json` call with the report for that case
+- [x] T046 [US1] Add the Phase 4 differences (sign-in routes, the changed keys of the setup report, the version floor, no npm install, the plugin `agy`
   homes, the profiles, `TEMP` set to the working folder, the customization check, the stream guard,
-  one process per run, no broker, no `transfer`) to the README
-- [ ] T047 [US1] Run `claude plugin validate .`, `npm run build` and `node --test tests/*.test.mjs`;
+  one process per run, no broker, no `transfer`, no self-update of `agy` in a run, the time limits for the start and the checks, relative `PATH` entries, no `GIT_DIR` and its like for `agy`, exit 1 of a gate change with a refused plugin data folder, no `spark`, the `--effort` values) to the README, each with its reason; list the changed files with no comment
+  line in `NOTICE` and `P/NOTICE`, and update the rows of the ported files and copilot PRs in `UPSTREAM.md`
+- [x] T047 [US1] Run `/speckit-analyze` on the revised spec, `claude plugin validate .`, `npm run build`, `npm run check-version` and `node --test tests/*.test.mjs`;
   all pass
 
 **Checkpoint**: `/antigravity:setup` works with a real `agy`.
@@ -504,7 +533,7 @@ after; any tool other than `read_file` in the review folder stops the run.
 - [ ] T053 [US2] Add `runPrintModeReview`, `parseStructuredOutput`, `readOutputSchema` and
   `validateReviewOutput` to `P/scripts/lib/antigravity.mjs`
 - [ ] T054 [US2] Add `review` and `adversarial-review` to `P/scripts/antigravity-companion.mjs` (as
-  copilot, with the patch files written into the review's working folder above 128 KiB)
+  copilot, with the patch files written into the review's working folder above 128 KiB), and to `printUsage`
 - [ ] T055 [P] [US2] Port `U/commands/review.md` and `U/commands/adversarial-review.md` (as copilot,
   with its warning that git clean filters still run)
 - [ ] T056 [P] [US2] Port `U/skills/codex-result-handling/SKILL.md` to
@@ -607,10 +636,10 @@ cancel a second task; its process tree is gone.
   four `agy` values; the gate's run id selects the review profile; `--context-dir` for the gate
   only; the prompt redaction of research.md §7, in the companion and again in the worker; when the copied
   `--context-dir` paths push the line above 128 KiB, the companion writes `work/patches.txt` and
-  names only it, as contracts/agy-cli-usage.md step 2)
+  names only it, as contracts/agy-cli-usage.md step 2); add `task` to `printUsage`
 - [ ] T064 [US4] Add `status`, `result` and `cancel` to `P/scripts/antigravity-companion.mjs` (as
   copilot, with `agyPid`); `cancel` stops the process tree of the saved `pid` and of `agyPid`,
-  saves `cancelled`, and removes the run folder after the tree exits
+  saves `cancelled`, and removes the run folder after the tree exits; add the three to `printUsage`
 - [ ] T065 [P] [US3] Port `U/commands/rescue.md` (as copilot; copilot PR #46: the setup step when
   `agy` cannot run; no `spark`; `--effort` with the four `agy` values)
 - [ ] T066 [P] [US4] Port `U/commands/status.md`, `U/commands/result.md` and `U/commands/cancel.md`
@@ -714,7 +743,9 @@ and to `BLOCK`.
   with the reason and leaving no partial file, and removed in
   a `finally` step; the run id `stop-gate-<hook pid>-<random>`, and stale gate folders removed
   first, as copilot's `removeStaleGateFolders`;
-  copilot PRs #47, #97, #134)
+  copilot PRs #47, #97, #134). A customization refusal of the version check blocks, and any other failed
+  version check gives only a note (FR-025), so `getAgyAvailability` gets a field that marks the refusal; the
+  hook does not read the message text
 - [ ] T076 [US5] Port `U/scripts/session-lifecycle-hook.mjs` (as copilot, with `agyPid`; copilot PRs
   #50, #77); `SessionEnd` stops each job as `cancel` does, inside the hook budget, and skips a job
   with a pending stop (`hasPendingStop`), as copilot
@@ -773,7 +804,7 @@ and to `BLOCK`.
 
 - Phase 2: T007, T008, T009, T012, T013, T015, T016 and T017 touch different files. T014 follows
   T013 (it uses `writeExecutable`).
-- Phase 4: T033 to T037 (tests) can be written together, except T036a and T036, which follow T035
+- Phase 4: T033 (the fake) comes first. Then T034 to T037 (tests) can be written together, except T036a and T036, which follow T035
   in the same file; then T042, T043 and T044.
 - Phase 6: T065, T066, T067, T068 and T069 touch different files.
 

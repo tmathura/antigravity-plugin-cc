@@ -4,7 +4,7 @@
 
 ### 0.1.0
 
-- Empty `antigravity` plugin: manifests, license files and the version check. No commands yet.
+- First parts of the port: manifests, license files, the version check and `/antigravity:setup`.
 
 ## Codex plugin (upstream)
 

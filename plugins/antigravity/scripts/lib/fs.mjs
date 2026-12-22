@@ -37,9 +37,33 @@ export function holdsApiKey(text) {
   return key !== "" && String(text).includes(key);
 }
 
+// One pattern for each character of the key: as it is, or with an escape that a line of JSON can hold.
+function keyPatterns() {
+  return readApiKey().split("").map((unit) => {
+    const code = unit.charCodeAt(0).toString(16).padStart(4, "0").replace(/[a-f]/g, (digit) => `[${digit}${digit.toUpperCase()}]`);
+    const plain = [JSON.stringify(unit).slice(1, -1), `\\${unit}`, unit].map((form) => form.replace(/[\\^$.*+?()[\]{}|/-]/g, "\\$&"));
+    return `(?:\\\\u${code}|${plain.join("|")})`;
+  });
+}
+
 export function replaceApiKey(text) {
-  const key = readApiKey();
-  return key === "" ? text : String(text).replaceAll(key, () => API_KEY_MARK);
+  const patterns = keyPatterns();
+  return patterns.length === 0 ? text : String(text).replace(new RegExp(patterns.join(""), "g"), () => API_KEY_MARK);
+}
+
+// For output that can end inside the key, because its program was stopped. A part of up to 3 characters
+// gives nothing away and can be plain text.
+export function replaceCutApiKey(text) {
+  const clean = replaceApiKey(text);
+  const patterns = keyPatterns();
+  for (let length = patterns.length - 1; length > 3; length -= 1) {
+    // The text can also end inside an escape.
+    const part = new RegExp(`${patterns.slice(0, length).join("")}(?:\\\\(?:u[0-9a-fA-F]{0,3})?)?$`);
+    if (part.test(clean)) {
+      return clean.replace(part, () => API_KEY_MARK);
+    }
+  }
+  return clean;
 }
 
 // Property names too: JSON.stringify writes them to a file as it writes the values.

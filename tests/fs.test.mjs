@@ -5,7 +5,7 @@ import test from "node:test";
 import tty from "node:tty";
 import assert from "node:assert/strict";
 
-import { readStdinIfPiped, readStdinSync } from "../plugins/antigravity/scripts/lib/fs.mjs";
+import { readStdinIfPiped, readStdinSync, replaceCutApiKey } from "../plugins/antigravity/scripts/lib/fs.mjs";
 
 function mockStdin(t, steps) {
   const queue = [...steps];
@@ -48,3 +48,27 @@ for (const terminal of [true, false]) {
     assert.equal(queue.length, terminal ? 3 : 0);
   });
 }
+
+test("a part of the API key at the end of a text is replaced from four characters on", () => {
+  const before = process.env.GEMINI_API_KEY;
+  process.env.GEMINI_API_KEY = "AIza-marker";
+  try {
+    assert.equal(replaceCutApiKey("a AIza-marker b AIza-m"), "a [GEMINI_API_KEY] b [GEMINI_API_KEY]");
+    assert.equal(replaceCutApiKey("a AIza"), "a [GEMINI_API_KEY]");
+    assert.equal(replaceCutApiKey("a AIz"), "a AIz");
+    process.env.GEMINI_API_KEY = 'AIza"\\x';
+    assert.equal(replaceCutApiKey(JSON.stringify({ text: process.env.GEMINI_API_KEY })), '{"text":"[GEMINI_API_KEY]"}');
+    assert.equal(replaceCutApiKey('{"text":"AIza\\"\\'), '{"text":"[GEMINI_API_KEY]');
+    // The same key with other JSON escapes, whole and cut inside an escape.
+    assert.equal(replaceCutApiKey(String.raw`{"text":"\u0041\u0049z\u0061\u0022\u005Cx"}`), '{"text":"[GEMINI_API_KEY]"}');
+    assert.equal(replaceCutApiKey(String.raw`{"text":"\u0041Iza\u00`), '{"text":"[GEMINI_API_KEY]');
+    process.env.GEMINI_API_KEY = "a/b.c-d$";
+    assert.equal(replaceCutApiKey(String.raw`a\/b.c-d$ a/bXc-d$ a/b.`), "[GEMINI_API_KEY] a/bXc-d$ [GEMINI_API_KEY]");
+  } finally {
+    if (before === undefined) {
+      delete process.env.GEMINI_API_KEY;
+    } else {
+      process.env.GEMINI_API_KEY = before;
+    }
+  }
+});

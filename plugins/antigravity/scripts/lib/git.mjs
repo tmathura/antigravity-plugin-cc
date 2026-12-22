@@ -12,7 +12,8 @@
 // git sends neither its output nor its trace to a file that the user's settings name; a review from a
 // subfolder sees the untracked files of the whole repository; a nested repository alone is no change;
 // a review target that the user names needs no look at the working tree;
-// the default branch that the plugin detects wins over a tag of the same name.
+// the default branch that the plugin detects wins over a tag of the same name;
+// adds listGitDirs, which names the git folders that a run must not touch.
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
@@ -135,10 +136,10 @@ function buildBranchComparison(cwd, base) {
   };
 }
 
-// Not trim(): a folder name can end with a space, and the check that keeps the plugin data folder out
+// Not trim(): a folder name can end with a space (or, except on Windows, a carriage return), and the check that keeps the plugin data folder out
 // of the workspace needs the real path.
 function readRootPath(stdout) {
-  return stdout.replace(/\r?\n$/, "");
+  return stdout.replace(process.platform === "win32" ? /\r?\n$/ : /\n$/, "");
 }
 
 export function ensureGitRepository(cwd) {
@@ -151,6 +152,44 @@ export function ensureGitRepository(cwd) {
     throw new Error("This command must run inside a Git repository.");
   }
   return readRootPath(result.stdout);
+}
+
+// The git folder and the common folder, which differ in a worktree. Each has its own call, because a
+// folder name can hold a line break. The message is checked in English.
+export function listGitDirs(cwd, env = gitEnv()) {
+  const dirs = ["--git-dir", "--git-common-dir"].map((flag) => {
+    const result = git(cwd, ["rev-parse", flag], { env: { ...env, LC_ALL: "C" } });
+    // A missing working folder gives ENOENT too.
+    if (result.error && "code" in result.error && result.error.code === "ENOENT" && fs.existsSync(cwd)) {
+      throw new Error("git is not installed. Install Git and retry.");
+    }
+    if (result.error || result.status !== 0) {
+      throw Object.assign(new Error(replaceApiKey(result.error?.message ?? formatCommandFailure(result))), {
+        notRepository: !result.error && /not a git repository/i.test(result.stderr)
+      });
+    }
+    const dir = readRootPath(result.stdout);
+    try {
+      // Not path.resolve: it drops `link/..`, and git follows the link first.
+      return fs.realpathSync.native(path.isAbsolute(dir) ? dir : `${cwd}/${dir}`);
+    } catch {
+      return path.resolve(cwd, dir);
+    }
+  });
+  return [...new Set(dirs)];
+}
+
+// These variables name another git folder than the one on the disk.
+export const GIT_LOCATION = /^GIT_(DIR|COMMON_DIR|WORK_TREE)$/i;
+
+// The environment without them, or null when none is set.
+export function gitEnvWithoutLocation() {
+  const env = gitEnv();
+  const names = Object.keys(env).filter((name) => GIT_LOCATION.test(name));
+  for (const name of names) {
+    delete env[name];
+  }
+  return names.length > 0 ? env : null;
 }
 
 export function getRepoRoot(cwd) {
@@ -722,6 +761,7 @@ function writeUntrackedPatches(root, untracked, dir, options, made) {
   const skipped = [];
   const chunkBytes = options.copyChunkBytes ?? COPY_CHUNK_BYTES;
   let remaining = options.maxUntrackedBytes ?? MAX_UNTRACKED_PATCH_BYTES;
+  /** @type {(relativePath: string) => { skipped?: string, file?: string, bytes?: number, lines?: number }} */
   const writeOne = (relativePath) => {
     const source = checkUntrackedFile(root, relativePath);
     if (source.skipped) {

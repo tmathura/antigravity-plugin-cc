@@ -26,6 +26,7 @@ import {
   resolveJobLogFile,
   resolveAgyHomeDir,
   resolvePluginDataDir,
+  resolveRealPath,
   resolveRunDir,
   resolveRunsDir,
   resolveStateDir,
@@ -345,6 +346,21 @@ test("an older running job, or a finished one whose stop did not finish, survive
     assert.equal(fs.existsSync(job.logFile), true, job.id);
     assert.equal(resolveCancelableJob(workspace, job.id).job.id, job.id);
   }
+});
+
+test("a folder that another process makes during the placement check is not taken for a broken link", (t) => {
+  const dir = fs.realpathSync.native(makeTempDir());
+  const native = fs.realpathSync.native;
+  let calls = 0;
+  t.mock.method(fs.realpathSync, "native", (file) => {
+    calls += 1;
+    if (calls === 1) {
+      throw Object.assign(new Error("ENOENT"), { code: "ENOENT" });
+    }
+    return native(file);
+  });
+
+  assert.equal(resolveRealPath(dir), dir);
 });
 
 test("processes that add jobs at the same time all keep their records and logs", async () => {
@@ -1487,6 +1503,14 @@ test("a run folder name that is not one plain folder name is refused", () => {
 
 test("a run folder name can have upper case letters", () => {
   assert.equal(resolveRunDir("Gate-RUN_1"), path.join(resolvePluginDataDir(), "runs", "Gate-RUN_1"));
+});
+
+test("the root of a repository whose name ends with a carriage return is not cut", { skip: process.platform === "win32" && "Windows has no such names" }, () => {
+  const workspace = path.join(fs.realpathSync(makeTempDir()), "repo\r");
+  fs.mkdirSync(workspace);
+  initGitRepo(workspace);
+
+  assert.equal(resolveWorkspaceRoot(workspace), workspace);
 });
 
 // U+00A0, because Windows drops a plain space at the end of a folder name.

@@ -61,7 +61,7 @@ A summary lives in `state.json`. The full record lives in `jobs/<id>.json`, and 
 | `threadId` | string or null | **`agy` conversation id**, from the first event that carries `conversation_id` (upstream: Codex thread id) |
 | `turnId` | string or null | Always `null`: print mode has one turn per run (upstream: Codex turn id) |
 | `pid` | number or null | The process to kill on cancel: the worker for background jobs, the companion for foreground jobs (as copilot). Kept on a finished job only when a stop did not finish (a pending stop) |
-| `agyPid` | number or null | The `agy` child's process id while a run is active, saved in the job file and the `state.json` summary in the same locked update that starts `agy`; cancel stops its tree too (as copilot's `copilotPid`). Kept on a finished job only when `agy` could not be stopped |
+| `agyPid` | number or null | The `agy` child's process id while a run is active, saved in the job file and the `state.json` summary in the same locked update that starts `agy`; cancel stops its tree too (as copilot's `copilotPid`). Kept on a finished job only when `agy` could not be stopped and still runs itself (not when only its children are left) |
 | `write` | boolean | `true` only for `task --write` |
 | `runDir` | string or null | The run folder `<plugin data>/runs/<id>` while a run is active, so `cancel` and `SessionEnd` remove it after the process tree exits; `pruneJobs` also removes it with the job. Kept on a finished job only while it has a pending stop (`pid` or `agyPid` still set after a stop that did not finish) |
 | `logFile` | string | Path of `jobs/<id>.log` |
@@ -111,7 +111,8 @@ value, and writes its files at the start of the run:
 The settings of each profile are in research.md §4 and contracts/agy-cli-usage.md. The run folder
 `<plugin data>/runs/<id>` holds the settings file and, for a review, the working folder `work/` (with the patch files and,
 for a change to very many files, the list file `patches.txt`). It
-is removed when the run ends, and `pruneJobs` removes one left by a crashed run with its job.
+is removed when the run ends, except after a stop that failed, on Windows when a child of `agy` kept the output open, or
+when the system refuses the removal (contracts/agy-cli-usage.md), and `pruneJobs` removes one left by a crashed run with its job.
 
 ## Plugin `agy` home
 

@@ -8,9 +8,9 @@ to Google or OpenAI.
 
 ## Status
 
-In progress. The repo is a Claude Code marketplace with an empty `antigravity` plugin (version
-`0.1.0`), which has no commands yet. The commands below describe what the first release will do. The
-port is tracked in the GitHub issues of this repo.
+In progress. The `antigravity` plugin (version `0.1.0`) has one command, `/antigravity:setup`. The other
+commands below describe what the first release will do. The port is tracked in the GitHub issues of
+this repo.
 
 ## What you get
 
@@ -32,11 +32,14 @@ port is tracked in the GitHub issues of this repo.
 
 - Claude Code.
 - Node.js 22 or later.
+- Git, for reviews and tasks, also for a task in a folder that is no repo: the plugin asks git where the git
+  folder is, to protect it. Setup works without it.
 - The [Google Antigravity CLI](https://antigravity.google/docs/cli/reference/) (`agy`), signed in
   with `agy login`. A Gemini API key also works: set `GEMINI_API_KEY` and `modelProvider: gemini`, as
   in [Google's setup guide](https://antigravity.google/docs/install/#using-a-gemini-api-key). Google
   Cloud credentials work with `AGY_ADC_AUTH=true`. So far only the `agy login` route on Windows has
-  been tested with a real `agy`; macOS, Linux, the API key and the Google Cloud routes are not yet.
+  been tested with a real `agy`; macOS, Linux, a valid API key and the Google Cloud route are not yet.
+  The details are in [docs/configuration.md](docs/configuration.md).
 
 ## Install
 
@@ -55,6 +58,33 @@ claude plugin install antigravity@tmathura-antigravity
   `_agents` or `_agent` folder or `.gemini/config.json` `agy` would load, because those can run code
   or change settings. If it cannot make a run read-only, it refuses to run.
 - `--write` gives `agy` the fewest permissions that do the job (security).
+- Setup checks the sign-in route that is in use: a Google account, Google Cloud credentials or a Gemini
+  API key. `agy` has no single command that checks all three (`agy` cannot do the same thing).
+- The setup report with `--json` has `agy` in place of `codex`, with the found `version` and `missing`, and
+  `auth.requiresGoogleAuth` in place of `auth.requiresOpenaiAuth`. `auth.authMethod` is `google`, `adc` or `api-key`.
+  They describe another CLI (correctness).
+- The plugin refuses an `agy` that is older than 1.6.0, the oldest version that it was checked with (correctness).
+- Setup does not offer to install the CLI, and its report has no `npm` field, because `agy` has no npm package. It names the install page
+  (`agy` cannot do the same thing).
+- There is no `spark` model name, because it stands for a Codex model. `--effort` takes `low`, `medium`, `high` and
+  `xhigh`, but not `none` or `minimal`, because `agy` does not have them (`agy` cannot do the same thing).
+- Each run uses one of three profiles (review, read, write). Each profile has its own `agy` home folder
+  in the plugin data folder, so your own `agy` settings and saved approvals do not count (security).
+- The temp folder of a run is its working folder, because `agy` lets its file tools read and write the
+  temp folder (security).
+- Each run turns off the self-updater of `agy` with the variable from Google's docs, because it writes to the install folder, so the version that was
+  checked is the version that runs (correctness, security).
+- Each run starts its own `agy` process. There is no broker that shares one server between runs, because Google's
+  docs for `agy` describe no way to do that (`agy` cannot do the same thing).
+- `agy` must start within 60 seconds, and the version and sign-in checks have time limits too. A hung
+  `agy` would otherwise hold the command forever (correctness). A review or a task has no time limit after its start.
+- On macOS and Linux, a relative entry in your `PATH` counts from the folder where the command starts, so
+  the version check and the run use the same `agy`. Setup looks up `node` from there too, not from the folder
+  that `--cwd` names (correctness).
+- `agy` starts without `GIT_DIR`, `GIT_COMMON_DIR` and `GIT_WORK_TREE`, because a relative path in them can mean
+  another folder there. A write run protects the git folders that they name and the ones on the disk (security).
+- When `agy` ends but a program that it started still holds its output, the run fails after 5 seconds and does not
+  wait. A message about a refused tool could be missing (correctness).
 - The plugin stops `agy` as soon as it sees an unsafe mode or tool. It does not trust the exit code
   alone, because `agy` exits with 0 when it refuses a tool (correctness).
 - `--dangerously-skip-permissions`, `--mode auto`, `always-proceed` and flags with the same effect
@@ -75,7 +105,8 @@ claude plugin install antigravity@tmathura-antigravity
   files with prompts and answers (security).
 - The plugin refuses to run, and writes nothing, when its data folder overlaps the workspace, when a
   folder or a job log in it is a link, or when its path is not a full path. A read-only run would
-  otherwise write into your project (security).
+  otherwise write into your project (security). `/antigravity:setup` still shows its report then, but turning
+  the review gate on or off fails with exit code 1, because the change was not saved (correctness).
 - The plugin refuses a job id with path parts, because a damaged id could otherwise name a file outside
   the plugin's folder (security).
 - Each change to the job state takes a lock file and replaces the state file in one step, so two
@@ -85,7 +116,8 @@ claude plugin install antigravity@tmathura-antigravity
   (correctness).
 - The plugin also works in a project folder with a very long name (correctness).
 - A cancelled job never starts again, and a job of a Claude session that has ended never starts. A job
-  whose `agy` could not be stopped stays in the list, so you can cancel it again (correctness).
+  whose `agy` could not be stopped stays in the list, so you can cancel it again. When only a program that `agy`
+  started is left, cancel cannot reach it, and the error tells you that it can still run (correctness).
 - A run that ended does not stay "running" when its job file cannot be written. The job log names the
   error. The job says that its result was not saved, and names the log when the final output is there
   (correctness).

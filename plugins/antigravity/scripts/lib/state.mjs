@@ -96,7 +96,7 @@ export function useHookPluginData(env = process.env) {
 }
 
 // On Windows "\\data" and "/data" are absolute, but they depend on the current drive.
-function isFullyQualified(dir) {
+export function isFullyQualified(dir) {
   return process.platform === "win32" ? /^(?:[a-z]:[\\/]|[\\/]{2}[^\\/]+[\\/][^\\/])/i.test(dir) : path.isAbsolute(dir);
 }
 
@@ -117,22 +117,29 @@ export function resolvePluginDataDir(env = process.env) {
 
 // The real path of a folder that may not exist yet, or null when a link on the way leads nowhere: a
 // folder made through that link would land at its target.
-function resolveRealPath(target) {
+export function resolveRealPath(target) {
   const missing = [];
   for (let current = path.resolve(target); ; current = path.dirname(current)) {
     try {
       return path.join(fs.realpathSync.native(current), ...missing);
     } catch {
-      try {
-        fs.lstatSync(current);
-        return null;
-      } catch (error) {
-        if (!["ENOENT", "ENOTDIR"].includes(error?.code) || path.dirname(current) === current) {
-          return null;
-        }
-      }
+      // Not there, or a link that leads nowhere.
     }
-    missing.unshift(path.basename(current));
+    try {
+      fs.lstatSync(current);
+    } catch (error) {
+      if (!["ENOENT", "ENOTDIR"].includes(error?.code) || path.dirname(current) === current) {
+        return null;
+      }
+      missing.unshift(path.basename(current));
+      continue;
+    }
+    try {
+      // Another process can make the folder between the two calls above. A link that leads nowhere fails again.
+      return path.join(fs.realpathSync.native(current), ...missing);
+    } catch {
+      return null;
+    }
   }
 }
 
