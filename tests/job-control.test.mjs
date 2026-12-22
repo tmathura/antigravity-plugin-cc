@@ -1,5 +1,7 @@
 // Changed from upstream codex-plugin-cc (Apache-2.0), through copilot-plugin-cc: not in upstream;
 // renamed for the antigravity plugin.
+import fs from "node:fs";
+import path from "node:path";
 import test from "node:test";
 import assert from "node:assert/strict";
 
@@ -7,6 +9,7 @@ import { makeTempDir } from "./helpers.mjs";
 import {
   buildSingleJobSnapshot,
   buildStatusSnapshot,
+  readJobProgressPreview,
   resolveCancelableJob,
   resolveResultJob
 } from "../plugins/antigravity/scripts/lib/job-control.mjs";
@@ -148,4 +151,13 @@ test("a job log that cannot be read hides only its own progress in the status", 
 
   assert.deepEqual(running.map((job) => job.id).sort(), ["task-bad", "task-good"]);
   assert.deepEqual(running.find((job) => job.id === "task-bad").progressPreview, []);
+});
+
+test("the progress preview gives the last lines, and none for a limit of zero", () => {
+  const logFile = path.join(makeTempDir(), "job.log");
+  fs.writeFileSync(logFile, "[2026-01-01T00:00:00.000Z] one\n[2026-01-01T00:00:01.000Z] two\n");
+
+  assert.deepEqual(readJobProgressPreview(logFile, 1), ["two"]);
+  assert.deepEqual(readJobProgressPreview(logFile, 5), ["one", "two"]);
+  assert.deepEqual(readJobProgressPreview(logFile, 0), []);
 });

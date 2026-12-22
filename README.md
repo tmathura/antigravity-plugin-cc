@@ -83,6 +83,7 @@ claude plugin install antigravity@tmathura-antigravity
   program holds one of these files (correctness).
 - A project that you open through a link or a short Windows name has the same job list as its real path
   (correctness).
+- The plugin also works in a project folder with a very long name (correctness).
 - A cancelled job never starts again, and a job of a Claude session that has ended never starts. A job
   whose `agy` could not be stopped stays in the list, so you can cancel it again (correctness).
 - A run that ended does not stay "running" when its job file cannot be written. The job log names the

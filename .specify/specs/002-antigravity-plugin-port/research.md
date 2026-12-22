@@ -662,6 +662,9 @@ Decision (2026-12-22, ticket #4 code review), where the copied code gave a wrong
 - **A job id with path parts.** The job file and the job log refuse it, by the rule of the run folder:
   letters, digits, `-` and `_`. Rejected: copilot's paths without a check, because a damaged id could
   name a file outside the plugin's folder.
+- **A workspace with a very long folder name.** The slug of the state folder has at most 200 characters.
+  Rejected: the copied slug with no limit, because with a name of 239 characters or more the system refuses
+  the state folder, and no command can run.
 - **A job log that cannot be read.** The status shows that job with no progress lines. Rejected:
   copilot's error, which hides every job.
 

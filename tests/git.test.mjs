@@ -19,7 +19,7 @@ import {
   writePatchList,
   writeReviewPatches
 } from "../plugins/antigravity/scripts/lib/git.mjs";
-import { DIFF_ARGS, countLines, git, gitBytes, initGitRepo, makeTempDir, run, writeExecutable } from "./helpers.mjs";
+import { DIFF_ARGS, countLines, git, gitBytes, initGitRepo, makeTempDir, run, skipFileLinks, writeExecutable } from "./helpers.mjs";
 
 // A key on the machine would change the git flags and the texts.
 delete process.env.GEMINI_API_KEY;
@@ -265,7 +265,7 @@ test("collectReviewContext skips untracked directories in working tree review", 
   assert.match(context.content, /### \.claude\/worktrees\/agent-test\/\n\(skipped: directory\)/);
 });
 
-test("collectReviewContext skips broken untracked symlinks instead of crashing", () => {
+test("collectReviewContext skips broken untracked symlinks instead of crashing", { skip: skipFileLinks }, () => {
   const cwd = makeTempDir();
   initGitRepo(cwd);
   fs.writeFileSync(path.join(cwd, "app.js"), "console.log('v1');\n");
@@ -527,7 +527,7 @@ test("collectReviewContext lists branch files whose names git would quote by the
   assert.match(context.content, /## Changed Files\n\ncafé\.js\n/);
 });
 
-test("collectReviewContext never reads the target of an untracked symlink", async () => {
+test("collectReviewContext never reads the target of an untracked symlink", { skip: skipFileLinks }, async () => {
   const secretDir = makeTempDir("antigravity plugin secret ");
   const secretFile = path.join(secretDir, "id_key");
   fs.writeFileSync(secretFile, "SECRET_TARGET_MARKER\n");

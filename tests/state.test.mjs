@@ -1862,3 +1862,10 @@ test("on Windows, the lock of an ended process that is busy once is still taken 
   assert.equal(loadState(workspace).config.stopReviewGate, true);
   assert.equal(fs.existsSync(lockFile), false);
 });
+
+test("a workspace with a very long folder name gets a state folder name that every system takes", () => {
+  const name = path.basename(resolveStateDir(path.join(makeTempDir(), "w".repeat(250))));
+
+  assert.match(name, /^w+-[a-f0-9]{16}$/);
+  assert.ok(name.length <= 255, String(name.length));
+});

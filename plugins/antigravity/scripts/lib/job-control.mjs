@@ -79,7 +79,7 @@ export function readJobProgressPreview(logFile, maxLines = DEFAULT_MAX_PROGRESS_
     .map(stripLogPrefix)
     .filter((line) => line && !isProgressBlockTitle(line));
 
-  return lines.slice(-maxLines);
+  return lines.slice(Math.max(0, lines.length - maxLines));
 }
 
 function formatElapsedDuration(startValue, endValue = null) {

@@ -5,7 +5,7 @@ import path from "node:path";
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { makeTempDir } from "./helpers.mjs";
+import { makeTempDir, skipFileLinks } from "./helpers.mjs";
 import {
   appendLogBlock,
   appendLogLine,
@@ -480,27 +480,30 @@ test("a failed run saves the agy pid that its error names when the start could n
   assert.equal(hasPendingStop(findJob(workspace, "task-unsaved")), true);
 });
 
-test("a job log that is a link is refused, and its target is unchanged", () => {
-  const workspace = makeTempDir();
-  const target = path.join(workspace, "source.txt");
-  const missing = path.join(workspace, "missing.txt");
-  fs.writeFileSync(target, "text");
-  const logFile = createJobLogFile(workspace, "task-link", "Task");
-
-  const mode = fs.statSync(target).mode;
-  const links = [() => fs.symlinkSync(target, logFile), () => fs.symlinkSync(missing, logFile), () => fs.linkSync(target, logFile)];
-  for (const makeLink of links) {
+for (const [name, skip, makeLink] of [
+  ["a hard link", false, ({ target, logFile }) => fs.linkSync(target, logFile)],
+  ["a link to a file", skipFileLinks, ({ target, logFile }) => fs.symlinkSync(target, logFile)],
+  ["a link to a missing file", skipFileLinks, ({ missing, logFile }) => fs.symlinkSync(missing, logFile)]
+]) {
+  test(`a job log that is ${name} is refused, and its target is unchanged`, { skip }, () => {
+    const workspace = makeTempDir();
+    const target = path.join(workspace, "source.txt");
+    const missing = path.join(workspace, "missing.txt");
+    fs.writeFileSync(target, "text");
+    const logFile = createJobLogFile(workspace, "task-link", "Task");
+    const mode = fs.statSync(target).mode;
     fs.rmSync(logFile);
-    makeLink();
+    makeLink({ target, missing, logFile });
+
     assert.throws(() => createJobLogFile(workspace, "task-link", "Task"), /is a link/);
     assert.throws(() => appendLogLine(logFile, "line"), /is a link/);
     assert.throws(() => appendLogBlock(logFile, "title", "body"), /is a link/);
-  }
 
-  assert.equal(fs.readFileSync(target, "utf8"), "text");
-  assert.equal(fs.statSync(target).mode, mode);
-  assert.equal(fs.existsSync(missing), false);
-});
+    assert.equal(fs.readFileSync(target, "utf8"), "text");
+    assert.equal(fs.statSync(target).mode, mode);
+    assert.equal(fs.existsSync(missing), false);
+  });
+}
 
 for (const damaged of [false, true]) {
   test(`a cancel before a run reports that its agy still runs keeps the status, the agy pid and the run folder${damaged ? ", also with a damaged job file" : ""}`, async () => {

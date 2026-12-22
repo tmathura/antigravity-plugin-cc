@@ -27,7 +27,8 @@ One file per workspace, at `<state root>/<slug>-<hash>/state.json`.
   plugin also refuses, before it writes anything, when the plugin data folder and the workspace
   overlap, and when a folder below the plugin data folder is a link (2026-12-21, ticket #4;
   research.md §4). It makes no other check of the folder's place (spec.md, "Accepted limits").
-- `<slug>` is the folder name of the workspace's real path with unsafe characters replaced.
+- `<slug>` is the folder name of the workspace's real path with unsafe characters
+  replaced, cut to 200 characters.
 - `<hash>` is the first 16 hex characters of the SHA-256 of the real workspace path.
 
 | Field | Type | Notes |

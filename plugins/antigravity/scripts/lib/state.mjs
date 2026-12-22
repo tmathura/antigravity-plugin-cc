@@ -10,7 +10,7 @@
 // agy homes are owner-only on macOS and Linux, also under CLAUDE_PLUGIN_DATA; a data folder path that
 // is not fully qualified, a data folder that overlaps the workspace, and a link in place of a folder in
 // the data folder are refused, and so is a job id with path parts; the name of the state folder comes
-// from the real path of the workspace.
+// from the real path of the workspace; that name is cut to a length that every system takes.
 import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
@@ -34,6 +34,8 @@ const LOCK_RETRY_MS = 25;
 const WINDOWS_RETRY_MS = 2000;
 const WINDOWS_RETRY_STEP_MS = 5;
 const LOCK_RELEASE_RETRY_MS = 250;
+// A folder name has at most 255 characters, and the hash follows the slug.
+const MAX_SLUG_LENGTH = 200;
 const CLOSED_SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
 function nowIso() {
@@ -72,7 +74,7 @@ function resolveWorkspaceRoots(cwd) {
 export function resolveStateDir(cwd) {
   const { canonicalWorkspaceRoot } = resolveWorkspaceRoots(cwd);
   const slugSource = path.basename(canonicalWorkspaceRoot) || "workspace";
-  const slug = slugSource.replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^-+|-+$/g, "") || "workspace";
+  const slug = slugSource.replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, MAX_SLUG_LENGTH) || "workspace";
   const hash = createHash("sha256").update(canonicalWorkspaceRoot).digest("hex").slice(0, 16);
   return path.join(resolvePluginDataDir(), "state", `${slug}-${hash}`);
 }
