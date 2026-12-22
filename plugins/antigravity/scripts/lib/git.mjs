@@ -9,7 +9,8 @@
 // inline limit the guidance points agy at one patch file per changed or untracked file, which
 // writeReviewPatches streams to disk, and no untracked file body stays inline; the value of
 // GEMINI_API_KEY is replaced in every text and patch file, and git then runs without --binary;
-// git sends neither its output nor its trace to a file that the user's settings name.
+// git sends neither its output nor its trace to a file that the user's settings name; a review from a
+// subfolder sees the untracked files of the whole repository.
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
@@ -303,11 +304,12 @@ export function dropLinkedStatusLines(status, linkFolders) {
 }
 
 export function resolveReviewTarget(cwd, options = {}) {
-  ensureGitRepository(cwd);
+  const repoRoot = ensureGitRepository(cwd);
 
   const requestedScope = options.scope ?? "auto";
   const baseRef = options.base ?? null;
-  const state = getWorkingTreeState(cwd);
+  // git lists only the untracked files below the folder it runs in.
+  const state = getWorkingTreeState(repoRoot);
   const supportedScopes = new Set(["auto", "working-tree", "branch"]);
 
   if (baseRef) {

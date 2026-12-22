@@ -172,8 +172,8 @@ has no commands yet.
 **Purpose**: The modules that every command needs, ported with their tests and the copilot fixes.
 No `agy` calls yet.
 
-- [x] T021 [P] Port `args.mjs` (copilot PR #38), `prompts.mjs` and `workspace.mjs` to
-  `P/scripts/lib/` (as copilot)
+- [x] T021 [P] Port `args.mjs` (copilot PR #38) and `workspace.mjs` to `P/scripts/lib/` (as copilot), and copy
+  upstream `prompts.mjs` unchanged
 - [x] T022 [P] Port `fs.mjs` (as copilot, temp prefix `antigravity-plugin-`, `readStdinSync`)
 - [x] T023 Port `process.mjs` (as copilot: `shell: false`, `resolveLauncher`, the tree stop with the
   `SIGKILL` fallback; copilot PRs #43, #50, #75, #77); unlike copilot, on Windows a bare program
@@ -445,6 +445,8 @@ after; any tool other than `read_file` in the review folder stops the run.
 ### Tests for User Story 2
 
 - [ ] T048 [P] [US2] Add review tests to `tests/runtime.test.mjs`: working tree and branch targets;
+  no file behind a folder link or junction that leads outside the repo reaches the prompt or a patch
+  file (copilot PRs #148 and #154, `runtime-review-safety.test.mjs`);
   a review whose fake reports not signed in fails and names `/antigravity:setup` (copilot PR #47);
   `review` and `adversarial-review` with a missing `agy`, one below 1.6.0, or a failing
   `agy --version` exit 1 with the contract's message and start no run;
@@ -652,7 +654,8 @@ and to `BLOCK`.
 
 ### Tests for User Story 5
 
-- [ ] T072 [P] [US5] Port the copilot hook tests to `tests/runtime.test.mjs` with the renames: gate
+- [ ] T072 [P] [US5] Port the copilot hook tests to `tests/runtime.test.mjs` with the renames (the `SessionEnd` test
+  of an unwritable job file leaves the stop time out of its limit, copilot PR #75): gate
   off does nothing; gate blocks on `BLOCK:`; gate lets Claude stop on `ALLOW:`; an unexpected answer
   blocks; a gate run whose fake sends `SUCCESS` with `ALLOW:` just before the time limit and then
   hangs blocks with "timed out"; with `GEMINI_API_KEY` set, a staged binary change reaches neither the gate's prompt nor its

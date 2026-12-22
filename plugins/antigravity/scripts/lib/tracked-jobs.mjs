@@ -203,8 +203,12 @@ export function createProgressReporter({ stderr = false, logFile = null, onEvent
     if (stderr && stderrMessage) {
       process.stderr.write(`[antigravity] ${stderrMessage}\n`);
     }
-    appendLogLine(logFile, event.message);
-    appendLogBlock(logFile, event.logTitle, event.logBody);
+    try {
+      appendLogLine(logFile, event.message);
+      appendLogBlock(logFile, event.logTitle, event.logBody);
+    } catch {
+      // A log that cannot be written, such as on a full disk, must not fail a healthy run.
+    }
     onEvent?.(event);
   };
 }

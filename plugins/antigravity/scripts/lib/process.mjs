@@ -4,7 +4,8 @@
 // group whose members have exited; a failed taskkill counts only for processes still alive after a wait,
 // and its error marks children whose root has exited; taskkill runs through runCommandAsync, so stops
 // started together run at the same time; taskkill has a time limit, and a deadline option bounds the whole
-// stop; adds runCommandStreaming; on Windows, never starts a program from the working folder.
+// stop; adds runCommandStreaming; on Windows, never starts a program from the working folder,
+// and knows an ended process in any system language.
 import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -384,7 +385,9 @@ export async function terminateProcessTree(pid, options = {}) {
     const named = namedByTaskkill(result);
     // Output that names no process cannot show that the tree stopped, unless the root was already gone.
     if (named.length === 0) {
-      if (looksLikeMissingProcessMessage(combinedOutput)) {
+      // The message is in the system's language; the exit code is not.
+      const endedBefore = result.status === 128 && !isAlive(pid, killImpl);
+      if (endedBefore || looksLikeMissingProcessMessage(combinedOutput)) {
         return { attempted: true, delivered: false, method: "taskkill", result };
       }
       throw new Error(formatCommandFailure(result));

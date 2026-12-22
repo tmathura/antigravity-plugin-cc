@@ -1746,3 +1746,15 @@ test("git settings of the user send no output to a file", async (t) => {
   assert.ok(readAll(patches).some(([, text]) => text.includes("REDIRECT_MARKER")));
   assert.deepEqual(fs.readdirSync(outside), []);
 });
+
+test("a review from a subfolder sees an untracked file elsewhere in the repository", () => {
+  const cwd = makeCommittedRepo();
+  const sub = path.join(cwd, "sub");
+  fs.mkdirSync(sub);
+  fs.writeFileSync(path.join(cwd, "new.txt"), "SUBFOLDER_MARKER\n");
+
+  const target = resolveReviewTarget(sub);
+
+  assert.equal(target.mode, "working-tree");
+  assert.match(collectReviewContext(sub, target).content, /SUBFOLDER_MARKER/);
+});

@@ -1051,3 +1051,26 @@ console.log(JSON.stringify([
   assert.match(streamed, /^git version /);
   assert.match(taskkill, /TASKKILL/);
 });
+
+test("terminateProcessTree on Windows knows an ended process in any system language", async () => {
+  const run = (command, args) => ({
+    command,
+    args,
+    status: 128,
+    signal: null,
+    stdout: "",
+    stderr: 'FEHLER: Der Prozess "1234" wurde nicht gefunden.',
+    error: null
+  });
+  const gone = () => {
+    throw Object.assign(new Error("no such process"), { code: "ESRCH" });
+  };
+
+  const outcome = await terminateProcessTree(1234, { platform: "win32", runCommandImpl: run, killImpl: gone });
+
+  assert.equal(outcome.delivered, false);
+  await assert.rejects(
+    terminateProcessTree(1234, { platform: "win32", runCommandImpl: run, killImpl: () => true }),
+    /taskkill .*exit=128/
+  );
+});

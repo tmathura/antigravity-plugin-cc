@@ -552,3 +552,15 @@ test("the API key in a runner that rejects with a string does not reach the call
     (error) => error === `agy refused ${MARK}`
   );
 });
+
+test("a progress line that cannot be logged does not stop the run or the next steps", () => {
+  const logFile = path.join(makeTempDir(), "missing", "job.log");
+  const events = [];
+  const report = createProgressReporter({ logFile, onEvent: (event) => events.push(event.message) });
+
+  report("first");
+  report({ message: "second", logTitle: "Output", logBody: "text" });
+
+  assert.deepEqual(events, ["first", "second"]);
+  assert.equal(fs.existsSync(logFile), false);
+});
