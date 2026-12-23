@@ -50,8 +50,8 @@ How work moves from an idea to `main`. The rules behind these steps are in the
    `--scope branch --base origin/main`, and a code review of the diff with its check against
    `CLAUDE.md` and the docs it links to. Fix the confirmed findings, record rejected ones with the
    reason, test, and commit. Stop when every finding of the round was rejected in an earlier round and
-   is rejected again, when all three approve, or when no finding of the round changes a requirement or
-   a contract (the exact rule is in `.claude/skills/workflow-common/REVIEW-LOOP.md`). If Codex or Copilot is not set up, run this step and step 9 without it, and
+   is rejected again, when all three approve with no finding to fix, or when no finding of the round
+   changes a requirement or a contract (the exact rule is in `.claude/skills/workflow-common/REVIEW-LOOP.md`). If Codex or Copilot is not set up, run this step and step 9 without it, and
    say so in the PR.
 8. Open a PR into `main`. The bot reviewers (today Copilot and CodeRabbit) review each push.
 9. Review the PR in rounds. In each round, read every review, including findings that are only in a

@@ -45,7 +45,7 @@ node "$CODEX" task --prompt-file "<scratchpad>/plan-review.md"                  
 The loop ends when one of these is true. Test them in this order:
 
 1. The round has findings, and each one was rejected in an earlier round and is rejected again.
-2. Every reviewer that ran says `approve`.
+2. Every reviewer that ran says `approve`, and no finding of the round is confirmed or unclear.
 3. No finding of the round changes a requirement or a contract ("No requirement or contract
    change", below). Test this after the round's fixes and checks, and before its record.
 
