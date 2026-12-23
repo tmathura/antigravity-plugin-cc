@@ -714,7 +714,7 @@ cannot let a refused tool run (research.md §4, §6).
   copilot, so that they run at the same time as the other tests.
 - Q: What do the job commands do when `state.json` cannot be read? → A: They fail and change nothing. Rejected: an
   empty list, as upstream, because it hides jobs that still run.
-- Q: Does `task` look for options in a prompt that is its only argument? → A: Only when it starts with one.
+- Q: Does `task` look for options in a prompt that is its only argument? → A: No, also when it starts with one.
   Upstream and copilot always split it, so a `--write` in a question would allow writes, and line breaks are lost.
 - Q: Which log does a job command read and write? → A: The one that its job id gives, not the path in the record. A
   damaged record can name any file.

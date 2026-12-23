@@ -839,7 +839,7 @@ async function handleReviewCommand(argv, config) {
 
 async function handleTask(argv) {
   // A lone prompt is not split: a "--write" in its text must not give a read-only task write access.
-  const isLonePrompt = argv.length === 1 && !/^\s*--?[a-z]/i.test(argv[0]);
+  const isLonePrompt = argv.length === 1 && /\s/.test(argv[0].trim());
   const { options, positionals } = parseCommandInput(isLonePrompt ? ["--", argv[0]] : argv, {
     // --context-dir is internal: the review gate passes the folder with its context files.
     valueOptions: ["model", "effort", "cwd", "prompt-file", "context-dir"],

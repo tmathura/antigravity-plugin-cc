@@ -120,8 +120,9 @@ claude plugin install antigravity@tmathura-antigravity
   give later runs new instructions or programs (security).
 - The plugin adds a line with the working folder to the end of a task prompt, because the file tools of `agy` need
   absolute paths (`agy` cannot do the same thing).
-- A task prompt that is the only argument is sent as it is, unless it starts with an option. Upstream also looks for
-  options in the rest of its text, so a `--write` in a question would give a read-only task write access (security).
+- A task prompt that is the only argument is sent as it is. Upstream also looks for options in its text, so a
+  `--write` in a question would give a read-only task write access. Options go before the prompt, as their own
+  arguments (security).
 - `--resume` finds the last task in the plugin's own job list, and continues only a task of the same mode:
   a read-only task or a `--write` task. Each mode has its own `agy` home, with its own conversations (security).
 - Cancel stops the processes of the job. It sends no interrupt first, because print mode has none (`agy` cannot do
