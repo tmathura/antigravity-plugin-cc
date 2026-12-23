@@ -13,7 +13,7 @@ in `.claude/skills/workflow-common/`:
 
 | File | Holds | Read at |
 | --- | --- | --- |
-| `REVIEW-LOOP.md` | "Codex and Copilot review loop", "Background calls", "Code review round" | The start of `workflow-auto` (it finds the reviewers and runs `setup --json`); the blind plan; the plan review; `workflow-manual` Step 7; the PR review loop (the CodeRabbit wait, steps 4 and 5, the end rule); a release run ("Background calls") |
+| `REVIEW-LOOP.md` | "Codex and Copilot review loop", "No requirement or contract change", "Background calls", "Code review round" | The start of `workflow-auto` (it finds the reviewers and runs `setup --json`); the blind plan; the plan review; `workflow-manual` Step 7; the PR review loop (the CodeRabbit wait, steps 4 and 5, the end rule); a release run ("Background calls") |
 | `PR-REVIEW-LOOP.md` | "PR review loop", "Bot reviewers" | `workflow-manual` Step 8b |
 | `RELEASE.md` | "Release run", "Publishing" | `workflow-manual` Step 4 of a release ticket (the `CHANGELOG.md` entry), Step 9 point 7 of a release, and Step 9 point 8 when a release run record exists; `workflow-auto` wherever it handles the release run records (its start, before each ticket, after each release run, after a summary, before the stop) and after each merge (step 14, the CI run) |
 | `BUG-TRIAGE.md` | "Bug triage" | Before bug triage is offered or used: the planning mode question of a ticket that touches the plugin (`workflow-manual` Step 1, or the start of Step 4 for an issue that exists), and Steps 4, 5, 6, 7 and 8b of a bug triage ticket; `workflow-commit` when bug notes are committed; a bug check that the after-compaction hook runs again |
@@ -207,7 +207,7 @@ that behaviour is a real problem, say so in the reason, so that it can get its o
 on what the issue asks for, or one that says this branch broke that behaviour, is checked as usual.
 
 Fix a finding only when it can happen in normal use, loses data, is a security problem, or breaks
-something that the ticket asks for. Reject any other rare case with one line of reason, and add no
+something that the ticket or the constitution asks for. Reject any other rare case with one line of reason, and add no
 code, option or test for it.
 
 Mark each finding:

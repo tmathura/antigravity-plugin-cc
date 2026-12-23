@@ -80,8 +80,9 @@ When it is true, `workflow-manual` asks: **End the loop here (Recommended)** / *
 
 **A finding that is not applied.** A confirmed or unclear finding that is skipped gets the line
 `not applied: <reviewer>: <finding>: <reason>` in the round's record, with a blank line after it. It
-is still open. The owner decides whether it is fixed or rejected, and a later record says which,
-before Step 9 of `workflow-manual` calls the PR ready.
+is still open. The owner decides whether it is fixed or rejected, and a later record says which: in
+the next round that finds it again, or at the latest before Step 9 of `workflow-manual` calls the PR
+ready.
 
 **The end line.** The record of the last round ends with this line, after a blank line, when
 condition 3 ended the loop: `loop ended: no finding changed a requirement or a contract`. In a commit,
@@ -89,15 +90,17 @@ the trailer comes after it. The record is:
 
 - plan review: the line on the plan review in the `## Plan comparison` section of the issue, or of the
   ticket draft while there is no issue;
-- code review round: the body of the round commit. The line `reviewed head: <sha>` comes before the
-  end line, with a blank line between them. `<sha>` is the head from before the reviewers started. The
-  end line counts only when that head is the parent of the round commit;
-- PR review loop step 4: the body of the commit of step 5.
+- code review round: the body of the round commit. Each round commit has the line
+  `reviewed head: <sha>`, the head from before the reviewers started, with a blank line after it. The
+  end line comes after it, and counts only when that head is the parent of the round commit;
+- PR review loop step 4: the body of the commit of step 5. It speaks only of the PR round of that
+  commit.
 
 **Resume.** A resume, or a session that goes on after a summary, does not open a loop again when its
 newest record has an end line that counts. It goes on with the first step that is not done. After a
 code review round, that can be the spec review page. A merge of `origin/main` or a new change after
-the round commit starts a new loop. The commit of the spec review page and the commits of the PR
+the round commit starts a new loop, and so does a change of a requirement or a decision in a reviewed
+plan. The commit of the spec review page and the commits of the PR
 review loop do not.
 
 ### Background calls
@@ -154,8 +157,8 @@ them.
   - an `Address review round` commit: review only the commits since the last round, `<sha>^..HEAD`.
     Step 7 makes this commit directly on the head that the round reviewed, so `<sha>^` is that
     head. This range shows `code-review` only the commits made since the last round. It also
-    works after a resume. When `HEAD` moved during the last round, or its end line does not count
-    ("No requirement or contract change"), review the whole branch;
+    works after a resume. When the `reviewed head:` line of that commit names another commit than
+    `<sha>^`, `HEAD` moved during the round: review the whole branch;
   - a merge commit, or nothing (the first round): review the whole branch, `origin/main...HEAD`.
 
 The round waits for all three. A `code-review` or docs-check finding is checked like any other
@@ -173,8 +176,8 @@ in. So the round keeps its own record:
   as an entry, `rejected: <reviewer>: <finding>: <reason>`, with a blank line after it. A repeat
   that is rejected again for the same reason gets no new entry. The lines `not applied:`,
   `reviewed head:` and `loop ended:` ("No requirement or contract change") go in the same body. A
-  round that fixes nothing but has a new entry or one of these lines still commits: pass
-  `--allow-empty` to `workflow-commit`. A round that fixes nothing and has none of them makes no
+  round that fixes nothing but has a new entry, a `not applied:` line or an end line still commits:
+  pass `--allow-empty` to `workflow-commit`. A round that fixes nothing and has none of these makes no
   commit.
 - **The round number** is the number of round commits on the branch plus one. A merge of
   `origin/main` does not reset it, and PR review loop commits have another subject:
