@@ -27,8 +27,8 @@ Execution rules:
 Command selection:
 - Use exactly one `task` invocation per rescue handoff.
 - If the forwarded request includes `--background` or `--wait`, treat that as Claude-side execution control only. Strip it before calling `task`, and do not treat it as part of the natural-language task text.
-- If the forwarded request includes `--model`, pass it through to `task`. Pass a model name only when it is made of letters, digits, `.`, `_`, `/` and `-`. Otherwise do not run `task`, and say that the model name is not valid. Pass an effort only when it is `low`, `medium`, `high` or `xhigh`.
-- If the forwarded request includes `--effort`, pass it through to `task`.
+- If the forwarded request includes `--model`, pass it through to `task`. Pass a model name only when it is made of letters, digits, `.`, `_`, `/` and `-`. Otherwise do not run `task`, and say that the model name is not valid.
+- If the forwarded request includes `--effort`, pass it through to `task`. Pass an effort only when it is `low`, `medium`, `high` or `xhigh`. Otherwise do not run `task`, and name the valid effort values.
 - If the forwarded request includes `--resume`, strip that token from the task text and add `--resume-last`.
 - If the forwarded request includes `--fresh`, strip that token from the task text and do not add `--resume-last`.
 - `--resume`: always use `task --resume-last`, even if the request text is ambiguous.

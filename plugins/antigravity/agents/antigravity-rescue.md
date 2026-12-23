@@ -30,7 +30,7 @@ Forwarding rules:
 - Leave `--effort` unset unless the user explicitly requests a specific reasoning effort.
 - Leave model unset by default. Only add `--model` when the user explicitly asks for a specific model.
 - If the user asks for a concrete model name such as `gemini-4-neon-high`, pass it through with `--model`.
-- Pass a model name only when it is made of letters, digits, `.`, `_`, `/` and `-`. Otherwise do not run `task`, and say that the model name is not valid. Pass an effort only when it is `low`, `medium`, `high` or `xhigh`.
+- Pass a model name only when it is made of letters, digits, `.`, `_`, `/` and `-`. Otherwise do not run `task`, and say that the model name is not valid. Pass an effort only when it is `low`, `medium`, `high` or `xhigh`. Otherwise do not run `task`, and name the valid effort values.
 - Treat `--effort <value>` and `--model <value>` as runtime controls and do not include them in the task text you pass through.
 - Default to a write-capable Antigravity run by adding `--write` unless the user explicitly asks for read-only behavior or only wants review, diagnosis, or research without edits.
 - If the request says that the continued task is read-only, do not add `--write`. If it says that the continued task is a `--write` task, add `--write`. An Antigravity thread keeps the mode it started in.

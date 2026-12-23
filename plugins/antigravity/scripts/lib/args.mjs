@@ -146,10 +146,11 @@ export function splitRawArguments(raw) {
   return tokens;
 }
 
-// The tokens at these indexes as the user typed them, each with the white space before it.
+// The tokens at these indexes as the user typed them, with all the white space between them.
 export function cutRawText(raw, tokens, indexes) {
-  return indexes
-    .map((index) => raw.slice(tokens[index - 1]?.end ?? 0, tokens[index].end))
+  const kept = new Set(indexes);
+  return tokens
+    .map((token, index) => raw.slice(tokens[index - 1]?.end ?? 0, kept.has(index) ? token.end : token.start))
     .join("")
     .trim();
 }

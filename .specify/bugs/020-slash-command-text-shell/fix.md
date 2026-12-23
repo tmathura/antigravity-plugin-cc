@@ -45,6 +45,8 @@ deletes. No command file puts it in a shell command, and the focus text of a rev
 - 2026-12-23, review round 1 (Codex): a word in quotes, such as `"--base"` in a focus text, is text and never an option
   name. A quoted value of an option still works.
 - 2026-12-23, review round 2 (Codex, Copilot): a line break after an option in the middle of a focus text stays.
+- 2026-12-23, PR review round 1 (Copilot, CodeRabbit): a line break before such an option stays too. The rescue agent does
+  not run `task` with an effort value that is not valid. The README names the option values that a shell command can hold.
 
 ## Follow-ups
 

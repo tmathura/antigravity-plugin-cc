@@ -124,8 +124,10 @@ claude plugin install antigravity@tmathura-antigravity
   `--write` in a question would give a read-only task write access. Options go before the prompt, as their own
   arguments (security).
 - No shell reads the text that you type after a slash command. Claude writes it to a temp file, and the plugin reads
-  that file and deletes it. Upstream puts the text in a shell command, which runs a `$(...)` in it (security). So
-  `/antigravity:status`, `/antigravity:result` and `/antigravity:cancel` need a short turn of Claude first.
+  that file and then tries to delete it. Upstream puts the text in a shell command, which runs a `$(...)` in it
+  (security). Only a `--base`, `--model` or `--effort` value can be in a shell command, and only when it has no
+  character that a shell acts on. Because Claude writes the file, `/antigravity:status`, `/antigravity:result` and
+  `/antigravity:cancel` need a short turn of Claude first.
 - The focus text of an adversarial review keeps its quotes, spaces and line breaks (correctness).
 - `--resume` finds the last task in the plugin's own job list, and continues only a task of the same mode:
   a read-only task or a `--write` task. Each mode has its own `agy` home, with its own conversations (security).

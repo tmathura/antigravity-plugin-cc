@@ -212,7 +212,7 @@ test("no command puts the user's text in a shell command", () => {
     assert.match(source, /Never put the task text in a shell command/, file);
     assert.match(source, /--prompt-file "<path>"/, file);
     assert.match(source, /Pass a model name only when it is made of letters, digits/, file);
-    assert.match(source, /Pass an effort only when it is `low`, `medium`, `high` or `xhigh`/, file);
+    assert.match(source, /Pass an effort only when it is `low`, `medium`, `high` or `xhigh`\. Otherwise do not run `task`/, file);
   }
   assert.match(read("agents/antigravity-rescue.md"), /^tools: Bash, Write$/m);
 });

@@ -8,7 +8,7 @@
 
 ## Summary
 
-The slash commands ran again after the fix of review round 1, and the test suites and other checks after round 2. The bug no longer reproduces. The text reaches `agy` as typed, and nothing in it runs. No regression was found.
+The slash commands ran again after the fix of review round 1, and the test suites and other checks after the fixes of PR review round 1. The bug no longer reproduces. The text reaches `agy` as typed, and nothing in it runs. No regression was found.
 
 ## Checks Performed
 
