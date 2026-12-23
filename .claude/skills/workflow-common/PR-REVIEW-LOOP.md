@@ -97,7 +97,8 @@ marked it unavailable, or a second drop marked Copilot unavailable for that head
   each thread got a reply and is resolved, and nothing was pushed after that head.
 
 Keep going without asking while every finding is confirmed and fixed, including rounds started by a
-push the user asked for. In this bot loop, ask only for an unclear finding, for a fix that changes an existing test, or when 20 rounds have run: **One more
+push the user asked for. In this bot loop, ask only for an unclear finding, for a fix that changes an
+existing test ("An existing test" in `REVIEW-LOOP.md`), or when 20 rounds have run: **One more
 round (Recommended)** / **Reject the open findings, each with its reason** / **Stop**. No finding is
 open at the merge (see the Codex and Copilot loop in `REVIEW-LOOP.md`).
 

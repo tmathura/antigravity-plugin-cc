@@ -133,7 +133,9 @@ without the issue number). `workflow-ticket` adds the number to the folder and t
 `Bug notes:` line to the issue.
 
 Ask: **Create as drafted (Recommended)** / **Edit first** / **Stop**. Say what the reviewers changed in the
-plan. An edit that changes a requirement or a decision starts a new plan review. Then invoke `workflow-ticket` with the draft and keep the issue number.
+plan. On **Edit first**, put the edit in the plan and the draft. An edit that changes a requirement or a
+decision starts a new plan review. Then ask this question again. On **Create as drafted**, invoke
+`workflow-ticket` with the draft and keep the issue number.
 
 ## Step 2. Branch
 
