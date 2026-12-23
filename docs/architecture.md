@@ -79,7 +79,7 @@ sequenceDiagram
   P-->>T: result event
   T->>P: stop the process tree if it is still alive 5 seconds later
   A->>A: checkResult: the result, the exit code and the stderr text must all agree
-  A->>A: delete the run folder
+  A->>A: delete the run folder (it stays when a process may still use it or the system holds it)
   A-->>C: status, answer, conversation id, touched files
 ```
 
@@ -100,7 +100,7 @@ flowchart TD
   C -->|the message is larger| W["one patch file per changed file in the run folder"]
   I --> R["run with the review profile"]
   W --> R
-  R --> X["run folder deleted"]
+  R --> X["run folder deleted, unless a process may still use it or the system holds it"]
 ```
 
 - `review` uses the prompt `prompts/review.md`, because `agy` has no reviewer of its own.
