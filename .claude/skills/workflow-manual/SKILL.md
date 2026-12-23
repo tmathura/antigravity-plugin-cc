@@ -26,6 +26,8 @@ Also stop and ask when:
   (Step 5);
 - a review finding is unclear, or the blind plans differ in a way that needs a decision;
 - a loop reaches its round limit;
+- a review loop can end because no finding of the round changes a requirement or a contract, or a fix
+  would change an existing test (`REVIEW-LOOP.md` "No requirement or contract change");
 - untracked files appear that this ticket did not create;
 - a step skill fails.
 
@@ -77,6 +79,8 @@ planning folder.
    `workflow-branch` to add one.
 3. Find where the run stopped from `git status`, `git log origin/main..HEAD` and
    `gh pr view --json number,state,url,reviewDecision,isDraft`. Having no PR is fine.
+   A review loop whose record has an end line that counts is not opened again ("Resume" under "No
+   requirement or contract change" in `REVIEW-LOOP.md`).
 4. If the worktree has no `.claude/skills/workflow-common/REFERENCE.md` (its branch was made
    before the workflow skills were in the repo under these names), bring them in before anything
    else:
@@ -194,7 +198,8 @@ spec review page as "Spec review page" in REFERENCE.md ("Checking review finding
 Read `REVIEW-LOOP.md` before this step. Run the code review round ("Code review round" there) with
 the plan in the focus text. Before each round, read REFERENCE.md "Checking review findings" and
 `REVIEW-LOOP.md` "Code review round". With bug triage, also read `BUG-TRIAGE.md` before this step. A resume at this step
-starts a new round on the current head.
+starts a new round on the current head, unless the loop has ended ("Resume", point 3). Note
+`git rev-parse HEAD` before the reviewers of a round start.
 
 1. The docs check: check the diff against `CLAUDE.md` and the docs it links to. With Spec
    Kit feature planning, also check it against `spec.md` and `plan.md`. With bug triage, check it
@@ -204,7 +209,7 @@ starts a new round on the current head.
    deviations found".
 3. Check the findings of all three together (REFERENCE.md). Fix the confirmed ones by the rules of
    Step 4, and run Step 5 again. With bug triage, a round that changed the fix also updates
-   `fix.md` (`BUG-TRIAGE.md`, Edits). Commit with `workflow-commit`, the description
+   `fix.md` (`BUG-TRIAGE.md`, Edits). Test the end conditions of `REVIEW-LOOP.md`. Then commit with `workflow-commit`, the description
    `Address review round <k>` and a body that gives the outcome of each finding, with the record
    that `REVIEW-LOOP.md` "Code review round" describes. A round that fixes nothing commits as that
    section says. After the round commit, build, refresh or remove the spec review page where it applies
@@ -241,7 +246,8 @@ bug triage, also read `BUG-TRIAGE.md` (a later fix updates `fix.md` and runs the
 The PR is ready when all of these are true:
 
 - Both review loops ended by their own rules, and every finding is fixed or rejected with its
-  reason. Any reviewer marked unavailable is named as not available in the PR body.
+  reason. Each `not applied:` line in the plan review record or in a commit of the branch has a later
+  fix or `rejected:` entry. Any reviewer marked unavailable is named as not available in the PR body.
 - `gh pr checks <n>` shows every check passed, or there are no checks.
 - When the branch or `origin/main` has a `plugins/` folder or `.claude-plugin/marketplace.json`,
   `gh pr checks <n>` lists `CI (ubuntu-latest)` and `CI (windows-latest)`, each

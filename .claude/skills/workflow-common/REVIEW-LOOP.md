@@ -42,15 +42,63 @@ node "$CODEX" task --prompt-file "<scratchpad>/plan-review.md"                  
 - Each round: run the reviewers, then check the findings of both (see "Checking review findings" in `REFERENCE.md`). Tag each finding with
   its reviewer. When both find the same thing, check it once.
 
-The loop ends when one of these is true:
+The loop ends when one of these is true. Test them in this order:
 
-- Every reviewer that ran says `approve`.
-- Every finding left was rejected in an earlier round.
+1. The round has findings, and each one was rejected in an earlier round and is rejected again.
+2. Every reviewer that ran says `approve`.
+3. No finding of the round changes a requirement or a contract ("No requirement or contract
+   change", below). Test this after the round's fixes and checks, and before its record.
 
-Keep going without asking while every finding is confirmed and fixed. Ask only for an unclear
-finding (see "Checking review findings" in `REFERENCE.md`), or when 10 rounds have run: **One more round
-(Recommended)** / **Reject the open findings, each with its reason** / **Stop**. A finding is never
-left open: the constitution allows a merge only when each one is fixed or rejected with a reason.
+While none of them is true, keep going without asking. Ask only the questions of "No requirement or
+contract change", or for an unclear finding (see "Checking review findings" in `REFERENCE.md`), or
+when 10 rounds have run: **One more round (Recommended)** / **Reject the open findings, each with its
+reason** / **Stop**. No finding is open at the merge: the constitution allows a merge only when each
+one is fixed or rejected with a reason.
+
+### No requirement or contract change
+
+End condition 3 covers the plan review, the code review round, and the Codex and Copilot round of PR
+review loop step 4 (`PR-REVIEW-LOOP.md`). The bot reviews of the PR and CI must still finish.
+
+It is true when the round has no unclear finding, and no confirmed finding changes a requirement, an
+acceptance criterion, a decision, the scope, a published contract or an output shape. A finding that
+shows that the code breaks a requirement or a contract counts as such a change. A fix that only adds
+a test or corrects wording does not.
+
+It is not true when:
+
+- a reviewer that was ready when the round started gave no report in it;
+- a finding was left unapplied (a `not applied:` line, below);
+- `HEAD` moved during the round: `git rev-parse HEAD` just before the record gives another commit than
+  before the reviewers started.
+
+When it is true, `workflow-manual` asks: **End the loop here (Recommended)** / **Run one more round**.
+`workflow-auto` ends the loop and lists the round's findings under "To verify".
+
+**An existing test.** A fix that changes a test that `origin/main` has is never applied by this rule.
+`workflow-manual` asks before such a fix. Under `workflow-auto` the ticket is Not done.
+
+**A finding that is not applied.** A confirmed or unclear finding that is skipped gets the line
+`not applied: <reviewer>: <finding>: <reason>` in the round's record, with a blank line after it. It
+is still open. The owner decides whether it is fixed or rejected, and a later record says which,
+before Step 9 of `workflow-manual` calls the PR ready.
+
+**The end line.** The record of the last round ends with this line, after a blank line, when
+condition 3 ended the loop: `loop ended: no finding changed a requirement or a contract`. In a commit,
+the trailer comes after it. The record is:
+
+- plan review: the line on the plan review in the `## Plan comparison` section of the issue, or of the
+  ticket draft while there is no issue;
+- code review round: the body of the round commit. The line `reviewed head: <sha>` comes before the
+  end line, with a blank line between them. `<sha>` is the head from before the reviewers started. The
+  end line counts only when that head is the parent of the round commit;
+- PR review loop step 4: the body of the commit of step 5.
+
+**Resume.** A resume, or a session that goes on after a summary, does not open a loop again when its
+newest record has an end line that counts. It goes on with the first step that is not done. After a
+code review round, that can be the spec review page. A merge of `origin/main` or a new change after
+the round commit starts a new loop. The commit of the spec review page and the commits of the PR
+review loop do not.
 
 ### Background calls
 
@@ -106,7 +154,8 @@ them.
   - an `Address review round` commit: review only the commits since the last round, `<sha>^..HEAD`.
     Step 7 makes this commit directly on the head that the round reviewed, so `<sha>^` is that
     head. This range shows `code-review` only the commits made since the last round. It also
-    works after a resume;
+    works after a resume. When `HEAD` moved during the last round, or its end line does not count
+    ("No requirement or contract change"), review the whole branch;
   - a merge commit, or nothing (the first round): review the whole branch, `origin/main...HEAD`.
 
 The round waits for all three. A `code-review` or docs-check finding is checked like any other
@@ -122,9 +171,11 @@ in. So the round keeps its own record:
 
 - **The record.** The `[#<n>] Address review round <k>` commit body gives each rejected finding
   as an entry, `rejected: <reviewer>: <finding>: <reason>`, with a blank line after it. A repeat
-  that is rejected again for the same reason gets no new entry. A round that fixes nothing but has
-  a new entry still commits: pass `--allow-empty` to `workflow-commit`. A round that fixes nothing
-  and has no new entry makes no commit.
+  that is rejected again for the same reason gets no new entry. The lines `not applied:`,
+  `reviewed head:` and `loop ended:` ("No requirement or contract change") go in the same body. A
+  round that fixes nothing but has a new entry or one of these lines still commits: pass
+  `--allow-empty` to `workflow-commit`. A round that fixes nothing and has none of them makes no
+  commit.
 - **The round number** is the number of round commits on the branch plus one. A merge of
   `origin/main` does not reset it, and PR review loop commits have another subject:
 
@@ -151,12 +202,3 @@ in. So the round keeps its own record:
   Every finding that is still reported is checked as "Checking review findings" in `REFERENCE.md` says. In a Step 7 round, when
   `git diff --quiet <range>` succeeds, the range holds no change: skip `code-review` and the docs
   check in that round. As an exception to the rule above, they then count as `approve`.
-- **Later rounds take substance only (from round 3 on).** A `code-review` or docs-check finding
-  that is wording only is rejected with the reason `wording only, from round 3 on`, and a few
-  words on why. Wording only means that its fix would change no fact, rule or step that a reader
-  follows: points on style, plain language, length or saying a thing once, also when they cite
-  `docs/conventions.md`. A finding that shows a wrong fact, text that contradicts itself or
-  another rule, a step that would fail, or a breach of the constitution is never wording only. If
-  you cannot tell, check it as usual. Codex and Copilot findings are not limited. Rounds 1 and 2
-  take wording findings, so that the text that a fix adds is reviewed once.
-

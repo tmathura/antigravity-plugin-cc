@@ -132,6 +132,28 @@ test("collect-rejected fails on a wrong-form line inside a correct entry", () =>
   assert.equal(result.stdout, "");
 });
 
+test("collect-rejected leaves out the other lines of the round record", () => {
+  const repo = makeRepo();
+  commit(
+    repo,
+    [
+      "[#7] Address review round 1",
+      "",
+      "rejected: a: b: c",
+      "",
+      "not applied: d: e: f",
+      "",
+      "reviewed head: 0123456789abcdef0123456789abcdef01234567",
+      "",
+      "loop ended: no finding changed a requirement or a contract",
+      ""
+    ].join("\n")
+  );
+  const result = collect(repo);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout, "rejected: a: b: c\n\n");
+});
+
 test("collect-rejected neither flags nor prints a column-0 entry in another case", () => {
   const repo = makeRepo();
   commit(repo, "[#7] Address review round 1\n\nRejected: a: b: c\n");

@@ -206,11 +206,16 @@ branch. Reject a finding that would change that behaviour, unless the issue asks
 that behaviour is a real problem, say so in the reason, so that it can get its own ticket. A finding
 on what the issue asks for, or one that says this branch broke that behaviour, is checked as usual.
 
+Fix a finding only when it can happen in normal use, loses data, is a security problem, or breaks
+something that the ticket asks for. Reject any other rare case with one line of reason, and add no
+code, option or test for it.
+
 Mark each finding:
 
-- **confirmed**: it is true, and the rule above does not reject it. Apply it without asking.
-- **rejected**: it is not true, or the rule above rejects it, or "Code review round" in `REVIEW-LOOP.md` rejects it as
-  wording only. Write the reason in one line.
+- **confirmed**: it is true, and the rules above do not reject it. Apply it without asking. The one
+  exception is a fix that changes an existing test ("No requirement or contract change" in
+  `REVIEW-LOOP.md`).
+- **rejected**: it is not true, or a rule above rejects it. Write the reason in one line.
 - **unclear**: you cannot tell. Ask: **Apply the confirmed findings, skip the unclear (Recommended)** /
   **Choose which** / **Stop the loop**.
 
@@ -365,7 +370,7 @@ What ran locally (commands and results), and what CI covers. Say so if nothing c
 The issue's `## Plan comparison` section, copied.
 
 ## Review rounds
-Review round (`code-review`, Codex, Copilot): <n> rounds, last result <result per reviewer>. Rejected findings: <reviewer: finding: reason>.
+Review round (`code-review`, Codex, Copilot): <n> rounds, last result <result per reviewer><, ended because no finding changed a requirement or a contract>. Rejected findings: <reviewer: finding: reason>.
 PR review: <n> rounds, <state> (per reviewer).
 
 Closes #<n>
