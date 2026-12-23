@@ -14,6 +14,7 @@ import { makeTempDir } from "./helpers.mjs";
 
 const HANG_WITH_CHILD = { actions: [{ hold: "closed" }, { hang: true }] };
 const SESSION = "ANTIGRAVITY_COMPANION_SESSION_ID";
+const API_KEY = "made-up-key-1234";
 
 function setUpSession(behavior = "ok") {
   const agy = setUpAgy(behavior);
@@ -93,11 +94,11 @@ test("SessionEnd uses Claude's plugin data folder, or the fallback, and gives on
   // A junction needs no extra rights on Windows.
   fs.symlinkSync(makeTempDir(), path.join(linked, "state"), IS_WINDOWS ? "junction" : "dir");
   for (const [dataDir, expected] of [
-    ["relative", /must be a full path/],
+    [`relative-${API_KEY}`, /must be a full path, but it is "relative-\[GEMINI_API_KEY\]"/],
     [path.join(agy.workspace, "inside"), /overlap/],
     [linked, /is a link to another folder/]
   ]) {
-    const result = await agy.hook("SessionEnd", { session_id: "ended" }, { CLAUDE_PLUGIN_DATA: dataDir });
+    const result = await agy.hook("SessionEnd", { session_id: "ended" }, { CLAUDE_PLUGIN_DATA: dataDir, GEMINI_API_KEY: API_KEY });
     assert.equal(result.status, 0, result.stderr);
     assert.match(result.stderr, /^The session was not cleaned up\. /);
     assert.match(result.stderr, expected);

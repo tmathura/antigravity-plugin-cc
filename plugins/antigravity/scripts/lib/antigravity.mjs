@@ -1072,7 +1072,7 @@ async function runAgyCheck(cwd, args, options) {
     missing = isMissingProgram(run.error, workDir);
   } catch (error) {
     const note = removeRunFolder(workDir);
-    throw note ? new Error(`${messageOf(error)} ${note}`) : error;
+    throw note ? Object.assign(new Error(`${messageOf(error)} ${note}`), { refused: Boolean(error?.refused) }) : error;
   }
   const leftover = removeRunFolder(workDir);
 

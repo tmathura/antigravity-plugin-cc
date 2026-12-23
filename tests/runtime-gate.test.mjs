@@ -175,7 +175,7 @@ describe("the review gate", { concurrency: 6 }, () => {
     fs.symlinkSync(makeTempDir(), path.join(linked, "runs"), IS_WINDOWS ? "junction" : "dir");
     const stateFile = path.join(resolveStateDir(agy), "state.json");
     for (const [dataDir, expected] of [
-      ["relative-data", /must be a full path/],
+      [`relative-${KEY}`, /must be a full path, but it is "relative-\[GEMINI_API_KEY\]"/],
       [inside, /overlap/],
       [linked, /is a link to another folder/],
       [agy.dataDir, /Cannot read the job state/]
@@ -183,13 +183,13 @@ describe("the review gate", { concurrency: 6 }, () => {
       if (dataDir === agy.dataDir) {
         fs.writeFileSync(stateFile, "{ not json");
       }
-      const result = await agy.gate(EDITED, { CLAUDE_PLUGIN_DATA: dataDir });
+      const result = await agy.gate(EDITED, { CLAUDE_PLUGIN_DATA: dataDir, GEMINI_API_KEY: KEY });
 
       assertAllows(result);
       assert.match(result.stderr, /^The review gate did not run\. /);
       assert.match(result.stderr, expected);
     }
-    assert.equal(fs.existsSync(path.join(agy.workspace, "relative-data")), false);
+    assert.equal(fs.existsSync(path.join(agy.workspace, `relative-${KEY}`)), false);
     assert.equal(fs.existsSync(inside), false);
     assert.deepEqual(fs.readdirSync(linked), ["runs"]);
     assert.deepEqual(agy.calls(), []);

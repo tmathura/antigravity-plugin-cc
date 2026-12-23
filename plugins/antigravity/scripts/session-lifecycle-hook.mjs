@@ -14,7 +14,7 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 
 import { assertCheckPlacement } from "./lib/antigravity.mjs";
-import { readStdinSync } from "./lib/fs.mjs";
+import { readStdinSync, replaceApiKey } from "./lib/fs.mjs";
 import { terminateProcessTree } from "./lib/process.mjs";
 import {
   COMPANION_PLUGIN_DATA_ENV,
@@ -44,6 +44,10 @@ function readHookInput() {
     return {};
   }
   return JSON.parse(raw);
+}
+
+function printError(error, prefix = "") {
+  process.stderr.write(`${prefix}${replaceApiKey(error instanceof Error ? error.message : String(error))}\n`);
 }
 
 function shellEscape(value) {
@@ -194,7 +198,7 @@ function handleSessionEnd(input) {
   try {
     assertCheckPlacement(cwd);
   } catch (error) {
-    process.stderr.write(`The session was not cleaned up. ${error instanceof Error ? error.message : String(error)}\n`);
+    printError(error, "The session was not cleaned up. ");
     return;
   }
   const sessionId = input.session_id || process.env[SESSION_ID_ENV];
@@ -235,7 +239,7 @@ function isMainModule() {
 
 if (isMainModule()) {
   main().catch((error) => {
-    process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
+    printError(error);
     process.exit(1);
   });
 }

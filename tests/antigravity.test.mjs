@@ -287,6 +287,8 @@ test("a check that ran to its end names the folder that it cannot remove", async
   fs.mkdirSync(path.join(repo, ".agents"));
   const refused = await withEnv({ ...agy.env, CLAUDE_PLUGIN_DATA: path.join(repo, "data") }, () => getAgyAvailability(agy.workspace));
   assert.match(refused.message, /\.agents.*could not be removed \(EBUSY\)/);
+  // The review gate blocks a stop only for a refusal that is marked.
+  assert.equal(refused.refused, true);
 });
 
 test("a missing agy gives the install page, in a check and in a run", async () => {

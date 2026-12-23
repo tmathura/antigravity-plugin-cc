@@ -57,7 +57,7 @@ function logNote(message) {
   if (!message) {
     return;
   }
-  process.stderr.write(`${message}\n`);
+  process.stderr.write(`${replaceApiKey(message)}\n`);
 }
 
 function filterJobsForCurrentSession(jobs, input = {}) {
@@ -388,7 +388,7 @@ export async function main(options = {}) {
   if (!review.ok) {
     emitDecision({
       decision: "block",
-      reason: runningTaskNote ? `${runningTaskNote} ${review.reason}` : review.reason
+      reason: replaceApiKey(runningTaskNote ? `${runningTaskNote} ${review.reason}` : review.reason)
     });
     return;
   }
@@ -406,8 +406,7 @@ function isMainModule() {
 
 if (isMainModule()) {
   main().catch((error) => {
-    const message = error instanceof Error ? error.message : String(error);
-    process.stderr.write(`${message}\n`);
+    logNote(error instanceof Error ? error.message : String(error));
     process.exitCode = 1;
   });
 }
