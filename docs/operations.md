@@ -40,6 +40,7 @@ result. When the result could not be saved, or the job file cannot be read, it s
 `state.json` cannot be read, the job commands say so and change nothing.
 
 The plugin keeps all queued and running jobs and the 50 newest finished jobs. It deletes the files of older jobs.
+When another program holds such a file, the plugin tries again at the next update of a job or setting.
 It also keeps a cancelled or failed job whose processes could not all be stopped, until a cancel stops them.
 
 ## Cancel

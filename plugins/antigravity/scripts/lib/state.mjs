@@ -50,7 +50,8 @@ function defaultState() {
       stopReviewGate: false
     },
     jobs: [],
-    closedSessions: []
+    closedSessions: [],
+    removedJobs: []
   };
 }
 
@@ -311,7 +312,8 @@ export function loadState(cwd, options = {}) {
         ...(parsed.config ?? {})
       },
       jobs: Array.isArray(parsed.jobs) ? parsed.jobs : [],
-      closedSessions: Array.isArray(parsed.closedSessions) ? parsed.closedSessions : []
+      closedSessions: Array.isArray(parsed.closedSessions) ? parsed.closedSessions : [],
+      removedJobs: Array.isArray(parsed.removedJobs) ? parsed.removedJobs : []
     };
   } catch (error) {
     if (error?.code === "ENOENT") {
@@ -354,6 +356,25 @@ function removeFileIfExists(filePath) {
   if (filePath && fs.existsSync(filePath)) {
     fs.unlinkSync(filePath);
   }
+}
+
+function listJobItems(cwd, jobId) {
+  return {
+    jobFile: resolveJobFile(cwd, jobId),
+    logFile: path.join(resolveJobsDir(cwd), `${jobId}.log`),
+    runDir: resolveRunDir(jobId)
+  };
+}
+
+// An item that cannot be checked, for example because Windows holds it, counts as still there.
+function hasJobItems(cwd, jobId) {
+  return Object.values(listJobItems(cwd, jobId)).some((item) => {
+    try {
+      return Boolean(fs.lstatSync(item, { throwIfNoEntry: false }));
+    } catch {
+      return true;
+    }
+  });
 }
 
 // A link in place of the run folder goes, and its target stays.
@@ -663,10 +684,17 @@ export function updateState(cwd, mutate, options = {}) {
   const lock = acquireStateLock(cwd, options);
   try {
     const state = loadState(cwd, { strict: true, deadline: options.deadline });
-    const previousJobs = state.jobs.map((job) => ({ id: job.id }));
+    const previousIds = [...state.removedJobs, ...state.jobs.map((job) => job.id)];
     mutate(state);
 
     const nextJobs = pruneJobs(state.jobs ?? []);
+    // Saved before the files are deleted, so a later update can try again what is left. Only a job that was
+    // in the state gets here, never one that is being created.
+    const retainedIds = new Set(nextJobs.map((job) => job.id));
+    const removedIds = new Set([...previousIds, ...(state.jobs ?? []).map((job) => job.id)]);
+    const removedJobs = [...removedIds].filter(
+      (id) => !retainedIds.has(id) && isDeletableId(id) && hasJobItems(cwd, id)
+    );
     const nextState = {
       version: STATE_VERSION,
       config: {
@@ -674,28 +702,25 @@ export function updateState(cwd, mutate, options = {}) {
         ...(state.config ?? {})
       },
       jobs: nextJobs,
-      closedSessions: pruneClosedSessions(state.closedSessions ?? [])
+      closedSessions: pruneClosedSessions(state.closedSessions ?? []),
+      removedJobs
     };
 
     writeStateFile(cwd, nextState, options.deadline);
 
     // Only after the save: a failed save must keep the files that the old state still names.
-    const retainedIds = new Set(nextJobs.map((job) => job.id));
-    for (const job of [...previousJobs, ...(state.jobs ?? [])]) {
-      if (retainedIds.has(job.id) || !isDeletableId(job.id)) {
-        continue;
-      }
-      // The update is saved; a file that cannot be removed now is only left behind, and must not keep
-      // the job's other files from going.
+    for (const jobId of removedJobs) {
+      const { jobFile, logFile, runDir } = listJobItems(cwd, jobId);
+      // The update is saved; a file that cannot be removed now must not keep the job's other files from going.
       for (const remove of [
-        () => removeJobFile(resolveJobFile(cwd, job.id)),
-        () => removeFileIfExists(path.join(resolveJobsDir(cwd), `${job.id}.log`)),
-        () => removeRunDir(resolveRunDir(job.id))
+        () => removeFileIfExists(jobFile),
+        () => removeFileIfExists(logFile),
+        () => removeRunDir(runDir)
       ]) {
         try {
           remove();
         } catch {
-          // Left behind.
+          // A later update tries again.
         }
       }
     }
@@ -786,12 +811,6 @@ export function writeJobFile(cwd, jobId, payload, options = {}) {
 export function readJobFile(jobFile, options = {}) {
   const lockFile = path.join(path.dirname(path.dirname(jobFile)), `${STATE_FILE_NAME}.lock`);
   return JSON.parse(readTextFile(jobFile, lockFile, options.deadline));
-}
-
-function removeJobFile(jobFile) {
-  if (fs.existsSync(jobFile)) {
-    fs.unlinkSync(jobFile);
-  }
 }
 
 export function resolveJobLogFile(cwd, jobId) {
