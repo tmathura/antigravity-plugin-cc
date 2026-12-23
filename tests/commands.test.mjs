@@ -194,7 +194,7 @@ test("internal docs use task terminology for rescue runs", () => {
   const promptingSkill = read("skills/gpt-5-4-prompting/SKILL.md");
   const promptRecipes = read("skills/gpt-5-4-prompting/references/antigravity-prompt-recipes.md");
 
-  assert.match(runtimeSkill, /antigravity-companion\.mjs" task "<raw arguments>"/);
+  assert.match(runtimeSkill, /antigravity-companion\.mjs" task \[options\] "<task text>"/);
   assert.match(runtimeSkill, /Use `task` for every rescue request/i);
   assert.match(runtimeSkill, /task --resume-last/i);
   assert.match(promptingSkill, /Use `task` when the task is diagnosis/i);
