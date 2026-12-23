@@ -138,7 +138,8 @@ claude plugin install antigravity@tmathura-antigravity
 - A failed `/antigravity:review` says that it failed, and shows an answer that came before the failure only as a raw
   message (correctness).
 - A review with nothing to review says so and does not start `agy` (correctness).
-- The review payload with `--json` has `antigravity` in place of `codex` (`agy` cannot do the same thing).
+- The review payload with `--json` has `antigravity` in place of `codex`. Its `target` has no `baseRef`, because the
+  exact branch name can hold your `GEMINI_API_KEY`; the label names the branch (security).
 - The git calls for a review start no hook, fsmonitor, signature check or text converter of the repo and
   do not change the git index. The review does not read links, or files that are really outside the repo. One
   exception on Windows: when you replace a folder that git tracks with a junction, the review shows the

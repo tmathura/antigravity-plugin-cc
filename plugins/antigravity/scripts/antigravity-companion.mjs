@@ -237,11 +237,8 @@ async function executeReviewRun(request) {
   if (context.fileCount === 0) {
     throw new Error(`Nothing to review: the ${target.label} is empty.`);
   }
-  // The branch names in the target are the exact ones for git, so they can hold the API key.
-  const { fullBaseRef, ...shownTarget } = target;
-  if (shownTarget.baseRef) {
-    shownTarget.baseRef = replaceApiKey(shownTarget.baseRef);
-  }
+  // The branch names in the target are the exact ones for git and can hold the API key, so only its label is shown.
+  const shownTarget = { mode: target.mode, label: target.label, explicit: target.explicit };
   const isAdversarial = reviewName === "Adversarial Review";
   const schema = isAdversarial ? readOutputSchema(REVIEW_SCHEMA) : null;
   const result = await runPrintModeReview(context.repoRoot, {

@@ -693,8 +693,8 @@ cannot let a refused tool run (research.md §4, §6).
   time as the setup tests. Rejected: `tests/runtime.test.mjs`, which would then take more than a minute.
 - Q: What does a review with nothing to review do? → A: It ends with "Nothing to review: ..." and exit 1, before the
   version check, so nothing of `agy` starts. Upstream and copilot send an empty change to the model.
-- Q: What does `target` hold in the `--json` payload? → A: Upstream's fields. `baseRef` is shown with the API key
-  replaced; `fullBaseRef`, which only git needs, is left out.
+- Q: What does `target` hold in the `--json` payload? → A: `mode`, `label` and `explicit`, as issue #6 asks.
+  Rejected: upstream's `baseRef`, because it is the exact branch name for git, which can hold the API key.
 - Q: What does a failed `review` show when `agy` sent an answer first? → A: That it failed, the reason, and the answer
   as a raw message; the job summary is the reason. Rejected: the answer as the review, as upstream and copilot do.
 - Q: What does `--write` do on a review? → A: As upstream: `review` refuses it as focus text, and

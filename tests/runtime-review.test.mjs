@@ -114,12 +114,12 @@ describe("reviews", { concurrency: 6 }, () => {
     }
   });
 
-  test("both reviews take a base branch, also from one raw argument, and name it in the payload", async () => {
+  test("both reviews take a base branch, also from one raw argument, and show only its label", async () => {
     for (const [command, args] of [["review", ["--base main"]], ["adversarial-review", ["--base", "main"]], ["review", ["--scope", "branch"]]]) {
       const { status, stderr, stdout, prompt } = await review(command, makeBranch(), { args: args.length === 1 ? [`${args[0]} --json`] : [...args, "--json"] });
 
       assert.equal(status, 0, stderr);
-      assert.deepEqual(JSON.parse(stdout).target, { mode: "branch", label: "branch diff against main", baseRef: "main", explicit: true });
+      assert.deepEqual(JSON.parse(stdout).target, { mode: "branch", label: "branch diff against main", explicit: true });
       assert.ok(prompt.includes("Target: branch diff against main"));
       assert.ok(prompt.includes("+export const value = items[0].id;"));
     }
