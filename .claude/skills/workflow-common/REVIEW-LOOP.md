@@ -99,9 +99,9 @@ the trailer comes after it. The record is:
 **Resume.** A resume, or a session that goes on after a summary, does not open a loop again when its
 newest record has an end line that counts. It goes on with the first step that is not done. After a
 code review round, that can be the spec review page. A merge of `origin/main` or a new change after
-the round commit starts a new loop, and so does a change of a requirement or a decision in a reviewed
-plan. The commit of the spec review page and the commits of the PR
-review loop do not.
+the round commit starts a new code review loop. The commit of the spec review page and the commits of
+the PR review loop do not. A change of a requirement or a decision in the reviewed plan, before the
+code is written, starts a new plan review: remove the old end line.
 
 ### Background calls
 

@@ -207,8 +207,8 @@ that behaviour is a real problem, say so in the reason, so that it can get its o
 on what the issue asks for, or one that says this branch broke that behaviour, is checked as usual.
 
 Fix a finding only when it can happen in normal use, loses data, is a security problem, or breaks
-something that the ticket or the constitution asks for. Reject any other rare case with one line of reason, and add no
-code, option or test for it.
+something that the ticket, the constitution, or `CLAUDE.md` and the docs it links to ask for. Reject
+any other rare case with one line of reason, and add no code, option or test for it.
 
 Mark each finding:
 
