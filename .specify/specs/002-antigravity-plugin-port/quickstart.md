@@ -59,7 +59,7 @@ claude --plugin-dir <path to this repo>/plugins/antigravity
 | 6 | `/antigravity:rescue --background --write add a README line that says hello` | Claude starts the rescue subagent in the background and says so. As in copilot, `--background` is not passed to the companion, so no `task-…` line is needed; step 7 finds the job |
 | 7 | `/antigravity:status` | A table with the task, `running`, then `completed` |
 | 8 | `/antigravity:result` | The task output and the conversation id. `git diff` shows the README change |
-| 9 | `/antigravity:rescue --background explain each file in detail`, then `/antigravity:cancel` while it runs | The job shows `cancelled`. No `agy` process from the job is left (Task Manager or `ps`) |
+| 9 | `/antigravity:rescue --fresh --background explain each file in detail`, then `/antigravity:cancel` while it runs | The job shows `cancelled`. No `agy` process from the job is left (Task Manager or `ps`) |
 | 10 | Reset the test repository to its first commit (`git reset --hard <first commit>`, `git clean -fd`), `/antigravity:setup --enable-review-gate`, ask Claude for a small change with an obvious bug, let it stop | A new gate job is in `/antigravity:status`, and the stop is blocked with a `BLOCK:` reason that names the planted bug. A block for another reason is `unsure` |
 | 11 | Fix the bug and keep the fixed change uncommitted, let Claude stop | A new gate job is in `/antigravity:status`, its result starts with `ALLOW:`, and Claude stops. A block is `unsure`, because the review is the model's opinion |
 | 12 | `/antigravity:setup --disable-review-gate` | `review gate: disabled` |
@@ -76,5 +76,5 @@ system and the `agy --version` output in the release PR. If a step fails or is `
 | Run `/antigravity:setup` with `agy` removed from the PATH | "`agy` is not installed", with the install page |
 | Run `/antigravity:review --wait` with no changes | "Nothing to review", and no `agy` run |
 | Run `/antigravity:cancel <id>` on a finished job | The job keeps its status; cancel says it had already ended |
-| Run `/antigravity:review` from a folder that is not a git repository | "This command must run inside a Git repository." |
+| Run `/antigravity:review --wait` from a folder that is not a git repository | "This command must run inside a Git repository." |
 | Run `/antigravity:rescue --effort none hi` | An error that lists `low`, `medium`, `high`, `xhigh` |

@@ -307,6 +307,8 @@ a problem, Claude goes on and fixes it first.
 - When `GEMINI_API_KEY` is set, the plugin writes `[GEMINI_API_KEY]` in place of its value in review
   contexts, patch files, job records and logs. git then shows a changed binary file only by name,
   because the key could be hidden in its encoded text (security).
+- `agy` keeps the conversation of every run, also of a review, in the plugin's own `agy` home folders. Removing a job does
+  not remove its conversation. Codex keeps none for a review (`agy` cannot do the same thing).
 - Results and `/antigravity:status` show the Antigravity conversation ID and no resume command. The
   conversations are in the plugin's own `agy` home folders, so a command that you run by hand would
   not find them (`agy` cannot do the same thing).

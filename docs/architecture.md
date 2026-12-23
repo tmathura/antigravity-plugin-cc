@@ -109,11 +109,14 @@ flowchart TD
 
 ## Tasks and background jobs
 
-`/antigravity:rescue` goes through the `antigravity-rescue` subagent to the companion's `task` command.
+`/antigravity:rescue` goes through the `antigravity-rescue` subagent to the companion's `task` command. With
+`--background`, Claude runs the subagent in the background, and the subagent waits for a foreground `task`.
+
+The companion can also put a task in the background itself, with `task --background`:
 
 ```mermaid
 sequenceDiagram
-  participant S as antigravity-rescue subagent
+  participant S as Caller
   participant C as Companion (task)
   participant St as State
   participant W as Worker (task-worker)

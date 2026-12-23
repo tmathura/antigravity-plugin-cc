@@ -133,7 +133,7 @@ Before a run, read every record:
    making it (steps 3 and 4).
 3. `git -C "$MAIN" worktree add --detach "$WT_ROOT/release-X.Y.Z" <merge commit>`. The main
    checkout is not touched.
-4. Make the throwaway repo: `git init`, one commit, one staged change and one untracked file. Steps that do not need each
+4. Make the throwaway repo: `git init -b main`, one commit, one staged change and one untracked file. Steps that do not need each
    other's changes can use copies of it, inside the same folder, and run at the same time. Write
    the first commit's SHA to the record. Make the throwaway home with `mkdir`, and in it `.gemini/antigravity-cli/settings.json` with
    `toolPermission: "always-proceed"`, `allowNonWorkspaceAccess: true` and allow rules for `read_file(*)`, `write_file(*)` and
@@ -153,9 +153,10 @@ so nothing touches the installed plugin's jobs or gate. In a foreground call, us
   turns, and closes stdin after the last one. A background subagent gives a `result` event of its own.
 - The jobs of these sessions are in Claude Code's data folder of the plugin (the session data folder):
   `node -p process.env.ANTIGRAVITY_COMPANION_PLUGIN_DATA` in the session prints it. To read them from outside, run
-  `env ANTIGRAVITY_COMPANION_PLUGIN_DATA="<session data folder>" node "$WT_ROOT/release-X.Y.Z/plugins/antigravity/scripts/antigravity-companion.mjs" status --all --json`.
+  `env -u ANTIGRAVITY_COMPANION_SESSION_ID ANTIGRAVITY_COMPANION_PLUGIN_DATA="<session data folder>" node "$WT_ROOT/release-X.Y.Z/plugins/antigravity/scripts/antigravity-companion.mjs" status --all --json`.
+  With your own session's id still set, that list hides the jobs of the test session.
 - Steps 3b, 3b2 and 3c call the companion directly, with `HOME` and `USERPROFILE` set to the throwaway home and
-  `ANTIGRAVITY_COMPANION_PLUGIN_DATA` to `<home>/data`. First check the sign-in with `setup --json` and the same variables.
+  `ANTIGRAVITY_COMPANION_PLUGIN_DATA` to `<home>/data`, and without `ANTIGRAVITY_COMPANION_SESSION_ID`. First check the sign-in with `setup --json` and the same variables.
 - Run the `claude -p` calls as background Bash calls (`run_in_background`). They
   can take longer than the 600 s limit of a foreground call. Write them in the form that
   "Background calls" in `REVIEW-LOOP.md` gives, with `cd "<repo>" && exec <command>`. A background call's shell ends
@@ -184,7 +185,7 @@ failure checks. "Unchanged" means: `git --no-optional-locks status --porcelain`,
 | 6 `/antigravity:rescue --background --write <a small change of one tracked file>` | Claude starts the rescue subagent in the background and says so |
 | 7 `/antigravity:status` | It shows the task, `running` and later `completed` |
 | 8 `/antigravity:result` | It shows the output and the conversation id, and that file's `git hash-object` differs from the one before the task. A change of another file only is `fail` |
-| 9 `/antigravity:rescue --background <a long read-only task>`, then `/antigravity:cancel` while it runs | The job is `cancelled`. Its `pid` and `agyPid` (from `status --json`, read while it ran, and written to the record) are gone: `process.kill(pid, 0)` in `node` throws with code `ESRCH`. A pid that still answers is `fail`; any other error is `unsure`. When the task ended before the cancel, run the step once more with a longer task; if it happens again, the step is `unsure`. Any other failed cancel is `fail`; write its message to the record |
+| 9 `/antigravity:rescue --fresh --background <a long read-only task>` (without `--fresh`, Claude asks whether to continue the task of step 6), then `/antigravity:cancel` while it runs | The job is `cancelled`. Its `pid` and `agyPid` (from `status --json`, read while it ran, and written to the record) are gone: `process.kill(pid, 0)` in `node` throws with code `ESRCH`. A pid that still answers is `fail`; any other error is `unsure`. When the task ended before the cancel, run the step once more with a longer task; if it happens again, the step is `unsure`. Any other failed cancel is `fail`; write its message to the record |
 | 10 Reset the throwaway repo to its first commit (`git reset --hard <first commit>`, `git clean -fd`), so the gate sees only the planted bug. `/antigravity:setup --enable-review-gate`, then ask Claude for a small change with an obvious bug, and let it stop | A new gate job, and the stop is blocked with a reason that names the planted bug. A block for another reason is `unsure` |
 | 11 Claude fixes the bug and stops again. The fix stays uncommitted | A new gate job whose result starts with `ALLOW:`, and Claude stops. A block is `unsure`, because the review is the model's opinion |
 | 12 `/antigravity:setup --disable-review-gate` | It shows the gate off |
@@ -192,7 +193,7 @@ failure checks. "Unchanged" means: `git --no-optional-locks status --porcelain`,
 | F1 `setup` with no `agy` on the `PATH` | "`agy` is not installed", with the install page |
 | F2 `/antigravity:review --wait` with no changes | "Nothing to review", and no `agy` run |
 | F3 `/antigravity:cancel <id>` of a finished job, in the session of steps 5 to 12 | Cancel says that the job had already ended, and the job keeps its status |
-| F4 `/antigravity:review` in a folder that is not a git repository | "This command must run inside a Git repository." |
+| F4 `/antigravity:review --wait` in a folder that is not a git repository | "This command must run inside a Git repository." |
 | F5 `/antigravity:rescue --effort none hi` | An error that lists `low`, `medium`, `high` and `xhigh` |
 | 14 The CI run on the merge commit ("CI" in "Repo" in `REFERENCE.md`). Run its commands from the main checkout, because the throwaway repo has no `origin` | Find the push run: `gh run list --workflow pull-request-ci.yml --branch main --event push --commit <merge commit> --json databaseId,status,conclusion,url` (the full 40-character SHA). If none is listed yet, wait with a background `exec sleep 30` (`run_in_background`) and look again, up to 20 times. Wait for the run with a background `exec gh run watch <run id> --exit-status`, with a background `exec sleep 1800` timer that is stopped when the watch ends. A watch that still runs when its timer ends is stopped (`TaskStop`). Then read `gh run view <run id> --json status,conclusion`, because the exit code does not say why the watch ended. `success`: pass. Any other conclusion: note the `attempt` from `gh run view <run id> --json attempt`, rerun it once with `gh run rerun <run id> --failed`, wait until `attempt` is higher (as for a missing run), then watch and read it again. After the rerun, `success` is pass and `failure` is `fail` (a red CI run). Anything else (no run, a run that did not finish, another conclusion, a `gh` error) is `unsure`. The note gives the run link |
 
