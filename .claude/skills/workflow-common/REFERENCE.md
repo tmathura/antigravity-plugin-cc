@@ -15,7 +15,7 @@ in `.claude/skills/workflow-common/`:
 | --- | --- | --- |
 | `REVIEW-LOOP.md` | "Codex and Copilot review loop", "Background calls", "Code review round" | The start of `workflow-auto` (it finds the reviewers and runs `setup --json`); the blind plan; the plan review; `workflow-manual` Step 7; the PR review loop (the CodeRabbit wait, steps 4 and 5, the end rule); a release run ("Background calls") |
 | `PR-REVIEW-LOOP.md` | "PR review loop", "Bot reviewers" | `workflow-manual` Step 8b |
-| `RELEASE.md` | "Release run", "Publishing" | `workflow-manual` Step 4 of a release ticket (the `CHANGELOG.md` entry), Step 9 point 7 of a release, and Step 9 point 8 when a release run record exists; `workflow-auto` wherever it handles the release run records (its start, before each ticket, after each release run, after a summary, before the stop) and after each merge (step 9, the CI run) |
+| `RELEASE.md` | "Release run", "Publishing" | `workflow-manual` Step 4 of a release ticket (the `CHANGELOG.md` entry), Step 9 point 7 of a release, and Step 9 point 8 when a release run record exists; `workflow-auto` wherever it handles the release run records (its start, before each ticket, after each release run, after a summary, before the stop) and after each merge (step 14, the CI run) |
 | `BUG-TRIAGE.md` | "Bug triage" | Before bug triage is offered or used: the planning mode question of a ticket that touches the plugin (`workflow-manual` Step 1, or the start of Step 4 for an issue that exists), and Steps 4, 5, 6, 7 and 8b of a bug triage ticket; `workflow-commit` when bug notes are committed; a bug check that the after-compaction hook runs again |
 
 1. **Read once.** Read this file and each file in the table only if this session has not read it
@@ -123,14 +123,6 @@ WT_ROOT="$MAIN/.claude/worktrees"                                               
 | Format | none configured yet |
 | Test | `npm test` and `npm run check-version` |
 | Validate | `claude plugin validate .` (skip with a note if `claude` is not on the PATH) |
-
-**Before the first release.** While the version in `package.json` on `main` is below `1.0.0` (the
-port, until ticket #9), no ticket is a release, also when it raises the version (ticket #3 sets
-`0.1.0`): nothing gets a release run, `workflow-manual` Step 9 point 7 and `docs/development.md`
-step 11 start none, and `workflow-auto` skips its plugin version check at the start. Ticket #9
-raises the version to `1.0.0` and is the first release. It removes this rule and the references to
-it in `workflow-auto/SKILL.md` (its version check), `workflow-manual/SKILL.md` (Step 9),
-`docs/development.md` (step 11 and "Release") and "Is this ticket a release?" below.
 
 Run them in this order, so the install comes first, each time, when `package-lock.json` exists. It
 runs with no check for an existing `node_modules/`, because such a check can be wrong (a partial
@@ -338,8 +330,7 @@ The release run and the publishing of a release are in `RELEASE.md`.
 
 ### Is this ticket a release?
 
-Decide in Step 4, from the files the ticket changes. Before the first release, the answer is
-always no ("Before the first release" under "Commands").
+Decide in Step 4, from the files the ticket changes.
 
 | The PR changes | Release? |
 | --- | --- |
