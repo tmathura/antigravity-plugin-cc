@@ -80,6 +80,14 @@ export function runCompanion(args, { input = null, ...options }) {
   });
 }
 
+// As a slash command does it: the companion names a new file, and Claude writes the user's text to it.
+export async function writeHandoffFile(options, text) {
+  const { stdout } = await runCompanion(["args-file"], options);
+  const file = stdout.trimEnd();
+  fs.writeFileSync(file, text, { flag: "wx" });
+  return file;
+}
+
 export function resolveStateDir({ dataDir }) {
   const root = path.join(dataDir, "state");
   return path.join(root, fs.readdirSync(root)[0]);

@@ -123,6 +123,10 @@ claude plugin install antigravity@tmathura-antigravity
 - A task prompt that is the only argument is sent as it is. Upstream also looks for options in its text, so a
   `--write` in a question would give a read-only task write access. Options go before the prompt, as their own
   arguments (security).
+- No shell reads the text that you type after a slash command. Claude writes it to a temp file, and the plugin reads
+  that file and deletes it. Upstream puts the text in a shell command, which runs a `$(...)` in it (security). So
+  `/antigravity:status`, `/antigravity:result` and `/antigravity:cancel` need a short turn of Claude first.
+- The focus text of an adversarial review keeps its quotes, spaces and line breaks (correctness).
 - `--resume` finds the last task in the plugin's own job list, and continues only a task of the same mode:
   a read-only task or a `--write` task. Each mode has its own `agy` home, with its own conversations (security).
 - Cancel stops the processes of the job. It sends no interrupt first, because print mode has none (`agy` cannot do

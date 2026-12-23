@@ -7,7 +7,7 @@ import { spawn } from "node:child_process";
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 
-import { COMPANION, IS_WINDOWS, isAlive, readJobs, readTree, runCompanion, setUpAgy, waitFor, writeText } from "./agy-helpers.mjs";
+import { COMPANION, IS_WINDOWS, isAlive, readJobs, readTree, runCompanion, setUpAgy, waitFor, writeHandoffFile, writeText } from "./agy-helpers.mjs";
 import { readFakeAgyCalls, readFakeAgyRuns, SUCCESS, toolStep } from "./fake-agy-fixture.mjs";
 import { git, initGitRepo, makeTempDir, run } from "./helpers.mjs";
 
@@ -450,6 +450,26 @@ describe("reviews", { concurrency: 6 }, () => {
     assert.equal(status, 0);
     assert.ok(prompt.includes(`User focus: ${focus}\n`));
     assert.equal(fs.existsSync(path.join(repo, "pwned")), false);
+  });
+
+  test("the text of a slash command reaches agy as typed, without its options, and its file is removed", async () => {
+    const repo = makeBranch();
+    const focus = 'look at $(id), `id` and $HOME: "two  words", it\'s in C:\\new\\x\n\n- a second line';
+    const file = await writeHandoffFile({ cwd: repo, env: setUpAgy().env }, `--wait --base main ${focus} --model gemini-4-neon-low\n`);
+    const { status, stderr, prompt, runs } = await review("adversarial-review", repo, { args: ["--args-file", file] });
+
+    assert.equal(status, 0, stderr);
+    assert.ok(prompt.includes(focus), prompt);
+    assert.ok(!prompt.includes("--wait"));
+    assert.equal(runs[0].args[runs[0].args.indexOf("--model") + 1], "gemini-4-neon-low");
+    assert.ok(!fs.existsSync(path.dirname(file)));
+  });
+
+  test("a file with no text runs a plain review, and a file of the user stays", async () => {
+    const file = writeText(path.join(makeTempDir(), "text.txt"), "");
+    const { status, stderr } = await review("review", makeRepo(), { args: ["--args-file", file] });
+    assert.equal(status, 0, stderr);
+    assert.ok(fs.existsSync(file));
   });
 
   test("an adversarial review shows the findings and has the schema in its prompt", async () => {

@@ -30,8 +30,8 @@ import {
   VALID_EFFORTS,
   validateReviewOutput
 } from "./lib/antigravity.mjs";
-import { parseArgs, splitRawArgumentString } from "./lib/args.mjs";
-import { readStdinIfPiped, replaceApiKey, replaceCutApiKey } from "./lib/fs.mjs";
+import { cutRawText, parseArgs, splitRawArguments } from "./lib/args.mjs";
+import { createTextFilePath, readStdinIfPiped, replaceApiKey, replaceCutApiKey, takeTextFile } from "./lib/fs.mjs";
 import { collectReviewContext, resolveReviewTarget } from "./lib/git.mjs";
 import {
   buildSingleJobSnapshot,
@@ -129,25 +129,32 @@ function outputCommandResult(payload, rendered, asJson) {
   outputResult(asJson ? payload : rendered, asJson);
 }
 
-function normalizeArgv(argv) {
-  if (argv.length === 1) {
-    const [raw] = argv;
-    if (!raw || !raw.trim()) {
-      return [];
-    }
-    return splitRawArgumentString(raw);
+// The slash commands pass the user's text in a file, because bash would run a "$(...)" in it.
+function readRawArguments(argv) {
+  if (argv.at(-2) === "--args-file") {
+    return { before: argv.slice(0, -2), raw: takeTextFile(argv.at(-1)) };
   }
-  return argv;
+  return argv.length === 1 ? { before: [], raw: argv[0] } : { before: argv, raw: "" };
 }
 
 function parseCommandInput(argv, config = {}) {
-  return parseArgs(normalizeArgv(argv), {
+  const { before, raw } = readRawArguments(argv);
+  const parserConfig = {
     ...config,
     aliasMap: {
       C: "cwd",
       ...(config.aliasMap ?? {})
     }
-  });
+  };
+  const tokens = splitRawArguments(raw);
+  const indexes = [];
+  const first = parseArgs(before, parserConfig);
+  const rest = parseArgs(tokens.map((token) => token.value), { ...parserConfig, onPositional: (index) => indexes.push(index) });
+  return {
+    options: { ...first.options, ...rest.options },
+    positionals: [...first.positionals, ...rest.positionals],
+    text: [...first.positionals, cutRawText(raw, tokens, indexes)].join(" ").trim()
+  };
 }
 
 function resolveCommandCwd(options = {}) {
@@ -682,7 +689,7 @@ function buildTaskRequest({ cwd, model, effort, prompt, write, resumeLast, jobId
 
 function readTaskPrompt(cwd, options, positionals) {
   if (options["prompt-file"]) {
-    return fs.readFileSync(path.resolve(cwd, options["prompt-file"]), "utf8");
+    return takeTextFile(path.resolve(cwd, options["prompt-file"]));
   }
 
   const positionalPrompt = positionals.join(" ");
@@ -797,7 +804,7 @@ async function runForegroundCommand(job, runner, options = {}) {
 }
 
 async function handleReviewCommand(argv, config) {
-  const { options, positionals } = parseCommandInput(argv, {
+  const { options, text: focusText } = parseCommandInput(argv, {
     valueOptions: ["base", "scope", "model", "cwd"],
     booleanOptions: ["json", "background", "wait"],
     aliasMap: {
@@ -807,7 +814,6 @@ async function handleReviewCommand(argv, config) {
 
   const cwd = resolveCommandCwd(options);
   const workspaceRoot = resolveCommandWorkspace(options);
-  const focusText = positionals.join(" ").trim();
   const target = resolveReviewTarget(cwd, {
     base: options.base,
     scope: options.scope
@@ -1268,6 +1274,9 @@ async function main() {
       break;
     case "result":
       handleResult(argv);
+      break;
+    case "args-file":
+      console.log(createTextFilePath());
       break;
     case "task-resume-candidate":
       handleTaskResumeCandidate(argv);

@@ -1,6 +1,7 @@
 // Changed from upstream codex-plugin-cc (Apache-2.0), through copilot-plugin-cc: renamed for the
 // antigravity plugin; the git commands of the review commands must write no index and start no repository
-// programs; rescue keeps a continued task in its mode.
+// programs; rescue keeps a continued task in its mode; no
+// command puts the user's text in a shell command.
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
@@ -24,10 +25,10 @@ test("review command uses AskUserQuestion and background Bash while staying revi
   assert.match(source, /return Antigravity's output verbatim to the user/i);
   assert.match(source, /```bash/);
   assert.match(source, /```typescript/);
-  assert.match(source, /review "\$ARGUMENTS"/);
+  assert.match(source, /review --args-file "<arguments file>"\n/);
   assert.match(source, /\[--scope auto\|working-tree\|branch\]/);
   assert.match(source, /run_in_background:\s*true/);
-  assert.match(source, /command:\s*`node "\$\{CLAUDE_PLUGIN_ROOT\}\/scripts\/antigravity-companion\.mjs" review "\$ARGUMENTS"`/);
+  assert.match(source, /command:\s*`node "\$\{CLAUDE_PLUGIN_ROOT\}\/scripts\/antigravity-companion\.mjs" review --args-file "<arguments file>"`/);
   assert.match(source, /description:\s*"Antigravity review"/);
   assert.match(source, /Do not call `BashOutput`/);
   assert.match(source, /Return the command stdout verbatim, exactly as-is/i);
@@ -52,10 +53,10 @@ test("adversarial review command uses AskUserQuestion and background Bash while 
   assert.match(source, /return Antigravity's output verbatim to the user/i);
   assert.match(source, /```bash/);
   assert.match(source, /```typescript/);
-  assert.match(source, /adversarial-review "\$ARGUMENTS"/);
+  assert.match(source, /adversarial-review --args-file "<arguments file>"\n/);
   assert.match(source, /\[--scope auto\|working-tree\|branch\] \[focus \.\.\.\]/);
   assert.match(source, /run_in_background:\s*true/);
-  assert.match(source, /command:\s*`node "\$\{CLAUDE_PLUGIN_ROOT\}\/scripts\/antigravity-companion\.mjs" adversarial-review "\$ARGUMENTS"`/);
+  assert.match(source, /command:\s*`node "\$\{CLAUDE_PLUGIN_ROOT\}\/scripts\/antigravity-companion\.mjs" adversarial-review --args-file "<arguments file>"`/);
   assert.match(source, /description:\s*"Antigravity adversarial review"/);
   assert.match(source, /Do not call `BashOutput`/);
   assert.match(source, /Return the command stdout verbatim, exactly as-is/i);
@@ -185,8 +186,35 @@ test("status, result, and cancel commands are exposed as deterministic runtime e
   for (const name of ["status", "result", "cancel"]) {
     const source = read(`commands/${name}.md`);
     assert.match(source, /disable-model-invocation:\s*true/, name);
-    assert.match(source, new RegExp(`antigravity-companion\\.mjs" ${name} "\\$ARGUMENTS"`), name);
+    assert.match(source, new RegExp(`antigravity-companion\\.mjs" ${name} --args-file "<arguments file>"\n`), name);
   }
+});
+
+test("no command puts the user's text in a shell command", () => {
+  for (const file of fs.readdirSync(path.join(PLUGIN_ROOT, "commands"))) {
+    const source = read(`commands/${file}`);
+    const uses = source.split("\n").filter((line) => line.includes("$ARGUMENTS"));
+    assert.deepEqual(uses, [file === "rescue.md" ? "$ARGUMENTS" : "`$ARGUMENTS`"], file);
+    for (const [block] of source.matchAll(/^```[^]*?^```/gm)) {
+      assert.ok(!block.includes("$ARGUMENTS"), file);
+    }
+    // Only the hand-off file can be written without a question.
+    assert.match(source, /^allowed-tools: .*\bEdit\(\/\/\*\*\/antigravity-text-\*\/text\.txt\)/m, file);
+    assert.doesNotMatch(source, /^allowed-tools: .*\bWrite\b/m, file);
+    if (file !== "rescue.md") {
+      assert.match(source, /^!`node "\$\{CLAUDE_PLUGIN_ROOT\}\/scripts\/antigravity-companion\.mjs" args-file`$/m, file);
+      assert.match(source, /--args-file "<arguments file>"/, file);
+      assert.match(source, /Never put any part of the raw arguments in a shell command/, file);
+    }
+  }
+  for (const file of ["agents/antigravity-rescue.md", "skills/antigravity-cli-runtime/SKILL.md"]) {
+    const source = read(file);
+    assert.match(source, /Never put the task text in a shell command/, file);
+    assert.match(source, /--prompt-file "<path>"/, file);
+    assert.match(source, /Pass a model name only when it is made of letters, digits/, file);
+    assert.match(source, /Pass an effort only when it is `low`, `medium`, `high` or `xhigh`/, file);
+  }
+  assert.match(read("agents/antigravity-rescue.md"), /^tools: Bash, Write$/m);
 });
 
 test("internal docs use task terminology for rescue runs", () => {
@@ -194,7 +222,7 @@ test("internal docs use task terminology for rescue runs", () => {
   const promptingSkill = read("skills/gpt-5-4-prompting/SKILL.md");
   const promptRecipes = read("skills/gpt-5-4-prompting/references/antigravity-prompt-recipes.md");
 
-  assert.match(runtimeSkill, /antigravity-companion\.mjs" task \[options\] "<task text>"/);
+  assert.match(runtimeSkill, /antigravity-companion\.mjs" task \[options\] --prompt-file "<path>"/);
   assert.match(runtimeSkill, /Use `task` for every rescue request/i);
   assert.match(runtimeSkill, /task --resume-last/i);
   assert.match(promptingSkill, /Use `task` when the task is diagnosis/i);

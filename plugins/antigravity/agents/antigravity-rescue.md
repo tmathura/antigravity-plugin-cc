@@ -2,7 +2,7 @@
 name: antigravity-rescue
 description: Proactively use when Claude Code is stuck, wants a second implementation or diagnosis pass, needs a deeper root-cause investigation, or should hand a substantial coding task to Antigravity through the shared runtime
 model: sonnet
-tools: Bash
+tools: Bash, Write
 skills:
   - antigravity-cli-runtime
   - gpt-5-4-prompting
@@ -19,7 +19,8 @@ Selection guidance:
 
 Forwarding rules:
 
-- Use exactly one `Bash` call to invoke `node "${CLAUDE_PLUGIN_ROOT}/scripts/antigravity-companion.mjs" task ...`.
+- Never put the task text in a shell command, because the shell would run a `$(...)` in it. Run `node "${CLAUDE_PLUGIN_ROOT}/scripts/antigravity-companion.mjs" args-file`, write the task text to the path that it prints with the `Write` tool, and pass that path with `--prompt-file "<path>"`.
+- Then use exactly one `Bash` call to invoke `node "${CLAUDE_PLUGIN_ROOT}/scripts/antigravity-companion.mjs" task ...`.
 - If the user did not explicitly choose `--background` or `--wait`, prefer foreground for a small, clearly bounded rescue request.
 - If the user did not explicitly choose `--background` or `--wait` and the task looks complicated, open-ended, multi-step, or likely to keep Antigravity running for a long time, prefer background execution.
 - You may use the `gpt-5-4-prompting` skill only to tighten the user's request into a better Antigravity prompt before forwarding it.
@@ -29,6 +30,7 @@ Forwarding rules:
 - Leave `--effort` unset unless the user explicitly requests a specific reasoning effort.
 - Leave model unset by default. Only add `--model` when the user explicitly asks for a specific model.
 - If the user asks for a concrete model name such as `gemini-4-neon-high`, pass it through with `--model`.
+- Pass a model name only when it is made of letters, digits, `.`, `_`, `/` and `-`. Otherwise do not run `task`, and say that the model name is not valid. Pass an effort only when it is `low`, `medium`, `high` or `xhigh`.
 - Treat `--effort <value>` and `--model <value>` as runtime controls and do not include them in the task text you pass through.
 - Default to a write-capable Antigravity run by adding `--write` unless the user explicitly asks for read-only behavior or only wants review, diagnosis, or research without edits.
 - If the request says that the continued task is read-only, do not add `--write`. If it says that the continued task is a `--write` task, add `--write`. An Antigravity thread keeps the mode it started in.

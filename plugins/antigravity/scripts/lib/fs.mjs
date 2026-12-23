@@ -1,6 +1,6 @@
 // Changed from upstream codex-plugin-cc (Apache-2.0), through copilot-plugin-cc: temp folder prefix renamed
 // for the antigravity plugin; readStdinIfPiped checks for a terminal without opening process.stdin, and
-// stdin reads retry EAGAIN; adds the helpers that replace the value of GEMINI_API_KEY in a text.
+// stdin reads retry EAGAIN; adds the file for text that must not pass through a shell; adds the helpers that replace the value of GEMINI_API_KEY in a text.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -12,6 +12,29 @@ export function ensureAbsolutePath(cwd, maybePath) {
 
 export function createTempDir(prefix = "antigravity-plugin-") {
   return fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+}
+
+const TEXT_DIR_PREFIX = "antigravity-text-";
+
+// The real path, because Claude Code asks for permission to write to a Windows short path (NAME~1).
+export function createTextFilePath() {
+  return path.join(fs.realpathSync.native(createTempDir(TEXT_DIR_PREFIX)), "text.txt");
+}
+
+// Removes the file only when createTextFilePath gave its path. Any other file belongs to the user.
+export function takeTextFile(filePath) {
+  const text = fs.readFileSync(filePath, "utf8");
+  try {
+    const realPath = fs.realpathSync.native(filePath);
+    const dir = path.dirname(realPath);
+    if (path.basename(dir).startsWith(TEXT_DIR_PREFIX) && path.dirname(dir) === fs.realpathSync.native(os.tmpdir())) {
+      fs.rmSync(realPath);
+      fs.rmdirSync(dir);
+    }
+  } catch {
+    // The text is read. A file that stays in the temp folder must not fail the run.
+  }
+  return text;
 }
 
 export function readJsonFile(filePath) {

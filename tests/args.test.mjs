@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { parseArgs, splitRawArgumentString } from "../plugins/antigravity/scripts/lib/args.mjs";
+import { cutRawText, parseArgs, splitRawArgumentString, splitRawArguments } from "../plugins/antigravity/scripts/lib/args.mjs";
 
 const config = { valueOptions: ["option"], booleanOptions: ["flag"], aliasMap: { x: "option" } };
 
@@ -41,3 +41,10 @@ for (const [name, raw, expected] of [
     assert.deepEqual(splitRawArgumentString(raw), expected);
   });
 }
+
+test("text cut out of a raw command keeps its quotes and line breaks, without the options between", () => {
+  const raw = `--wait say "a  b"\n\n  it's --model x here`;
+  const tokens = splitRawArguments(raw);
+  assert.equal(cutRawText(raw, tokens, [1, 2, 3, 6]), `say "a  b"\n\n  it's here`);
+  assert.equal(cutRawText(raw, tokens, []), "");
+});

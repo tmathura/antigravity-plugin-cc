@@ -9,8 +9,9 @@ user-invocable: false
 Use this skill only inside the `antigravity:antigravity-rescue` subagent.
 
 Primary helper:
-- `node "${CLAUDE_PLUGIN_ROOT}/scripts/antigravity-companion.mjs" task [options] "<task text>"`
-- Put each option before the task text, as its own argument. An option inside the quoted text is not read.
+- `node "${CLAUDE_PLUGIN_ROOT}/scripts/antigravity-companion.mjs" task [options] --prompt-file "<path>"`
+- Never put the task text in a shell command, because the shell would run a `$(...)` in it. Run `node "${CLAUDE_PLUGIN_ROOT}/scripts/antigravity-companion.mjs" args-file`, write the task text to the path that it prints with the `Write` tool, and pass that path with `--prompt-file "<path>"`.
+- Put each option in the command, as its own argument. An option inside the task text is not read.
 
 Execution rules:
 - The rescue subagent is a forwarder, not an orchestrator. Its only job is to invoke `task` once and return that stdout unchanged.
@@ -26,7 +27,7 @@ Execution rules:
 Command selection:
 - Use exactly one `task` invocation per rescue handoff.
 - If the forwarded request includes `--background` or `--wait`, treat that as Claude-side execution control only. Strip it before calling `task`, and do not treat it as part of the natural-language task text.
-- If the forwarded request includes `--model`, pass it through to `task`.
+- If the forwarded request includes `--model`, pass it through to `task`. Pass a model name only when it is made of letters, digits, `.`, `_`, `/` and `-`. Otherwise do not run `task`, and say that the model name is not valid. Pass an effort only when it is `low`, `medium`, `high` or `xhigh`.
 - If the forwarded request includes `--effort`, pass it through to `task`.
 - If the forwarded request includes `--resume`, strip that token from the task text and add `--resume-last`.
 - If the forwarded request includes `--fresh`, strip that token from the task text and do not add `--resume-last`.

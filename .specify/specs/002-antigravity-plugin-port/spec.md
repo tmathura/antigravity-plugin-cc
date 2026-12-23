@@ -699,9 +699,14 @@ cannot let a refused tool run (research.md §4, §6).
   as a raw message; the job summary is the reason. Rejected: the answer as the review, as upstream and copilot do.
 - Q: What does `--write` do on a review? → A: As upstream: `review` refuses it as focus text, and
   `adversarial-review` takes it as focus text. Both always use the review profile.
-- Q: Does bash read the text after a slash command? → A: Yes, for now. The command files pass `"$ARGUMENTS"`, as
-  upstream and copilot do (copilot issue #115 is open). So the edge case "no shell reads them" holds only from the
-  companion on. It affects every command, so it gets its own ticket.
+- Q: Does bash read the text after a slash command? → A: No, since ticket #20. Before it, the command files passed
+  `"$ARGUMENTS"`, as upstream and copilot do (copilot issue #115 is open).
+
+### Session 2026-12-23 (ticket #20)
+
+- Q: How does the text after a slash command reach the companion? → A: In a temp file. `args-file` names it, Claude
+  writes it, and the companion reads it through `--args-file` (`--prompt-file` for `task`) and deletes it. Rejected: a
+  quoted heredoc, because a text with `${CLAUDE_SESSION_ID}` can close it.
 
 ### Session 2026-12-23 (ticket #7)
 

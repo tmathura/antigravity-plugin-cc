@@ -2,13 +2,16 @@
 description: Run an Antigravity code review against local git state
 argument-hint: '[--wait|--background] [--base <ref>] [--scope auto|working-tree|branch]'
 disable-model-invocation: true
-allowed-tools: Read, Glob, Grep, Bash(node:*), Bash(git:*), AskUserQuestion
+allowed-tools: Read, Glob, Grep, Bash(node:*), Bash(git:*), Edit(//**/antigravity-text-*/text.txt), AskUserQuestion
 ---
 
 Run an Antigravity review through the shared plugin runtime.
 
 Raw slash-command arguments:
 `$ARGUMENTS`
+
+Arguments file:
+!`node "${CLAUDE_PLUGIN_ROOT}/scripts/antigravity-companion.mjs" args-file`
 
 Core constraint:
 - This command is review-only.
@@ -21,7 +24,7 @@ Execution mode rules:
 - Otherwise, estimate the review size before asking:
   - For working-tree review, start with `git --no-optional-locks -c core.fsmonitor=false -c diff.autoRefreshIndex=false status --short --untracked-files=all`.
   - For working-tree review, also inspect both `git --no-optional-locks -c core.fsmonitor=false -c diff.autoRefreshIndex=false diff --shortstat --no-textconv --cached` and `git --no-optional-locks -c core.fsmonitor=false -c diff.autoRefreshIndex=false diff --shortstat --no-textconv`.
-  - For base-branch review, use `git --no-optional-locks -c core.fsmonitor=false -c diff.autoRefreshIndex=false diff --shortstat --no-textconv <base>...HEAD`.
+  - For base-branch review, use `git --no-optional-locks -c core.fsmonitor=false -c diff.autoRefreshIndex=false diff --shortstat --no-textconv <base>...HEAD`. Do this only when `<base>` is made of letters, digits, `.`, `_`, `/`, `-`, `~`, `^` and `@`. For any other value, skip the estimate and recommend background.
   - Use these git options as written. They stop git from writing `.git/index`, and from starting a `core.fsmonitor` hook or a `textconv` program. Clean filters, such as Git LFS, still run, and so can a `textconv` program in a changed submodule.
   - Treat untracked files or directories as reviewable work even when the `--shortstat` output is empty.
   - Only conclude there is nothing to review when the relevant working-tree status is empty or the explicit branch diff is empty.
@@ -33,6 +36,8 @@ Execution mode rules:
   - `Run in background`
 
 Argument handling:
+- Before you run the review, write the raw arguments to the arguments file with the `Write` tool, exactly as they are above, without the backticks around them. Write an empty file when there are none.
+- Never put any part of the raw arguments in a shell command, because the shell would run a `$(...)` in them.
 - Preserve the user's arguments exactly.
 - Do not strip `--wait` or `--background` yourself.
 - Do not add extra review instructions or rewrite the user's intent.
@@ -43,7 +48,7 @@ Argument handling:
 Foreground flow:
 - Run:
 ```bash
-node "${CLAUDE_PLUGIN_ROOT}/scripts/antigravity-companion.mjs" review "$ARGUMENTS"
+node "${CLAUDE_PLUGIN_ROOT}/scripts/antigravity-companion.mjs" review --args-file "<arguments file>"
 ```
 - Return the command stdout verbatim, exactly as-is.
 - Do not paraphrase, summarize, or add commentary before or after it.
@@ -53,7 +58,7 @@ Background flow:
 - Launch the review with `Bash` in the background:
 ```typescript
 Bash({
-  command: `node "${CLAUDE_PLUGIN_ROOT}/scripts/antigravity-companion.mjs" review "$ARGUMENTS"`,
+  command: `node "${CLAUDE_PLUGIN_ROOT}/scripts/antigravity-companion.mjs" review --args-file "<arguments file>"`,
   description: "Antigravity review",
   run_in_background: true
 })
