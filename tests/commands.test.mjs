@@ -1,6 +1,6 @@
 // Changed from upstream codex-plugin-cc (Apache-2.0), through copilot-plugin-cc: renamed for the
-// antigravity plugin; only the review commands and the result handling skill are checked yet; the git
-// commands of the review commands must write no index and start no repository programs.
+// antigravity plugin; the git commands of the review commands must write no index and start no repository
+// programs; rescue keeps a continued task in its mode.
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
@@ -92,4 +92,114 @@ test("the result handling skill keeps Antigravity failures from becoming Claude-
 
   assert.match(resultHandling, /do not turn a failed or incomplete Antigravity run into a Claude-side implementation attempt/i);
   assert.match(resultHandling, /if Antigravity was never successfully invoked, do not generate a substitute answer at all/i);
+});
+
+test("continue is not exposed as a user-facing command", () => {
+  const commandFiles = fs.readdirSync(path.join(PLUGIN_ROOT, "commands")).sort();
+  assert.deepEqual(commandFiles, [
+    "adversarial-review.md",
+    "cancel.md",
+    "rescue.md",
+    "result.md",
+    "review.md",
+    "setup.md",
+    "status.md"
+  ]);
+});
+
+test("rescue command absorbs continue semantics", () => {
+  const rescue = read("commands/rescue.md");
+  const agent = read("agents/antigravity-rescue.md");
+  const runtimeSkill = read("skills/antigravity-cli-runtime/SKILL.md");
+
+  assert.match(rescue, /The final user-visible response must be Antigravity's output verbatim/i);
+  assert.match(rescue, /allowed-tools:\s*Bash\(node:\*\),\s*AskUserQuestion,\s*Agent/);
+  // An upstream regression: the command must name the subagent transport and run inline, or a
+  // forked subagent without the Agent tool falls back to Skill and re-enters this command.
+  assert.match(rescue, /subagent_type: "antigravity:antigravity-rescue"/);
+  assert.match(rescue, /do not call `Skill\(antigravity:antigravity-rescue\)`/i);
+  assert.doesNotMatch(rescue, /^context:\s*fork\b/m);
+  assert.match(rescue, /--background\|--wait/);
+  assert.match(rescue, /--resume\|--fresh/);
+  assert.match(rescue, /--model <model>\]/);
+  assert.match(rescue, /--effort <low\|medium\|high\|xhigh>/);
+  assert.match(rescue, /task-resume-candidate --json/);
+  assert.match(rescue, /AskUserQuestion/);
+  assert.match(rescue, /Continue current Antigravity thread/);
+  assert.match(rescue, /Start a new Antigravity thread/);
+  assert.match(rescue, /run the `antigravity:antigravity-rescue` subagent in the background/i);
+  assert.match(rescue, /default to foreground/i);
+  assert.match(rescue, /Do not forward them to `task`/i);
+  assert.match(rescue, /`--model` and `--effort` are runtime-selection flags/i);
+  assert.match(rescue, /Leave `--effort` unset unless the user explicitly asks for a specific reasoning effort/i);
+  assert.match(rescue, /If the request includes `--resume`, do not ask whether to continue/i);
+  assert.match(rescue, /If the request includes `--fresh`, do not ask whether to continue/i);
+  assert.match(rescue, /If the user chooses continue, add `--resume`/i);
+  assert.match(rescue, /Still run the helper below, only to read the mode of the task that continues/i);
+  assert.match(rescue, /tell the subagent the mode of that task from the helper's `candidate\.write`/i);
+  assert.match(rescue, /If the user chooses a new thread, add `--fresh`/i);
+  assert.match(rescue, /thin forwarder only/i);
+  assert.match(rescue, /Return the Antigravity companion stdout verbatim to the user/i);
+  assert.match(rescue, /Do not paraphrase, summarize, rewrite, or add commentary before or after it/i);
+  assert.match(rescue, /return that command's stdout as-is/i);
+  assert.match(rescue, /Leave `--resume` and `--fresh` in the forwarded request/i);
+  assert.match(rescue, /If the subagent returns the companion's error, for example that `agy` is missing or too old, or a foreground run's failure such as a missing login, return it verbatim/i);
+  assert.doesNotMatch(rescue, /If the helper reports that `agy` is missing/i);
+  for (const source of [agent, runtimeSkill]) {
+    assert.doesNotMatch(source, /return nothing/i);
+  }
+  assert.match(agent, /--resume/);
+  assert.match(agent, /--fresh/);
+  assert.match(agent, /thin forwarding wrapper/i);
+  assert.match(agent, /prefer foreground for a small, clearly bounded rescue request/i);
+  assert.match(agent, /If the user did not explicitly choose `--background` or `--wait` and the task looks complicated, open-ended, multi-step, or likely to keep Antigravity running for a long time, prefer background execution/i);
+  assert.match(agent, /Use exactly one `Bash` call/i);
+  assert.match(agent, /Do not inspect the repository, read files, grep, monitor progress, poll status, fetch results, cancel jobs, summarize output, or do any follow-up work of your own/i);
+  assert.match(agent, /Do not call `review`, `adversarial-review`, `status`, `result`, or `cancel`/i);
+  assert.match(agent, /Leave `--effort` unset unless the user explicitly requests a specific reasoning effort/i);
+  assert.match(agent, /Leave model unset by default/i);
+  assert.match(agent, /If the user asks for a concrete model name such as `gemini-4-neon-high`, pass it through with `--model`/i);
+  assert.match(agent, /If the request says that the continued task is read-only, do not add `--write`\. If it says that the continued task is a `--write` task, add `--write`/i);
+  assert.match(agent, /Return the stdout of the `antigravity-companion` command exactly as-is/i);
+  assert.match(agent, /If the Bash call fails, return its output exactly as-is, with nothing added\. When `agy` is missing or too old, that output names `\/antigravity:setup` as the next step/i);
+  assert.match(agent, /gpt-5-4-prompting/);
+  assert.match(agent, /only to tighten the user's request into a better Antigravity prompt/i);
+  assert.match(agent, /Do not use that skill to inspect the repository, reason through the problem yourself, draft a solution, or do any independent work/i);
+  assert.match(runtimeSkill, /only job is to invoke `task` once and return that stdout unchanged/i);
+  assert.match(runtimeSkill, /Do not call `setup`, `review`, `adversarial-review`, `status`, `result`, or `cancel`/i);
+  assert.match(runtimeSkill, /use the `gpt-5-4-prompting` skill to rewrite the user's request into a tighter Antigravity prompt/i);
+  assert.match(runtimeSkill, /That prompt drafting is the only Claude-side work allowed/i);
+  assert.match(runtimeSkill, /Leave `--effort` unset unless the user explicitly requests a specific effort/i);
+  assert.match(runtimeSkill, /Leave model unset by default/i);
+  assert.match(runtimeSkill, /If the forwarded request includes `--background` or `--wait`, treat that as Claude-side execution control only/i);
+  assert.match(runtimeSkill, /Strip it before calling `task`/i);
+  assert.match(runtimeSkill, /`--effort`: accepted values are `low`, `medium`, `high`, `xhigh`/i);
+  assert.match(runtimeSkill, /Do not inspect the repository, read files, grep, monitor progress, poll status, fetch results, cancel jobs, summarize output, or do any follow-up work of your own/i);
+  assert.match(runtimeSkill, /If the Bash call fails, return its output exactly as-is, with nothing added\. When `agy` is missing or too old, that output names `\/antigravity:setup` as the next step/i);
+  for (const source of [rescue, agent, runtimeSkill]) {
+    assert.doesNotMatch(source, /spark/i);
+  }
+});
+
+test("status, result, and cancel commands are exposed as deterministic runtime entrypoints", () => {
+  for (const name of ["status", "result", "cancel"]) {
+    const source = read(`commands/${name}.md`);
+    assert.match(source, /disable-model-invocation:\s*true/, name);
+    assert.match(source, new RegExp(`antigravity-companion\\.mjs" ${name} "\\$ARGUMENTS"`), name);
+  }
+});
+
+test("internal docs use task terminology for rescue runs", () => {
+  const runtimeSkill = read("skills/antigravity-cli-runtime/SKILL.md");
+  const promptingSkill = read("skills/gpt-5-4-prompting/SKILL.md");
+  const promptRecipes = read("skills/gpt-5-4-prompting/references/antigravity-prompt-recipes.md");
+
+  assert.match(runtimeSkill, /antigravity-companion\.mjs" task \[options\] "<task text>"/);
+  assert.match(runtimeSkill, /Use `task` for every rescue request/i);
+  assert.match(runtimeSkill, /task --resume-last/i);
+  assert.match(promptingSkill, /Use `task` when the task is diagnosis/i);
+  assert.match(promptRecipes, /Antigravity task prompts/i);
+  assert.match(promptRecipes, /Use these as starting templates for Antigravity task prompts/i);
+  assert.match(promptRecipes, /## Diagnosis/);
+  assert.match(promptRecipes, /## Narrow Fix/);
 });

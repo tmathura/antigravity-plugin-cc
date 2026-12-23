@@ -66,7 +66,7 @@ The route follows what `agy` will use (research §5). Limit: 60 seconds.
      gate, the hook stages its repository summary as a file next to its patch files, and Claude's
      last message too when the line with it inline would pass 128 KiB, and the companion writes `patches.txt` after it copies them and appends one fixed block naming the
      files (or `patches.txt`) to the end of the prompt, with no placeholder to fill; the hook's patch-file decision is
-     unchanged): a task above 128 KiB refuses
+     unchanged): a task prompt gets a last line that names the working folder (not a gate run), and above 128 KiB it refuses
      with the size and the limit, and so does any line still above it;
   3. runs the customization check on the real path and the given path of the working folder
      (research §4) and

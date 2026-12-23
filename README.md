@@ -8,10 +8,8 @@ to Google or OpenAI.
 
 ## Status
 
-In progress. The `antigravity` plugin (version `0.1.0`) has `/antigravity:setup`, `/antigravity:review` and
-`/antigravity:adversarial-review`. The other commands below describe what the first release will do. The
-port is tracked in the GitHub issues of
-this repo.
+In progress. The `antigravity` plugin (version `0.1.0`) has all commands below. The review gate
+describes what the first release will do. The port is tracked in the GitHub issues of this repo.
 
 ## What you get
 
@@ -40,7 +38,8 @@ this repo.
   in [Google's setup guide](https://antigravity.google/docs/install/#using-a-gemini-api-key). Google
   Cloud credentials work with `AGY_ADC_AUTH=true`. So far only the `agy login` route on Windows has
   been tested with a real `agy`; macOS, Linux, a valid API key and the Google Cloud route are not yet.
-  The details are in [docs/configuration.md](docs/configuration.md).
+  The details are in [docs/configuration.md](docs/configuration.md). How to look after background jobs is in
+  [docs/operations.md](docs/operations.md).
 
 ## Install
 
@@ -116,6 +115,22 @@ claude plugin install antigravity@tmathura-antigravity
 - A project that you open through a link or a short Windows name has the same job list as its real path
   (correctness).
 - The plugin also works in a project folder with a very long name (correctness).
+- A `--write` task can read and change files, but it cannot run commands. It cannot change `AGENTS.md`,
+  `GEMINI.md`, `.agents` and its other names, or `.gemini/config.json` in the working folder, because those can
+  give later runs new instructions or programs (security).
+- The plugin adds a line with the working folder to the end of a task prompt, because the file tools of `agy` need
+  absolute paths (`agy` cannot do the same thing).
+- A task prompt that is the only argument is sent as it is. Upstream also looks for options in its text, so a
+  `--write` in a question would give a read-only task write access. Options go before the prompt, as their own
+  arguments (security).
+- `--resume` finds the last task in the plugin's own job list, and continues only a task of the same mode:
+  a read-only task or a `--write` task. Each mode has its own `agy` home, with its own conversations (security).
+- Cancel stops the processes of the job. It sends no interrupt first, because print mode has none (`agy` cannot do
+  the same thing).
+- A background task that cannot start, because `agy` is missing or too old, a credential path is not a full
+  path, or the prompt is above 128 KiB, is refused at once and makes no job (correctness).
+- When the list of jobs or a job file cannot be read, `/antigravity:status`, `/antigravity:result` and
+  `/antigravity:cancel` say so. They do not show an empty list (correctness).
 - A cancelled job never starts again, and a job of a Claude session that has ended never starts. A job
   whose `agy` could not be stopped stays in the list, so you can cancel it again. When only a program that `agy`
   started is left, cancel cannot reach it, and the error tells you that it can still run (correctness).

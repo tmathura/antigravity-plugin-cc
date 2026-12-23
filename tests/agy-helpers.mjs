@@ -1,13 +1,16 @@
 // Shared by the tests that run the adapter, the transport or the companion against the fake agy.
+import { spawn } from "node:child_process";
 import { subscribe } from "node:diagnostics_channel";
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
+import { fileURLToPath } from "node:url";
 
 import { buildEnv, installFakeAgy } from "./fake-agy-fixture.mjs";
 import { makeTempDir } from "./helpers.mjs";
 
 export const IS_WINDOWS = process.platform === "win32";
+export const COMPANION = fileURLToPath(new URL("../plugins/antigravity/scripts/antigravity-companion.mjs", import.meta.url));
 
 // The children of this process that gave their close event, which can come some time after their exit.
 export const closedPids = new Set();
@@ -61,6 +64,43 @@ export function setUpAgy(behavior = "ok", extraEnv = {}) {
       ),
     runFolders: () => (fs.existsSync(path.join(dataDir, "runs")) ? fs.readdirSync(path.join(dataDir, "runs")) : [])
   };
+}
+
+// Not run() of helpers.mjs: it blocks this process, and the tests of a file can run at the same time.
+export function runCompanion(args, { input = null, ...options }) {
+  return new Promise((resolve) => {
+    const stdin = input === null ? "ignore" : "pipe";
+    const child = spawn(process.execPath, [COMPANION, ...args], { ...options, stdio: [stdin, "pipe", "pipe"], windowsHide: true });
+    const out = { stdout: "", stderr: "" };
+    for (const name of Object.keys(out)) {
+      child[name].setEncoding("utf8").on("data", (chunk) => (out[name] += chunk));
+    }
+    child.stdin?.end(input);
+    child.once("close", (status) => resolve({ status, ...out }));
+  });
+}
+
+export function resolveStateDir({ dataDir }) {
+  const root = path.join(dataDir, "state");
+  return path.join(root, fs.readdirSync(root)[0]);
+}
+
+export function readJobs(agy) {
+  return JSON.parse(fs.readFileSync(path.join(resolveStateDir(agy), "state.json"), "utf8")).jobs;
+}
+
+// The state file is replaced through a rename, which a read on Windows can meet halfway.
+export function findJob(agy, id) {
+  try {
+    return readJobs(agy).find((job) => job.id === id) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export function readTree(dir) {
+  const files = fs.readdirSync(dir, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile());
+  return Object.fromEntries(files.map((entry) => path.join(entry.parentPath, entry.name)).map((file) => [file, fs.readFileSync(file, "latin1")]));
 }
 
 // Runs fn with exactly this environment in the test's own process.

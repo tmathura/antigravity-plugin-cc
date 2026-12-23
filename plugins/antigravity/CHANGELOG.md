@@ -4,8 +4,9 @@
 
 ### 0.1.0
 
-- First parts of the port: manifests, license files, the version check, `/antigravity:setup`, `/antigravity:review`
-  and `/antigravity:adversarial-review`.
+- First parts of the port: manifests, license files, the version check, `/antigravity:setup`, `/antigravity:review`,
+  `/antigravity:adversarial-review`, `/antigravity:rescue`, `/antigravity:status`, `/antigravity:result` and
+  `/antigravity:cancel`.
 
 ## Codex plugin (upstream)
 

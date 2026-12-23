@@ -9,7 +9,8 @@ user-invocable: false
 Use this skill only inside the `antigravity:antigravity-rescue` subagent.
 
 Primary helper:
-- `node "${CLAUDE_PLUGIN_ROOT}/scripts/antigravity-companion.mjs" task "<raw arguments>"`
+- `node "${CLAUDE_PLUGIN_ROOT}/scripts/antigravity-companion.mjs" task [options] "<task text>"`
+- Put each option before the task text, as its own argument. An option inside the quoted text is not read.
 
 Execution rules:
 - The rescue subagent is a forwarder, not an orchestrator. Its only job is to invoke `task` once and return that stdout unchanged.

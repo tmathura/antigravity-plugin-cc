@@ -10,7 +10,8 @@
 // agy homes are owner-only on macOS and Linux, also under CLAUDE_PLUGIN_DATA; a data folder path that
 // is not fully qualified, a data folder that overlaps the workspace, and a link in place of a folder in
 // the data folder are refused, and so is a job id with path parts; the name of the state folder comes
-// from the real path of the workspace; that name is cut to a length that every system takes.
+// from the real path of the workspace; that name is cut to a length that every system takes; a list of jobs
+// from a state file that cannot be read is an error, not an empty list.
 import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
@@ -331,7 +332,8 @@ export function loadState(cwd, options = {}) {
 export function hasPendingStop(job) {
   return (job.status === "cancelled" || job.status === "failed") && Boolean(job.pid || job.agyPid);
 }
-function isActiveJob(job) {
+
+export function isActiveJob(job) {
   return job.status === "queued" || job.status === "running" || hasPendingStop(job);
 }
 
@@ -355,12 +357,18 @@ function removeFileIfExists(filePath) {
 }
 
 // A link in place of the run folder goes, and its target stays.
-function removeRunDir(runDir) {
+function removeRunDir(runDir, options = {}) {
   if (fs.lstatSync(runDir, { throwIfNoEntry: false })?.isSymbolicLink()) {
     fs.unlinkSync(runDir);
   } else {
-    fs.rmSync(runDir, { recursive: true, force: true });
+    fs.rmSync(runDir, { recursive: true, force: true, ...options });
   }
+}
+
+// Only for a job whose processes have ended. Windows can hold their folder for a moment after that.
+export function removeJobRunDir(cwd, jobId) {
+  assertPluginDataPlacement(cwd, resolveRunsDir());
+  removeRunDir(resolveRunDir(jobId), { maxRetries: 10, retryDelay: 20 });
 }
 
 function sleepSync(ms) {
@@ -750,8 +758,9 @@ export function upsertJob(cwd, jobPatch, options = {}) {
   );
 }
 
+// A damaged state file must not look like "no jobs".
 export function listJobs(cwd) {
-  return loadState(cwd).jobs;
+  return loadState(cwd, { strict: true }).jobs;
 }
 
 export function setConfig(cwd, key, value) {

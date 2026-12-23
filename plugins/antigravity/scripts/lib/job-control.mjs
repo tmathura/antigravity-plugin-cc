@@ -2,11 +2,12 @@
 // antigravity plugin; cancel and result match an explicit job reference against every job before they check
 // the job's status; a stored job is read through the state module, which retries a read that meets a file
 // replace on Windows; a job log that cannot be read gives no progress lines, not an error;
-// a progress limit of 0 gives no lines.
+// a progress limit of 0 gives no lines; the job log is found by the job id, not by the path in the record; a
+// job whose stop did not finish counts as active for status and for a cancel without an id.
 import fs from "node:fs";
 
 import { getSessionRuntimeStatus } from "./antigravity.mjs";
-import { getConfig, hasPendingStop, listJobs, readJobFile, resolveJobFile } from "./state.mjs";
+import { getConfig, isActiveJob, listJobs, readJobFile, resolveJobFile, resolveJobLogFile } from "./state.mjs";
 import { SESSION_ID_ENV } from "./tracked-jobs.mjs";
 import { resolveWorkspaceRoot } from "./workspace.mjs";
 
@@ -15,6 +16,10 @@ export const DEFAULT_MAX_PROGRESS_LINES = 4;
 
 export function sortJobsNewestFirst(jobs) {
   return [...jobs].sort((left, right) => String(right.updatedAt ?? "").localeCompare(String(left.updatedAt ?? "")));
+}
+
+function isActiveStatus(job) {
+  return job.status === "queued" || job.status === "running";
 }
 
 function getCurrentSessionId(options = {}) {
@@ -166,14 +171,25 @@ function inferLegacyJobPhase(job, progressPreview = []) {
   return job.jobClass === "review" ? "reviewing" : "running";
 }
 
-export function enrichJob(job, options = {}) {
+// A damaged record could name any other file as its log.
+function findJobLog(workspaceRoot, jobId) {
+  try {
+    return resolveJobLogFile(workspaceRoot, jobId);
+  } catch {
+    return null;
+  }
+}
+
+export function enrichJob(workspaceRoot, job, options = {}) {
+  const logFile = findJobLog(workspaceRoot, job.id);
   const maxProgressLines = options.maxProgressLines ?? DEFAULT_MAX_PROGRESS_LINES;
   const enriched = {
     ...job,
+    logFile: job.logFile ? logFile : null,
     kindLabel: getJobTypeLabel(job),
     progressPreview:
       job.status === "queued" || job.status === "running" || job.status === "failed"
-        ? readJobProgressPreview(job.logFile, maxProgressLines)
+        ? readJobProgressPreview(logFile, maxProgressLines)
         : [],
     elapsed: formatElapsedDuration(job.startedAt ?? job.createdAt, job.completedAt ?? null),
     duration:
@@ -229,15 +245,15 @@ export function buildStatusSnapshot(cwd, options = {}) {
   const maxProgressLines = options.maxProgressLines ?? DEFAULT_MAX_PROGRESS_LINES;
 
   const running = jobs
-    .filter((job) => job.status === "queued" || job.status === "running")
-    .map((job) => enrichJob(job, { maxProgressLines }));
+    .filter(isActiveJob)
+    .map((job) => enrichJob(workspaceRoot, job, { maxProgressLines }));
 
-  const latestFinishedRaw = jobs.find((job) => job.status !== "queued" && job.status !== "running") ?? null;
-  const latestFinished = latestFinishedRaw ? enrichJob(latestFinishedRaw, { maxProgressLines }) : null;
+  const latestFinishedRaw = jobs.find((job) => !isActiveJob(job)) ?? null;
+  const latestFinished = latestFinishedRaw ? enrichJob(workspaceRoot, latestFinishedRaw, { maxProgressLines }) : null;
 
   const recent = (options.all ? jobs : jobs.slice(0, maxJobs))
-    .filter((job) => job.status !== "queued" && job.status !== "running" && job.id !== latestFinished?.id)
-    .map((job) => enrichJob(job, { maxProgressLines }));
+    .filter((job) => !isActiveJob(job) && job.id !== latestFinished?.id)
+    .map((job) => enrichJob(workspaceRoot, job, { maxProgressLines }));
 
   return {
     workspaceRoot,
@@ -260,22 +276,20 @@ export function buildSingleJobSnapshot(cwd, reference, options = {}) {
 
   return {
     workspaceRoot,
-    job: enrichJob(selected, { maxProgressLines: options.maxProgressLines })
+    job: enrichJob(workspaceRoot, selected, { maxProgressLines: options.maxProgressLines })
   };
 }
 
 export function resolveResultJob(cwd, reference) {
   const workspaceRoot = resolveWorkspaceRoot(cwd);
   const jobs = sortJobsNewestFirst(reference ? listJobs(workspaceRoot) : filterJobsForCurrentSession(listJobs(workspaceRoot)));
-  const isActive = (job) => job.status === "queued" || job.status === "running";
-
   // The exact id of a running job must not select a different, finished job that it is a prefix of.
-  const selected = reference ? matchJobReference(jobs, reference) : (jobs.find((job) => !isActive(job)) ?? jobs[0]);
+  const selected = reference ? matchJobReference(jobs, reference) : (jobs.find((job) => !isActiveStatus(job)) ?? jobs[0]);
 
   if (!selected) {
     throw new Error("No finished Antigravity jobs found for this repository yet.");
   }
-  if (isActive(selected)) {
+  if (isActiveStatus(selected)) {
     throw new Error(`Job ${selected.id} is still ${selected.status}. Check /antigravity:status and try again once it finishes.`);
   }
   return { workspaceRoot, job: selected };
@@ -284,13 +298,13 @@ export function resolveResultJob(cwd, reference) {
 export function resolveCancelableJob(cwd, reference, options = {}) {
   const workspaceRoot = resolveWorkspaceRoot(cwd);
   const jobs = sortJobsNewestFirst(listJobs(workspaceRoot));
-  const activeJobs = jobs.filter((job) => job.status === "queued" || job.status === "running");
+  const activeJobs = jobs.filter(isActiveJob);
 
   // The exact id of a finished job must not select a different, running job that it is a prefix of.
   // A cancelled job that still names a pid had a cancel that did not finish, so it can run again.
   if (reference) {
     const selected = matchJobReference(jobs, reference);
-    if (selected.status !== "queued" && selected.status !== "running" && !hasPendingStop(selected)) {
+    if (!isActiveJob(selected)) {
       throw new Error(`Job ${selected.id} is already ${selected.status}, so there is nothing to cancel.`);
     }
     return { workspaceRoot, job: selected };

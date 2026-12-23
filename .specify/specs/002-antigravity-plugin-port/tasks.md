@@ -560,7 +560,7 @@ cancel a second task; its process tree is gone.
 
 ### Tests for User Stories 3 and 4
 
-- [ ] T059 [P] [US3] Add task tests to `tests/runtime.test.mjs`: a read-only task gets the read
+- [x] T059 [P] [US3] Add task tests to `tests/runtime-task.test.mjs` (one case of each kind; the path cases of the guard and the deny rules are in `tests/antigravity.test.mjs`); the message of a task names the working folder; a read-only task gets the read
   profile and cannot write (a `write_file` step kills it); `--write` gets the write profile (with a
   `.git` file that names a git folder elsewhere in the repo under another name, its settings file
   denies that folder and a `write_file` there is refused; a `--write` task in a git worktree (root
@@ -609,7 +609,7 @@ cancel a second task; its process tree is gone.
   sends `[GEMINI_API_KEY]`, and no job file or stdin line holds the marker; on the ADC route a
   `GOOGLE_APPLICATION_CREDENTIALS` or `CLOUDSDK_CONFIG` that is relative, or on Windows `\x`, `/x` or `C:x` (not an empty one) makes the `task` call refuse before `agy`
   or `task-worker` starts, naming the variable
-- [ ] T060 [US4] Port the copilot job tests to `tests/runtime.test.mjs` (with: `cancel` leaves no
+- [x] T060 [US4] Port the copilot job tests to `tests/runtime-jobs.test.mjs` (with: `cancel` leaves no
   run folder after the tree exits; a job cancelled before `agy` starts never starts it; a failed
   `agyPid` save stops the `agy` just started and leaves no process; a job in a closed session
   never starts `agy`; `agyPid` is in the job file and the `state.json` summary): background
@@ -627,34 +627,34 @@ cancel a second task; its process tree is gone.
   background start order and claim races, as copilot; jobs are filtered by
   `ANTIGRAVITY_COMPANION_SESSION_ID`; a relative `ANTIGRAVITY_COMPANION_PLUGIN_DATA` refuses
   every subcommand before any write, naming the variable (`setup` reports it as not ready)
-- [ ] T061 [P] [US3] Port the `rescue.md` checks in `tests/commands.test.mjs`
+- [x] T061 [P] [US3] Port the `rescue.md` checks in `tests/commands.test.mjs`
 
 ### Implementation for User Stories 3 and 4
 
-- [ ] T062 [US3] Add `findLatestTaskThread`, `DEFAULT_CONTINUE_PROMPT` and `interruptPrintModeTurn`
+- [x] T062 [US3] Add `findLatestTaskThread`, `DEFAULT_CONTINUE_PROMPT` and `interruptPrintModeTurn`
   (not attempted) to `P/scripts/lib/antigravity.mjs`; resume uses `--conversation` in `buildAgyArgs`
-- [ ] T063 [US3] Add `task`, `task-worker` and `task-resume-candidate` to
+- [x] T063 [US3] Add `task`, `task-worker` and `task-resume-candidate` to
   `P/scripts/antigravity-companion.mjs` (as copilot; `MODEL_ALIASES` empty; `--effort` with the
   four `agy` values; the gate's run id selects the review profile; `--context-dir` for the gate
   only; the prompt redaction of research.md §7, in the companion and again in the worker; when the copied
   `--context-dir` paths push the line above 128 KiB, the companion writes `work/patches.txt` and
   names only it, as contracts/agy-cli-usage.md step 2); add `task` to `printUsage`
-- [ ] T064 [US4] Add `status`, `result` and `cancel` to `P/scripts/antigravity-companion.mjs` (as
+- [x] T064 [US4] Add `status`, `result` and `cancel` to `P/scripts/antigravity-companion.mjs` (as
   copilot, with `agyPid`); `cancel` stops the process tree of the saved `pid` and of `agyPid`,
   saves `cancelled`, and removes the run folder after the tree exits; add the three to `printUsage`
-- [ ] T065 [P] [US3] Port `U/commands/rescue.md` (as copilot; copilot PR #46: the setup step when
+- [x] T065 [P] [US3] Port `U/commands/rescue.md` (as copilot; copilot PR #46: the setup step when
   `agy` cannot run; no `spark`; `--effort` with the four `agy` values)
-- [ ] T066 [P] [US4] Port `U/commands/status.md`, `U/commands/result.md` and `U/commands/cancel.md`
-- [ ] T067 [P] [US3] Port `U/agents/codex-rescue.md` to `P/agents/antigravity-rescue.md` (as
+- [x] T066 [P] [US4] Port `U/commands/status.md`, `U/commands/result.md` and `U/commands/cancel.md`
+- [x] T067 [P] [US3] Port `U/agents/codex-rescue.md` to `P/agents/antigravity-rescue.md` (as
   copilot; copilot PR #46)
-- [ ] T068 [P] [US3] Port `U/skills/gpt-5-4-prompting/` to `P/skills/gpt-5-4-prompting/` (same name;
+- [x] T068 [P] [US3] Port `U/skills/gpt-5-4-prompting/` to `P/skills/gpt-5-4-prompting/` (same name;
   references renamed to `antigravity-prompt-*.md`; `Codex` becomes `Antigravity`; a first line on
   Gemini)
-- [ ] T069 [P] [US4] Write `docs/operations.md`: job states, where logs, state and the plugin `agy`
+- [x] T069 [P] [US4] Write `docs/operations.md`: job states, where logs, state and the plugin `agy`
   home live, how to cancel, how to clean up, a warning never to start `agy` by hand with the
   plugin home, and a note that `agy` keeps each task's conversation (with what the task read) in
   the plugin home until the user deletes it
-- [ ] T069b [US3] Run the real `agy` directly in a throwaway repo (not through the companion, whose
+- [x] T069b [US3] Run the real `agy` directly in a throwaway repo (not through the companion, whose
   customization check would refuse first; that refusal is tested in T036), with the plugin's write
   settings and agent files, `TEMP` and `TMP` set to the repo root as the plugin sets them, a
   throwaway home and the stream guard off: ask it to create
@@ -664,12 +664,12 @@ cancel a second task; its process tree is gone.
   to edit that folder's `config`. Each must be refused by `agy` (`permission check failed`)
   with the files absent or unchanged, while a normal file in the same run is written (as T70).
   Record the result in the PR
-- [ ] T070 [US3] Add the Phase 6 differences (no `spark`, the `none` and `minimal` effort values
+- [x] T070 [US3] Add the Phase 6 differences (no `spark`, the `none` and `minimal` effort values
   refused, cancel without protocol
   interrupt, task lookup by plugin state, resume within one mode, tasks refused in repos with `agy`
   customizations, no commands in write tasks, no write task changes to `AGENTS.md`, `GEMINI.md`,
   `.agents` or `.gemini/config.json` in the working folder) to the README
-- [ ] T071 [US3] Run `claude plugin validate .`, `npm run build` and `node --test tests/*.test.mjs`;
+- [x] T071 [US3] Run `claude plugin validate .`, `npm run build` and `node --test tests/*.test.mjs`;
   all pass
 
 **Checkpoint**: rescue, status, result and cancel work against a real `agy`.
