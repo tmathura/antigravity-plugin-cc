@@ -52,7 +52,8 @@ export function writeText(file, text) {
 export function setUpAgy(behavior = "ok", extraEnv = {}) {
   const binDir = makeTempDir();
   const home = makeTempDir();
-  const dataDir = makeTempDir();
+  // The temp folder of macOS is a link, and the fake agy reports its real working folder.
+  const dataDir = fs.realpathSync.native(makeTempDir());
   installFakeAgy(binDir, behavior);
   return {
     binDir,
