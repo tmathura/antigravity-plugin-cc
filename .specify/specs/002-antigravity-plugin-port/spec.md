@@ -687,6 +687,22 @@ cannot let a refused tool run (research.md §4, §6).
 - The text after a slash command keeps the backslashes of a Windows path, an apostrophe in a word and an
   empty value in quotes. Upstream and copilot damage all three (research.md §7).
 
+### Session 2026-12-23 (ticket #6)
+
+- Q: Where do the review tests go? → A: In `tests/runtime-review.test.mjs`, as copilot, so that they run at the same
+  time as the setup tests. Rejected: `tests/runtime.test.mjs`, which would then take more than a minute.
+- Q: What does a review with nothing to review do? → A: It ends with "Nothing to review: ..." and exit 1, before the
+  version check, so nothing of `agy` starts. Upstream and copilot send an empty change to the model.
+- Q: What does `target` hold in the `--json` payload? → A: `mode`, `label` and `explicit`, as issue #6 asks.
+  Rejected: upstream's `baseRef`, because it is the exact branch name for git, which can hold the API key.
+- Q: What does a failed `review` show when `agy` sent an answer first? → A: That it failed, the reason, and the answer
+  as a raw message; the job summary is the reason. Rejected: the answer as the review, as upstream and copilot do.
+- Q: What does `--write` do on a review? → A: As upstream: `review` refuses it as focus text, and
+  `adversarial-review` takes it as focus text. Both always use the review profile.
+- Q: Does bash read the text after a slash command? → A: Yes, for now. The command files pass `"$ARGUMENTS"`, as
+  upstream and copilot do (copilot issue #115 is open). So the edge case "no shell reads them" holds only from the
+  companion on. It affects every command, so it gets its own ticket.
+
 ### Session 2026-12-18 (ticket #3 plan review)
 
 The blind plans and two plan review rounds of ticket #3 refined Phase 2 of tasks.md (T007, T010,

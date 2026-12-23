@@ -23,5 +23,9 @@ the Google Antigravity CLI instead of Codex:
 
 - .claude-plugin/plugin.json
 - CHANGELOG.md
+- commands/adversarial-review.md
+- commands/review.md
 - commands/setup.md
+- prompts/adversarial-review.md
 - skills/antigravity-cli-runtime/SKILL.md (upstream: skills/codex-cli-runtime/SKILL.md)
+- skills/antigravity-result-handling/SKILL.md (upstream: skills/codex-result-handling/SKILL.md)

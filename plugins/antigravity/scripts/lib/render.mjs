@@ -1,7 +1,8 @@
 // Changed from upstream codex-plugin-cc (Apache-2.0), through copilot-plugin-cc: renamed for the
 // antigravity plugin; a job shows its Antigravity conversation id and no resume command; the setup report
 // has no npm line; a cancel of a failed job reports that it stays failed; a failed job's result is its
-// rendered text, which says why it failed; a status table cell also doubles the backslashes before a `|`.
+// rendered text, which says why it failed; a status table cell also doubles the backslashes before a `|`; a failed
+// plain review says so before the answer text.
 function severityRank(severity) {
   switch (severity) {
     case "critical":
@@ -288,16 +289,18 @@ export function renderNativeReviewResult(result, meta) {
     ""
   ];
 
-  if (stdout) {
-    lines.push(stdout);
-  } else if (result.status === 0) {
-    lines.push("Antigravity review completed without any stdout output.");
-  } else {
+  if (result.status !== 0) {
     lines.push("Antigravity review failed.");
+  } else {
+    lines.push(stdout || "Antigravity review completed without any stdout output.");
   }
 
   if (stderr) {
     lines.push("", "stderr:", "", "```text", stderr, "```");
+  }
+  // A failed run can have sent an answer first, which must not read as the review.
+  if (result.status !== 0 && stdout) {
+    lines.push("", "Raw final message:", "", "```text", stdout, "```");
   }
 
   appendReasoningSection(lines, meta.reasoningSummary);

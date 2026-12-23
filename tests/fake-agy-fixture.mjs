@@ -70,6 +70,7 @@ export const FAKE_AGY_RUNS = {
 //   version-key, login-key   that command prints GEMINI_API_KEY on both outputs and exits 1
 //   a name of FAKE_AGY_RUNS                  a print-mode run does that; the checks answer as with ok
 // Instead of a name, installFakeAgy takes a script for the run, as above.
+// FAKE_AGY_ANSWER replaces the answer of a run. A run records the files of its folder when that is a review folder.
 // Any other behaviour exits 1 with an error on stderr, so a misspelt one cannot pass as signed in.
 // The arguments must match exactly. Any other argument list exits 1 with an error on stderr and
 // nothing on stdout.
@@ -219,7 +220,7 @@ async function printMode(options) {
       if ("cut" in action) fs.writeSync(1, action.cut);
       if ("event" in action) print(JSON.stringify(action.event));
       if ("step" in action) print(JSON.stringify({ event: "step_update", step_update: { conversation_id: id, ...action.step } }));
-      if ("result" in action) print(JSON.stringify({ event: "result", result: { conversation_id: id, num_turns: 1, ...action.result } }));
+      if ("result" in action) print(JSON.stringify({ event: "result", result: { conversation_id: id, num_turns: 1, ...action.result, ...(process.env.FAKE_AGY_ANSWER === undefined ? {} : { response: process.env.FAKE_AGY_ANSWER }) } }));
       if ("err" in action) fs.writeSync(2, action.err + "\\n");
       if ("mkdir" in action) fs.mkdirSync(action.mkdir);
       if ("sleep" in action) await new Promise((resolve) => setTimeout(resolve, action.sleep));
@@ -272,6 +273,10 @@ async function printMode(options) {
   }
   await run(script.preRead ?? []);
   record({ stdin: await readLine() });
+  if (path.basename(process.cwd()) === "work") {
+    const names = fs.readdirSync(process.cwd()).filter((name) => fs.statSync(name).isFile());
+    record({ files: Object.fromEntries(names.map((name) => [name, fs.readFileSync(name, "base64")])) });
+  }
   await run(script.actions ?? RUNS.ok.actions);
   process.exit(0);
 }

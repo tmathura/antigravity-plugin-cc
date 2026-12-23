@@ -24,7 +24,7 @@ const EXIT_WAIT_MS = 5000;
 const EXIT_POLL_MS = 20;
 const MAX_QUOTED_LINE = 500;
 const EVENT_TYPES = ["init", "step_update", "result"];
-const SIGNAL_EXIT_CODES = { SIGINT: 130, SIGTERM: 143 };
+export const SIGNAL_EXIT_CODES = { SIGINT: 130, SIGTERM: 143 };
 
 const STOPPING_ERROR = "The companion is stopping, so `agy` was not started.";
 

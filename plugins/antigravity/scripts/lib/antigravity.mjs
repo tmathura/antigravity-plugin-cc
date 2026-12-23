@@ -2,7 +2,9 @@
 // the agy CLI in print mode. This module alone builds agy arguments, settings and agent files, and decides
 // permissions. Each run gets one of three profiles, with an agy home of its own; a folder that holds agy
 // customizations is refused; the init event is checked before the prompt is sent, and every tool step is
-// checked while agy runs. There is no broker, no shared runtime and no session transfer.
+// checked while agy runs. A review gets its context in the prompt, or in files in its own folder; its JSON is
+// taken from the answer text and checked against the schema here. There is no broker, no shared runtime and
+// no session transfer.
 /**
  * @typedef {import("./print-mode-protocol").InitEvent} InitEvent
  * @typedef {import("./print-mode-protocol").PrintModeEvent} PrintModeEvent
@@ -26,9 +28,17 @@ import os from "node:os";
 import path from "node:path";
 import process from "node:process";
 
-import { holdsApiKey, readApiKey, replaceApiKey, replaceCutApiKey } from "./fs.mjs";
-import { GIT_LOCATION, gitEnvWithoutLocation, listGitDirs } from "./git.mjs";
-import { AgyPrintModeClient, describeFailedStop, runShortCommand } from "./print-mode.mjs";
+import { holdsApiKey, readApiKey, readJsonFile, replaceApiKey, replaceCutApiKey } from "./fs.mjs";
+import {
+  buildCollectionGuidance,
+  formatPatchList,
+  GIT_LOCATION,
+  gitEnvWithoutLocation,
+  listGitDirs,
+  writePatchList,
+  writeReviewPatches
+} from "./git.mjs";
+import { AgyPrintModeClient, describeFailedStop, runShortCommand, SIGNAL_EXIT_CODES } from "./print-mode.mjs";
 import { resolveLauncher } from "./process.mjs";
 import {
   assertPluginDataPlacement,
@@ -784,15 +794,40 @@ function removeRunFolder(runDir) {
   }
 }
 
-function buildUserMessage(prompt) {
+function serializeMessage(prompt) {
   /** @type {import("./print-mode-protocol").UserMessage} */
-  const message = { event: "user", message: { role: "user", content: [{ type: "text", text: replaceApiKey(prompt) }] } };
-  const line = `${JSON.stringify(message)}\n`;
-  const bytes = Buffer.byteLength(line, "utf8");
-  if (bytes > MAX_MESSAGE_BYTES) {
-    throw new Error(`The task prompt is ${Math.ceil(bytes / 1024)} KiB; the limit is ${MAX_MESSAGE_BYTES / 1024} KiB.`);
+  const message = { event: "user", message: { role: "user", content: [{ type: "text", text: replaceApiKey(prompt.trim()) }] } };
+  return `${JSON.stringify(message)}\n`;
+}
+
+function fitsOneMessage(prompt) {
+  return Buffer.byteLength(serializeMessage(prompt), "utf8") <= MAX_MESSAGE_BYTES;
+}
+
+function buildUserMessage(prompt, kind = "task") {
+  const line = serializeMessage(prompt);
+  if (!fitsOneMessage(prompt)) {
+    const size = Math.ceil(Buffer.byteLength(line, "utf8") / 1024);
+    throw new Error(`The ${kind} prompt is ${size} KiB; the limit is ${MAX_MESSAGE_BYTES / 1024} KiB.`);
   }
   return line;
+}
+
+// The patch files are written before agy starts, when print-mode has no signal handler yet, and a signal
+// skips finally. They hold the user's code, so they must not stay.
+async function prepareInRunFolder(runDir, prepare) {
+  const onSignal = (signal) => {
+    removeRunFolder(runDir);
+    process.exit(SIGNAL_EXIT_CODES[signal]);
+  };
+  process.on("SIGTERM", onSignal);
+  process.on("SIGINT", onSignal);
+  try {
+    return await prepare();
+  } finally {
+    process.off("SIGTERM", onSignal);
+    process.off("SIGINT", onSignal);
+  }
 }
 
 /** @param {TurnCaptureState} turnState */
@@ -805,11 +840,12 @@ async function runAgyTurn(cwd, options) {
   if (!Object.hasOwn(PROFILES, profile)) {
     throw new Error(`Unknown run profile "${profile}".`);
   }
+  const { preparePrompt } = options;
   const prompt = options.prompt?.trim() || options.defaultPrompt || "";
-  if (!prompt) {
+  if (!prompt && !preparePrompt) {
     throw new Error("A prompt is required for this Antigravity run.");
   }
-  const message = buildUserMessage(prompt);
+  let message = preparePrompt ? null : buildUserMessage(prompt);
   const launcher = findLauncher();
   // Setup passes the route that it reports, so a settings file that changes meanwhile cannot split the two.
   const route = options.route ?? resolveSignInRoute();
@@ -834,6 +870,7 @@ async function runAgyTurn(cwd, options) {
     const settingsFile = path.join(runDir, "settings.json");
     writeFileAtomic(settingsFile, `${JSON.stringify(buildRunSettings(scope, route.provider), null, 2)}\n`);
     const args = buildAgyArgs({ ...options, profile, settingsFile });
+    message ??= await prepareInRunFolder(runDir, async () => buildUserMessage(await preparePrompt(workDir), "review"));
     assertNoCustomizations(workDir);
     const home = writeRunProfile(cwd, profile);
 
@@ -889,6 +926,39 @@ async function runAgyTurn(cwd, options) {
 export async function runPrintModeTurn(cwd, options) {
   await ensureAgyAvailable(cwd, options);
   return runAgyTurn(cwd, options);
+}
+
+// agy drops the end of a long message, so the size that counts is the whole message, not the diff.
+async function prepareReviewPrompt(context, buildPrompt, workDir) {
+  if (context.inputMode === "inline-diff" && !context.omitsText) {
+    const prompt = buildPrompt({ guidance: context.collectionGuidance, reviewInput: context.content });
+    if (fitsOneMessage(prompt)) {
+      return prompt;
+    }
+  }
+  const guidance = buildCollectionGuidance({ includeDiff: false });
+  const patches = await writeReviewPatches(context, workDir);
+  const prompt = buildPrompt({ guidance, reviewInput: formatPatchList(context.repositorySummary, patches) });
+  if (fitsOneMessage(prompt)) {
+    return prompt;
+  }
+  const listFile = writePatchList(workDir, context.repositorySummary, patches);
+  return buildPrompt({ guidance, reviewInput: `The list of the patch files is in ${listFile}.` });
+}
+
+/**
+ * agy has no built-in reviewer, so both reviews are one run of the review profile.
+ * @param {string} cwd
+ * @param {{ context: any, buildPrompt: (parts: { guidance: string, reviewInput: string }) => string, [option: string]: any }} options
+ */
+export async function runPrintModeReview(cwd, { context, buildPrompt, ...options }) {
+  const result = await runPrintModeTurn(cwd, {
+    ...options,
+    profile: "review",
+    conversationId: null,
+    preparePrompt: (workDir) => prepareReviewPrompt(context, buildPrompt, workDir)
+  });
+  return { ...result, reviewText: result.finalMessage };
 }
 
 // --- Checks ---------------------------------------------------------------------------------------
@@ -1088,4 +1158,143 @@ export async function getAgyAuthStatus(cwd, options = {}) {
     const unknown = checking ? { requiresGoogleAuth: null } : {};
     return buildAuthStatus({ ...fields, ...unknown, detail: replaceApiKey(oneLine(messageOf(error))), source: "login-check" });
   }
+}
+
+// --- Review output --------------------------------------------------------------------------------
+
+// agy gives no structured output in print mode, so the model may wrap its JSON in one code fence.
+function stripCodeFence(text) {
+  const match = /^\s*```[\w-]*[ \t]*\r?\n([\s\S]*?)\r?\n[ \t]*```\s*$/.exec(text);
+  return match ? match[1] : text;
+}
+
+// The caller reads an answer only when this finds exactly one block, so a fence left open gives null,
+// not the blocks before it.
+function fencedBlocks(text) {
+  const blocks = [];
+  let open = null;
+  for (const line of text.split(/\r?\n/)) {
+    if (open === null) {
+      if (/^[ \t]*```[\w-]*[ \t]*$/.test(line)) {
+        open = [];
+      }
+    } else if (/^[ \t]*```[ \t]*$/.test(line)) {
+      blocks.push(open.join("\n"));
+      open = null;
+    } else {
+      open.push(line);
+    }
+  }
+  return open === null ? blocks : null;
+}
+
+export function parseStructuredOutput(rawOutput, fallback = {}) {
+  if (!rawOutput) {
+    return {
+      parsed: null,
+      parseError: fallback.failureMessage ?? "Antigravity did not return a final structured message.",
+      rawOutput: rawOutput ?? "",
+      ...fallback
+    };
+  }
+
+  try {
+    return {
+      parsed: JSON.parse(stripCodeFence(rawOutput)),
+      parseError: null,
+      rawOutput,
+      ...fallback
+    };
+  } catch (error) {
+    // Only an answer with exactly one fenced block is read; any other answer keeps the first error.
+    const blocks = fencedBlocks(rawOutput);
+    if (blocks?.length === 1) {
+      try {
+        return { parsed: JSON.parse(blocks[0]), parseError: null, rawOutput, ...fallback };
+      } catch {
+        // The block is not JSON either; the first error stays.
+      }
+    }
+    return {
+      parsed: null,
+      parseError: error.message,
+      rawOutput,
+      ...fallback
+    };
+  }
+}
+
+export function readOutputSchema(schemaPath) {
+  return readJsonFile(schemaPath);
+}
+
+function matchesSchemaType(value, type) {
+  switch (type) {
+    case "object":
+      return value !== null && typeof value === "object" && !Array.isArray(value);
+    case "array":
+      return Array.isArray(value);
+    case "string":
+      return typeof value === "string";
+    case "integer":
+      return Number.isInteger(value);
+    case "number":
+      return typeof value === "number" && Number.isFinite(value);
+    case "boolean":
+      return typeof value === "boolean";
+    default:
+      return false;
+  }
+}
+
+// Codex enforced the schema itself. agy cannot, so the review checks the keywords its schema uses.
+export function validateReviewOutput(value, schema, at = "") {
+  const where = at ? `\`${at}\`` : "The review output";
+  if (schema.type && !matchesSchemaType(value, schema.type)) {
+    return `${where} must be of type ${schema.type}.`;
+  }
+  if (schema.enum && !schema.enum.includes(value)) {
+    return `${where} must be one of: ${schema.enum.join(", ")}.`;
+  }
+  if (typeof value === "string" && schema.minLength !== undefined && [...value].length < schema.minLength) {
+    return `${where} must have at least ${schema.minLength} character(s).`;
+  }
+  if (typeof value === "number") {
+    if (schema.minimum !== undefined && value < schema.minimum) {
+      return `${where} must be at least ${schema.minimum}.`;
+    }
+    if (schema.maximum !== undefined && value > schema.maximum) {
+      return `${where} must be at most ${schema.maximum}.`;
+    }
+  }
+  if (Array.isArray(value) && schema.items) {
+    for (const [index, item] of value.entries()) {
+      const error = validateReviewOutput(item, schema.items, `${at}[${index}]`);
+      if (error) {
+        return error;
+      }
+    }
+  }
+  if (matchesSchemaType(value, "object")) {
+    for (const key of schema.required ?? []) {
+      if (!Object.hasOwn(value, key)) {
+        return `${where} is missing \`${key}\`.`;
+      }
+    }
+    for (const [key, item] of Object.entries(value)) {
+      // An own-property check: a field named like an inherited name such as `constructor` is unknown too.
+      const property = schema.properties && Object.hasOwn(schema.properties, key) ? schema.properties[key] : null;
+      if (!property) {
+        if (schema.additionalProperties === false) {
+          return `${where} has the unknown field \`${key}\`.`;
+        }
+        continue;
+      }
+      const error = validateReviewOutput(item, property, at ? `${at}.${key}` : key);
+      if (error) {
+        return error;
+      }
+    }
+  }
+  return null;
 }

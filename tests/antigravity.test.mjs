@@ -20,8 +20,10 @@ import {
   findAgyCustomizations,
   getAgyAvailability,
   getAgyAuthStatus,
+  runPrintModeReview,
   runPrintModeTurn
 } from "../plugins/antigravity/scripts/lib/antigravity.mjs";
+import { collectReviewContext, resolveReviewTarget } from "../plugins/antigravity/scripts/lib/git.mjs";
 import { terminateProcessTree } from "../plugins/antigravity/scripts/lib/process.mjs";
 import { listJobs, readJobFile, resolveJobFile, resolveRunDir, updateState, upsertJob } from "../plugins/antigravity/scripts/lib/state.mjs";
 import { createJobLogFile, createProgressReporter, guardAgyStart, runTrackedJob } from "../plugins/antigravity/scripts/lib/tracked-jobs.mjs";
@@ -1711,4 +1713,57 @@ test("a prompt that a signal stops leaves no run folder", { skip: IS_WINDOWS && 
       await waitFor(() => !isAlive(call.pid));
     }
   }
+});
+
+test("a review that a signal stops while it is prepared leaves no run folder and starts no run", { skip: IS_WINDOWS && "Windows has no such signal" }, async () => {
+  for (const [signal, code] of [["SIGTERM", 143], ["SIGINT", 130]]) {
+    const agy = setUpAgy();
+    const script = `import fs from "node:fs";
+      import { runPrintModeTurn } from ${JSON.stringify(new URL("../plugins/antigravity/scripts/lib/antigravity.mjs", import.meta.url).href)};
+      setInterval(() => {}, 1000);
+      await runPrintModeTurn(process.cwd(), { profile: "review", preparePrompt: (workDir) => {
+        fs.writeFileSync(workDir + "/unstaged-001.patch", "text");
+        return new Promise(() => {});
+      } });`;
+    const companion = spawn(process.execPath, ["--input-type=module", "-e", script], { cwd: agy.workspace, env: agy.env, stdio: "ignore" });
+    const exited = new Promise((resolve) => companion.on("exit", resolve));
+    await waitFor(() => agy.runFolders().some((id) => fs.existsSync(path.join(agy.dataDir, "runs", id, "work", "unstaged-001.patch"))));
+    companion.kill(signal);
+
+    assert.equal(await exited, code);
+    assert.deepEqual(agy.runFolders(), []);
+    assert.deepEqual(readFakeAgyRuns(agy.binDir), []);
+  }
+});
+
+test("a review at its time limit fails, and one whose patch files cannot be written starts no run", async (t) => {
+  const repo = makeGitRepo();
+  writeText(path.join(repo, "new.txt"), "text\n");
+  const target = resolveReviewTarget(repo, { scope: "working-tree" });
+  const start = async (context, options) => {
+    const agy = setUpAgy("hang");
+    const outcome = await withEnv(agy.env, () =>
+      runPrintModeReview(repo, { context, buildPrompt: ({ reviewInput }) => reviewInput, ...options }).then(
+        (result) => ({ result }),
+        (error) => ({ error })
+      )
+    );
+    assert.deepEqual(agy.runFolders(), []);
+    return { ...outcome, runs: readFakeAgyRuns(agy.binDir) };
+  };
+
+  const late = await start(collectReviewContext(repo, target), { timeoutMs: 1500 });
+  assert.equal(late.result.status, 1);
+  assert.match(late.result.error.message, /time|did not finish/i);
+
+  const writeSync = fs.writeSync;
+  t.mock.method(fs, "writeSync", (fd, ...rest) => {
+    if (typeof rest[0] !== "string") {
+      throw Object.assign(new Error("disk full"), { code: "ENOSPC" });
+    }
+    return writeSync(fd, ...rest);
+  });
+  const failed = await start(collectReviewContext(repo, target, { includeDiff: false }), {});
+  assert.match(failed.error.message, /disk full/);
+  assert.deepEqual(failed.runs, []);
 });

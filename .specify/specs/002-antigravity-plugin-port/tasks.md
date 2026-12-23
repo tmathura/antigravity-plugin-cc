@@ -476,7 +476,7 @@ after; any tool other than `read_file` in the review folder stops the run.
 
 ### Tests for User Story 2
 
-- [ ] T048 [P] [US2] Add review tests to `tests/runtime.test.mjs`: working tree and branch targets;
+- [x] T048 [P] [US2] Add review tests to `tests/runtime-review.test.mjs` (the time limit, a failed patch write and a signal during the preparation in `tests/antigravity.test.mjs`; a key across two chunks, the 24 KiB cut and the 16 MiB total in `tests/git.test.mjs`, from #4): working tree and branch targets;
   no file behind a folder link or junction that leads outside the repo reaches the prompt or a patch
   file (copilot PRs #148 and #154, `runtime-review-safety.test.mjs`);
   a review whose fake reports not signed in fails and names `/antigravity:setup` (copilot PR #47);
@@ -488,8 +488,8 @@ after; any tool other than `read_file` in the review folder stops the run.
   the run uses the review profile and a working folder in the plugin data folder; the context is in
   the stdin prompt up to 128 KiB; above that the patch files are in the working folder, named in the
   prompt, and the fake reads them; a tool other than `read_file`, or a read outside the working
-  folder, kills the run and no file changes; `--write` passed to a review still gives the review
-  profile; the patch files are named by absolute path; with `GEMINI_API_KEY` set to a marker and an
+  folder, kills the run and no file changes; `--write` passed to `adversarial-review` still gives the review
+  profile, and `review` refuses it as focus text; the patch files are named by absolute path; with `GEMINI_API_KEY` set to a marker and an
   untracked `.env` holding it, neither the stdin line nor any patch file holds the marker; the same
   for a tracked staged change and a branch diff holding the marker, and, with the key set, a staged,
   unstaged or branch binary change (also a rename with changed content, a submodule change and
@@ -517,33 +517,33 @@ after; any tool other than `read_file` in the review folder stops the run.
   #102); valid JSON with the wrong shape fails `validateReviewOutput`; a trailing no-break space on
   the last file of a branch review is kept (copilot PR #49); the run folder is removed after
   success, failure and a signal
-- [ ] T048b [US2] Run a real `agy` review of a staged change above 128 KiB in a throwaway repo, with
+- [x] T048b [US2] Run a real `agy` review of a staged change above 128 KiB in a throwaway repo, with
   a plain defect that holds a random marker on the last line of its patch (as quickstart 3d); the
   review must name the defect or quote the marker, and one that names neither is recorded as
   `unsure`. Also record quickstart step 2's binary hash, time and `updater` folder result; it is
   not proof (research "Documented but not checked live"). Record it in the PR
-- [ ] T049 [P] [US2] Port `tests/commands.test.mjs` for `review.md` and `adversarial-review.md`
+- [x] T049 [P] [US2] Port `tests/commands.test.mjs` for `review.md` and `adversarial-review.md`
   (as copilot: every `git` command hardened)
 
 ### Implementation for User Story 2
 
-- [ ] T050 [P] [US2] Copy `U/schemas/review-output.schema.json` to `P/schemas/` unchanged
-- [ ] T051 [P] [US2] Port `U/prompts/adversarial-review.md` ("You are Antigravity",
+- [x] T050 [P] [US2] Copy `U/schemas/review-output.schema.json` to `P/schemas/` unchanged
+- [x] T051 [P] [US2] Port `U/prompts/adversarial-review.md` ("You are Antigravity",
   `{{OUTPUT_SCHEMA}}`, `{{REVIEW_INPUT}}`)
-- [ ] T052 [P] [US2] Add `P/prompts/review.md`: the review instructions, the target label and
+- [x] T052 [P] [US2] Add `P/prompts/review.md`: the review instructions, the target label and
   `{{REVIEW_INPUT}}`
-- [ ] T053 [US2] Add `runPrintModeReview`, `parseStructuredOutput`, `readOutputSchema` and
+- [x] T053 [US2] Add `runPrintModeReview`, `parseStructuredOutput`, `readOutputSchema` and
   `validateReviewOutput` to `P/scripts/lib/antigravity.mjs`
-- [ ] T054 [US2] Add `review` and `adversarial-review` to `P/scripts/antigravity-companion.mjs` (as
+- [x] T054 [US2] Add `review` and `adversarial-review` to `P/scripts/antigravity-companion.mjs` (as
   copilot, with the patch files written into the review's working folder above 128 KiB), and to `printUsage`
-- [ ] T055 [P] [US2] Port `U/commands/review.md` and `U/commands/adversarial-review.md` (as copilot,
+- [x] T055 [P] [US2] Port `U/commands/review.md` and `U/commands/adversarial-review.md` (as copilot,
   with its warning that git clean filters still run)
-- [ ] T056 [P] [US2] Port `U/skills/codex-result-handling/SKILL.md` to
+- [x] T056 [P] [US2] Port `U/skills/codex-result-handling/SKILL.md` to
   `P/skills/antigravity-result-handling/SKILL.md`
-- [ ] T057 [US2] Add the Phase 5 differences (review prompt instead of the native reviewer, the
+- [x] T057 [US2] Add the Phase 5 differences (review prompt instead of the native reviewer, the
   review reads only its own folder, the 128 KiB inline limit and the patch files, schema in the
   prompt) to the README
-- [ ] T058 [US2] Run `claude plugin validate .`, `npm run build` and `node --test tests/*.test.mjs`;
+- [x] T058 [US2] Run `claude plugin validate .`, `npm run build` and `node --test tests/*.test.mjs`;
   all pass
 
 **Checkpoint**: both reviews work against a real `agy` and change nothing.

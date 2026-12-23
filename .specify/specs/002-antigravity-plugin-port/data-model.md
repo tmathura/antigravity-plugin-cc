@@ -90,7 +90,7 @@ stateDiagram-v2
 
 ## Payloads in `result`
 
-- **Native review** (`review`): `review`, `target`, `threadId`, `sourceThreadId` (same as
+- **Native review** (`review`): `review`, `target` (`mode`, `label`, `explicit`, for both reviews), `threadId`, `sourceThreadId` (same as
   `threadId`), and `antigravity` with `status`, `stderr` and `stdout` (the review text).
 - **Adversarial review**: as upstream, with `antigravity` in place of `codex`, plus `result` (parsed
   JSON that matches `schemas/review-output.schema.json`), `rawOutput` and `parseError`.
