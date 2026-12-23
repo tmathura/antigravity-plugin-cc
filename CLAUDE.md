@@ -16,9 +16,6 @@ This file only gives directions. The rules live in the files below.
 
 ## Layout
 
-Ticket #3 added the marketplace, an empty plugin, `scripts/bump-version.mjs`, `UPSTREAM.md` and the
-test setup. The later port tickets add the plugin's code and docs.
-
 ```
 .claude-plugin/marketplace.json   marketplace entry
 plugins/antigravity/              the plugin; scripts/antigravity-companion.mjs is the companion,

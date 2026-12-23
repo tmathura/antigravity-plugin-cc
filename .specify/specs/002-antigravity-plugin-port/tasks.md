@@ -766,15 +766,15 @@ and to `BLOCK`.
 
 **Purpose**: Docs, the release run, and version 1.0.0.
 
-- [ ] T079 [P] [US6] Write the full `README.md`: install, every command with its flags,
+- [X] T079 [P] [US6] Write the full `README.md`: install, every command with its flags,
   requirements, and the complete "Differences from the Codex plugin" section, checked against
   call-site-map.md
-- [ ] T080 [P] [US6] Write `docs/architecture.md` from the real code: modules, the print-mode run as
+- [X] T080 [P] [US6] Write `docs/architecture.md` from the real code: modules, the print-mode run as
   a Mermaid sequence diagram, the profiles, the job state flow
-- [ ] T081 [US6] Update `UPSTREAM.md`: every upstream file and every copilot PR in research.md §8
+- [X] T081 [US6] Update `UPSTREAM.md`: every upstream file and every copilot PR in research.md §8
   has a status, and none is still `pending`. Check that every changed file without a change comment is listed under "Changes" in
   `NOTICE`
-- [ ] T082 Set version 1.0.0 with `npm run bump-version -- 1.0.0`; `npm run check-version` passes.
+- [X] T082 Set version 1.0.0 with `npm run bump-version -- 1.0.0`; `npm run check-version` passes.
   In the same PR, align `.claude/skills/workflow-common/RELEASE.md` with quickstart.md: step 3a as
   step 3b (the throwaway home; the review has no write tool, so the controlled check shows the
   refusal), and step 5's `antigravityPid` as `agyPid`; make its "Steps" hold one row for every

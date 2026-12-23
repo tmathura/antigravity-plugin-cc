@@ -2,12 +2,13 @@
 
 ## Antigravity plugin
 
-### 0.1.0
+### 1.0.0
 
-- First parts of the port: manifests, license files, the version check, `/antigravity:setup`, `/antigravity:review`,
-  `/antigravity:adversarial-review`, `/antigravity:rescue`, `/antigravity:status`, `/antigravity:result` and
-  `/antigravity:cancel`.
-- The text after a slash command reaches the plugin as typed, and no shell reads it.
+- Initial version of the Antigravity plugin for Claude Code, a port of the Codex plugin 1.0.6.
+- Code reviews of your changes: `/antigravity:review` and `/antigravity:adversarial-review`.
+- Tasks for `agy`: `/antigravity:rescue`, with `/antigravity:status`, `/antigravity:result` and `/antigravity:cancel`
+  for background jobs.
+- `/antigravity:setup` checks the install and the sign-in, and turns the optional review gate on or off.
 
 ## Codex plugin (upstream)
 

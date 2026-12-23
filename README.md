@@ -6,11 +6,6 @@ This plugin is a port of OpenAI's [codex-plugin-cc](https://github.com/openai/co
 keeps the same commands and layout, and calls `agy` instead of Codex. It is not made by or connected
 to Google or OpenAI.
 
-## Status
-
-In progress. The `antigravity` plugin (version `0.1.0`) has everything below, but it has no release
-yet. The port is tracked in the GitHub issues of this repo.
-
 ## What you get
 
 - `/antigravity:review` reviews your changes. It does not change files.
@@ -44,12 +39,126 @@ yet. The port is tracked in the GitHub issues of this repo.
 
 ## Install
 
-From the first release:
+Add the marketplace and install the plugin:
 
 ```bash
 claude plugin marketplace add tmathura/antigravity-plugin-cc
 claude plugin install antigravity@tmathura-antigravity
 ```
+
+Inside Claude Code you can use `/plugin marketplace add tmathura/antigravity-plugin-cc` and
+`/plugin install antigravity@tmathura-antigravity` instead. Then start a new session: the plugin's session
+hook tells the commands where the plugin keeps its jobs, and it runs only when a session starts.
+
+Then check your setup:
+
+```bash
+/antigravity:setup
+```
+
+If `agy` is not signed in, run `!agy login`.
+
+A simple first run, in a repo with a change that you have not committed yet:
+
+```bash
+/antigravity:review --background
+/antigravity:status
+/antigravity:result
+```
+
+`/antigravity:status` returns at once. Run `/antigravity:result` when the status shows that the job has ended.
+
+## Usage
+
+### `/antigravity:review`
+
+Reviews your uncommitted changes, or your branch against a base branch such as `main`. It does not
+change files.
+
+| Flag | What it does |
+| --- | --- |
+| `--base <ref>` | Review the branch against `<ref>`. |
+| `--scope auto\|working-tree\|branch` | Choose the target. `auto` (the default) reviews the working tree when it has changes, and the branch otherwise. |
+| `--wait` | Run in the foreground. |
+| `--background` | Run as a Claude background task. Without `--wait` or `--background`, Claude estimates the size and asks. |
+| `--model <model>` | A model name that your `agy` accepts. Without it, `agy` uses its default. |
+
+It takes no focus text. Use `/antigravity:adversarial-review` for that.
+
+```bash
+/antigravity:review
+/antigravity:review --base main
+```
+
+### `/antigravity:adversarial-review`
+
+Questions the chosen approach: its assumptions, trade-offs and failure modes. It takes the same flags
+as `/antigravity:review`, and focus text after the flags. The answer has a verdict, findings with file and
+lines, and next steps. It does not change files.
+
+```bash
+/antigravity:adversarial-review --base main check the retry design
+/antigravity:adversarial-review --background look for race conditions
+```
+
+### `/antigravity:rescue`
+
+Hands a task to `agy` through the `antigravity:antigravity-rescue` subagent. The subagent lets `agy` change files,
+unless you ask only for a review, a diagnosis or research. `agy` cannot run commands in a task.
+
+| Flag | What it does |
+| --- | --- |
+| `--background` | Run the subagent in the background. |
+| `--wait` | Run the subagent in the foreground (the default). |
+| `--resume` | Continue the latest task of this Claude session. It keeps its access: a task that could change files still can. |
+| `--fresh` | Start a new task. Without `--resume` or `--fresh`, the command offers to continue the latest task. |
+| `--model <model>` | A model name that your `agy` accepts. Without it, `agy` uses its default. |
+| `--effort <level>` | Reasoning effort: `low`, `medium`, `high` or `xhigh`. |
+
+```bash
+/antigravity:rescue investigate why the tests started failing
+/antigravity:rescue --background fix the failing test with the smallest safe patch
+/antigravity:rescue --resume apply the top fix from the last run
+```
+
+You can also ask Claude in your own words, for example "Ask Antigravity to find the cause of this error".
+
+### `/antigravity:status`
+
+Shows the running and recent jobs of this Claude session. With a job id, it shows that job.
+
+| Flag | What it does |
+| --- | --- |
+| `--all` | List every job of the session, not only the newest ones. |
+| `--wait` | With a job id: wait for the job to end. |
+| `--timeout-ms <ms>` | The longest wait, 4 minutes by default. |
+
+### `/antigravity:result`
+
+Shows the stored output of a job that has ended: `/antigravity:result`, or `/antigravity:result <job id>`.
+
+### `/antigravity:cancel`
+
+Stops an active background job: `/antigravity:cancel`, or `/antigravity:cancel <job id>`.
+
+### `/antigravity:setup`
+
+Checks that `agy` is installed, is a supported version and is signed in.
+
+| Flag | What it does |
+| --- | --- |
+| `--enable-review-gate` | Turn the review gate on for this workspace. |
+| `--disable-review-gate` | Turn it off. |
+
+When the review gate is on, a `Stop` hook runs a read-only `agy` review before Claude stops. If the review finds
+a problem, Claude goes on and fixes it first.
+
+> [!WARNING]
+> The review gate can start a long loop between Claude and `agy`, and can use up your `agy` quota quickly.
+> Turn it on only when you watch the session.
+
+[docs/operations.md](docs/operations.md) says how to look after jobs, and
+[docs/architecture.md](docs/architecture.md) describes the code.
 
 ## Differences from the Codex plugin
 
@@ -198,6 +307,11 @@ claude plugin install antigravity@tmathura-antigravity
 - When `GEMINI_API_KEY` is set, the plugin writes `[GEMINI_API_KEY]` in place of its value in review
   contexts, patch files, job records and logs. git then shows a changed binary file only by name,
   because the key could be hidden in its encoded text (security).
+- Progress and results show no reasoning summaries, no subagents and no "verifying" step, and a conversation has no name.
+  The output of `agy` has none of them, and the plugin allows no subagents and no commands (`agy` cannot do the same
+  thing, security). The plugin sends no name of its own to `agy` either, because print mode has no field for it.
+- `agy` keeps the conversation of every run, also of a review, in the plugin's own `agy` home folders. Removing a job does
+  not remove its conversation. Codex keeps none for a review (`agy` cannot do the same thing).
 - Results and `/antigravity:status` show the Antigravity conversation ID and no resume command. The
   conversations are in the plugin's own `agy` home folders, so a command that you run by hand would
   not find them (`agy` cannot do the same thing).

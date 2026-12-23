@@ -68,9 +68,7 @@ How work moves from an idea to `main`. The rules behind these steps are in the
 11. Remove the worktree and the branch, and pull `main`. CI
     (`.github/workflows/pull-request-ci.yml`) also runs on each push to `main`, so the merge commit
     gets its own run. If the PR raised the plugin version, do the release run and, only if it and
-    that CI run pass, publish the release ("Release", below). A version below `1.0.0` gets no
-    release run ("Before the first release" under "Commands" in
-    `.claude/skills/workflow-common/REFERENCE.md`).
+    that CI run pass, publish the release ("Release", below).
 
 The `workflow-*` Claude Code skills in `.claude/skills/` run these steps. Start with
 `/workflow-manual`. `/workflow-auto` runs the open tickets, or one, from plan to merge without asking,
@@ -351,9 +349,6 @@ A ticket is a release when it changes anything under `plugins/antigravity/` or
 These files are also what "touches the plugin" means in "Ticket workflow", step 1.
 A ticket that changes only repo files (docs, specs, tests, CI, scripts, package files, README) is
 not a release. Each user-facing ticket is its own release.
-
-Before the first release (a version below `1.0.0` on `main`), no ticket is a release. See "Before
-the first release" under "Commands" in `.claude/skills/workflow-common/REFERENCE.md`.
 
 Pick the level by what users see (SemVer):
 

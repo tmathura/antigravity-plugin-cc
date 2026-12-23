@@ -297,7 +297,6 @@ To merge:
    in point 3. A squash merge makes the branch look unmerged to `git branch -d`.
 6. Run `git -C "$MAIN" pull --ff-only origin main`.
 7. If the PR raised the plugin version, it is a release (see "Is this ticket a release?" in
-   REFERENCE.md), except before the first release ("Before the first release" under "Commands" in
    REFERENCE.md). For a release, read `RELEASE.md` before this step. Do the release run ("Release
    run" there) on the merge commit, without asking. Only when its
    result allows publishing, show the `CHANGELOG.md` summary and the generated notes preview, and

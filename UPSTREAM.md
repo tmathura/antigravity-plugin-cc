@@ -29,7 +29,7 @@ Each port PR updates the rows of the files it ports. The details of each change 
 | `.gitignore` | skipped | This repo keeps its own `.gitignore`. Upstream's only plugin line ignores the generated Codex types, and nothing is generated here. |
 | `LICENSE` | ported | first commit `8d36065` |
 | `NOTICE` | ported | PR #11; its "Changes" list in ticket #3 |
-| `README.md` | ported | Written for `agy`. Each ticket adds its differences; ticket #9 completes it. |
+| `README.md` | ported | Written for `agy`. It lists every difference from upstream. |
 | `package-lock.json` | ported | ticket #3; the devDependencies in ticket #5 |
 | `package.json` | ported | ticket #3; the `build` script in ticket #5 |
 | `P/.claude-plugin/plugin.json` | ported | ticket #3 |
