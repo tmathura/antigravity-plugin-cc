@@ -110,7 +110,7 @@ unless you ask only for a review, a diagnosis or research. `agy` cannot run comm
 | --- | --- |
 | `--background` | Run the subagent in the background. |
 | `--wait` | Run the subagent in the foreground (the default). |
-| `--resume` | Continue the latest task of the same mode from this Claude session. |
+| `--resume` | Continue the latest task of this Claude session. It keeps its access: a task that could change files still can. |
 | `--fresh` | Start a new task. Without `--resume` or `--fresh`, the command offers to continue the latest task. |
 | `--model <model>` | A model name that your `agy` accepts. Without it, `agy` uses its default. |
 | `--effort <level>` | Reasoning effort: `low`, `medium`, `high` or `xhigh`. |
@@ -307,6 +307,9 @@ a problem, Claude goes on and fixes it first.
 - When `GEMINI_API_KEY` is set, the plugin writes `[GEMINI_API_KEY]` in place of its value in review
   contexts, patch files, job records and logs. git then shows a changed binary file only by name,
   because the key could be hidden in its encoded text (security).
+- Progress and results show no reasoning summaries, no subagents and no "verifying" step, and a conversation has no name.
+  The output of `agy` has none of them, and the plugin allows no subagents and no commands (`agy` cannot do the same
+  thing, security). The plugin sends no name of its own to `agy` either, because print mode has no field for it.
 - `agy` keeps the conversation of every run, also of a review, in the plugin's own `agy` home folders. Removing a job does
   not remove its conversation. Codex keeps none for a review (`agy` cannot do the same thing).
 - Results and `/antigravity:status` show the Antigravity conversation ID and no resume command. The

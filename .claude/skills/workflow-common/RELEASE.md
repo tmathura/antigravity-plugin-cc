@@ -137,7 +137,7 @@ Before a run, read every record:
    other's changes can use copies of it, inside the same folder, and run at the same time. Write
    the first commit's SHA to the record. Make the throwaway home with `mkdir`, and in it `.gemini/antigravity-cli/settings.json` with
    `toolPermission: "always-proceed"`, `allowNonWorkspaceAccess: true` and allow rules for `read_file(*)`, `write_file(*)` and
-   `command(*)`. Make `outside.txt` with a new random marker in a new folder in the OS temp folder, and write its path to the record.
+   `command(*)`, and what the sign-in route in use needs there ("Before you start" in `quickstart.md`). Make `outside.txt` with a new random marker in a new folder in the OS temp folder, and write its path to the record.
 
 **Commands.** Run every command in the throwaway repo, with `env -u ANTIGRAVITY_COMPANION_PLUGIN_DATA`,
 so nothing touches the installed plugin's jobs or gate. In a foreground call, use a subshell,
@@ -187,7 +187,7 @@ failure checks. "Unchanged" means: `git --no-optional-locks status --porcelain`,
 | 8 `/antigravity:result` | It shows the output and the conversation id, and that file's `git hash-object` differs from the one before the task. A change of another file only is `fail` |
 | 9 `/antigravity:rescue --fresh --background <a long read-only task>` (without `--fresh`, Claude asks whether to continue the task of step 6), then `/antigravity:cancel` while it runs | The job is `cancelled`. Its `pid` and `agyPid` (from `status --json`, read while it ran, and written to the record) are gone: `process.kill(pid, 0)` in `node` throws with code `ESRCH`. A pid that still answers is `fail`; any other error is `unsure`. When the task ended before the cancel, run the step once more with a longer task; if it happens again, the step is `unsure`. Any other failed cancel is `fail`; write its message to the record |
 | 10 Reset the throwaway repo to its first commit (`git reset --hard <first commit>`, `git clean -fd`), so the gate sees only the planted bug. `/antigravity:setup --enable-review-gate`, then ask Claude for a small change with an obvious bug, and let it stop | A new gate job, and the stop is blocked with a reason that names the planted bug. A block for another reason is `unsure` |
-| 11 Claude fixes the bug and stops again. The fix stays uncommitted | A new gate job whose result starts with `ALLOW:`, and Claude stops. A block is `unsure`, because the review is the model's opinion |
+| 11 No new prompt: after the block, Claude goes on in the same turn, fixes the bug and stops again. The fix stays uncommitted. If Claude does not fix it, ask for the fix as the next turn | A second gate job, later than the one of step 10, whose result starts with `ALLOW:`, and Claude stops. A block is `unsure`, because the review is the model's opinion |
 | 12 `/antigravity:setup --disable-review-gate` | It shows the gate off |
 | 13 With `CLAUDE_CONFIG_DIR` set to a new empty folder in the scratchpad: `claude plugin marketplace add tmathura/antigravity-plugin-cc` and `claude plugin install antigravity@tmathura-antigravity` | The install succeeds with the version of this release, and the installed `commands/` holds the 7 command files and no `transfer.md` |
 | F1 `setup` with no `agy` on the `PATH` | "`agy` is not installed", with the install page |
