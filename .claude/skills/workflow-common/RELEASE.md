@@ -207,7 +207,9 @@ everything, and no check of the steps. One run for each: under the read settings
 `work/`, the only one that must work. In each run, the `init` event must name the
 agent that the check chose and `request-review`. A refusal shows as `permission check failed`, `deny rule`,
 `auto-denied` or `denied_actions` in the output of `agy`, and must name the tool that the check asked for or its permission
-(`command` for `run_command`, `write_file` for `edit_file`).
+(`command` for `run_command`, `write_file` for `edit_file`). The refused step must also name the path or the command of
+the check, or, when only `auto-denied` or `denied_actions` shows
+the refusal, the one tool step of that run must name it in its parameters.
 
 Judge each step by facts where they exist (the exit code, `git status`, the pids, the hook's
 decision), not only by the model's words. Run a step that fails on timing once more before it
