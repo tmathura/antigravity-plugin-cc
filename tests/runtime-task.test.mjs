@@ -171,6 +171,17 @@ describe("tasks", { concurrency: 6 }, () => {
     assert.match(empty.stderr, /Provide a prompt/);
   });
 
+  test("a prompt that is the only argument keeps its flags and line breaks, and leading flags still count", async () => {
+    const tasks = setUpTasks();
+    const prompt = "Explain why --write is ignored,\nand why git commit -m fails. Do not edit.";
+    assert.equal((await tasks.companion(["task", prompt])).status, 0);
+    assert.equal((await tasks.companion(["task", "--write fix the bug"])).status, 0);
+
+    assert.deepEqual(tasks.prompts(), [prompt, "fix the bug"]);
+    assert.deepEqual(tasks.runs().map((entry) => valueOf(entry, "--agent")), ["antigravity-read", "antigravity-write"]);
+    assert.ok(!tasks.runs()[0].args.includes("--model"));
+  });
+
   test("a prompt above the limit is refused with its size, before a background job is queued", async () => {
     const tasks = setUpTasks();
     writeText(path.join(tasks.workspace, "prompt.md"), "x".repeat(LIMIT));

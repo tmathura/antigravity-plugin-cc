@@ -838,7 +838,9 @@ async function handleReviewCommand(argv, config) {
 }
 
 async function handleTask(argv) {
-  const { options, positionals } = parseCommandInput(argv, {
+  // A lone prompt is not split: a "--write" in its text must not give a read-only task write access.
+  const isLonePrompt = argv.length === 1 && !argv[0].trimStart().startsWith("-");
+  const { options, positionals } = parseCommandInput(isLonePrompt ? ["--", argv[0]] : argv, {
     // --context-dir is internal: the review gate passes the folder with its context files.
     valueOptions: ["model", "effort", "cwd", "prompt-file", "context-dir"],
     booleanOptions: ["json", "write", "resume-last", "resume", "fresh", "background"],
@@ -1194,7 +1196,7 @@ export async function cancelJob(workspaceRoot, jobId, options = {}) {
     const orphans = [...new Set(failures.flatMap(untracked))];
     if (orphans.length === 1) {
       parts.push(
-        `The parent of PID ${orphans[0]} has exited, so a new cancel cannot reach it. If Task Manager still shows it as a agy process, end it there.`
+        `The parent of PID ${orphans[0]} has exited, so a new cancel cannot reach it. If Task Manager still shows it as an agy process, end it there.`
       );
     } else if (orphans.length > 1) {
       parts.push(

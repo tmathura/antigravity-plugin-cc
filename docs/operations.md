@@ -20,8 +20,8 @@ stateDiagram-v2
 ```
 
 - A background task is written as `queued` before its worker starts. The worker then marks it `running`.
-- A task that cannot start, for example because `agy` is missing or its prompt is too large, is refused at once
-  and makes no job.
+- A background task that cannot start, for example because `agy` is missing or its prompt is too large, is refused
+  at once and makes no job. A foreground one becomes a `failed` job.
 - A job that is cancelled, or whose Claude session has ended, never starts again.
 
 ## Logs and state

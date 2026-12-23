@@ -207,7 +207,7 @@ test("a cancel that leaves a child whose parent exited names it and asks for a r
       } else {
         await assert.rejects(cancelJob(tasks.workspace, jobId, { terminateImpl }), (error) => {
           assert.equal(
-            /The parent of PID 4321 has exited, so a new cancel cannot reach it\. If Task Manager still shows it as a agy process, end it there\./.test(error.message),
+            /The parent of PID 4321 has exited, so a new cancel cannot reach it\. If Task Manager still shows it as an agy process, end it there\./.test(error.message),
             named,
             jobId
           );
