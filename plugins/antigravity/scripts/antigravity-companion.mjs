@@ -275,7 +275,10 @@ async function executeReviewRun(request) {
         }
       },
       rendered: renderNativeReviewResult({ status: result.status, stdout: result.reviewText, stderr: failureMessage }, renderMeta),
-      summary: firstMeaningfulLine(result.reviewText, `${reviewName} completed.`)
+      summary:
+        result.status === 0
+          ? firstMeaningfulLine(result.reviewText, `${reviewName} completed.`)
+          : firstMeaningfulLine(failureMessage, `${reviewName} failed.`)
     };
   }
 

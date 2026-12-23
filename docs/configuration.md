@@ -46,7 +46,7 @@ The plugin starts `agy` once for each run, without a shell, and sends the prompt
 | read | tasks without `--write` | `read_file` | the root of your repo, or the current folder outside a repo |
 | write | tasks with `--write` | `read_file`, `write_file`, `edit_file` | the same as read |
 
-Only setup exists now. The other commands come with later tickets of the port.
+Setup and the two reviews exist now. The other commands come with later tickets of the port.
 
 - No profile can run commands, open web addresses, use MCP servers or start subagents.
 - The write profile may not write to the git folder, the customization places below, `AGENTS.md` or

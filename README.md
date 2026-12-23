@@ -135,6 +135,8 @@ claude plugin install antigravity@tmathura-antigravity
 - The adversarial review has its JSON schema in the prompt, and the plugin checks the answer against it. JSON in a
   code fence with text around it counts too. An answer that does not match, or a run that failed after it sent
   its JSON, fails the job and gives no verdict (`agy` cannot do the same thing, correctness).
+- A failed `/antigravity:review` says that it failed, and shows an answer that came before the failure only as a raw
+  message (correctness).
 - A review with nothing to review says so and does not start `agy` (correctness).
 - The review payload with `--json` has `antigravity` in place of `codex` (`agy` cannot do the same thing).
 - The git calls for a review start no hook, fsmonitor, signature check or text converter of the repo and

@@ -259,9 +259,14 @@ describe("reviews", { concurrency: 6 }, () => {
       assert.match(payload.parseError, expected);
       assert.equal(payload.antigravity.status, 1);
     }
-    const failed = await review("review", makeRepo(), { behavior: "cut-off" });
-    assert.equal(failed.status, 1);
-    assert.match(failed.stdout, /Antigravity review failed\.[\s\S]*connection lost/);
+    for (const [behavior, expected] of [["success-exit-1", /then failed \(exit 1\)/], ["cut-off", /connection lost/]]) {
+      const failed = await review("review", makeRepo(), { behavior, env: { FAKE_AGY_ANSWER: "No problem found." } });
+      assert.equal(failed.status, 1);
+      assert.match(failed.stdout, /diff\n\nAntigravity review failed\.\n/);
+      assert.match(failed.stdout, expected);
+      assert.equal(/Raw final message:\n\n```text\nNo problem found\./.test(failed.stdout), behavior === "success-exit-1");
+      assert.match(readJobs(failed.agy)[0].summary, /^`agy` .*\(exit \d\)/);
+    }
   });
 
   test("a change above the limit goes into patch files, which are named by full path and then removed", async () => {
