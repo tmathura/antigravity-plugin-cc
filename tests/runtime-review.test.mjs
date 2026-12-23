@@ -6,13 +6,11 @@ import process from "node:process";
 import { spawn } from "node:child_process";
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { fileURLToPath } from "node:url";
 
-import { IS_WINDOWS, isAlive, setUpAgy, waitFor, writeText } from "./agy-helpers.mjs";
+import { COMPANION, IS_WINDOWS, isAlive, readJobs, readTree, runCompanion, setUpAgy, waitFor, writeText } from "./agy-helpers.mjs";
 import { readFakeAgyCalls, readFakeAgyRuns, SUCCESS, toolStep } from "./fake-agy-fixture.mjs";
 import { git, initGitRepo, makeTempDir, run } from "./helpers.mjs";
 
-const SCRIPT = fileURLToPath(new URL("../plugins/antigravity/scripts/antigravity-companion.mjs", import.meta.url));
 const KEY = "AIza-marker-value";
 const LIMIT = 128 * 1024;
 const COMMANDS = ["review", "adversarial-review"];
@@ -48,18 +46,6 @@ function makeBranch(repo = makeRepo()) {
 
 const bigText = (last) => `${"0123456789 abcdefghij\n".repeat(7000)}${last}\n`;
 
-// Not run(): it blocks this process, and the tests of this file run at the same time.
-function runCompanion(args, options) {
-  return new Promise((resolve) => {
-    const child = spawn(process.execPath, [SCRIPT, ...args], { ...options, stdio: ["ignore", "pipe", "pipe"], windowsHide: true });
-    const out = { stdout: "", stderr: "" };
-    for (const name of Object.keys(out)) {
-      child[name].setEncoding("utf8").on("data", (chunk) => (out[name] += chunk));
-    }
-    child.once("close", (status) => resolve({ status, ...out }));
-  });
-}
-
 async function review(command, repo, { behavior = "ok", args = [], env = {}, prepare } = {}) {
   const agy = setUpAgy(behavior, { FAKE_AGY_ANSWER: REVIEW_JSON, ...env });
   prepare?.(agy);
@@ -71,17 +57,6 @@ async function review(command, repo, { behavior = "ok", args = [], env = {}, pre
 
 function decode(files = {}) {
   return Object.fromEntries(Object.entries(files).map(([name, data]) => [name, Buffer.from(data, "base64").toString("utf8")]));
-}
-
-function readJobs({ dataDir }) {
-  const root = path.join(dataDir, "state");
-  const [workspace] = fs.readdirSync(root);
-  return JSON.parse(fs.readFileSync(path.join(root, workspace, "state.json"), "utf8")).jobs;
-}
-
-function readTree(dir) {
-  const files = fs.readdirSync(dir, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile());
-  return Object.fromEntries(files.map((entry) => path.join(entry.parentPath, entry.name)).map((file) => [file, fs.readFileSync(file, "latin1")]));
 }
 
 // Every file, .git included, which covers the status, the index, the stash, HEAD and the content.
@@ -533,7 +508,7 @@ describe("reviews", { concurrency: 6 }, () => {
     writeText(path.join(repo, "big.txt"), bigText("end"));
     for (const [signal, code] of [["SIGTERM", 143], ["SIGINT", 130]]) {
       const agy = setUpAgy("hang");
-      const child = spawn(process.execPath, [SCRIPT, "review"], { cwd: repo, env: agy.env, stdio: "ignore" });
+      const child = spawn(process.execPath, [COMPANION, "review"], { cwd: repo, env: agy.env, stdio: "ignore" });
       const exited = new Promise((resolve) => child.once("exit", (exitCode) => resolve(exitCode)));
       await waitFor(() => readFakeAgyRuns(agy.binDir)[0]?.files);
       assert.equal(agy.runFolders().length, 1);

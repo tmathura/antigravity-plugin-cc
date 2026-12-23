@@ -46,7 +46,7 @@ The plugin starts `agy` once for each run, without a shell, and sends the prompt
 | read | tasks without `--write` | `read_file` | the root of your repo, or the current folder outside a repo |
 | write | tasks with `--write` | `read_file`, `write_file`, `edit_file` | the same as read |
 
-Setup and the two reviews exist now. The other commands come with later tickets of the port.
+All commands exist now. The review gate itself comes with a later ticket of the port.
 
 - No profile can run commands, open web addresses, use MCP servers or start subagents.
 - The write profile may not write to the git folder, the customization places below, `AGENTS.md` or
@@ -94,7 +94,7 @@ a network folder, such as `\\server\share` or a mapped network drive.
 `<plugin data>` is the folder that Claude Code gives the plugin in `CLAUDE_PLUGIN_DATA`. Without it,
 it is `~/.antigravity-companion`. `ANTIGRAVITY_COMPANION_PLUGIN_DATA` wins over both. It is for
 the plugin itself, so leave it unset. The folder must be a full path, and must not overlap the workspace. On
-macOS and Linux, only your user can read these folders.
+macOS and Linux, only your user can read these folders. [operations.md](operations.md) says how to look after them.
 
 When the `agy` of a task, a review or setup's API key check cannot be stopped, its run folder stays, and
 the error names the folder and the process. On

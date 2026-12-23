@@ -3,7 +3,8 @@
 // permissions. Each run gets one of three profiles, with an agy home of its own; a folder that holds agy
 // customizations is refused; the init event is checked before the prompt is sent, and every tool step is
 // checked while agy runs. A review gets its context in the prompt, or in files in its own folder; its JSON is
-// taken from the answer text and checked against the schema here. There is no broker, no shared runtime and
+// taken from the answer text and checked against the schema here. A task is read-only unless it may
+// write; a task to continue is found in the plugin's own job state. There is no broker, no shared runtime and
 // no session transfer.
 /**
  * @typedef {import("./print-mode-protocol").InitEvent} InitEvent
@@ -46,7 +47,9 @@ import {
   ensureOwnerOnlyDir,
   ensureRunDir,
   generateJobId,
+  hasPendingStop,
   isFullyQualified,
+  listJobs,
   resolveAgyHomeDir,
   resolveJobsDir,
   resolveRealPath,
@@ -69,7 +72,9 @@ const GATE_PRINT_TIMEOUT = "780s";
 const GATE_TIMEOUT_MS = 800 * 1000;
 // agy drops the end of a longer message without a notice.
 const MAX_MESSAGE_BYTES = 128 * 1024;
-const VALID_EFFORTS = ["low", "medium", "high", "xhigh"];
+export const VALID_EFFORTS = ["low", "medium", "high", "xhigh"];
+export const DEFAULT_CONTINUE_PROMPT =
+  "Continue from the current thread state. Pick the next highest-value step and follow through until the task is resolved.";
 const ADC_FILE = "application_default_credentials.json";
 const CREDENTIAL_PATH_VARS = ["GOOGLE_APPLICATION_CREDENTIALS", "CLOUDSDK_CONFIG"];
 // Windows and the default macOS disk treat .GIT and .git as one name.
@@ -959,6 +964,75 @@ export async function runPrintModeReview(cwd, { context, buildPrompt, ...options
     preparePrompt: (workDir) => prepareReviewPrompt(context, buildPrompt, workDir)
   });
   return { ...result, reviewText: result.finalMessage };
+}
+
+// The gate's hook collects its context before this run has a folder. The block goes to the end and fills no
+// placeholder, because the prompt holds text that Claude wrote.
+function addContextFiles(prompt, contextDir, workDir) {
+  const entries = fs.readdirSync(contextDir, { withFileTypes: true }).filter((entry) => entry.isFile());
+  const files = entries.map(({ name }) => {
+    const file = path.join(workDir, name);
+    // latin1 keeps every byte as it is.
+    const text = replaceApiKey(fs.readFileSync(path.join(contextDir, name), "latin1"));
+    fs.writeFileSync(file, text, { encoding: "latin1", flag: "wx" });
+    return file;
+  });
+  const list = files.map((file) => `- ${file}`).join("\n");
+  const named = `${prompt}\n\nThese files hold the context. Read them with \`read_file\`:\n${list}`;
+  if (fitsOneMessage(named)) {
+    return named;
+  }
+  const listFile = path.join(workDir, "patches.txt");
+  fs.writeFileSync(listFile, `${list}\n`, { flag: "wx" });
+  return `${prompt}\n\nThe list of the files that hold the context is in ${listFile}. Read it and each file with \`read_file\`.`;
+}
+
+// The file tools of agy refuse a relative path. The agent file cannot name the folder, because all repos share it.
+function nameWorkingFolder(cwd, prompt) {
+  return `${prompt}\n\nThe working folder is ${path.resolve(resolveWorkspaceRoot(cwd))}. Give the file tools absolute paths.`;
+}
+
+/**
+ * A task: read-only unless write is set. A review gate run gets the review profile and the gate's time limits.
+ * @param {string} cwd
+ * @param {{ prompt?: string, write?: boolean, gate?: boolean, contextDir?: string | null, [option: string]: any }} options
+ */
+export async function runPrintModeTask(cwd, { write, contextDir, ...options }) {
+  const prompt = options.prompt?.trim() || options.defaultPrompt;
+  return runPrintModeTurn(cwd, {
+    ...options,
+    ...(prompt && !options.gate ? { prompt: nameWorkingFolder(cwd, prompt) } : {}),
+    profile: options.gate ? "review" : write ? "write" : "read",
+    ...(contextDir ? { preparePrompt: async (workDir) => addContextFiles(options.prompt ?? "", contextDir, workDir) } : {})
+  });
+}
+
+// A background task has no one to show an error to, so what can be refused at once is refused before the queue.
+export async function assertTaskCanStart(cwd, prompt) {
+  await ensureAgyAvailable(cwd);
+  buildUserMessage(nameWorkingFolder(cwd, prompt));
+  assertCredentialPaths(resolveSignInRoute().authMethod);
+}
+
+export function interruptPrintModeTurn() {
+  return { attempted: false, interrupted: false, transport: null, detail: "print mode has no turn interrupt" };
+}
+
+// A conversation lives in the agy home of the mode that made it, so only a task of the same mode can go on.
+export function findLatestTaskThread(cwd, options = {}) {
+  const job = listJobs(cwd)
+    .sort((left, right) => String(right.updatedAt ?? "").localeCompare(String(left.updatedAt ?? "")))
+    .find(
+      (entry) =>
+        entry.jobClass === "task" &&
+        !entry.stopGateRunId &&
+        entry.threadId &&
+        Boolean(entry.write) === Boolean(options.write) &&
+        entry.status !== "queued" &&
+        entry.status !== "running" &&
+        !hasPendingStop(entry)
+    );
+  return job ? { id: job.threadId } : null;
 }
 
 // --- Checks ---------------------------------------------------------------------------------------

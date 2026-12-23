@@ -549,6 +549,12 @@ with all your recommendations", 2026-12-18), and the run report lists it under "
   whenever the serialized line with it inline is above 128 KiB, also when the raw message is smaller)
   into files in the working folder; a task refuses with "The task prompt is <n> KiB; the limit is
   128 KiB", so nothing is cut without notice.
+- **The folder of a task (2026-12-23).** The file tools of `agy` refuse a relative path ("must be an
+  absolute path"), and `agy` does not tell the model its working folder. In a real run, "Read a.txt"
+  failed, `agy` then tried `/proc/self/cwd/a.txt`, and the guard stopped it. So the plugin adds "The
+  working folder is <path>. Give the file tools absolute paths." to the end of each task prompt, and
+  the 128 KiB limit counts it. The same request then worked. Rejected: the agent file, which all
+  repos share. A gate run needs no such line, because its files are named by absolute path.
 - **The review gate.** The gate hook starts the companion's `task --json` with
   `ANTIGRAVITY_COMPANION_STOP_GATE_RUN_ID` set (as copilot). A task with that variable set runs the
   review profile, not the read-only task profile, with the context the hook collected. Above 128 KiB,

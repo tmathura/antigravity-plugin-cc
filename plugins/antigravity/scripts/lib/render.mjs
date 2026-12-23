@@ -2,7 +2,9 @@
 // antigravity plugin; a job shows its Antigravity conversation id and no resume command; the setup report
 // has no npm line; a cancel of a failed job reports that it stays failed; a failed job's result is its
 // rendered text, which says why it failed; a status table cell also doubles the backslashes before a `|`; a failed
-// plain review says so before the answer text.
+// plain review says so before the answer text; a job whose stop did not finish names its cancel command.
+import { hasPendingStop, isActiveJob } from "./state.mjs";
+
 function severityRank(severity) {
   switch (severity) {
     case "critical":
@@ -111,7 +113,7 @@ function appendActiveJobsTable(lines, jobs) {
   lines.push("| --- | --- | --- | --- | --- | --- | --- | --- |");
   for (const job of jobs) {
     const actions = [`/antigravity:status ${job.id}`];
-    if (job.status === "queued" || job.status === "running") {
+    if (isActiveJob(job)) {
       actions.push(`/antigravity:cancel ${job.id}`);
     }
     lines.push(
@@ -139,6 +141,9 @@ function pushJobDetails(lines, job, options = {}) {
   }
   if (job.logFile && options.showLog) {
     lines.push(`  Log: ${job.logFile}`);
+  }
+  if (hasPendingStop(job)) {
+    lines.push(`  A process of this job may still run. Stop it: /antigravity:cancel ${job.id}`);
   }
   if ((job.status === "queued" || job.status === "running") && options.showCancelHint) {
     lines.push(`  Cancel: /antigravity:cancel ${job.id}`);

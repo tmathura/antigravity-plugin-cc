@@ -703,6 +703,20 @@ cannot let a refused tool run (research.md §4, §6).
   upstream and copilot do (copilot issue #115 is open). So the edge case "no shell reads them" holds only from the
   companion on. It affects every command, so it gets its own ticket.
 
+### Session 2026-12-23 (ticket #7)
+
+- Q: How does `agy` learn the folder of a task? → A: The plugin adds a line with the working folder to the end of
+  each task prompt, except for the review gate. A real run without it failed: the file tools refuse a relative
+  path, and `agy` then guessed a path outside the repo. Rejected: the agent file, because all repos share it.
+- Q: Who decides on `--write`? → A: As upstream, the rescue subagent adds it, except for read-only work. FR-020
+  now says so, as the constitution and the README do.
+- Q: Where do the task and job tests go? → A: In `tests/runtime-task.test.mjs` and `tests/runtime-jobs.test.mjs`, as
+  copilot, so that they run at the same time as the other tests.
+- Q: What do the job commands do when `state.json` cannot be read? → A: They fail and change nothing. Rejected: an
+  empty list, as upstream, because it hides jobs that still run.
+- Q: Which log does a job command read and write? → A: The one that its job id gives, not the path in the record. A
+  damaged record can name any file.
+
 ### Session 2026-12-18 (ticket #3 plan review)
 
 The blind plans and two plan review rounds of ticket #3 refined Phase 2 of tasks.md (T007, T010,
@@ -1003,8 +1017,9 @@ needs. These are the risks that choice accepts.
 
 **Tasks and jobs**
 
-- **FR-020**: `/antigravity:rescue` and the `antigravity-rescue` subagent MUST run a task read-only
-  unless `--write` is given. `--write` MUST allow only file reads and edits inside the workspace.
+- **FR-020**: A task MUST run read-only unless `--write` is given. The `antigravity-rescue` subagent
+  adds `--write` under the upstream rule: unless the user asks for read-only work, or only wants a
+  review, a diagnosis or research without edits. `--write` MUST allow only file reads and edits inside the workspace.
 - **FR-021**: Tasks MUST support `--background` and `--model`.
 - **FR-022**: Tasks MUST support continuing an earlier conversation (`--resume`, `--fresh`) in the
   same mode. `--effort` MUST pass `low`, `medium`, `high` and `xhigh` to `agy` and refuse other

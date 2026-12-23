@@ -1,6 +1,7 @@
 // Changed from upstream codex-plugin-cc (Apache-2.0), through copilot-plugin-cc: runs the Antigravity
-// companion against the fake agy CLI. The review tests are in tests/runtime-review.test.mjs; the task
-// and hook tests are not ported yet.
+// companion against the fake agy CLI. The review, task and job tests are in
+// tests/runtime-review.test.mjs, runtime-task.test.mjs and runtime-jobs.test.mjs; the hook tests are not
+// ported yet.
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
