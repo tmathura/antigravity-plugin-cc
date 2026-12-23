@@ -142,7 +142,7 @@ at the repo root.
 | `scripts/lib/tracked-jobs.mjs` | Session variable, progress reporter, `runTrackedJob` | As copilot: `ANTIGRAVITY_COMPANION_SESSION_ID`, `[antigravity]`, never revive a cancelled job, owner-only job files (PR #150). Unlike copilot, a log that is a link is refused, a progress line that cannot be logged does not fail the run, an ended run is saved in the state also when its job file cannot be written, and the `GEMINI_API_KEY` value is replaced in logs and job records (research §4, §7) | 4 |
 | `scripts/lib/job-control.mjs` | Job lists, cancel selection, legacy phases | As copilot: an explicit reference matches all jobs first (PR #41); unlike copilot, a log that cannot be read gives no progress lines, not an error (research §7); "starting agy", "agy error:" | 4 |
 | `scripts/lib/render.mjs` | `formatCodexResumeCommand`, titles, hints | Shows only the conversation id, never an `agy` command: conversations live in the plugin home (§7). Backslashes escaped in status cells (PR #104). Titles renamed | 4 |
-| `scripts/lib/args.mjs` | Argument parser | As copilot: equals signs kept in long option values (PR #38). The splitter of the raw text also keeps Windows paths, apostrophes and empty values (research §7) | 4, 15 |
+| `scripts/lib/args.mjs` | Argument parser | As copilot: equals signs kept in long option values (PR #38). The splitter of the raw text also keeps Windows paths, apostrophes and empty values (research §7), and can cut text out as typed | 4, 15, 20 |
 | `scripts/lib/prompts.mjs` | Template loader | Copied unchanged | 4 |
 | `scripts/lib/workspace.mjs` | `resolveWorkspaceRoot` | As copilot (`.git` marker fallback) | 4 |
 | `scripts/lib/claude-session-transfer.mjs` | Finds the Claude transcript for `transfer` | Dropped | 4 |
@@ -189,5 +189,5 @@ at the repo root.
 | `tests/bump-version.test.mjs` | Version script | As copilot, plus check-mode tests for each checked field, a passing check, a bad version, a missing `antigravity` entry and each broken manifest | 3 |
 | `tests/process.test.mjs`, `tests/git.test.mjs`, `tests/state.test.mjs`, `tests/render.test.mjs` | Shared modules | As copilot, plus tests for each ported copilot fix | 4 |
 | `tests/runtime.test.mjs` | End-to-end companion runs against the fake | Split by ticket: setup and adapter (5), reviews (6, in `tests/runtime-review.test.mjs`, as copilot), tasks and jobs (7, in `tests/runtime-task.test.mjs` and `tests/runtime-jobs.test.mjs`, as copilot), hooks (8) | 5 to 8 |
-| `tests/commands.test.mjs` | Checks the command files | Rename only, without `transfer` | 6, 7 |
+| `tests/commands.test.mjs` | Checks the command files | Rename only, without `transfer`; no command puts `$ARGUMENTS` in a shell command | 6, 7, 20 |
 | `tests/broker-endpoint.test.mjs` | Broker endpoint parsing | Dropped | 5 |

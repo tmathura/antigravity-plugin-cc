@@ -7,6 +7,7 @@
 - First parts of the port: manifests, license files, the version check, `/antigravity:setup`, `/antigravity:review`,
   `/antigravity:adversarial-review`, `/antigravity:rescue`, `/antigravity:status`, `/antigravity:result` and
   `/antigravity:cancel`.
+- The text after a slash command reaches the plugin as typed, and no shell reads it.
 
 ## Codex plugin (upstream)
 

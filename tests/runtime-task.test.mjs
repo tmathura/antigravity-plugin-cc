@@ -5,7 +5,7 @@ import path from "node:path";
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 
-import { findJob, readJobs, readTree, resolveStateDir, runCompanion, setUpAgy, waitFor, writeText } from "./agy-helpers.mjs";
+import { findJob, readJobs, readTree, resolveStateDir, runCompanion, setUpAgy, waitFor, writeHandoffFile, writeText } from "./agy-helpers.mjs";
 import { readFakeAgyRuns, SUCCESS, toolStep } from "./fake-agy-fixture.mjs";
 import { git, initGitRepo, makeTempDir, skipFileLinks } from "./helpers.mjs";
 
@@ -181,6 +181,34 @@ describe("tasks", { concurrency: 6 }, () => {
     assert.deepEqual(tasks.prompts(), [prompt, other]);
     assert.deepEqual(tasks.runs().map((entry) => valueOf(entry, "--agent")), ["antigravity-read", "antigravity-read"]);
     assert.ok(tasks.runs().every((entry) => !entry.args.includes("--model")));
+  });
+
+  test("a prompt file of the plugin is removed, also when the task is refused, and one of the user stays", async () => {
+    const tasks = setUpTasks();
+    const options = { cwd: tasks.workspace, env: tasks.env };
+    const prompt = 'Explain "$(id)" and\n`--write`.';
+    const own = writeText(path.join(tasks.workspace, "prompt.md"), prompt);
+    for (const [args, expected] of [[[], 0], [["--effort", "low", "--resume", "--fresh"], 1]]) {
+      const file = await writeHandoffFile(options, prompt);
+      assert.equal((await tasks.companion(["task", ...args, "--prompt-file", file])).status, expected);
+      assert.ok(!fs.existsSync(path.dirname(file)));
+    }
+    assert.equal((await tasks.companion(["task", "--prompt-file", own])).status, 0);
+    assert.ok(fs.existsSync(own));
+    assert.deepEqual(tasks.prompts(), [prompt, prompt]);
+  });
+
+  test("setup and the job commands take their options and job id from a file", async () => {
+    const tasks = setUpTasks();
+    const options = { cwd: tasks.workspace, env: tasks.env };
+    const job = await tasks.background(["fix the bug"]);
+    const fromFile = async (args, text) => tasks.companion([...args, "--args-file", await writeHandoffFile(options, text)]);
+
+    assert.equal(JSON.parse((await fromFile(["status"], `${job.id} --json`)).stdout).job.id, job.id);
+    assert.match((await fromFile(["status"], "")).stdout, new RegExp(job.id));
+    assert.match((await fromFile(["result"], job.id)).stdout, /Antigravity conversation ID/);
+    assert.match((await fromFile(["cancel"], "$(id)")).stderr, /\$\(id\)/);
+    assert.equal(JSON.parse((await fromFile(["setup", "--json"], "--enable-review-gate")).stdout).reviewGateEnabled, true);
   });
 
   test("a prompt above the limit is refused with its size, before a background job is queued", async () => {

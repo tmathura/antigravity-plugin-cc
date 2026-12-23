@@ -4,7 +4,7 @@ import process from "node:process";
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { buildEnv, FAKE_AGY_VERSION, installFakeAgy } from "./fake-agy-fixture.mjs";
+import { buildEnv, FAKE_AGY_VERSION, installFakeAgy, readFakeAgyCalls, readFakeAgyRuns } from "./fake-agy-fixture.mjs";
 import { makeTempDir, run } from "./helpers.mjs";
 
 const IS_WINDOWS = process.platform === "win32";
@@ -152,6 +152,20 @@ test("an override passed to buildEnv reaches the fake", () => {
 
     assert.equal(result.status, 1);
   });
+});
+
+test("a call that reuses the process id of an ended call stays a call of its own, in its own place", () => {
+  const binDir = makeTempDir();
+  const records = [
+    { pid: 7, args: ["--version"] },
+    { pid: 2, args: ["--input-format"] },
+    { pid: 2, stdin: "first" },
+    { pid: 7, args: ["--input-format"] },
+    { pid: 7, stdin: "second" }
+  ];
+  fs.writeFileSync(path.join(binDir, "agy-calls.jsonl"), records.map((entry) => `${JSON.stringify(entry)}\n`).join(""));
+  assert.deepEqual(readFakeAgyRuns(binDir).map((run) => run.stdin), ["first", "second"]);
+  assert.equal(readFakeAgyCalls(binDir).length, 3);
 });
 
 test("buildEnv puts the fake's folder first in one PATH key", () => {

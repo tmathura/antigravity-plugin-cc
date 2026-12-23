@@ -297,12 +297,18 @@ main();
 // One entry per call of the fake, in the order of their starts, with what each one recorded.
 export function readFakeAgyCalls(binDir) {
   const file = path.join(binDir, "agy-calls.jsonl");
-  const calls = new Map();
+  const calls = [];
+  const current = new Map();
   for (const line of fs.existsSync(file) ? fs.readFileSync(file, "utf8").split("\n").filter(Boolean) : []) {
     const { pid, ...entry } = JSON.parse(line);
-    calls.set(pid, { pid, ...calls.get(pid), ...entry });
+    // Windows can give a new call the process id of an ended one. Only the first record of a call has args.
+    if (entry.args) {
+      current.set(pid, { pid });
+      calls.push(current.get(pid));
+    }
+    Object.assign(current.get(pid), entry);
   }
-  return [...calls.values()];
+  return calls;
 }
 
 // Only the print-mode runs.
