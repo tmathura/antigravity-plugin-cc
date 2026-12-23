@@ -325,8 +325,9 @@ a problem, Claude goes on and fixes it first.
   Node 18 no longer gets security fixes (platform support and security).
 - There is no type generation step (`prebuild`) and no `.generated` folder. `agy` has no types to
   generate (`agy` cannot do the same thing).
-- CI runs on Ubuntu, macOS and Windows, not only Ubuntu, because the plugin must work on all three
-  (platform support). It does not install `agy`: the tests use a fake `agy`, so they need no network
+- CI runs on Ubuntu and Windows, not only Ubuntu, because the plugin must work on Linux, macOS and
+  Windows (platform support). The macOS job is paused, because GitHub often gave it no machine. CI
+  does not install `agy`: the tests use a fake `agy`, so they need no network
   and no login (correctness). It runs on each push to `main` too, so each merge commit gets its own
   run, and it runs `npm run check-version`, so a version that differs between the manifests fails
   before a merge (correctness). Its checkout keeps no git token (`persist-credentials: false`,
