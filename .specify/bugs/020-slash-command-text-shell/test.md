@@ -8,7 +8,7 @@
 
 ## Summary
 
-The bug no longer reproduces. The text reaches `agy` as typed, and nothing in it runs. No regression was found.
+Run again after the fix of review round 1. The bug no longer reproduces. The text reaches `agy` as typed, and nothing in it runs. No regression was found.
 
 ## Checks Performed
 
@@ -21,7 +21,7 @@ The bug no longer reproduces. The text reaches `agy` as typed, and nothing in it
 | New and updated tests, regression suite | `npm test` | pass | Windows: 784 pass, 61 skipped. Linux: 819 pass, 20 skipped |
 | Type check, versions, plugin | `npm run build`, `npm run check-version`, `claude plugin validate .` | pass | |
 
-`<text>` is ``look at $(touch RAN1) $(id), `touch RAN2` and $HOME, "two  words", it's in C:\new\x``.
+`<text>` is ``look at $(touch RAN1) $(id), `touch RAN2` and $HOME, "two  words", is "--base" right, it's in C:\new\x``.
 
 ## Residual Risks
 

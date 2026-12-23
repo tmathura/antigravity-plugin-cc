@@ -40,6 +40,10 @@ deletes. No command file puts it in a shell command, and the focus text of a rev
 ## Deviations from Assessment
 
 - `call-site-map.md` of the port spec also changed, to keep it in step with the code.
+- The tests of the job commands are in `tests/runtime-task.test.mjs`, not in `tests/runtime-jobs.test.mjs`, because its
+  helpers already run a finished background task.
+- 2026-12-23, review round 1 (Codex): a word in quotes, such as `"--base"` in a focus text, is text and never an option
+  name. A quoted value of an option still works.
 
 ## Follow-ups
 

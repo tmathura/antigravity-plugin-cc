@@ -16,7 +16,7 @@ export function parseArgs(argv, config = {}) {
   for (let index = 0; index < argv.length; index += 1) {
     const token = argv[index];
 
-    if (passthrough) {
+    if (passthrough || config.isText?.(index)) {
       addPositional(token, index);
       continue;
     }

@@ -20,7 +20,8 @@ subcommand takes `--cwd <path>` (alias `-C`) and, where upstream does, `--json`.
 
 `setup`, `review`, `adversarial-review`, `status`, `result` and `cancel` also take `--args-file <path>`, as the last two
 arguments: the companion splits the text of that file as it splits a lone argument. It deletes this file, and a
-`--prompt-file`, only when `args-file` gave the path. The focus text keeps its quotes, spaces and line breaks.
+`--prompt-file`, only when `args-file` gave the path. The focus text keeps its quotes, spaces and line breaks,
+and a word in quotes is never an option name.
 
 Every subcommand, and the `Stop` and `SessionEnd` hooks, first refuse through `state.mjs`, before it writes anything, when
 the plugin data folder and the workspace overlap, a folder below the plugin data folder that the plugin writes to is a link or

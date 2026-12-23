@@ -454,8 +454,8 @@ describe("reviews", { concurrency: 6 }, () => {
 
   test("the text of a slash command reaches agy as typed, without its options, and its file is removed", async () => {
     const repo = makeBranch();
-    const focus = 'look at $(id), `id` and $HOME: "two  words", it\'s in C:\\new\\x\n\n- a second line';
-    const file = await writeHandoffFile({ cwd: repo, env: setUpAgy().env }, `--wait --base main ${focus} --model gemini-4-neon-low\n`);
+    const focus = 'look at $(id), `id` and $HOME: "two  words", it\'s in C:\\new\\x\n\n- is "--scope" or \'--base\' right?';
+    const file = await writeHandoffFile({ cwd: repo, env: setUpAgy().env }, `--wait --base "main" ${focus} --model gemini-4-neon-low\n`);
     const { status, stderr, prompt, runs } = await review("adversarial-review", repo, { args: ["--args-file", file] });
 
     assert.equal(status, 0, stderr);

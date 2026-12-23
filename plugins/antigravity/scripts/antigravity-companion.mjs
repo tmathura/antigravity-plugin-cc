@@ -149,7 +149,12 @@ function parseCommandInput(argv, config = {}) {
   const tokens = splitRawArguments(raw);
   const indexes = [];
   const first = parseArgs(before, parserConfig);
-  const rest = parseArgs(tokens.map((token) => token.value), { ...parserConfig, onPositional: (index) => indexes.push(index) });
+  const rest = parseArgs(tokens.map((token) => token.value), {
+    ...parserConfig,
+    // A focus text can name an option in quotes. A quoted value of an option is read before this check.
+    isText: (index) => /["']/.test(raw[tokens[index].start]),
+    onPositional: (index) => indexes.push(index)
+  });
   return {
     options: { ...first.options, ...rest.options },
     positionals: [...first.positionals, ...rest.positionals],
