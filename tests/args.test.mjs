@@ -43,8 +43,8 @@ for (const [name, raw, expected] of [
 }
 
 test("text cut out of a raw command keeps its quotes and line breaks, without the options between", () => {
-  const raw = `--wait say "a  b"\n\n  it's --model x here`;
+  const raw = `--wait say "a  b"\n\n  it's --model x\n\nhere`;
   const tokens = splitRawArguments(raw);
-  assert.equal(cutRawText(raw, tokens, [1, 2, 3, 6]), `say "a  b"\n\n  it's here`);
+  assert.equal(cutRawText(raw, tokens, [1, 2, 3, 6]), `say "a  b"\n\n  it's\n\nhere`);
   assert.equal(cutRawText(raw, tokens, []), "");
 });
