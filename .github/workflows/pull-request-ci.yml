@@ -16,7 +16,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        # macos-latest is paused; docs/development.md, step 10, says how to turn it on again.
+        os: [ubuntu-latest, windows-latest]
     defaults:
       run:
         shell: bash

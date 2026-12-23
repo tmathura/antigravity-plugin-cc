@@ -244,7 +244,7 @@ The PR is ready when all of these are true:
   reason. Any reviewer marked unavailable is named as not available in the PR body.
 - `gh pr checks <n>` shows every check passed, or there are no checks.
 - When the branch or `origin/main` has a `plugins/` folder or `.claude-plugin/marketplace.json`,
-  `gh pr checks <n>` lists `CI (ubuntu-latest)`, `CI (macos-latest)` and `CI (windows-latest)`, each
+  `gh pr checks <n>` lists `CI (ubuntu-latest)` and `CI (windows-latest)`, each
   passed on the head commit. A missing job is not ready. Only a PR with neither, on either side, may
   have no checks. Wait for running checks in the
   background with `gh pr checks <n> --watch --interval 30`.

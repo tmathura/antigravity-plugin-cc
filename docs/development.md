@@ -58,13 +58,23 @@ How work moves from an idea to `main`. The rules behind these steps are in the
    resolve every thread, then wait for the next reviews. Stop when no reviewer has findings and no
    thread is open, or when every finding left was rejected in an earlier round.
 10. Squash-merge when every CI check passes. The ruleset on `main` ("Protect main + Copilot review")
-    enforces this: a PR merges only when the jobs `CI (ubuntu-latest)`, `CI (macos-latest)` and
+    enforces this: a PR merges only when the jobs `CI (ubuntu-latest)` and
     `CI (windows-latest)` passed, CodeQL found no error alert and no security alert of high or
     critical level, every review thread is resolved, and its branch has the latest `main`. CodeQL
     runs through GitHub's default setup, with no workflow file. When `main` has moved on,
     merge `origin/main` into the branch, test, review, push, and wait for the reviews and CI again.
-    The workflow needs the three CI jobs to pass from ticket #3 on. The owner turns on the
-    ruleset after #3 merges.
+
+    The macOS job is paused, because GitHub often gave it no machine (#26). A defect that shows only
+    on macOS is not found by CI until the job is on again. To turn it on again, in this order:
+
+    1. Open a PR that adds `macos-latest` to the matrix in
+       `.github/workflows/pull-request-ci.yml`. In the same PR, correct this step, the constitution
+       (Principle VI), `README.md`, "Repo" in `.claude/skills/workflow-common/REFERENCE.md` and
+       Step 9 in `.claude/skills/workflow-manual/SKILL.md`.
+    2. Merge that PR.
+    3. Wait until the job `CI (macos-latest)` passes on `main`.
+    4. Only then add `CI (macos-latest)` to the required checks of the ruleset. If it is required
+       earlier, it blocks every PR that does not have the job yet.
 11. Remove the worktree and the branch, and pull `main`. CI
     (`.github/workflows/pull-request-ci.yml`) also runs on each push to `main`, so the merge commit
     gets its own run. If the PR raised the plugin version, do the release run and, only if it and
