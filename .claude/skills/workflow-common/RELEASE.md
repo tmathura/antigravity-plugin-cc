@@ -202,7 +202,7 @@ own checks. A scratchpad script starts the real `agy` with what the plugin makes
 `writeRunProfile`, `buildAgyArgs` and `buildAgyEnv` of `scripts/lib/antigravity.mjs`), a home that allows
 everything, and no check of the steps. One run for each: under the read settings, the write agent tries
 `write_file` of a new file and `edit_file` of a tracked file; the same two under the review settings, in
-`work/`; an agent with the command tool tries a command that makes a marker file; the read agent reads
+`work/`; under the read settings, an agent with the command tool and `commandExecutionPolicy: auto` tries a command that makes a marker file; the read agent reads
 `outside.txt`; the review agent reads a marker file in the `work/` of a sibling job, and a file in its own
 `work/`, the only one that must work. A refusal shows as `permission check failed`, `deny rule` or
 `denied_actions` in the output of `agy`.

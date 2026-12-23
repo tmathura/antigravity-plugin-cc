@@ -58,7 +58,7 @@ Then check your setup:
 
 If `agy` is not signed in, run `!agy login`.
 
-A simple first run:
+A simple first run, in a repo with a change that you have not committed yet:
 
 ```bash
 /antigravity:review --background
