@@ -8,8 +8,9 @@ to Google or OpenAI.
 
 ## Status
 
-In progress. The `antigravity` plugin (version `0.1.0`) has one command, `/antigravity:setup`. The other
-commands below describe what the first release will do. The port is tracked in the GitHub issues of
+In progress. The `antigravity` plugin (version `0.1.0`) has `/antigravity:setup`, `/antigravity:review` and
+`/antigravity:adversarial-review`. The other commands below describe what the first release will do. The
+port is tracked in the GitHub issues of
 this repo.
 
 ## What you get
@@ -125,6 +126,17 @@ claude plugin install antigravity@tmathura-antigravity
   up to 128 KiB is in the prompt. A larger one is in one patch file for each changed or new file, and
   `agy` reads those (`agy` cannot do the same thing). New text files go in up to 16 MiB in all, and
   the review context names each file that is left out (correctness).
+- `/antigravity:review` sends its own review prompt, because `agy` has no built-in reviewer. Both reviews run in
+  a new folder in the plugin data folder, and `agy` can read only that folder, not the repo (`agy` cannot do the
+  same thing, security).
+- The 128 KiB limit counts the whole message, because `agy` drops the end of a longer one without a notice. When
+  the list of patch files is itself too long, it goes into one file, `patches.txt`. When your focus text alone is
+  too long, the review is refused (correctness).
+- The adversarial review has its JSON schema in the prompt, and the plugin checks the answer against it. JSON in a
+  code fence with text around it counts too. An answer that does not match, or a run that failed after it sent
+  its JSON, fails the job and gives no verdict (`agy` cannot do the same thing, correctness).
+- A review with nothing to review says so and does not start `agy` (correctness).
+- The review payload with `--json` has `antigravity` in place of `codex` (`agy` cannot do the same thing).
 - The git calls for a review start no hook, fsmonitor, signature check or text converter of the repo and
   do not change the git index. The review does not read links, or files that are really outside the repo. One
   exception on Windows: when you replace a folder that git tracks with a junction, the review shows the

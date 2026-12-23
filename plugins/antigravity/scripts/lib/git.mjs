@@ -556,7 +556,7 @@ function collectBranchContext(cwd, baseRef, options = {}) {
   };
 }
 
-function buildAdversarialCollectionGuidance(options = {}) {
+export function buildCollectionGuidance(options = {}) {
   if (options.includeDiff !== false) {
     return "The context below is the whole change.";
   }
@@ -824,7 +824,8 @@ export async function writeReviewPatches(context, dir, options = {}) {
 
 // The one text that names the patch files. The paths must be the ones that agy will read.
 export function formatPatchList(repositorySummary, patches) {
-  const parts = [replaceApiKey(repositorySummary).trimEnd()];
+  // Only new lines go: the last file name can end in white space.
+  const parts = [replaceApiKey(repositorySummary).replace(/\n+$/, "")];
   if (patches.files.length > 0) {
     parts.push(
       [
@@ -897,7 +898,7 @@ export function collectReviewContext(cwd, target, options = {}) {
     fileCount: details.changedFiles.length,
     diffBytes,
     inputMode: includeDiff ? "inline-diff" : "self-collect",
-    collectionGuidance: buildAdversarialCollectionGuidance({ includeDiff }),
+    collectionGuidance: buildCollectionGuidance({ includeDiff }),
     ...details,
     summary: replaceApiKey(details.summary),
     content: replaceApiKey(details.content),
