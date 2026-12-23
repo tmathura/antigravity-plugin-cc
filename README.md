@@ -8,8 +8,8 @@ to Google or OpenAI.
 
 ## Status
 
-In progress. The `antigravity` plugin (version `0.1.0`) has all commands below. The review gate
-describes what the first release will do. The port is tracked in the GitHub issues of this repo.
+In progress. The `antigravity` plugin (version `0.1.0`) has everything below, but it has no release
+yet. The port is tracked in the GitHub issues of this repo.
 
 ## What you get
 
@@ -25,7 +25,8 @@ describes what the first release will do. The port is tracked in the GitHub issu
 - `/antigravity:setup` checks that `agy` is installed and signed in. It also turns the review gate on
   or off.
 - The `antigravity-rescue` subagent lets Claude hand work to `agy` by itself.
-- The optional review gate runs an `agy` review before Claude stops.
+- The optional review gate runs an `agy` review before Claude stops. When `agy` finds a problem, Claude goes on
+  working. It is off until you run `/antigravity:setup --enable-review-gate`.
 
 ## Requirements
 
@@ -158,6 +159,19 @@ claude plugin install antigravity@tmathura-antigravity
   its JSON, fails the job and gives no verdict (`agy` cannot do the same thing, correctness).
 - A failed `/antigravity:review` says that it failed, and shows an answer that came before the failure only as a raw
   message (correctness).
+- The review gate gets the changes in its prompt, or as files when they do not fit, because `agy` cannot read the repo
+  or run git in a review (`agy` cannot do the same thing). A long last message of Claude goes in a file too. Upstream
+  puts that message on a command line, which fails on Windows above about 32 KB (platform support).
+- The review gate stops its review 14 minutes after the hook starts, not 15, so that there is time to stop `agy` and to
+  give the reason before the hook's own limit of 15 minutes (correctness).
+- When `agy` cannot run in the plugin data folder, because that folder is inside a repo with a customization folder, the
+  review gate blocks the stop and names `/antigravity:setup` (security).
+- When the plugin data folder is refused, or the list of jobs cannot be read, the review gate does not run and gives a note.
+  The plugin cannot know then whether you turned the gate on (correctness).
+- When a Claude session ends, its running jobs are stopped within the 5 seconds that the hook has. A job whose `agy` could
+  not be stopped stays in the list, so you can cancel it (correctness).
+- The session hook gives the plugin data folder to the commands in a variable of its own,
+  `ANTIGRAVITY_COMPANION_PLUGIN_DATA`. Upstream sets `CLAUDE_PLUGIN_DATA`, which other plugins read too (correctness).
 - A review with nothing to review says so and does not start `agy` (correctness).
 - The review payload with `--json` has `antigravity` in place of `codex`. Its `target` has no `baseRef`, because the
   exact branch name can hold your `GEMINI_API_KEY`; the label names the branch (security).

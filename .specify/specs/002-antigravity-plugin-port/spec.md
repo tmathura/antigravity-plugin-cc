@@ -724,6 +724,17 @@ cannot let a refused tool run (research.md §4, §6).
 - Q: Which log does a job command read and write? → A: The one that its job id gives, not the path in the record. A
   damaged record can name any file.
 
+### Session 2026-12-23 (ticket #8)
+
+- Q: Where do the hook tests go? → A: The gate in `tests/runtime-gate.test.mjs` and the session hooks in
+  `tests/runtime-session.test.mjs`, so that they run at the same time. Rejected: `tests/runtime.test.mjs`, as for the
+  reviews and tasks. A case of the shared code that another test covers is not repeated for the hook.
+- Q: Which files does the gate stage? → A: The patch files, `summary.txt` with the git status and the patch names, and
+  `claude-response.txt` when Claude's message does not fit. The summary names each patch without its folder, because the
+  companion copies the files to another one.
+- Q: What does the gate say when a run fails? → A: The reason, and "Run /antigravity:setup." when the reason does not
+  name it. Rejected: only for a missing sign-in, because FR-025 asks for it on each run failure.
+
 ### Session 2026-12-18 (ticket #3 plan review)
 
 The blind plans and two plan review rounds of ticket #3 refined Phase 2 of tasks.md (T007, T010,

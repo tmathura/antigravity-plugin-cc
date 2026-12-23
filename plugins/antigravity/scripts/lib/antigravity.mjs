@@ -217,9 +217,10 @@ export function findAgyCustomizations(workDir) {
 function assertNoCustomizations(workDir) {
   const found = findAgyCustomizations(workDir);
   if (found) {
-    throw new Error(
+    const error = new Error(
       `${found} can make \`agy\` run programs, and \`agy\` cannot turn that off, so the plugin does not run \`agy\` in ${workDir}. Move or rename it and retry.`
     );
+    throw Object.assign(error, { refused: true });
   }
 }
 
@@ -805,7 +806,7 @@ function serializeMessage(prompt) {
   return `${JSON.stringify(message)}\n`;
 }
 
-function fitsOneMessage(prompt) {
+export function fitsOneMessage(prompt) {
   return Buffer.byteLength(serializeMessage(prompt), "utf8") <= MAX_MESSAGE_BYTES;
 }
 
@@ -966,6 +967,15 @@ export async function runPrintModeReview(cwd, { context, buildPrompt, ...options
   return { ...result, reviewText: result.finalMessage };
 }
 
+// The gate's hook measures its prompt with this block too.
+export function formatContextBlock(files) {
+  return `\n\nThese files hold the context. Read them with \`read_file\`:\n${listFiles(files)}`;
+}
+
+function listFiles(files) {
+  return files.map((file) => `- ${file}`).join("\n");
+}
+
 // The gate's hook collects its context before this run has a folder. The block goes to the end and fills no
 // placeholder, because the prompt holds text that Claude wrote.
 function addContextFiles(prompt, contextDir, workDir) {
@@ -977,13 +987,12 @@ function addContextFiles(prompt, contextDir, workDir) {
     fs.writeFileSync(file, text, { encoding: "latin1", flag: "wx" });
     return file;
   });
-  const list = files.map((file) => `- ${file}`).join("\n");
-  const named = `${prompt}\n\nThese files hold the context. Read them with \`read_file\`:\n${list}`;
+  const named = prompt + formatContextBlock(files);
   if (fitsOneMessage(named)) {
     return named;
   }
   const listFile = path.join(workDir, "patches.txt");
-  fs.writeFileSync(listFile, `${list}\n`, { flag: "wx" });
+  fs.writeFileSync(listFile, `${listFiles(files)}\n`, { flag: "wx" });
   return `${prompt}\n\nThe list of the files that hold the context is in ${listFile}. Read it and each file with \`read_file\`.`;
 }
 
@@ -1097,8 +1106,9 @@ function isBelowMinimum(version) {
 }
 
 /**
- * `missing` is true only when there is no agy program. `message` says what is wrong and the next step.
- * @returns {Promise<{ available: boolean, detail: string, version: string | null, missing: boolean, message: string | null }>}
+ * `missing` is true only when there is no agy program, and `refused` only when a customization would run with
+ * agy. `message` says what is wrong and the next step.
+ * @returns {Promise<{ available: boolean, detail: string, version: string | null, missing: boolean, refused?: boolean, message: string | null }>}
  */
 export async function getAgyAvailability(cwd, options = {}) {
   const unavailable = (text, fields = {}) => {
@@ -1117,7 +1127,7 @@ export async function getAgyAvailability(cwd, options = {}) {
     check = await runAgyCheck(cwd, ["--version"], { ...options, timeoutMs: options.timeoutMs ?? VERSION_CHECK_TIMEOUT_MS });
   } catch (error) {
     // The placement and customization refusals too: setup reports them.
-    return unavailable(oneLine(messageOf(error)), error.missing ? { detail: "not found", missing: true } : {});
+    return unavailable(oneLine(messageOf(error)), error.missing ? { detail: "not found", missing: true } : { refused: Boolean(error.refused) });
   }
   if (check.problem) {
     return unavailable(check.problem);

@@ -188,6 +188,6 @@ at the repo root.
 | `tests/helpers.mjs` | Temp folders and git repos; `run()` uses a shell on Windows | As copilot (no shell), with copilot's `tests/helpers.test.mjs`. The repo's existing workflow test helpers stay | 3 |
 | `tests/bump-version.test.mjs` | Version script | As copilot, plus check-mode tests for each checked field, a passing check, a bad version, a missing `antigravity` entry and each broken manifest | 3 |
 | `tests/process.test.mjs`, `tests/git.test.mjs`, `tests/state.test.mjs`, `tests/render.test.mjs` | Shared modules | As copilot, plus tests for each ported copilot fix | 4 |
-| `tests/runtime.test.mjs` | End-to-end companion runs against the fake | Split by ticket: setup and adapter (5), reviews (6, in `tests/runtime-review.test.mjs`, as copilot), tasks and jobs (7, in `tests/runtime-task.test.mjs` and `tests/runtime-jobs.test.mjs`, as copilot), hooks (8) | 5 to 8 |
+| `tests/runtime.test.mjs` | End-to-end companion runs against the fake | Split by ticket: setup and adapter (5), reviews (6, in `tests/runtime-review.test.mjs`, as copilot), tasks and jobs (7, in `tests/runtime-task.test.mjs` and `tests/runtime-jobs.test.mjs`, as copilot), hooks (8, in `tests/runtime-gate.test.mjs` and `tests/runtime-session.test.mjs`) | 5 to 8 |
 | `tests/commands.test.mjs` | Checks the command files | Rename only, without `transfer`; no command puts `$ARGUMENTS` in a shell command | 6, 7, 20 |
 | `tests/broker-endpoint.test.mjs` | Broker endpoint parsing | Dropped | 5 |
