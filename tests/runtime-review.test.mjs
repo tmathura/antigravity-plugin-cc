@@ -237,6 +237,7 @@ describe("reviews", { concurrency: 6 }, () => {
     for (const [behavior, expected] of [["success-exit-1", /then failed \(exit 1\)/], ["cut-off", /connection lost/]]) {
       const failed = await review("review", makeRepo(), { behavior, env: { FAKE_AGY_ANSWER: "No problem found." } });
       assert.equal(failed.status, 1);
+      assert.notEqual(failed.stdout, "", failed.stderr);
       assert.match(failed.stdout, /diff\n\nAntigravity review failed\.\n/);
       assert.match(failed.stdout, expected);
       assert.equal(/Raw final message:\n\n```text\nNo problem found\./.test(failed.stdout), behavior === "success-exit-1");

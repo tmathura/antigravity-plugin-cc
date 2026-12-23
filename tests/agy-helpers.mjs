@@ -10,7 +10,10 @@ import { buildEnv, installFakeAgy } from "./fake-agy-fixture.mjs";
 import { makeTempDir } from "./helpers.mjs";
 
 export const IS_WINDOWS = process.platform === "win32";
-export const COMPANION = fileURLToPath(new URL("../plugins/antigravity/scripts/antigravity-companion.mjs", import.meta.url));
+const script = (name) => fileURLToPath(new URL(`../plugins/antigravity/scripts/${name}`, import.meta.url));
+export const COMPANION = script("antigravity-companion.mjs");
+export const GATE_HOOK = script("stop-review-gate-hook.mjs");
+export const SESSION_HOOK = script("session-lifecycle-hook.mjs");
 
 // The children of this process that gave their close event, which can come some time after their exit.
 export const closedPids = new Set();
@@ -49,7 +52,8 @@ export function writeText(file, text) {
 export function setUpAgy(behavior = "ok", extraEnv = {}) {
   const binDir = makeTempDir();
   const home = makeTempDir();
-  const dataDir = makeTempDir();
+  // The temp folder of macOS is a link, and the fake agy reports its real working folder.
+  const dataDir = fs.realpathSync.native(makeTempDir());
   installFakeAgy(binDir, behavior);
   return {
     binDir,
@@ -67,10 +71,10 @@ export function setUpAgy(behavior = "ok", extraEnv = {}) {
 }
 
 // Not run() of helpers.mjs: it blocks this process, and the tests of a file can run at the same time.
-export function runCompanion(args, { input = null, ...options }) {
+export function runScript(file, args, { input = null, ...options }) {
   return new Promise((resolve) => {
     const stdin = input === null ? "ignore" : "pipe";
-    const child = spawn(process.execPath, [COMPANION, ...args], { ...options, stdio: [stdin, "pipe", "pipe"], windowsHide: true });
+    const child = spawn(process.execPath, [file, ...args], { ...options, stdio: [stdin, "pipe", "pipe"], windowsHide: true });
     const out = { stdout: "", stderr: "" };
     for (const name of Object.keys(out)) {
       child[name].setEncoding("utf8").on("data", (chunk) => (out[name] += chunk));
@@ -79,6 +83,8 @@ export function runCompanion(args, { input = null, ...options }) {
     child.once("close", (status) => resolve({ status, ...out }));
   });
 }
+
+export const runCompanion = (args, options) => runScript(COMPANION, args, options);
 
 // As a slash command does it: the companion names a new file, and Claude writes the user's text to it.
 export async function writeHandoffFile(options, text) {

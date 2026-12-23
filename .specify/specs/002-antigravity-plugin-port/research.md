@@ -568,8 +568,8 @@ with all your recommendations", 2026-12-18), and the run report lists it under "
   last message, even a literal `{{CONTEXT_FILES}}`, is never replaced, and the hook can measure
   the same block with the longest paths. When the hook stages patch files, it also writes its
   repository summary (git status and the file lists) as one more file there, and `{{REVIEW_INPUT}}`
-  keeps only Claude's last message and a line naming the files; no untracked file body stays inline
-  (copilot keeps each one up to 24 KiB inline). The hook measures the line as the companion will send it, with each staged file named by the longest path it can get (`<plugin data>/runs/<run id of the longest form>/work/<file>`); when that line with Claude's last message inline is above 128 KiB, it stages the message as a file too, and `{{REVIEW_INPUT}}` names that file instead. The companion measures the stdin line again
+  keeps only a line naming the files (the file is `summary.txt`; `patches.txt` is the companion's); no untracked file body stays inline
+  (copilot keeps each one up to 24 KiB inline). The hook measures the line as the companion will send it, with each staged file named by the longest path it can get (`<plugin data>/runs/<run id of the longest form>/work/<file>`); when that line with Claude's last message inline is above 128 KiB, it stages the message as `claude-response.txt` too, and `{{CLAUDE_RESPONSE_BLOCK}}`, copilot's place for the message, names that file instead (2026-12-23, ticket #8; rejected: the message in `{{REVIEW_INPUT}}`, because copilot's prompt keeps it in the task block). The companion measures the stdin line again
   after that.
 - **Gate staging cleanup.** The gate run id is `stop-gate-<hook pid>-<random>`. The gate hook removes
   `<plugin data>/runs/<gate run id>` in a `finally` step, after success, failure, a time-out or a

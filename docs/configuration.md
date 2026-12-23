@@ -46,8 +46,6 @@ The plugin starts `agy` once for each run, without a shell, and sends the prompt
 | read | tasks without `--write` | `read_file` | the root of your repo, or the current folder outside a repo |
 | write | tasks with `--write` | `read_file`, `write_file`, `edit_file` | the same as read |
 
-All commands exist now. The review gate itself comes with a later ticket of the port.
-
 - No profile can run commands, open web addresses, use MCP servers or start subagents.
 - The write profile may not write to the git folder, the customization places below, `AGENTS.md` or
   `GEMINI.md`. In the working folder, `agy` refuses such a write. In a subfolder, the plugin sees the

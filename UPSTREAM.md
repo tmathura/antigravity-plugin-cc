@@ -45,9 +45,9 @@ Each port PR updates the rows of the files it ports. The details of each change 
 | `P/commands/setup.md` | ported | ticket #5 |
 | `P/commands/status.md` | ported | ticket #7 |
 | `P/commands/transfer.md` | skipped | `agy` has no documented way to import a Claude Code transcript. |
-| `P/hooks/hooks.json` | pending | ticket #8 |
+| `P/hooks/hooks.json` | ported | ticket #8 |
 | `P/prompts/adversarial-review.md` | ported | ticket #6 |
-| `P/prompts/stop-review-gate.md` | pending | ticket #8 |
+| `P/prompts/stop-review-gate.md` | ported | ticket #8 |
 | `P/schemas/review-output.schema.json` | ported | ticket #6, unchanged |
 | `P/scripts/app-server-broker.mjs` | skipped | Print mode has no long-lived server to share. |
 | `P/scripts/codex-companion.mjs` | ported | `P/scripts/antigravity-companion.mjs`, tickets #5 (`setup`), #6 (the reviews) and #7 (the tasks and jobs) |
@@ -67,8 +67,8 @@ Each port PR updates the rows of the files it ports. The details of each change 
 | `P/scripts/lib/state.mjs` | ported | tickets #4, #5 and #7 |
 | `P/scripts/lib/tracked-jobs.mjs` | ported | ticket #4 |
 | `P/scripts/lib/workspace.mjs` | ported | ticket #4 |
-| `P/scripts/session-lifecycle-hook.mjs` | pending | ticket #8 |
-| `P/scripts/stop-review-gate-hook.mjs` | pending | ticket #8 |
+| `P/scripts/session-lifecycle-hook.mjs` | ported | ticket #8 |
+| `P/scripts/stop-review-gate-hook.mjs` | ported | ticket #8 |
 | `P/skills/codex-cli-runtime/SKILL.md` | ported | `P/skills/antigravity-cli-runtime/SKILL.md`, ticket #5 |
 | `P/skills/codex-result-handling/SKILL.md` | ported | `P/skills/antigravity-result-handling/SKILL.md`, ticket #6 |
 | `P/skills/gpt-5-4-prompting/SKILL.md` | ported | ticket #7 |
@@ -84,7 +84,7 @@ Each port PR updates the rows of the files it ports. The details of each change 
 | `tests/helpers.mjs` | ported | PR #11; the other helpers in ticket #3 |
 | `tests/process.test.mjs` | ported | ticket #4 |
 | `tests/render.test.mjs` | ported | ticket #4 |
-| `tests/runtime.test.mjs` | ported | ticket #5 (the setup tests) and ticket #6 (the review tests, in `tests/runtime-review.test.mjs`) and ticket #7 (`tests/runtime-task.test.mjs`, `tests/runtime-jobs.test.mjs`); the hook tests are pending, ticket #8 |
+| `tests/runtime.test.mjs` | ported | ticket #5 (the setup tests) and ticket #6 (the review tests, in `tests/runtime-review.test.mjs`) and ticket #7 (`tests/runtime-task.test.mjs`, `tests/runtime-jobs.test.mjs`) and ticket #8 (`tests/runtime-gate.test.mjs`, `tests/runtime-session.test.mjs`) |
 | `tests/state.test.mjs` | ported | ticket #4 |
 | `tsconfig.app-server.json` | ported | `tsconfig.print-mode.json`, ticket #5 |
 
@@ -120,16 +120,16 @@ pending until its last part is in.
 | tmathura/copilot-plugin-cc#42 | Get a verdict when a review ends without valid JSON | ported | ticket #6 |
 | tmathura/copilot-plugin-cc#43 | Accept a taskkill failure for children that already exited | ported | ticket #4 |
 | tmathura/copilot-plugin-cc#46 | Show the setup step when rescue cannot run the CLI | ported | ticket #7 |
-| tmathura/copilot-plugin-cc#47 | Name setup when a run fails without a login | pending | ticket #5 (companion and adapter, ported), ticket #6 (the signed-out test of the review commands, ported), ticket #7 (the one of the task command, ported), ticket #8 (gate hook) |
+| tmathura/copilot-plugin-cc#47 | Name setup when a run fails without a login | ported | ticket #5 (companion and adapter), ticket #6 (the signed-out test of the review commands), ticket #7 (the one of the task command), ticket #8 (gate hook) |
 | tmathura/copilot-plugin-cc#48 | Skip headings and label lines when picking a job summary | ported | ticket #7 |
 | tmathura/copilot-plugin-cc#49 | Keep a trailing no-break space on the last file of a branch review | ported | ticket #6 |
-| tmathura/copilot-plugin-cc#50 | Name a child that a cancel cannot reach after its parent exits | pending | ticket #4 (process, ported), ticket #7 (cancel, ported), ticket #8 |
-| tmathura/copilot-plugin-cc#75 | Run Windows stops at the same time; three timing tests | pending | ticket #4 (process and state, ported), ticket #8 (the SessionEnd test) |
-| tmathura/copilot-plugin-cc#77 | Keep the SessionEnd hook inside its timeout when taskkill is slow | pending | ticket #4 (process and state, ported), ticket #8 |
-| tmathura/copilot-plugin-cc#97 | Keep a stopped gate job cancelled when it was saved as failed | pending | ticket #8 |
+| tmathura/copilot-plugin-cc#50 | Name a child that a cancel cannot reach after its parent exits | ported | ticket #4 (process), ticket #7 (cancel), ticket #8 (session hook) |
+| tmathura/copilot-plugin-cc#75 | Run Windows stops at the same time; three timing tests | ported | ticket #4 (process and state), ticket #8 (the SessionEnd test) |
+| tmathura/copilot-plugin-cc#77 | Keep the SessionEnd hook inside its timeout when taskkill is slow | ported | ticket #4 (process and state), ticket #8 (session hook) |
+| tmathura/copilot-plugin-cc#97 | Keep a stopped gate job cancelled when it was saved as failed | ported | ticket #8 |
 | tmathura/copilot-plugin-cc#102 | Read the review verdict when the model writes text around the JSON | ported | ticket #6 |
 | tmathura/copilot-plugin-cc#104 | Escape backslashes in status table cells | ported | ticket #4 |
-| tmathura/copilot-plugin-cc#134 | Give reviews the whole diff of a large change | pending | ticket #4 (`git.mjs`, ported), ticket #6 (the reviews, ported), ticket #8 |
+| tmathura/copilot-plugin-cc#134 | Give reviews the whole diff of a large change | ported | ticket #4 (`git.mjs`), ticket #6 (the reviews), ticket #8 (gate hook) |
 | tmathura/copilot-plugin-cc#144 | Split JSON events at LF only | ported | ticket #5 |
 | tmathura/copilot-plugin-cc#145 | Go past a reclaim lock whose owner is dead | ported | ticket #4 |
 | tmathura/copilot-plugin-cc#146 | Use the remote branch when the default branch has no local ref | ported | ticket #4 |

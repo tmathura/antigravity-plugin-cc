@@ -686,7 +686,9 @@ and to `BLOCK`.
 
 ### Tests for User Story 5
 
-- [ ] T072 [P] [US5] Port the copilot hook tests to `tests/runtime.test.mjs` with the renames (the `SessionEnd` test
+- [x] T072 [P] [US5] Port the copilot hook tests to `tests/runtime-gate.test.mjs` and `tests/runtime-session.test.mjs` with the renames; a case of the
+  companion or the adapter that `tests/runtime-task.test.mjs`, `tests/runtime-review.test.mjs`, `tests/runtime.test.mjs` or
+  `tests/antigravity.test.mjs` already covers is not repeated for the hook (the `SessionEnd` test
   of an unwritable job file leaves the stop time out of its limit, copilot PR #75): gate
   off does nothing; gate blocks on `BLOCK:`; gate lets Claude stop on `ALLOW:`; an unexpected answer
   blocks; a gate run whose fake sends `SUCCESS` with `ALLOW:` just before the time limit and then
@@ -732,14 +734,14 @@ and to `BLOCK`.
 
 ### Implementation for User Story 5
 
-- [ ] T073 [P] [US5] Port `U/hooks/hooks.json` to `P/hooks/hooks.json`
-- [ ] T074 [P] [US5] Port `U/prompts/stop-review-gate.md` with a `{{REVIEW_INPUT}}` block (the
+- [x] T073 [P] [US5] Port `U/hooks/hooks.json` to `P/hooks/hooks.json`
+- [x] T074 [P] [US5] Port `U/prompts/stop-review-gate.md` with a `{{REVIEW_INPUT}}` block and copilot's `{{CLAUDE_RESPONSE_BLOCK}}` (the
   companion appends the context-files block after the prompt and holds its fixed text; the hook's
   128 KiB measure counts that block and the `{{REVIEW_INPUT}}` line naming the files, research.md §7)
-- [ ] T075 [US5] Port `U/scripts/stop-review-gate-hook.mjs` (as copilot, with the patch folder and
+- [x] T075 [US5] Port `U/scripts/stop-review-gate-hook.mjs` (as copilot, with the patch folder and
   `--context-dir` above 128 KiB or when the inline context would cut or skip a text file, staged
-  in `<plugin data>/runs/<gate run id>/context`, with the repository summary as one more file and
-  no untracked file body inline, and Claude's last message staged as a file when the line measured
+  in `<plugin data>/runs/<gate run id>/context`, with the repository summary as one more file (`summary.txt`) and
+  no untracked file body inline, and Claude's last message staged as a file (`claude-response.txt`) when the line measured
   with the longest staged paths is above 128 KiB with it inline (research §7), untracked text
   streamed and capped at 16 MiB in all as in `git.mjs`, and a failed staging write blocking the stop
   with the reason and leaving no partial file, and removed in
@@ -748,11 +750,12 @@ and to `BLOCK`.
   copilot PRs #47, #97, #134). A customization refusal of the version check blocks, and any other failed
   version check gives only a note (FR-025), so `getAgyAvailability` gets a field that marks the refusal; the
   hook does not read the message text
-- [ ] T076 [US5] Port `U/scripts/session-lifecycle-hook.mjs` (as copilot, with `agyPid`; copilot PRs
+- [x] T076 [US5] Port `U/scripts/session-lifecycle-hook.mjs` (as copilot, with `agyPid`; copilot PRs
   #50, #77); `SessionEnd` stops each job as `cancel` does, inside the hook budget, and skips a job
-  with a pending stop (`hasPendingStop`), as copilot
-- [ ] T077 [US5] Add the Phase 7 differences to the README
-- [ ] T078 [US5] Run `claude plugin validate .`, `npm run build` and `node --test tests/*.test.mjs`;
+  with a pending stop (`hasPendingStop`), as copilot; the hook starts this cleanup as a detached process, because Claude
+  Code gives `SessionEnd` 1.5 s
+- [x] T077 [US5] Add the Phase 7 differences to the README
+- [x] T078 [US5] Run `claude plugin validate .`, `npm run build` and `node --test tests/*.test.mjs`;
   all pass
 
 **Checkpoint**: every feature in the spec exists.

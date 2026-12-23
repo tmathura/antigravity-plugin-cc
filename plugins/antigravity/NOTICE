@@ -31,7 +31,9 @@ the Google Antigravity CLI instead of Codex:
 - commands/review.md
 - commands/setup.md
 - commands/status.md
+- hooks/hooks.json
 - prompts/adversarial-review.md
+- prompts/stop-review-gate.md
 - skills/antigravity-cli-runtime/SKILL.md (upstream: skills/codex-cli-runtime/SKILL.md)
 - skills/antigravity-result-handling/SKILL.md (upstream: skills/codex-result-handling/SKILL.md)
 - skills/gpt-5-4-prompting/SKILL.md
