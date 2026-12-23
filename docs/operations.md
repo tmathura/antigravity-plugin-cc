@@ -55,8 +55,10 @@ again.
 
 ## When a Claude session ends
 
-The plugin stops the session's queued and running jobs, and removes the session's jobs with their files, also the finished
-ones. It has 5 seconds for that. A job whose processes could not be stopped in that time stays in the list as
+The plugin stops the session's queued and running jobs in the workspace that Claude is in then, and removes the
+session's jobs there with their files, also the finished ones. This takes a few seconds and goes on after Claude has
+closed. A job in another workspace, such as another worktree, goes on: cancel it from there. A job whose processes could
+not be stopped in that time stays in the list as
 `cancelled`. Run `/antigravity:cancel <job id>` in a new session to stop it.
 
 ## Review gate
@@ -71,6 +73,9 @@ workspace. With the gate on, each time Claude wants to stop, `agy` reviews the l
 | The review fails, takes more than 14 minutes or gives no clear answer | Claude goes on and gets the reason |
 | `agy` is missing or too old, or its version cannot be read | Claude stops, and a note names `/antigravity:setup` |
 | The plugin data folder is refused, or `state.json` cannot be read | Claude stops, and a note gives the reason |
+
+The review sees only changes that are not committed. When Claude commits its work in the same turn, the gate does not
+review that commit. Use `/antigravity:review --base <branch>` for it.
 
 The review is a job, so `/antigravity:status` shows it. When the gate keeps blocking for a reason that you do not
 agree with, turn it off.

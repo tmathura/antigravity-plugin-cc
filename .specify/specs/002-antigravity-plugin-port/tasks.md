@@ -752,7 +752,8 @@ and to `BLOCK`.
   hook does not read the message text
 - [x] T076 [US5] Port `U/scripts/session-lifecycle-hook.mjs` (as copilot, with `agyPid`; copilot PRs
   #50, #77); `SessionEnd` stops each job as `cancel` does, inside the hook budget, and skips a job
-  with a pending stop (`hasPendingStop`), as copilot
+  with a pending stop (`hasPendingStop`), as copilot; the hook starts this cleanup as a detached process, because Claude
+  Code gives `SessionEnd` 1.5 s
 - [x] T077 [US5] Add the Phase 7 differences to the README
 - [x] T078 [US5] Run `claude plugin validate .`, `npm run build` and `node --test tests/*.test.mjs`;
   all pass

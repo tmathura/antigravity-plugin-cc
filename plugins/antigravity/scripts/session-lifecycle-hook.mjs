@@ -2,12 +2,14 @@
 // Changed from upstream codex-plugin-cc (Apache-2.0), through copilot-plugin-cc: ported from
 // session-lifecycle-hook.mjs for the Antigravity CLI, with no broker and no transcript path. SessionStart
 // exports the data folder under the companion's own name, not CLAUDE_PLUGIN_DATA, and both events use Claude
-// Code's own CLAUDE_PLUGIN_DATA over an inherited export. SessionEnd closes the session and marks its active
-// jobs cancelled in one locked update, stops their companions and agy processes by one shared deadline, and
-// then removes the session's finished jobs and the jobs it stopped, all inside the hook's 5 s timeout. A pid
-// whose stop shows it has exited counts as stopped. A refused plugin data folder gives only a note.
+// Code's own CLAUDE_PLUGIN_DATA over an inherited export. SessionEnd starts the cleanup in a process of its
+// own. The cleanup closes the session and marks its active jobs cancelled in one locked update, stops their
+// companions and agy processes by one shared deadline, and then removes the session's finished jobs and the
+// jobs it stopped. A pid whose stop shows it has exited counts as stopped. A refused plugin data folder gives only a note.
 
+import { spawn } from "node:child_process";
 import fs from "node:fs";
+import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 
@@ -27,7 +29,7 @@ import {
 import { nowIso, SESSION_ID_ENV } from "./lib/tracked-jobs.mjs";
 import { resolveWorkspaceRoot } from "./lib/workspace.mjs";
 
-// The hook's timeout is 5 s, and Node's start and a slow machine come out of it.
+const SCRIPT = fileURLToPath(import.meta.url);
 const SESSION_END_BUDGET_MS = 3500;
 const STOP_WAIT_MS = 2000;
 // The stop wait leaves this much for the last update, which removes the stopped jobs.
@@ -185,7 +187,9 @@ function handleSessionStart(input) {
   appendEnvVar(COMPANION_PLUGIN_DATA_ENV, process.env[COMPANION_PLUGIN_DATA_ENV] ?? resolvePluginDataDir());
 }
 
-async function handleSessionEnd(input) {
+// Claude Code gives the SessionEnd hooks 1.5 s, and the timeout of a plugin's hook does not raise that. One
+// taskkill can take longer, so the hook does not wait for the cleanup.
+function handleSessionEnd(input) {
   const cwd = input.cwd || process.cwd();
   try {
     assertCheckPlacement(cwd);
@@ -193,11 +197,20 @@ async function handleSessionEnd(input) {
     process.stderr.write(`The session was not cleaned up. ${error instanceof Error ? error.message : String(error)}\n`);
     return;
   }
-  await cleanupSessionJobs(cwd, input.session_id || process.env[SESSION_ID_ENV]);
+  const sessionId = input.session_id || process.env[SESSION_ID_ENV];
+  if (sessionId) {
+    // Not in the user's folder: Windows cannot delete a folder that a process works in.
+    const options = { cwd: path.dirname(SCRIPT), detached: true, stdio: "ignore", windowsHide: true };
+    spawn(process.execPath, [SCRIPT, "cleanup", path.resolve(cwd), sessionId], options).unref();
+  }
 }
 
 async function main() {
   useHookPluginData();
+  if (process.argv[2] === "cleanup") {
+    await cleanupSessionJobs(process.argv[3], process.argv[4]);
+    return;
+  }
   const input = readHookInput();
   const eventName = process.argv[2] ?? input.hook_event_name ?? "";
 
@@ -207,14 +220,14 @@ async function main() {
   }
 
   if (eventName === "SessionEnd") {
-    await handleSessionEnd(input);
+    handleSessionEnd(input);
   }
 }
 
 // Tests import this module to give the cleanup a stop that fails.
 function isMainModule() {
   try {
-    return fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url));
+    return fs.realpathSync(process.argv[1]) === fs.realpathSync(SCRIPT);
   } catch {
     return false;
   }

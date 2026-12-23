@@ -732,7 +732,11 @@ cannot let a refused tool run (research.md §4, §6).
 - Q: Which files does the gate stage? → A: The patch files, `summary.txt` with the git status and the patch names, and
   `claude-response.txt` when Claude's message does not fit. The summary names each patch without its folder, because the
   companion copies the files to another one.
-- Q: What does the gate say when a run fails? → A: The reason, and "Run /antigravity:setup." when the reason does not
+- Q: How does `SessionEnd` stop the jobs in time? → A: The hook checks the plugin data folder, starts the cleanup as a
+  detached process of its own and ends. Claude Code gives `SessionEnd` hooks 1.5 s, and the `timeout` of a plugin's hook
+  does not raise that (https://code.claude.com/docs/en/hooks). Rejected: the cleanup in the
+  hook with a 3.5 s budget, as copilot, because one `taskkill` can take longer than 1.5 s.
+- Q: What does the gate say when a run fails with a reason? → A: The reason, and "Run /antigravity:setup." when the reason does not
   name it. Rejected: only for a missing sign-in, because FR-025 asks for it on each run failure.
 
 ### Session 2026-12-18 (ticket #3 plan review)
@@ -966,6 +970,8 @@ needs. These are the risks that choice accepts.
 | Diff flags | `--binary`, `--submodule=diff` | Binary patches and submodule diffs reach the prompt as in copilot. When `GEMINI_API_KEY` is set, `--binary` is left out, so a binary change is named with no content (FR-028, research.md §7) |
 | Plugin data folder | Normal state folder with owner-only files | No check that the folder sits outside other repositories or that its parent folders are safe; only the overlap with the workspace, a plugin folder that is a link or resolves outside it and a path that is not fully qualified are refused |
 | Review gate state | A state file that cannot be read gives a note, and the stop is not blocked | With an unreadable state file, an enabled gate lets Claude stop without a review |
+| Review gate and commits | The gate gets the working-tree context only | Work that Claude commits in the same turn passes without a review; the docs say so |
+| `SessionEnd` and other workspaces | Cleans up only the workspace of the hook's `cwd` | A job that the session started in another workspace goes on; the docs say so |
 | Review gate time limit | The gate's 840 s limit counts from the hook's start, but only the companion run is stopped by it, after context collection | A `git` call that hangs while the gate collects context can run until Claude's 900 s hook limit |
 | Rule files (`AGENTS.md`, `GEMINI.md`) | Never inspects its instruction files; only turns off code-running repo extensions and uses its own home | The plugin does not check them. Its agents set `excludeDefaultComponents: true`, so the model does not get their rules (T68), but `agy` still loads them, also from folders above the working folder, and an `@` mention or include in them can make `agy` open a file that a link inside the repo points to outside it (T73, T74). Only the customization folders and `.gemini/config.json`, which can run code or change settings, refuse a run |
 

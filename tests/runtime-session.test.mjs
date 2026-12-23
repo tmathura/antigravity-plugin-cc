@@ -85,7 +85,7 @@ test("SessionEnd uses Claude's plugin data folder, or the fallback, and gives on
   for (const [CLAUDE_PLUGIN_DATA, dataDir] of [[agy.dataDir, agy.dataDir], ["", path.join(agy.home, ".antigravity-companion")]]) {
     const result = await agy.hook("SessionEnd", { session_id: "ended" }, { ...env, CLAUDE_PLUGIN_DATA });
     assert.equal(result.status, 0, result.stderr);
-    assert.deepEqual(readClosedSessions(dataDir), ["ended"]);
+    await waitFor(() => readClosedSessions(dataDir).includes("ended"));
   }
   assert.deepEqual(fs.readdirSync(inherited), []);
 
@@ -106,7 +106,7 @@ test("SessionEnd uses Claude's plugin data folder, or the fallback, and gives on
   assert.deepEqual(fs.readdirSync(linked), ["state"]);
 });
 
-test("SessionEnd stops three running jobs within 5 s, also an agy whose companion is dead, and removes only those jobs", async () => {
+test("SessionEnd returns within 1.5 s and its cleanup stops three running jobs, also an agy whose companion is dead, and removes only those jobs", async () => {
   const agy = setUpSession(HANG_WITH_CHILD);
   const ending = { [SESSION]: "ending-session" };
   const start = async (env, prompt) => {
@@ -133,11 +133,11 @@ test("SessionEnd stops three running jobs within 5 s, also an agy whose companio
   const result = await agy.hook("SessionEnd", { session_id: "ending-session" });
 
   assert.equal(result.status, 0, result.stderr);
-  assert.ok(Date.now() - started < 5000, `${Date.now() - started} ms`);
+  assert.ok(Date.now() - started < 1500, `${Date.now() - started} ms`);
   await waitFor(() => pids.every((pid) => !isAlive(pid)));
+  await waitFor(() => readJobs(agy).length === 1);
   assert.deepEqual(readJobs(agy).map((job) => [job.sessionId, job.status]), [["other-session", "completed"]]);
-  assert.ok(jobs.every((job) => !fs.existsSync(job.logFile)));
-  assert.deepEqual(agy.runFolders(), []);
+  await waitFor(() => jobs.every((job) => !fs.existsSync(job.logFile)) && agy.runFolders().length === 0);
 
   // The resumed session keeps its id, and can start a job again.
   const resumed = await start(ending, "after resume");
@@ -273,7 +273,7 @@ test("SessionEnd still closes the session and stops a job whose job file cannot 
   });
 });
 
-test("SessionEnd ends within its 5 s timeout and changes nothing while a live process holds the state lock", async () => {
+test("the cleanup ends within its budget and changes nothing while a live process holds the state lock", async () => {
   const agy = setUpSession();
   assert.equal((await agy.companion(["task", "first"], { [SESSION]: "s-1" })).status, 0);
   const stateFile = path.join(resolveStateDir(agy), "state.json");
@@ -281,11 +281,11 @@ test("SessionEnd ends within its 5 s timeout and changes nothing while a live pr
   fs.writeFileSync(`${stateFile}.lock`, JSON.stringify({ pid: process.pid, token: "held-by-test" }));
   const started = Date.now();
 
-  const result = await agy.hook("SessionEnd", { session_id: "s-1" });
+  await withCleanup(agy, ({ cleanupSessionJobs }) =>
+    assert.rejects(cleanupSessionJobs(agy.workspace, "s-1"), /Timed out after \d+ ms waiting for the state lock/)
+  );
 
   assert.ok(Date.now() - started < 5000, `${Date.now() - started} ms`);
-  assert.equal(result.status, 1);
-  assert.match(result.stderr, /Timed out after \d+ ms waiting for the state lock/);
   assert.ok(fs.readFileSync(stateFile).equals(before));
 });
 
@@ -293,7 +293,7 @@ test("after SessionEnd, a companion or a gate from before the close starts no jo
   const agy = setUpSession();
   // A new workspace has no state yet; the close is recorded all the same.
   assert.equal((await agy.hook("SessionEnd", { session_id: "s-1" })).status, 0);
-  assert.deepEqual(readClosedSessions(agy.dataDir), ["s-1"]);
+  await waitFor(() => readClosedSessions(agy.dataDir).includes("s-1"));
 
   await withEnv({ ...agy.env, [SESSION]: "s-1" }, async () => {
     const { enqueueBackgroundTask } = await import("../plugins/antigravity/scripts/antigravity-companion.mjs");

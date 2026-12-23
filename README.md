@@ -168,8 +168,10 @@ claude plugin install antigravity@tmathura-antigravity
   review gate blocks the stop and names `/antigravity:setup` (security).
 - When the plugin data folder is refused, or the list of jobs cannot be read, the review gate does not run and gives a note.
   The plugin cannot know then whether you turned the gate on (correctness).
-- When a Claude session ends, its running jobs are stopped within the 5 seconds that the hook has. A job whose `agy` could
-  not be stopped stays in the list, so you can cancel it (correctness).
+- When a Claude session ends, the hook stops its jobs in a process of its own, because Claude Code gives the hook only
+  1.5 seconds. A job whose `agy` could not be stopped stays in the list, so you can cancel it (correctness).
+- The review gate sees only changes that are not committed. Upstream can also look at the commits, because Codex can run
+  git in a review (`agy` cannot do the same thing).
 - The session hook gives the plugin data folder to the commands in a variable of its own,
   `ANTIGRAVITY_COMPANION_PLUGIN_DATA`. Upstream sets `CLAUDE_PLUGIN_DATA`, which other plugins read too (correctness).
 - A review with nothing to review says so and does not start `agy` (correctness).
