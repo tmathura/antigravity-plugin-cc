@@ -31,6 +31,7 @@ import {
   resolveRunsDir,
   resolveStateDir,
   resolveStateFile,
+  setConfig,
   updateState,
   upsertJob,
   writeJobFile
@@ -304,6 +305,55 @@ test("a job file that cannot be removed after the save does not fail the update"
   assert.equal(listJobs(workspace).some((job) => job.id === "task-old"), false);
   // The run folder is removed even though the job's other files could not be.
   assert.equal(fs.existsSync(runDir), false);
+});
+
+test("files of a removed job that are locked do not fail an update, and a later update deletes them", (t) => {
+  useDataDir(t, makeTempDir());
+  const workspace = makeTempDir();
+  const job = addJobWithFiles(workspace, { id: "task-locked", status: "completed" });
+  const items = [resolveJobFile(workspace, job.id), job.logFile, ensureRunDir(workspace, job.id)];
+  const removedJobs = () => JSON.parse(fs.readFileSync(resolveStateFile(workspace), "utf8")).removedJobs;
+  const lock = (method) => {
+    const original = fs[method];
+    return t.mock.method(fs, method, (file, ...args) => {
+      if (items.includes(file)) {
+        throw Object.assign(new Error("file in use"), { code: "EBUSY" });
+      }
+      return original(file, ...args);
+    });
+  };
+  const locks = [lock("unlinkSync"), lock("rmSync")];
+
+  dropJob(workspace, job);
+  locks.push(lock("lstatSync"));
+  setConfig(workspace, "stopReviewGate", true);
+
+  assert.deepEqual(items.map((item) => fs.existsSync(item)), [true, true, true]);
+  assert.deepEqual(removedJobs(), ["task-locked"]);
+
+  locks.forEach((held) => held.mock.restore());
+  // A job that is being created has files before it is in the state.
+  const created = addJobWithFiles(workspace, { id: "task-created", status: "running" });
+  setConfig(workspace, "stopReviewGate", false);
+
+  assert.deepEqual(items.map((item) => fs.existsSync(item)), [false, false, false]);
+  assert.equal(fs.existsSync(created.logFile), true);
+  setConfig(workspace, "stopReviewGate", false);
+  assert.deepEqual(removedJobs(), []);
+});
+
+test("a list of removed jobs that names a listed job, or is damaged, deletes no file of another job", () => {
+  const workspace = makeTempDir();
+  const listed = addJobWithFiles(workspace, { id: "task-listed", status: "completed" });
+  const other = addJobWithFiles(workspace, { id: "task-other", status: "completed" });
+  for (const removedJobs of [["task-listed"], ["TASK-OTHER", "../jobs/task-other", ["task-other"], null, 1], "task-other"]) {
+    fs.writeFileSync(resolveStateFile(workspace), JSON.stringify({ jobs: [listed], removedJobs }));
+    setConfig(workspace, "stopReviewGate", true);
+    for (const job of [listed, other]) {
+      assert.equal(fs.existsSync(job.logFile), true);
+      assert.equal(fs.existsSync(resolveJobFile(workspace, job.id)), true);
+    }
+  }
 });
 
 test("an older running job, or a finished one whose stop did not finish, survives 55 newer finished jobs and can still be cancelled", () => {

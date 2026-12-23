@@ -37,6 +37,7 @@ One file per workspace, at `<state root>/<slug>-<hash>/state.json`.
 | `config.stopReviewGate` | boolean | Default `false`. Set by `setup --enable-review-gate` or `--disable-review-gate` |
 | `jobs` | Job summary[] | Newest first. All queued and running jobs, jobs that still name a pid because a stop did not finish, plus at most 50 finished jobs |
 | `closedSessions` | `{ id, closedAt }[]` | As copilot: Claude sessions that `SessionEnd` closed; kept 30 days |
+| `removedJobs` | string[] | Ids of removed jobs whose job file, log or run folder can still be there. Each update tries to delete them again (ticket #16) |
 
 Every update holds the lock file `state.json.lock` (created with its owner written, copilot PR #37;
 a dead reclaim lock is passed, PR #145) and replaces `state.json` through a temp file and a rename.
