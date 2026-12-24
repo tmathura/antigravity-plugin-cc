@@ -72,8 +72,8 @@ Step 9's readiness checks and `--match-head-commit` still apply.
 
 ## Resume
 
-Read `resume.md` when the ticket already has a branch. It finds where the run stopped, and says from
-which step to go on.
+Look for a branch of the ticket: `git -C "$MAIN" branch --list "feature/<n>-*" "bugfix/<n>-*"`. When it
+prints one, read `resume.md`. It finds where the run stopped, and says from which step to go on.
 
 ## Step 0. Track the steps
 
