@@ -141,6 +141,13 @@ test("renderCancelReport says when a failed job keeps its outcome", () => {
   assert.match(renderCancelReport({ id: "task-2", status: "failed" }), /\nStopped the remaining processes of task-2, which stays failed\.\n/);
 });
 
+test("renderCancelReport names each pid that now belongs to another program", () => {
+  const note = (pid) => `PID ${pid} now belongs to another program, so it was not stopped.`;
+  const report = renderCancelReport({ id: "task-1", status: "cancelled", errorMessage: `Cancelled by user. ${note(12)} ${note(34)}` });
+  assert.ok(report.includes(`\n- ${note(12)}\n- ${note(34)}\n`), report);
+  assert.doesNotMatch(renderCancelReport({ id: "task-1", status: "cancelled", errorMessage: "Cancelled by user." }), /by user/);
+});
+
 test("renderJobStatusReport uses antigravity hints and shows no resume command", () => {
   const output = renderJobStatusReport({
     id: "task-2",

@@ -278,7 +278,17 @@ a problem, Claude goes on and fixes it first.
 - When the plugin data folder is refused, or the list of jobs cannot be read, the review gate does not run and gives a note.
   The plugin cannot know then whether you turned the gate on (correctness).
 - When a Claude session ends, the hook stops its jobs in a process of its own, because Claude Code gives the hook only
-  1.5 seconds. A job whose `agy` could not be stopped stays in the list, so you can cancel it (correctness).
+  1.5 seconds. That process has more time for the stops, because one stop can take some seconds on a Windows computer
+  with many processes ([docs/operations.md](docs/operations.md#when-a-claude-session-ends)). A job whose `agy` could
+  not be stopped stays in the list, so you can cancel it (correctness).
+- Cancel and the end of a Claude session stop a saved process id only while it still belongs to the job. When a
+  companion is killed outright, its job keeps the id, and the system can give that id to another program. So the
+  plugin saves with each id how to recognise the process: on Windows a named pipe that ends with it, elsewhere its
+  start time. Where that is not enough, it compares the start time with the time of the save, on Windows through
+  PowerShell. When the id belongs to another program, that program is not stopped, and cancel says so. When the
+  plugin cannot check it, nothing is stopped, cancel says why, and the job keeps the id. On Windows, the stop of
+  `agy` starts when the companion's stop has ended, or after 1 second at most. The owner of the state lock is
+  checked in the same way, without PowerShell. Codex stops whatever process has the id (correctness).
 - The review gate sees only changes that are not committed. Upstream can also look at the commits, because Codex can run
   git in a review (`agy` cannot do the same thing).
 - The session hook gives the plugin data folder to the commands in a variable of its own,

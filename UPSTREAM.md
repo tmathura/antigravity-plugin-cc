@@ -108,7 +108,8 @@ The port starts from copilot-plugin-cc at commit `5fef77a`, which has fixes that
 have. This section is not part of the upstream sync. It lists those fixes, from
 [research.md §8](.specify/specs/002-antigravity-plugin-port/research.md), so that each port PR can
 mark the ones it brings in. A fix that is split over tickets keeps each part's ticket, and stays
-pending until its last part is in.
+pending until its last part is in. A later fix of the sister repo that a ticket ports gets a row at the
+end.
 
 | Copilot PR | Fix | Status | Ticket, PR or reason |
 | --- | --- | --- | --- |
@@ -138,3 +139,5 @@ pending until its last part is in.
 | tmathura/copilot-plugin-cc#152 | Keep the session name free of characters the CLI refuses | skipped | Not needed: `agy` takes no session name |
 | tmathura/copilot-plugin-cc#154 | Show an untracked folder link once, with nothing behind it | ported | ticket #4 (`git.mjs`), ticket #6 (the review safety test) |
 | tmathura/copilot-plugin-cc#157 | Copy the logged-in account names into the plugin's CLI folder | skipped | Not needed: the Google sign-in is in the key store (T4) |
+| tmathura/copilot-plugin-cc#263 | Tell a stopped process from a new one with the same pid, in the SessionEnd test | ported | ticket #62 |
+| tmathura/copilot-plugin-cc#265 | Stop a stored pid only while it still belongs to the job, and check the state lock's owner the same way | ported | ticket #62 |

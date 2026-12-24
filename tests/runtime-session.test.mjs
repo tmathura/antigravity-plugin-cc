@@ -2,7 +2,9 @@
 // tests/runtime.test.mjs; the session hook tests run the plugin's hook against the fake agy CLI.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import { once } from "node:events";
 import fs from "node:fs";
+import net from "node:net";
 import path from "node:path";
 import process from "node:process";
 import test from "node:test";
@@ -107,6 +109,31 @@ test("SessionEnd uses Claude's plugin data folder, or the fallback, and gives on
   assert.deepEqual(fs.readdirSync(linked), ["state"]);
 });
 
+// Windows can give the pid of a stopped process to a new one, so a live pid does not show that a stop
+// failed. A connection does: the system closes it when its own process ends.
+async function trackProcesses() {
+  const sockets = new Map();
+  const server = net.createServer((socket) => {
+    socket.on("error", () => {});
+    socket.on("data", (data) => sockets.set(Number(data), socket));
+    socket.unref();
+  });
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  server.unref();
+  const preload = path.join(makeTempDir(), "connect.cjs");
+  fs.writeFileSync(
+    preload,
+    `const socket = require("node:net").connect(${server.address().port}, "127.0.0.1");
+socket.on("error", () => {});
+socket.write(String(process.pid));
+socket.unref();
+`
+  );
+  const nodeOptions = `${process.env.NODE_OPTIONS ?? ""} --require ${JSON.stringify(preload)}`;
+  return { sockets, env: { NODE_OPTIONS: nodeOptions } };
+}
+
 test("SessionEnd returns within 1.5 s and its cleanup stops three running jobs, also an agy whose companion is dead, and removes only those jobs", async () => {
   const agy = setUpSession(HANG_WITH_CHILD);
   const ending = { [SESSION]: "ending-session" };
@@ -117,12 +144,16 @@ test("SessionEnd returns within 1.5 s and its cleanup stops three running jobs, 
     await waitFor(() => findJob(agy, jobId)?.agyPid, 30000);
     return findJob(agy, jobId);
   };
-  const jobs = await Promise.all([0, 1, 2].map((index) => start(ending, `run forever ${index}`)));
+  const tracked = await trackProcesses();
+  const jobs = await Promise.all([0, 1, 2].map((index) => start({ ...ending, ...tracked.env }, `run forever ${index}`)));
   await waitFor(() => agy.runs().filter((entry) => entry.child).length === 3, 30000);
   const pids = [...jobs.map((job) => job.pid), ...agy.runs().flatMap((entry) => [entry.pid, entry.child])];
+  // A closed connection can be from a short-lived process that had the pid before.
+  await waitFor(() => pids.every((pid) => tracked.sockets.get(pid)?.destroyed === false));
+  const connections = pids.map((pid) => tracked.sockets.get(pid));
   // The first job's companion is gone, so only its record still names its agy.
   process.kill(jobs[0].pid, "SIGKILL");
-  await waitFor(() => !isAlive(jobs[0].pid));
+  await waitFor(() => connections[0].destroyed);
   // On Windows, agy ends with its killed companion, and nothing can find the child that agy left.
   if (IS_WINDOWS) {
     process.kill(agy.runs().find((entry) => entry.pid === jobs[0].agyPid).child);
@@ -135,7 +166,7 @@ test("SessionEnd returns within 1.5 s and its cleanup stops three running jobs, 
 
   assert.equal(result.status, 0, result.stderr);
   assert.ok(Date.now() - started < 1500, `${Date.now() - started} ms`);
-  await waitFor(() => pids.every((pid) => !isAlive(pid)));
+  await waitFor(() => connections.every((connection) => connection.destroyed));
   await waitFor(() => readJobs(agy).length === 1);
   assert.deepEqual(readJobs(agy).map((job) => [job.sessionId, job.status]), [["other-session", "completed"]]);
   await waitFor(() => jobs.every((job) => !fs.existsSync(job.logFile)) && agy.runFolders().length === 0);
@@ -198,8 +229,8 @@ test("SessionEnd ends inside its budget when taskkill never ends, and keeps the 
     });
     const elapsed = Date.now() - started;
 
-    // The budget is 3500 ms; the stops end about 2000 ms after they start.
-    assert.ok(elapsed < 3500, `${elapsed} ms`);
+    // The budget is 11500 ms; the stops end about 10000 ms after they start.
+    assert.ok(elapsed < 11500, `${elapsed} ms`);
     const job = findJob(agy, "task-stalled");
     assert.deepEqual([job.status, job.pid, job.agyPid], ["cancelled", 111111, 222222]);
   });
@@ -235,6 +266,41 @@ test("SessionEnd clears a pid whose stop shows it has exited, keeps one that can
       const job = findJob(agy, id);
       assert.deepEqual([job.pid, job.agyPid], [null, agyPid], id);
       assert.match(job.errorMessage, note);
+    }
+  });
+});
+
+test("SessionEnd does not stop a program that now has a job's pid; it removes that job, and notes the pid in one that stays", async () => {
+  const agy = setUpSession();
+  await withCleanup(agy, async ({ cleanupSessionJobs, terminateProcessTree, updateState }) => {
+    const updatedAt = new Date(Date.now() - 60000).toISOString();
+    const other = startIdle();
+    try {
+      const base = { updatedAt, pid: other.pid };
+      addJobs({ updateState }, agy, "s-1", { ...base, id: "task-reused" }, { ...base, id: "task-reused-and-live", agyPid: 222222 });
+
+      await cleanupSessionJobs(agy.workspace, "s-1", {
+        // The real lookup, with more time than usual, because PowerShell can be slow.
+        terminateImpl: async (pid, options) => {
+          if (pid === 222222) {
+            throw new Error("taskkill failed");
+          }
+          return terminateProcessTree(pid, { ...options, deadline: Date.now() + 30000 });
+        }
+      });
+
+      assert.ok(other.exitCode === null && other.signalCode === null);
+      const jobs = readJobs(agy);
+      assert.deepEqual(jobs.map((job) => job.id), ["task-reused-and-live"]);
+      assert.deepEqual([jobs[0].pid, jobs[0].agyPid], [null, 222222]);
+      assert.equal(
+        jobs[0].errorMessage,
+        `The Claude session ended. PID ${other.pid} now belongs to another program, so it was not stopped.`
+      );
+      // The save changes updatedAt, so the mark keeps the time from before it.
+      assert.deepEqual(jobs[0].agyPidMark, { savedAt: Date.parse(updatedAt) });
+    } finally {
+      other.kill("SIGKILL");
     }
   });
 });
@@ -286,7 +352,7 @@ test("the cleanup ends within its budget and changes nothing while a live proces
     assert.rejects(cleanupSessionJobs(agy.workspace, "s-1"), /Timed out after \d+ ms waiting for the state lock/)
   );
 
-  assert.ok(Date.now() - started < 5000, `${Date.now() - started} ms`);
+  assert.ok(Date.now() - started < 13000, `${Date.now() - started} ms`);
   assert.ok(fs.readFileSync(stateFile).equals(before));
 });
 

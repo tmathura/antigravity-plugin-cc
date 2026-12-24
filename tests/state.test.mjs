@@ -9,8 +9,9 @@ import { pathToFileURL } from "node:url";
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { initGitRepo, makeTempDir } from "./helpers.mjs";
+import { deadPid, initGitRepo, makeTempDir } from "./helpers.mjs";
 import { resolveCancelableJob } from "../plugins/antigravity/scripts/lib/job-control.mjs";
+import { markSelf } from "../plugins/antigravity/scripts/lib/process.mjs";
 import { findGitMarkerRoot, resolveWorkspaceRoot } from "../plugins/antigravity/scripts/lib/workspace.mjs";
 import { appendLogBlock, appendLogLine, createJobLogFile } from "../plugins/antigravity/scripts/lib/tracked-jobs.mjs";
 import {
@@ -44,14 +45,6 @@ process.env.CLAUDE_PLUGIN_DATA = makeTempDir();
 
 function escapeRegExp(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
-// The pid of an exited child can go to a new process at once on Windows. Linux and macOS never hand
-// out this pid, and Windows pids stay far below it.
-function deadPid() {
-  const pid = 2147483644;
-  assert.throws(() => process.kill(pid, 0), { code: "ESRCH" });
-  return pid;
 }
 
 function writeLock(lockFile, owner) {
@@ -464,6 +457,61 @@ test("updateState reclaims a lock whose owner is dead", () => {
 
   assert.equal(loadState(workspace).config.stopReviewGate, true);
   assert.equal(fs.existsSync(lockFile), false);
+});
+
+// The mark of a process that has ended, whatever process has its pid now.
+const ENDED_MARK =
+  process.platform === "win32" ? { pipe: "antigravity-companion-ended" } : { start: "an earlier start", savedAt: Date.now() };
+
+test("a lock and a reclaim level whose owner's pid now belongs to another process are passed", () => {
+  const workspace = makeTempDir();
+  const lockFile = `${resolveStateFile(workspace)}.lock`;
+  // This process has the pid, but it never took these locks.
+  writeLock(lockFile, { pid: process.pid, token: "ended-owner", mark: ENDED_MARK });
+  writeLock(`${lockFile}.reclaim`, { pid: process.pid, token: TOKEN_1, mark: ENDED_MARK });
+
+  updateState(workspace, (state) => {
+    state.config.stopReviewGate = true;
+  });
+
+  assert.equal(loadState(workspace).config.stopReviewGate, true);
+  assert.equal(fs.existsSync(lockFile), false);
+});
+
+test("a lock names its owner's mark, and a live owner keeps the lock, also when the lookup fails", (t) => {
+  const workspace = makeTempDir();
+  const lockFile = `${resolveStateFile(workspace)}.lock`;
+  let owner = null;
+  updateState(workspace, () => {
+    owner = JSON.parse(fs.readFileSync(lockFile, "utf8"));
+  });
+  assert.deepEqual(owner.mark, markSelf());
+  assert.ok(process.platform === "win32" ? owner.mark.pipe : owner.mark.start, JSON.stringify(owner.mark));
+  const assertHeld = (mark) => {
+    writeLock(lockFile, { ...owner, mark });
+    assert.throws(() => updateState(workspace, () => {}, { lockTimeoutMs: 100 }), /holds the lock; retry when it finishes/);
+    assert.equal(JSON.parse(fs.readFileSync(lockFile, "utf8")).token, owner.token);
+  };
+
+  assertHeld(owner.mark);
+  // An owner whose pipe or start time could not be read counts by its pid.
+  assertHeld({ savedAt: 1 });
+  if (process.platform !== "darwin") {
+    const lookup = process.platform === "win32" ? "readdirSync" : "readFileSync";
+    const original = fs[lookup];
+    let failed = 0;
+    t.mock.method(fs, lookup, (file, ...rest) => {
+      if (/^(\\\\\.\\pipe|\/proc)/.test(String(file))) {
+        failed += 1;
+        throw new Error("lookup failed");
+      }
+      return original(file, ...rest);
+    });
+    assertHeld(ENDED_MARK);
+    assert.ok(failed > 0);
+    t.mock.restoreAll();
+  }
+  fs.rmSync(lockFile, { force: true });
 });
 
 test("a lock held by a live process stays, however old, and the waiting update changes nothing", async () => {

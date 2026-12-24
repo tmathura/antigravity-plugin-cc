@@ -1,6 +1,6 @@
 {
   "name": "antigravity",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Use the Google Antigravity CLI (agy) from Claude Code to review code or to hand off coding tasks.",
   "author": {
     "name": "tmathura"

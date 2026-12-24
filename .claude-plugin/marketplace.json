@@ -5,13 +5,13 @@
   },
   "metadata": {
     "description": "Antigravity plugins to use in Claude Code for delegation and code review.",
-    "version": "1.0.0"
+    "version": "1.0.1"
   },
   "plugins": [
     {
       "name": "antigravity",
       "description": "Use the Google Antigravity CLI (agy) from Claude Code to review code or to hand off coding tasks.",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": {
         "name": "tmathura"
       },

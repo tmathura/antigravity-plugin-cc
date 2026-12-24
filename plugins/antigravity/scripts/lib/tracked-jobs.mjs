@@ -3,11 +3,13 @@
 // cancelled or missing job; a job starts agy inside a locked update and saves its pid there; a job record
 // keeps the review gate's run id; the job log is owner-only on macOS and Linux; a job record keeps its run
 // folder while agy may still run; the value of GEMINI_API_KEY is replaced in progress, logs and job
-// records; a run that ended is saved in the state also when its job file cannot be written.
+// records; a run that ended is saved in the state also when its job file cannot be written; each saved
+// pid has a mark that names its process, and cancel and SessionEnd share how a job's processes are stopped.
 import fs from "node:fs";
 import process from "node:process";
 
 import { holdsApiKey, readApiKey, replaceApiKey, replaceApiKeyDeep } from "./fs.mjs";
+import { markProcess, markSelf } from "./process.mjs";
 import {
   assertSessionOpen,
   makeOwnerOnly,
@@ -20,6 +22,9 @@ import {
 
 // The log holds the job's progress; the mode applies only when a write creates the file.
 const LOG_WRITE = { encoding: "utf8", mode: 0o600 };
+
+// So a stop that hangs cannot use up the time for agy.
+const COMPANION_STOP_WAIT_MS = 1000;
 
 export const SESSION_ID_ENV = "ANTIGRAVITY_COMPANION_SESSION_ID";
 // The review gate names its run, so its job is found by this id, not by its pid or its prompt.
@@ -160,13 +165,63 @@ export function guardAgyStart(workspaceRoot, jobId) {
       }
       assertSessionOpen(state, state.jobs[index].sessionId);
       const agyPid = start();
+      const patch = { agyPid, agyPidMark: agyPid ? markProcess(agyPid) : null };
       const storedJob = readJobFileOrNull(resolveJobFile(workspaceRoot, jobId));
       if (storedJob) {
-        writeJobFile(workspaceRoot, jobId, { ...storedJob, agyPid });
+        writeJobFile(workspaceRoot, jobId, { ...storedJob, ...patch });
       }
-      state.jobs[index] = { ...state.jobs[index], agyPid, updatedAt: nowIso() };
+      state.jobs[index] = { ...state.jobs[index], ...patch, updatedAt: nowIso() };
     });
   };
+}
+
+// The marks to stop a job's pids by. A record of an older version has none, but the plugin saved it
+// while its processes lived, so that time stands in; for a failed record it is the end, because a later
+// cancel changes updatedAt. A cancel by that version can have come after the pid was used again, so for
+// a cancelled record the time proves only that a later process is another one. A caller that saves the
+// record saves these too, because the save changes the time; null says that there was no time.
+export function stopMarks(job) {
+  const unsure = job.status === "cancelled";
+  const savedAt = Date.parse(unsure ? job.updatedAt : (job.completedAt ?? job.updatedAt));
+  const timeMark = savedAt ? { savedAt, ...(unsure ? { unsure } : {}) } : null;
+  const marks = {};
+  for (const key of ["pid", "agyPid"]) {
+    if (job[key]) {
+      const saved = job[`${key}Mark`];
+      marks[`${key}Mark`] = saved === undefined ? timeMark : saved;
+    }
+  }
+  return marks;
+}
+
+export function reusedPidNote(pid) {
+  return `PID ${pid} now belongs to another program, so it was not stopped.`;
+}
+
+async function settledWithin(promise, ms) {
+  let timer;
+  await Promise.race([promise.catch(() => {}), new Promise((resolve) => (timer = setTimeout(resolve, ms)))]);
+  clearTimeout(timer);
+}
+
+// Runs stop(key) for each pid of the job and gives the keys with their outcomes. agy is stopped as
+// well as the companion, because a companion killed outright cannot stop its agy. On Windows the
+// companion's taskkill normally ends agy too, so a second one started at the same time could meet
+// a new process on that pid. Elsewhere both run at once, so a process that ignores SIGTERM costs one
+// wait, not two. The wait for the companion leaves agy at least half of the time to the deadline.
+export async function stopJobProcesses(job, stop, deadline = Infinity) {
+  const keys = ["pid", "agyPid"].filter((key) => job[key]);
+  const waitMs = Math.min(COMPANION_STOP_WAIT_MS, (deadline - Date.now()) / 2);
+  const stops = [];
+  for (const key of keys) {
+    const [companionStop] = stops;
+    stops.push(
+      companionStop && process.platform === "win32"
+        ? settledWithin(companionStop, waitMs).then(() => stop(key))
+        : stop(key)
+    );
+  }
+  return { keys, outcomes: await Promise.allSettled(stops) };
 }
 
 // The save at the start can fail, and a cancel can come before the run reports it, so the pid is saved
@@ -177,7 +232,7 @@ function saveSurvivingAgy(job, agyPid) {
     if (index === -1) {
       return;
     }
-    const kept = { agyPid, runDir: job.runDir ?? null };
+    const kept = { agyPid, agyPidMark: markProcess(agyPid), runDir: job.runDir ?? null };
     const storedJob = readJobFileOrNull(resolveJobFile(job.workspaceRoot, job.id)) ?? state.jobs[index];
     try {
       writeJobFile(job.workspaceRoot, job.id, { ...storedJob, ...kept });
@@ -277,6 +332,7 @@ export async function runTrackedJob(job, runner, options = {}) {
     startedAt: nowIso(),
     phase: "starting",
     pid: process.pid,
+    pidMark: markSelf(),
     logFile: options.logFile ?? job.logFile ?? null
   });
   let started = false;
