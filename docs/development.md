@@ -77,7 +77,7 @@ How work moves from an idea to `main`. The rules behind these steps are in the
     1. Open a PR that adds `macos-latest` to the matrix in
        `.github/workflows/pull-request-ci.yml`. In the same PR, correct this step, the constitution
        (Principle VI), `README.md`, "Repo" in `.claude/skills/workflow-common/REFERENCE.md` and
-       Step 9 in `.claude/skills/workflow-manual/SKILL.md`.
+       Step 9 in `.claude/skills/workflow-manual/pr-and-merge.md`.
     2. Merge that PR.
     3. Wait until the job `CI (macos-latest)` passes on `main`.
     4. Only then add `CI (macos-latest)` to the required checks of the ruleset. If it is required
@@ -91,7 +91,8 @@ The `workflow-*` Claude Code skills in `.claude/skills/` run these steps. Start 
 `/workflow-manual`. `/workflow-auto` runs the open tickets, or one, from plan to merge without asking,
 and reports what is not done; which tickets it takes and its options are in its skill. The skills'
 shared rules are in `.claude/skills/workflow-common/REFERENCE.md` and the files that its index
-names. Each of those files is read at the step that needs it.
+names. The long parts of `workflow-manual` (`resume.md`, `plan.md` and `pr-and-merge.md`) are next to
+its `SKILL.md`. Each of those files is read at the step that needs it.
 The skills load only when this repo is open as the project in Claude Code. You can also follow the
 steps by hand.
 

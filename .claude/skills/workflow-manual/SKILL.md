@@ -9,6 +9,9 @@ argument-hint: "[issue number to resume or start from | new]"
 First read the repo's `.claude/skills/workflow-common/REFERENCE.md`, as its "Reading these files" says: once, and again after each summary of the conversation or change of checkout. It holds the repo facts, the names,
 the commands and the index of the files with the loop rules. This file does not repeat them.
 
+Three parts of this skill are in files next to this one: `resume.md`, `plan.md` and
+`pr-and-merge.md`. A stub below says when to read each.
+
 ## When to ask the user
 
 Always ask:
@@ -48,7 +51,7 @@ Step 9's readiness checks and `--match-head-commit` still apply.
 
 `$ARGUMENTS` is a ticket id (`12` or `#12`), or empty, or `new`.
 
-- **A ticket id with a branch:** resume it (see below).
+- **A ticket id with a branch:** resume it (see "Resume").
 - **A ticket id with no branch:** read the issue with `gh issue view <n>`, assign it with
   `gh issue edit <n> -R tmathura/antigravity-plugin-cc --add-assignee @me`. Classify it with
   REFERENCE.md "Planning mode". Before the branch, check the issue against "Tickets" in the repo's
@@ -62,35 +65,15 @@ Step 9's readiness checks and `--match-head-commit` still apply.
   `Spec:` line to the issue (REFERENCE.md "Planning mode"). Run the blind plan, write the
   Constitution Check, and run the Codex and Copilot loop on the merged plan, as in Step 1, before the
   code. Read `REVIEW-LOOP.md` before the blind plan. For an issue that touches the plugin, read
-  `BUG-TRIAGE.md` before the planning mode question: it says when bug triage may be offered.
+  `BUG-TRIAGE.md` and `plan.md` before the planning mode question: `BUG-TRIAGE.md` says when bug
+  triage may be offered.
 - **Empty or `new`:** start at Step 1. If no task was described, ask: **Describe and plan
   (Recommended)** / **Give an issue number** / **Abort**.
 
 ## Resume
 
-First check the issue against "Tickets" and fix it, as for a ticket id with no branch (see "Input").
-Keep the text of its scope lines and its folder line; only move them if needed, so that the folder
-line is the last line and the scope lines are above it. A fix does not rename the branch or the
-planning folder.
-
-1. Find the branch: `git -C "$MAIN" branch --list "feature/<n>-*" "bugfix/<n>-*"` and
-   `git -C "$MAIN" worktree list --porcelain`.
-2. Enter its worktree (see "Worktrees" in REFERENCE.md). If it has no worktree, invoke
-   `workflow-branch` to add one.
-3. Find where the run stopped from `git status`, `git log origin/main..HEAD` and
-   `gh pr view --json number,state,url,reviewDecision,isDraft`. Having no PR is fine.
-   A review loop whose record has an end line that counts is not opened again ("Resume" under "No
-   requirement or contract change" in `REVIEW-LOOP.md`).
-4. If the worktree has no `.claude/skills/workflow-common/REFERENCE.md` (its branch was made
-   before the workflow skills were in the repo under these names), bring them in before anything
-   else:
-   - `git status --porcelain` must be empty. If not, stop and ask.
-   - Run `git fetch origin`, then `git merge origin/main`. If the merge stops on a conflict, run
-     `git merge --abort`, then stop and report.
-   - Check that the file now exists. If not, stop and report.
-5. Say in one line where you resume, for example "Resuming #12 at Step 7: 2 commits, no PR yet."
-   Then go on from that step. If the work touches the plugin and has no planning notes, stop and ask
-   (REFERENCE.md "Planning mode").
+Read `resume.md` when the ticket already has a branch. It finds where the run stopped, and says from
+which step to go on.
 
 ## Step 0. Track the steps
 
@@ -100,7 +83,8 @@ Track the steps of this run with the session's todo tool, or print a checklist i
 
 Ask which planning mode to use. Mark the mode that REFERENCE.md "Planning mode" picks as
 (Recommended), and give the reason in one line. For a change that touches the plugin, offer only the
-two Spec Kit modes, and read `BUG-TRIAGE.md` before you ask: it says when bug triage may be offered.
+two Spec Kit modes, and read `BUG-TRIAGE.md` and `plan.md` before you ask: `BUG-TRIAGE.md` says when bug
+triage may be offered.
 
 Pull `main` in the main checkout (`git -C "$MAIN" pull --ff-only origin main`; if it fails, stop
 and report). Read `REVIEW-LOOP.md` before the blind plan. Then start the blind plan (REFERENCE.md)
@@ -110,14 +94,8 @@ by hand). Show the comparison with the plan for approval.
 
 - **Claude plan mode**: once the blind plan has started, `EnterPlanMode`, read the code, write the
   plan, then `ExitPlanMode` for approval.
-- **Spec Kit spec flow**: offer it only when REFERENCE.md "Spec Kit" allows it. Run the skills in
-  the main checkout, as REFERENCE.md "Planning mode" says. The spec files stay untracked;
-  `workflow-branch` moves them into the worktree.
-- **Spec Kit bug triage** (`BUG-TRIAGE.md`): offer it for a bug, when "Bug triage" there allows
-  it. Check the slug, then run `/speckit-bug-assess "<symptom>" slug=<slug>` in the main checkout. Write
-  a Constitution Check at the end of `assessment.md`. The approved plan is `assessment.md` with that
-  check.
-  The notes stay untracked; `workflow-branch` moves them into the worktree.
+- **Spec Kit spec flow** and **Spec Kit bug triage**: read `plan.md` before you offer or use one of
+  them. It holds how each one plans in Step 1.
 
 Run the Codex and Copilot loop on the approved plan (`REVIEW-LOOP.md`). Before each round, read
 REFERENCE.md "Checking review findings". A bug triage plan goes in a
@@ -128,9 +106,7 @@ Draft the ticket from the plan: its title, body and one type label, as "Tickets"
 `docs/development.md` says, with the `## Plan comparison` section. Pass the type label to
 `workflow-ticket` apart from the body, not as a line in it.
 
-With Spec Kit, also pass the planning folder (`.specify/specs/<name>/` or `.specify/bugs/<slug>/`, still
-without the issue number). `workflow-ticket` adds the number to the folder and the `Spec:` or
-`Bug notes:` line to the issue.
+With Spec Kit, also pass the planning folder, as `plan.md` says.
 
 Ask: **Create as drafted (Recommended)** / **Edit first** / **Stop**. Say what the reviewers changed in the
 plan. On **Edit first**, put the edit in the plan and the draft. An edit that changes a requirement or a
@@ -198,7 +174,7 @@ push (Step 8).
 Read `REVIEW-LOOP.md` before this step. Run the code review round ("Code review round" there) with
 the plan in the focus text. Before each round, read REFERENCE.md "Checking review findings" and
 `REVIEW-LOOP.md` "Code review round". With bug triage, also read `BUG-TRIAGE.md` before this step. A resume at this step
-starts a new round on the current head, unless the loop has ended ("Resume", point 3). Note
+starts a new round on the current head, unless the loop has ended (`resume.md`, point 3). Note
 `git rev-parse HEAD` before the reviewers of a round start.
 
 1. The docs check: check the diff against `CLAUDE.md` and the docs it links to. With Spec
@@ -214,105 +190,7 @@ starts a new round on the current head, unless the loop has ended ("Resume", poi
    that `REVIEW-LOOP.md` "Code review round" describes. A round that fixes nothing commits as that
    section says. Then run the next round, until the loop ends by its rules.
 
-## Step 8. Push and PR
+## Steps 8, 8b and 9. Push and PR, PR review loop, merge
 
-Invoke `workflow-pr`. Before it pushes, it builds, refreshes or removes the planning folder's spec
-review page, where that applies ("Spec review page" in REFERENCE.md). The PR body gets a short **Review rounds** section from the Step 7 commit
-bodies, and the **Plan comparison** from the issue.
-
-A draft PR needs a check, because bot reviewers skip drafts and Step 9 needs a PR that is not a
-draft. Read `isDraft` with `gh pr view <n> --json isDraft`, and the comments from all pages with
-`gh api --paginate repos/tmathura/antigravity-plugin-cc/issues/<n>/comments --jq '.[] | {login: .user.login, created_at, body}'`
-(`gh pr view` gives only the first 100).
-
-- Look only at the comments `workflow-auto: made draft` and `workflow-auto: resumed` that the
-  owner's login posted (`gh api user --jq .login`); anyone else can type them. If the PR is
-  a draft and the later of these is `made draft`, then `workflow-auto` made the draft. After the
-  push, comment `workflow-auto: resumed`, then run `gh pr ready <n>`.
-- Leave any other draft as it is: the owner made it. Stop before Step 8b, because bot reviewers
-  skip drafts and the poll would only time out. Report that the PR is an owner's draft; the owner
-  marks it ready by hand. (Under `workflow-auto`, the ticket is Not done.)
-- A resume that starts after this step does this check at once.
-
-## Step 8b. PR review loop
-
-Read `PR-REVIEW-LOOP.md` before this step. Run the PR review loop (there) until it ends. Before each
-round, read REFERENCE.md "Checking review findings" and `PR-REVIEW-LOOP.md` "PR review loop". With
-bug triage, also read `BUG-TRIAGE.md` (a later fix updates `fix.md` and runs the test again).
-
-## Step 9. Merge (always ask, unless `workflow-auto` answers)
-
-The PR is ready when all of these are true:
-
-- Both review loops ended by their own rules, and every finding is fixed or rejected with its
-  reason. Each `not applied:` line in the plan review record or in a commit of the branch has a later
-  fix or `rejected:` entry. Any reviewer marked unavailable is named as not available in the PR body.
-- `gh pr checks <n>` shows every check passed, or there are no checks.
-- When the branch or `origin/main` has a `plugins/` folder or `.claude-plugin/marketplace.json`,
-  `gh pr checks <n>` lists `CI (ubuntu-latest)` and `CI (windows-latest)`, each
-  passed on the head commit. A missing job is not ready. Only a PR with neither, on either side, may
-  have no checks. Wait for running checks in the
-  background with `gh pr checks <n> --watch --interval 30`.
-- `gh pr view <n> --json state,isDraft,mergeable,mergeStateStatus,headRefOid` shows `OPEN`, not a
-  draft, `MERGEABLE`, `CLEAN`, and a `headRefOid` equal to `git rev-parse HEAD`. Read it after the
-  checks have ended: while a required check runs, the state is `BLOCKED`.
-- The working tree is clean.
-
-**Bring the branch up to date.** The ruleset on `main` ("Branch rules" in REFERENCE.md) merges a PR
-only when its branch has the latest `main` and its CI passed on that code. When `mergeStateStatus`
-is `BEHIND` (`main` has moved on), or `mergeable` is `CONFLICTING`, "Fix first" is:
-
-1. `git status --porcelain` must be empty. If not, stop and ask.
-2. `git fetch origin`. If it fails, stop and report.
-3. `git merge --no-commit --no-ff origin/main`, so the merge stays staged for Step 5. If it
-   stops on a conflict that needs a decision, run `git merge --abort`, then stop and ask. Resolve
-   any other conflict and stage the result. If it says `Already up to date`, the branch has `main`
-   already: read the state again. If it still shows `BEHIND` or `CONFLICTING`, stop and report.
-   Otherwise skip point 4 and run the readiness checks again.
-4. Step 5 on the staged merge. Stage each fix (`git add -u`, or `git add <path>` for a new file).
-   Then commit with `git commit -F <file>`, with a message in the "Naming" format and the
-   description `Merge origin/main` (as `workflow-commit` writes it). Git makes the merge commit even
-   when the merge changes no file. Then do Steps 7, 8 and 8b on the new head: Step 7 reviews the
-   merge commit with the rest of the branch. Run the readiness checks again.
-
-Report the PR URL, the rounds of each loop, any rejected findings, and whether the PR is ready. Then
-ask:
-
-- **If it is ready:** **Merge now (Recommended)** / **I'll review it myself first** / **Stop**.
-- **If it is not ready:** say what is missing. Ask **Fix first (Recommended)** (back to Step 4) /
-  **Stop**. There is no "merge anyway": the constitution allows a merge only when tests and CI pass,
-  the review loops have finished, and every finding is fixed or rejected with its reason.
-
-After the user's own review, ask again: **Merge now (Recommended)** / **More changes** (back to
-Step 4) / **Stop**. On **Stop**, leave the PR open and keep the worktree.
-
-To merge:
-
-1. Keep the `headRefOid` that the readiness check saw; the user approved that commit. Run the
-   readiness checks above again. If `headRefOid` changed, or a check now fails, do not merge: report
-   it, go back to the review loops for the new head (for `BEHIND`: "Bring the branch up to date"),
-   and ask again.
-2. Run `gh pr merge <n> --squash --delete-branch --match-head-commit <approved headRefOid>`. GitHub
-   then refuses the merge if anything was pushed after the approval.
-3. Whatever exit code point 2 gave, check that `gh pr view <n> --json state,mergeable,mergeStateStatus`
-   shows `MERGED`. If it is `BEHIND` or `CONFLICTING`, bring the branch up to date and ask again.
-   Otherwise, if it is not `MERGED`, stop and report.
-4. `ExitWorktree` with `action: "keep"`.
-5. Run the "Cleanup" commands in `workflow-branch`. `git branch -D` is safe only after the check
-   in point 3. A squash merge makes the branch look unmerged to `git branch -d`.
-6. Run `git -C "$MAIN" pull --ff-only origin main`.
-7. If the PR raised the plugin version, it is a release (see "Is this ticket a release?" in
-   REFERENCE.md). For a release, read `RELEASE.md` before this step. Do the release run ("Release
-   run" there) on the merge commit, without asking. Only when its
-   result allows publishing, show the `CHANGELOG.md` summary and the generated notes preview, and
-   ask: **Publish (Recommended)** / **Not now**. On **Publish**, run the publish command from
-   "Publishing" in `RELEASE.md`. Otherwise follow "Result" in "Release run".
-8. Report the PR URL, the merge commit on `main`, the release URL if there is one, and the fix
-   ticket for a failed release. When a `release-run-*.md` record exists in `$WT_ROOT`, read
-   `RELEASE.md`, and report each release run record that is not finished ("Record" there), with
-   what it asks of the owner. Report the rounds
-   of each loop, any rejected findings, and the issue that `Closes #<n>` closed. If the defect also
-   exists in codex-plugin-cc and upstream has not fixed it ("Tickets", Upstream), say so. The owner
-   reports it upstream, or finds the upstream issue that already reports it. Give the owner the
-   command to run with that upstream issue number:
-   `gh issue comment <issue number> -R tmathura/antigravity-plugin-cc --body 'Reported upstream: openai/codex-plugin-cc#<m>'` (the ticket's issue, not the PR).
+Read `pr-and-merge.md` at Step 8. A resume that starts after Step 8 reads it at once, for the draft
+check of Step 8.

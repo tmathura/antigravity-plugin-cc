@@ -12,6 +12,10 @@ says, and `.claude/skills/workflow-manual/SKILL.md`. Read them again after each 
 conversation. This skill does not repeat their steps or rules. It only
 gives the answers to their questions, so later changes to the workflow apply here too.
 
+`workflow-manual` has three parts in files next to its `SKILL.md`: `resume.md` (a ticket that has a
+branch), `plan.md` (the Spec Kit parts of Step 1) and `pr-and-merge.md` (Steps 8, 8b and 9). Read each
+one at the step that needs it, not at the start.
+
 This skill also reads two files of `.claude/skills/workflow-common/` at its start, by the same
 rule: `REVIEW-LOOP.md` (for the reviewers' `setup --json`, see "Input") and `RELEASE.md` (for the
 release run records, the version check and the CI run on `main` after each merge). Below,
@@ -59,7 +63,8 @@ an old one) whose first lines give the argument and the mode from `$ARGUMENTS` (
    release run record in state `manual`, with what its record asks the owner to do;
    releases that wait for the owner, with the merge commit, the PR and the link to the run table;
    PRs the owner holds (remove the `question` label when you have decided, also if you merge the
-   PR yourself); upstream reports, with the command from `workflow-manual` Step 9, point 8;
+   PR yourself); upstream reports, with the command from `workflow-manual` Step 9, point 8
+   (`pr-and-merge.md`);
    the issues this run skipped, with the reason; and review comments and `decision:` comments from
    other people.
 4. **Done:** the issue, PR, merge commit, the release URL (or "not published" and why) and the
