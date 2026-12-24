@@ -190,10 +190,8 @@ Invoke `workflow-commit` with a one-line description of the diff and the list of
 ticket changed. With bug triage, read `BUG-TRIAGE.md` before this step (its "Input" rule checks the
 folder before each commit). The list includes the Markdown files of `.specify/bugs/NNN-<slug>/`,
 the path in the issue's `Bug notes:` line. List a planning folder's files by name, not the folder,
-so a `review.html` or a leftover build file is not swept in; the page gets its own commit.
-
-With the spec flow or bug triage, after the commit, build, refresh or remove the planning folder's
-spec review page as "Spec review page" in REFERENCE.md ("Checking review findings") says.
+so a `review.html` or a leftover build file is not swept in; the page gets its own commit before the
+push (Step 8).
 
 ## Step 7. Review round
 
@@ -206,7 +204,7 @@ starts a new round on the current head, unless the loop has ended ("Resume", poi
 1. The docs check: check the diff against `CLAUDE.md` and the docs it links to. With Spec
    Kit feature planning, also check it against `spec.md` and `plan.md`. With bug triage, check it
    against `assessment.md` and the "Deviations from Assessment" in `fix.md` (only `assessment.md`
-   for an `invalid` port).
+   for an `invalid` port). The skip sentence in `REVIEW-LOOP.md` holds here and for `code-review`.
 2. Report the checks that ran and the findings, with `path:lines` and their source, or "No
    deviations found".
 3. Check the findings of all three together (REFERENCE.md). Fix the confirmed ones by the rules of
@@ -214,13 +212,12 @@ starts a new round on the current head, unless the loop has ended ("Resume", poi
    `fix.md` (`BUG-TRIAGE.md`, Edits). Test the end conditions of `REVIEW-LOOP.md`. Then commit with `workflow-commit`, the description
    `Address review round <k>` and a body that gives the outcome of each finding, with the record
    that `REVIEW-LOOP.md` "Code review round" describes. A round that fixes nothing commits as that
-   section says. After the round commit, build, refresh or remove the spec review page where it applies
-   (REFERENCE.md "Checking review findings"). Then run the next round, until the loop ends by its
-   rules.
+   section says. Then run the next round, until the loop ends by its rules.
 
 ## Step 8. Push and PR
 
-Invoke `workflow-pr`. The PR body gets a short **Review rounds** section from the Step 7 commit
+Invoke `workflow-pr`. Before it pushes, it builds, refreshes or removes the planning folder's spec
+review page, where that applies ("Spec review page" in REFERENCE.md). The PR body gets a short **Review rounds** section from the Step 7 commit
 bodies, and the **Plan comparison** from the issue.
 
 A draft PR needs a check, because bot reviewers skip drafts and Step 9 needs a PR that is not a

@@ -21,7 +21,11 @@ Stop and report if one of these fails:
 
 ## Push
 
-Run `git push -u origin HEAD`. If the push is rejected, stop and report. Do not rebase or force.
+First do "Spec review page" in REFERENCE.md ("Checking review findings"): it builds, refreshes or
+removes the planning folder's page when the folder's Markdown changed since the last page, and does
+nothing for a ticket with no planning folder. If it fails, stop and do not push.
+
+Then run `git push -u origin HEAD`. If the push is rejected, stop and report. Do not rebase or force.
 
 ## Body
 

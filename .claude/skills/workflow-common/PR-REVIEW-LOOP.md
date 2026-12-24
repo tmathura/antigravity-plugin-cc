@@ -64,11 +64,11 @@ Each round:
    Repeat this step until an end condition of `REVIEW-LOOP.md` ends it. When condition 3 does, its end
    line goes in the commit body of step 5.
 5. **Review the diff:** Read "Code review round" in `REVIEW-LOOP.md` before this step. `code-review` on the working diff, with the list of rejected findings
-   ("Code review round"), then the docs check of `workflow-manual` Step 7. Check the findings, fix the confirmed ones, run the commands from "Commands" in `REFERENCE.md` again, and
+   ("Code review round"), then the docs check of `workflow-manual` Step 7, both with the skip sentence (`REVIEW-LOOP.md`). Check the findings, fix the confirmed ones, run the commands from "Commands" in `REFERENCE.md` again, and
    repeat until no confirmed finding is left, apart from one that has a `not applied:` line. Then **commit** with `workflow-commit`. The body lists
    each finding and what happened to it.
-6. **Push and rewrite the PR body** with `workflow-pr`. Before the push, build, refresh or
-   remove the spec review page, where it applies ("Checking review findings" in `REFERENCE.md`).
+6. **Push and rewrite the PR body** with `workflow-pr`. Before it pushes, it builds, refreshes
+   or removes the spec review page, where that applies ("Spec review page" in `REFERENCE.md`).
 7. **Reply to every thread and resolve it.** Say what was done, or why the finding was rejected. Write
    the reply to a file and pass it with `-F body=@<file>`, because backticks in a quoted string run as
    commands:
