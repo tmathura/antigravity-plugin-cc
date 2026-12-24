@@ -51,12 +51,15 @@ checkout:
 
 1. `node "$COPILOT" status --json` lists the jobs. The job of the call has its `kind` and a `startedAt` in
    the seconds after the call began. An earlier round can have a job of the same kind.
-   When no single job fits and a job of that kind is still active, handle the call as one that was
-   stopped: it does not run again. When none is active, nothing is left running: the call runs once more.
+   When no single job fits, handle the call as one that was stopped: it does not run again. One
+   exception: this session started the call, and no job of that kind is active. Then handle it as a
+   call that ended with no report.
 2. `node "$COPILOT" status <job-id> --wait`, with the longest Bash timeout (600000 ms), waits 240 seconds at
    most. Run it again while the job is still active, until 30 minutes after its `startedAt`. A job that
    is still active then is stopped with `node "$COPILOT" cancel <job-id>`, and does not run again.
-3. `node "$COPILOT" result <job-id>` prints the whole answer.
+3. When the job is `completed`, `node "$COPILOT" result <job-id>` prints the whole answer. Handle a job that
+   failed, or that has no report, as "Background calls" says: it never counts as `approve`, and it runs
+   once more only when it was not the retry.
 
 ## Verdict words
 

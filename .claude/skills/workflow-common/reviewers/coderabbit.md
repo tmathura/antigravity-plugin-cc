@@ -15,11 +15,10 @@ The shared poll of `PR-REVIEW-LOOP.md` step 2 waits for it.
 
 - A rate-limited CodeRabbit (status "Review rate limited") has not reviewed the head: wait the time its
   summary comment gives (a background `exec sleep`, as "Background calls" in `REVIEW-LOOP.md` says; a
-  foreground one is blocked), then post `@coderabbitai review` and poll again. This wait does not count
-  toward the poll timeouts.
+  foreground one is blocked), then post `@coderabbitai review`.
 - A push while it works cancels its review ("Pull request base or head changed").
-- Exit 1 with `coderabbit` pending: when it is rate-limited, do the wait above. Otherwise, the shared
-  timeout rule at the end of `PR-REVIEW-LOOP.md` holds, and `@coderabbitai review` triggers it again.
+- Exit 1 with `coderabbit` pending: the shared timeout rule at the end of `PR-REVIEW-LOOP.md`.
+  `@coderabbitai review` triggers it again. When it is rate-limited, do the wait above first.
 
 ## Skip records
 
