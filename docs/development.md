@@ -49,12 +49,16 @@ How work moves from an idea to `main`. The rules behind these steps are in the
 7. Review the branch in rounds. In each round, run three reviews at the same time:
    `/codex:adversarial-review` and `/copilot:adversarial-review`, both with
    `--scope branch --base origin/main`, and a code review of the diff with its check against
-   `CLAUDE.md` and the docs it links to. Fix the confirmed findings, record rejected ones with the
+   `CLAUDE.md` and the docs it links to. Tell all three, here and in step 9, to skip a `review.html`
+   that `spec-review-page` built. Fix the confirmed findings, record rejected ones with the
    reason, test, and commit. Stop when every finding of the round was rejected in an earlier round and
    is rejected again, when all three approve with no finding to fix, or when no finding of the round
    changes a requirement or a contract (the exact rule is in `.claude/skills/workflow-common/REVIEW-LOOP.md`). If Codex or Copilot is not set up, run this step and step 9 without it, and
    say so in the PR.
-8. Open a PR into `main`. The bot reviewers (today Copilot and CodeRabbit) review each push.
+8. Before each push, also in step 9, build the spec review page of the planning folder once, unless
+   it is up to date with the Markdown there ("Spec review page" under "Checking review findings" in
+   `.claude/skills/workflow-common/REFERENCE.md`). The page gets its own commit and no review round.
+   Then open a PR into `main`. The bot reviewers (today Copilot and CodeRabbit) review each push.
 9. Review the PR in rounds. In each round, read every review, including findings that are only in a
    review body or summary comment. Fix the confirmed findings, have Codex and Copilot review the
    fixes (this review stops as step 7 does), review the diff and check it against `CLAUDE.md`, test, commit and push. Answer and
@@ -236,11 +240,11 @@ Things to know:
   "Deviations from Assessment" in `fix.md`, in the same commit.
 - The skills ask before they overwrite a report. Do not run `/speckit-bug-fix` again when `fix.md`
   exists.
-- The bug folder gets a `review.html` as a spec folder does, by the same rule, which builds the
-  first page and refreshes it ("Spec review page" under "Checking review findings" in
+- The bug folder gets a `review.html` as a spec folder does, by the same rule, which builds or
+  refreshes the page once before each push ("Spec review page" under "Checking review findings" in
   `.claude/skills/workflow-common/REFERENCE.md`). An upstream port with verdict `invalid` gets
   none: its PR holds only `assessment.md` and the `UPSTREAM.md` row. If a review round changes the
-  verdict, the same rule builds or removes the page after that round's commit.
+  verdict, the same rule builds or removes the page before the next push.
 
 ### Keeping the spec current
 
@@ -259,8 +263,8 @@ one sweep before you push:
    task, such as `T053b`, if work was added); `checklists/`; and any file the feature added.
 3. Run `/speckit-analyze` and fix what it finds.
 4. Commit the spec changes with the code, in the same commit.
-5. Then build or refresh the spec review page where it applies ("Spec review page" under "Checking review
-   findings" in `.claude/skills/workflow-common/REFERENCE.md`).
+5. Before the push, not after each commit, build or refresh the spec review page where it applies
+   ("Spec review page" under "Checking review findings" in `.claude/skills/workflow-common/REFERENCE.md`).
 
 A change written only in a PR body or a commit message does not count.
 

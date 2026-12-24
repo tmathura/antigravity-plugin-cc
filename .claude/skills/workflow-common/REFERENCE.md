@@ -228,20 +228,34 @@ asks for the change. If you cannot tell, check it again.
 
 **Spec review page.** It applies to the ticket's own planning folder, the one in the issue's `Spec:`
 or `Bug notes:` line (a spec folder `.specify/specs/NNN-<name>/`, or a bug folder `.specify/bugs/NNN-<slug>/`),
-when a commit changed a Markdown file in it: in a review round, any commit of the round (a Codex
-and Copilot round inside a PR review loop round, step 4 in `PR-REVIEW-LOOP.md`, is part of that round); otherwise
-the commit itself, such as the commit of `workflow-manual` Step 6 or of a spec sweep made outside a
-review round (`docs/development.md`, "Keeping the spec current"). The folder of a merged ticket is
-history: leave its page alone. Once for each such round or commit, after its last commit and before
-the next round or the push, with every change in the folder in a commit (so the folder is clean
-and a new page's snapshot is that commit, not `-wip`), do one of these:
+and has one place: `workflow-pr` does it before each push. No commit and no review round builds the
+page. Every change in the folder is in a commit by then, so a new page's snapshot is that commit, not
+`-wip`. The folder of a merged ticket is history: leave its page alone. Do the first of these that
+fits:
 
 - **An upstream port whose `assessment.md` verdict is now `invalid`** has no page. If the folder
   has a page the skill built, `git rm` it and commit with `workflow-commit`, the description
   `Remove the spec review page` and the file list `<folder>/review.html`. Otherwise do nothing.
-  Skip steps 1 and 2 below.
-- **Any other folder:** if it has no `review.html`, build its first page; otherwise refresh the
-  page, so that its "What moved" section shows what that round changed. Do steps 1 and 2 below.
+- **A `review.html` without the skill's marker** (its Step 1) was written by hand: leave it alone.
+- **No `review.html`:** build the first page with steps 1 and 2 below.
+- **A page the skill built:** read the snapshot that it records:
+
+  ```bash
+  git show HEAD:<folder>/review.html | sed -n 's/.*name="spec-review-snapshot" content="\([^"]*\)".*/\1/p' | head -1
+  ```
+
+  Then compare the folder's Markdown with it:
+
+  ```bash
+  git diff --quiet <snapshot> HEAD -- ':(top,icase,glob)<folder>/**/*.md'
+  ```
+
+  Exit 0: the page is current. Leave it alone, so its "What moved" section is not reset to nothing.
+  Any other exit (1: the Markdown changed; 128: a `-wip` or unknown snapshot), or no snapshot in the
+  page: refresh the page with steps 1 and 2 below.
+
+"What moved" shows what changed since the last pushed page, the one that a reader of the PR saw.
+Read its snapshot with the first command above, with `origin/<branch>` in place of `HEAD`.
 
 1. Run `spec-review-page` on the folder in a subagent: an Agent call with `model: sonnet`. A
    subagent started without `model` runs on the main session's model, and a skill's own `model:`
@@ -258,9 +272,10 @@ and a new page's snapshot is that commit, not `-wip`), do one of these:
    - The prompt gives the checkout's absolute path, the folder's path relative to it, and the
      session's scratchpad for the skill's `content.html`. It says to run every command from the
      checkout, and: build the page with the `spec-review-page` skill
-     (`.claude/skills/spec-review-page/SKILL.md`). Do not stage or commit. Report the build's
-     exit code and its line `missing anchors: <n>`. Where the skill says to ask, stop and report
-     the question.
+     (`.claude/skills/spec-review-page/SKILL.md`). Start "What moved" at `<snapshot of the last
+     pushed page>`; when no page was pushed yet, leave that section out instead. Do not stage or
+     commit. Report the build's exit code and its line `missing anchors: <n>`. Where the skill says
+     to ask, stop and report the question.
    - Wait for the report. Check each report in this order:
      - If HEAD or the branch changed, or status lists any file but `<folder>/review.html`, do not
        retry. Stop and report what changed, so that the owner decides what happens to it.
@@ -284,10 +299,6 @@ and a new page's snapshot is that commit, not `-wip`), do one of these:
 2. Commit the page on its own: `workflow-commit` with the description `Refresh the spec review page`
    and the file list `<folder>/review.html`. This rule is the request to commit that
    `spec-review-page` Step 5 waits for.
-
-A round that changed no Markdown in the folder leaves the page alone, so its "What moved" section
-is not reset to nothing. A `review.html` without the skill's marker (its Step 1) was written by
-hand: leave it alone.
 
 ## Blind plan
 
