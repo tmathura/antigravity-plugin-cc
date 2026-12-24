@@ -121,7 +121,7 @@ WT_ROOT="$MAIN/.claude/worktrees"                                               
 | Install | `npm ci --include=dev` (the dev dependencies that the build needs, such as `tsc`; `--include=dev` keeps them when `NODE_ENV=production` is set; CI runs `npm ci` too) |
 | Build | `npm run build` (the `tsc` type check; CI runs it too) |
 | Format | none configured yet |
-| Test | `npm test` and `npm run check-version` |
+| Test | `npm run test:short` and `npm run check-version`. The first one runs the same tests as `npm test`, but prints only a dot for each test and the details of each failure. It can take longer than the 120 s default limit of a Bash call: give the call a limit of 600000 ms. When it does not show the cause of a failure (a test file that crashes when it loads, or Node before 22.2), run `npm test` with the same limit |
 | Validate | `claude plugin validate .` (skip with a note if `claude` is not on the PATH) |
 
 Run them in this order, so the install comes first, each time, when `package-lock.json` exists. It

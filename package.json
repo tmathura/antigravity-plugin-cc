@@ -12,6 +12,7 @@
     "bump-version": "node scripts/bump-version.mjs",
     "check-version": "node scripts/bump-version.mjs --check",
     "test": "node --test tests/*.test.mjs",
+    "test:short": "node --test --test-reporter=dot tests/*.test.mjs",
     "build": "tsc -p tsconfig.print-mode.json"
   },
   "devDependencies": {
