@@ -16,14 +16,17 @@ Stop and report if one of these fails:
 2. `git branch --show-current` is not `main` and matches `<type>/<n>-<slug>`. Take `<n>` from it.
 3. `gh auth status` shows a login, and `gh api repos/tmathura/antigravity-plugin-cc --jq .permissions.push`
    prints `true`.
-4. `git status --porcelain` is empty. If not, run `workflow-commit` first.
+4. `git status --porcelain` is empty. If not, first put a changed spec review page back as HEAD has it
+   (the restore commands of "Before a retry" in REFERENCE.md "Spec review page"): an interrupted page
+   step left it, and nobody checked it. A `review.html` without the skill's marker stays as it is.
+   Then run `workflow-commit` for any other change.
 5. After `git fetch origin`, `git log origin/main..HEAD` shows at least one commit.
 
 ## Push
 
 First do "Spec review page" in REFERENCE.md ("Checking review findings"): it builds, refreshes or
-removes the planning folder's page when the folder's Markdown changed since the last page, and does
-nothing for a ticket with no planning folder. If it fails, stop and do not push.
+removes the planning folder's page where that is needed, and does nothing for a ticket with no
+planning folder. If it fails, stop and do not push.
 
 Then run `git push -u origin HEAD`. If the push is rejected, stop and report. Do not rebase or force.
 

@@ -71,7 +71,8 @@ Rules that came from reviewer feedback. Do not relax them.
 3. Previous page: if `<spec dir>/review.html` exists and carries this skill's marker comment in
    its head (the build checks the first 4000 characters; the template puts the marker right after
    the viewport meta), read the snapshot hash from its `spec-review-snapshot` meta tag. That hash is where "what moved
-   since last time" starts. The build prints it too. A value such as `a1b2c3d-wip` came from a
+   since last time" starts. The build prints it too. When the request names another snapshot to start
+   from, use that one; when it says to leave the section out, do so. A value such as `a1b2c3d-wip` came from a
    working-tree build: drop the `-wip` suffix before any git command and keep it only when you
    quote the previous page. If the file exists without the marker, someone else wrote it: stop and
    ask before touching it.

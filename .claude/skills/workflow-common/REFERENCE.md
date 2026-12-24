@@ -251,8 +251,8 @@ fits:
   ```
 
   Exit 0: the page is current. Leave it alone, so its "What moved" section is not reset to nothing.
-  Any other exit (1: the Markdown changed; 128: a `-wip` or unknown snapshot): refresh the page with
-  steps 1 and 2 below.
+  Any other exit (1: the Markdown changed; 128: a `-wip` or unknown snapshot), or no snapshot in the
+  page: refresh the page with steps 1 and 2 below.
 
 "What moved" shows what changed since the last pushed page, the one that a reader of the PR saw.
 Read its snapshot with the first command above, with `origin/<branch>` in place of `HEAD`.
@@ -274,9 +274,8 @@ Read its snapshot with the first command above, with `origin/<branch>` in place 
      checkout, and: build the page with the `spec-review-page` skill
      (`.claude/skills/spec-review-page/SKILL.md`). Start "What moved" at `<snapshot of the last
      pushed page>`; when no page was pushed yet, leave that section out instead. Do not stage or
-     commit. Report the build's
-     exit code and its line `missing anchors: <n>`. Where the skill says to ask, stop and report
-     the question.
+     commit. Report the build's exit code and its line `missing anchors: <n>`. Where the skill says
+     to ask, stop and report the question.
    - Wait for the report. Check each report in this order:
      - If HEAD or the branch changed, or status lists any file but `<folder>/review.html`, do not
        retry. Stop and report what changed, so that the owner decides what happens to it.
