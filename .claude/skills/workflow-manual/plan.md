@@ -1,8 +1,9 @@
 # workflow: manual, the Spec Kit parts of Step 1
 
 Moved out of `SKILL.md` in this folder, which holds "Input" and Steps 0 to 7. "Reading these files"
-in `REFERENCE.md` says when to read this file. An issue that exists already is planned in the
-worktree, as "Input" there says.
+in `REFERENCE.md` says when to read this file. The text below is for Step 1, before the issue
+exists. An issue that exists already is planned in the worktree, not in the main checkout, as "Input"
+in `SKILL.md` says.
 
 ## Spec Kit in Step 1
 
