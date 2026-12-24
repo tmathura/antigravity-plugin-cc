@@ -39,8 +39,8 @@ test("the after-compaction hook names the files to read again and the rule for c
     "If this session does not run workflow-auto, workflow-manual or a step skill that one of them calls, do nothing.",
     "only when you ran it after this compaction, or when the summary quotes its output",
     "Do this before you go on with the current step",
-    "1. Read again .claude/skills/workflow-common/REFERENCE.md, the files next to it that the step you are on names (REVIEW-LOOP.md, PR-REVIEW-LOOP.md, RELEASE.md, BUG-TRIAGE.md), the SKILL.md of the skill whose step you are on,",
-    "Under workflow-auto, it always includes .claude/skills/workflow-auto/SKILL.md, .claude/skills/workflow-manual/SKILL.md and .claude/skills/workflow-common/RELEASE.md.",
+    "1. Read again .claude/skills/workflow-common/REFERENCE.md, the files next to it that the step you are on names (REVIEW-LOOP.md, PR-REVIEW-LOOP.md, RELEASE.md, RELEASE-RECORD.md, BUG-TRIAGE.md), the SKILL.md of the skill whose step you are on,",
+    "Under workflow-auto, it always includes .claude/skills/workflow-auto/SKILL.md, .claude/skills/workflow-manual/SKILL.md and .claude/skills/workflow-common/RELEASE-RECORD.md. In a checkout with no RELEASE-RECORD.md, its parts are in RELEASE.md.",
     "Before you run a check again, read the file that holds its rules: BUG-TRIAGE.md for a Spec Kit bug check, REVIEW-LOOP.md or PR-REVIEW-LOOP.md for a reviewer.",
     "the SKILL.md of each workflow skill that called it",
     "For a step skill that workflow-manual called, that includes .claude/skills/workflow-manual/SKILL.md.",
@@ -51,7 +51,7 @@ test("the after-compaction hook names the files to read again and the rule for c
     "2. Read again the scratchpad files",
     "is not its output: run the check again.",
     "When /speckit-bug-test then asks to overwrite test.md, confirm it.",
-    "For a release run step, the release run record is the proof, not the summary: do not run a step again because of the summary, and go on from the record as \"Record\" under \"Release run\" in RELEASE.md says."
+    "For a release run step, the release run record is the proof, not the summary: do not run a step again because of the summary, and go on from the record as \"Record\" in RELEASE-RECORD.md says."
   ]) {
     assert.ok(text.includes(part), `missing: ${part}`);
   }

@@ -17,9 +17,11 @@ branch), `plan.md` (the Spec Kit parts of Step 1) and `pr-and-merge.md` (Steps 8
 one at the step that needs it, not at the start.
 
 This skill also reads two files of `.claude/skills/workflow-common/` at its start, by the same
-rule: `REVIEW-LOOP.md` (for the reviewers' `setup --json`, see "Input") and `RELEASE.md` (for the
-release run records, the version check and the CI run on `main` after each merge). Below,
-"Release run", "Record", "Setup" and "Result" are sections of `RELEASE.md`.
+rule: `REVIEW-LOOP.md` (for the reviewers' `setup --json`, see "Input") and `RELEASE-RECORD.md`
+(for the release run records, the version check and the CI run on `main` after each merge). Below,
+"Record", "Setup step 1" and step 14 of the release run are in `RELEASE-RECORD.md`; the rest of
+"Release run", with "Result", is in `RELEASE.md`. The start does not need `RELEASE.md`: "Reading
+these files" in REFERENCE.md says when to read it.
 
 ## Input
 
@@ -78,7 +80,7 @@ After a summary of the conversation, read the report again. Its first lines give
 cannot read the mode, use `--ask-merge`.
 
 At the start, before each ticket, after each release run, after a summary, and before the stop,
-read `RELEASE.md` (by the read-once rule) and handle the release run records as "Release run", "Record", there says. If a record is
+read `RELEASE-RECORD.md` (by the read-once rule) and handle the release run records as "Record" there says. If a record is
 not finished (and is not this session's run that it goes on with), report it, and stop: at the
 start, before the queue; later, before the next ticket.
 
@@ -94,7 +96,7 @@ or a `gh` query error) is not lost:
    If there is no such commit or exactly-one PR, or a `gh` call fails twice, stop and report it.
 3. Run `gh release view vX.Y.Z`. "Release not found" means no release (the branches below). Any
    other failure: try once more, then stop and report it.
-   - A release exists: apply the "A release exists" case of Setup step 1 in `RELEASE.md`, with
+   - A release exists: apply the "A release exists" case of Setup step 1 in `RELEASE-RECORD.md`, with
      this commit as the merge commit and the PR from point 2 as its PR. When it says the release
      waits for the owner, keep the hold as it says, report it, and stop the run.
    - No release and no record: when the commit date (`git log -1 --format=%cI <sha>`) is more
@@ -136,7 +138,7 @@ as a decision. With no decision, the ticket runs as before, and the same stop ho
 | Step 9 point 1: the head changed, or a check fails at merge time | Back to the review loops, then merge when Step 9 finds the new head ready. With `--ask-merge`, ask again. |
 | The plan's Constitution Check marks a principle "not met" (it needs the owner's approval) | Not done |
 | Step 9 point 3: the PR is not `MERGED` | If it is `BEHIND` or `CONFLICTING`: "Bring the branch up to date", then merge when Step 9 finds the new head ready. With `--ask-merge`, ask again. Otherwise: Not done |
-| Publish the release | Do the release run (`RELEASE.md`) without asking. If it allows publishing: publish; with `--ask-merge`, ask after the run. A step failed (or the CI run on the merge commit is red): "Result" creates the fix ticket, with a `Release fix:` line; in a backlog run it runs next, so a later release does not fail on the same defect. An open ticket with that line that cannot run (Not done, held, or skipped) stops a backlog run early, also at the start of a later run, because later releases would fail on the same defect. If the release run of a ticket with that line fails again, "Result" creates the new ticket with the `question` label, so no run takes it: list the release under "For you" (the failure may come from the environment, not the code) and stop the run early. When the release waits for the owner (an `unsure` step, a table that is not on the PR, a tag on another commit, a published release with no finished record and no run table that is the proof, or a `gh release view` that fails twice, as Setup step 1 says): list the release under "For you" and stop the run early, because later releases must wait for it. |
+| Publish the release | Do the release run (`RELEASE.md`, with `RELEASE-RECORD.md`) without asking. If it allows publishing: publish; with `--ask-merge`, ask after the run. A step failed (or the CI run on the merge commit is red): "Result" creates the fix ticket, with a `Release fix:` line; in a backlog run it runs next, so a later release does not fail on the same defect. An open ticket with that line that cannot run (Not done, held, or skipped) stops a backlog run early, also at the start of a later run, because later releases would fail on the same defect. If the release run of a ticket with that line fails again, "Result" creates the new ticket with the `question` label, so no run takes it: list the release under "For you" (the failure may come from the environment, not the code) and stop the run early. When the release waits for the owner (an `unsure` step, a table that is not on the PR, a tag on another commit, a published release with no finished record and no run table that is the proof, or a `gh release view` that fails twice, as Setup step 1 says): list the release under "For you" and stop the run early, because later releases must wait for it. |
 | More than 3 hand-written files | Go on. The limit holds only when the owner runs `workflow-manual` alone. |
 | A test would need changing (also for a review finding), an environment problem, or a fix still fails after 3 tries | Not done |
 | An unclear review finding, or a blind-plan difference that needs the owner's decision | Not done |
@@ -207,7 +209,7 @@ are created but not fixed.
 - the branch is deleted locally and on the remote;
 - `main` is pulled and clean;
 - the CI run on `main` for the merge commit ended with `success`. For a release, step 14 of its
-  release run (`RELEASE.md`, "Steps") already says so. Otherwise check it as that step does, with its one rerun. A run that
+  release run (`RELEASE-RECORD.md`) already says so. Otherwise check it as that step does, with its one rerun. A run that
   is missing or did not finish cannot be fixed here;
 - no review thread is open.
 
