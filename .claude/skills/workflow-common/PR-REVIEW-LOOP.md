@@ -20,6 +20,7 @@ Each round:
    ```
 
    Exit 0: every reviewer is done. Exit 1: timed out; it prints which reviewer is still pending.
+   Read "Wait and try again" in that reviewer's file before the timeout rule at the end of this section.
    Exit 2: bad arguments (it prints the usage line; the SHA must be the full 40 characters) or `gh`
    failed (it prints "gh failed"). Any other exit code belongs to one reviewer: "Wait and try again" in
    its file says what it means and what to do. The poll is a Node script because the worktree guard
