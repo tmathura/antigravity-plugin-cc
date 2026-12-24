@@ -1,7 +1,8 @@
 # workflow: release run and publishing
 
 Moved out of the "Release" section of `REFERENCE.md`. Its "Reading these files" section says when
-to read this file. "Is this ticket a release?" stays there.
+to read this file. "Is this ticket a release?" stays there. `workflow-manual` Step 9 is in
+`.claude/skills/workflow-manual/pr-and-merge.md`.
 
 ### Release run
 

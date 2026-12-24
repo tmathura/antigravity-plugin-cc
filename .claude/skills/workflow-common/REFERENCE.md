@@ -9,7 +9,8 @@ labels.
 ## Reading these files
 
 This file holds what every step needs. Each loop or long procedure is in its own file next to it,
-in `.claude/skills/workflow-common/`:
+in `.claude/skills/workflow-common/`. The long parts of `workflow-manual` are next to its `SKILL.md`,
+in `.claude/skills/workflow-manual/`:
 
 | File | Holds | Read at |
 | --- | --- | --- |
@@ -17,6 +18,9 @@ in `.claude/skills/workflow-common/`:
 | `PR-REVIEW-LOOP.md` | "PR review loop", "Bot reviewers" | `workflow-manual` Step 8b |
 | `RELEASE.md` | "Release run", "Publishing" | `workflow-manual` Step 4 of a release ticket (the `CHANGELOG.md` entry), Step 9 point 7 of a release, and Step 9 point 8 when a release run record exists; `workflow-auto` wherever it handles the release run records (its start, before each ticket, after each release run, after a summary, before the stop) and after each merge (step 14, the CI run) |
 | `BUG-TRIAGE.md` | "Bug triage" | Before bug triage is offered or used: the planning mode question of a ticket that touches the plugin (`workflow-manual` Step 1, or the start of Step 4 for an issue that exists), and Steps 4, 5, 6, 7 and 8b of a bug triage ticket; `workflow-commit` when bug notes are committed; a bug check that the after-compaction hook runs again |
+| `workflow-manual/resume.md` | "Resume" | `workflow-manual` for a ticket that has a branch |
+| `workflow-manual/plan.md` | The Spec Kit parts of Step 1 | Before a Spec Kit mode is offered or used: `workflow-manual` Step 1, or the planning mode question for an issue that exists. Claude plan mode does not need it |
+| `workflow-manual/pr-and-merge.md` | Steps 8, 8b and 9, "Bring the branch up to date" | `workflow-manual` Step 8, and at once on a resume that starts after it; `workflow-auto` where its table or its report names a point of Step 9 |
 
 1. **Read once.** Read this file and each file in the table only if this session has not read it
    since the last of these events: the session start; a summary of the conversation; a pull; a
