@@ -5,7 +5,8 @@
 // Code's own CLAUDE_PLUGIN_DATA over an inherited export. SessionEnd starts the cleanup in a process of its
 // own. The cleanup closes the session and marks its active jobs cancelled in one locked update, stops their
 // companions and agy processes by one shared deadline, and then removes the session's finished jobs and the
-// jobs it stopped. A pid whose stop shows it has exited, or that now belongs to another program, counts as stopped. A refused plugin data folder gives only a note.
+// jobs it stopped. A pid whose stop shows it has exited, or that now belongs to another program, counts as
+// stopped. A refused plugin data folder gives only a note.
 
 import { spawn } from "node:child_process";
 import fs from "node:fs";
