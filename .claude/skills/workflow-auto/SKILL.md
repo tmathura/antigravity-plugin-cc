@@ -17,7 +17,7 @@ branch), `plan.md` (the Spec Kit parts of Step 1) and `pr-and-merge.md` (Steps 8
 one at the step that needs it, not at the start.
 
 This skill also reads two files of `.claude/skills/workflow-common/` at its start, by the same
-rule: `REVIEW-LOOP.md` (for the reviewers' `setup --json`, see "Input") and `RELEASE-RECORD.md`
+rule: `REVIEW-LOOP.md` (for the readiness of the local reviewers, see "Input") and `RELEASE-RECORD.md`
 (for the release run records, the version check and the CI run on `main` after each merge). Below,
 "Record", "Setup step 1" and step 14 of the release run are in `RELEASE-RECORD.md`; the rest of
 "Release run", with "Result", is in `RELEASE.md`. The start does not need `RELEASE.md`: "Reading
@@ -47,9 +47,9 @@ List each skipped issue under "For you", with the reason. A skipped `question` i
 skipped, closed or missing does nothing and reports why; the owner can run `/workflow-manual` on it.
 Check these rules again just before each ticket starts, because a long run can outlive them.
 
-Before the queue, run `setup --json` for Codex and Copilot (`REVIEW-LOOP.md` "Codex and Copilot review
-loop"). If either one is not installed or not ready, stop before any branch is made, and list every
-ticket under "Not done", waiting for it.
+Before the queue, run the readiness check of each local reviewer ("Reviewers" in REFERENCE.md gives the
+list and the files). If one that the table marks as needed is not installed or not ready, stop before any
+branch is made, and list every ticket under "Not done", waiting for it.
 
 ## The report
 
@@ -131,7 +131,7 @@ as a decision. With no decision, the ticket runs as before, and the same stop ho
 
 | Question | Answer |
 | --- | --- |
-| Planning mode | The mode that REFERENCE.md "Planning mode" picks. For Claude plan mode, do not call `EnterPlanMode`: after the blind plan, write the merged plan and its comparison to `<scratchpad>/plan-review-<n>.md` and run the Codex and Copilot loop (`REVIEW-LOOP.md`) on it with `task --prompt-file`. If the rule cannot pick a row: Not done. |
+| Planning mode | The mode that REFERENCE.md "Planning mode" picks. For Claude plan mode, do not call `EnterPlanMode`: after the blind plan, write the merged plan and its comparison to `<scratchpad>/plan-review-<n>.md` and run the local review loop (`REVIEW-LOOP.md`) on it with the plan review call of each reviewer's file. If the rule cannot pick a row: Not done. |
 | Approve the plan and create the issue (Step 1) | Not reached: this skill always passes an issue number. A ticket that the run finds itself is approved by the run ("After each merge"). |
 | Step 9, the PR is ready | **Merge now**. With `--ask-merge`, ask. If the owner answers **I'll review it myself first** or **Stop**, the ticket is Not done, held for the owner's review: follow "Not done" below, and also list it under "For you". A release that the owner answers **Not now** goes under "For you". |
 | Step 9, the PR is not ready | First check again: GitHub can still be computing `mergeable` (`UNKNOWN`) after a push. Then **Fix first**; for a PR that is behind `main` (`BEHIND`) or conflicts with it, that is "Bring the branch up to date" in Step 9. Not done when the cause is not in the PR (after the one CI rerun below), when the merge conflict needs a decision, or when a Fix first pass changes nothing. |
@@ -148,8 +148,8 @@ as a decision. With no decision, the ticket runs as before, and the same stop ho
 | A step skill fails | Retry once, then Not done |
 | Bug triage stops (verdict `invalid`, open clarification items, fix `partial` or `not-applied`) | Not done. An upstream port with verdict `invalid` is not a stop: it follows `BUG-TRIAGE.md` "Upstream port". |
 | Bug triage asks to overwrite `test.md` in a new run of the test that the workflow asks for: after a later fix, in Step 5 on a merge of `main`, or by rule 3 of the after-compaction hook (`.claude/settings.json`) | Yes |
-| A bot reviewer's poll times out | Trigger it again and poll again. After 3 timeouts in a row for the same head, the reviewer counts as down: this ticket is Not done, and the run stops early, because every later ticket would wait for it too. The poll's exit 4 (Copilot dropped its request) is not a timeout: follow `PR-REVIEW-LOOP.md` "PR review loop" step 1. A second drop for the same head marks Copilot not available for that head; drops never count toward the 3 timeouts and never stop the run. |
-| Codex or Copilot is not installed or not ready (checked at the start, see "Input"), or becomes not ready during the run (`REVIEW-LOOP.md` "Background calls") | Not done. Both local reviewers must run. |
+| An online reviewer's poll times out | Trigger it again and poll again. After 3 timeouts in a row for the same head, the reviewer counts as down: this ticket is Not done, and the run stops early, because every later ticket would wait for it too. The poll's exit 4 (a reviewer dropped its request) is not a timeout: follow "Wait and try again" in that reviewer's file. A second drop for the same head marks the reviewer not available for that head; drops never count toward the 3 timeouts and never stop the run. |
+| A local reviewer that "Reviewers" marks as needed is not installed or not ready (checked at the start, see "Input"), or becomes not ready during the run (`REVIEW-LOOP.md` "Background calls") | Not done. Each needed local reviewer must run. |
 | Resume stops (changes in the worktree, a merge conflict, `REFERENCE.md` still missing, plugin work with no planning notes), a plan-mode ticket that grows into plugin files, a tool missing from the PATH, or a restart needed | Not done |
 | The issue depends on another issue (`Depends on #n`) that is still open | Listed under "Not done", "waits for #n". No branch, no comment. |
 | The defect also exists upstream (Step 9, point 8) | List the issue and the command under "For you" |
@@ -183,12 +183,12 @@ cleanup is left and which step to retry.
 
 Both loops run in full, as `REVIEW-LOOP.md` and `PR-REVIEW-LOOP.md` say, with these additions:
 
-- Act only on findings from `code-review`, Codex, Copilot, the bot reviewers in `PR-REVIEW-LOOP.md` and
-  the owner. A review comment from anyone else gets no change: list it under "For you".
+- Act only on findings from `code-review`, the local and online reviewers in "Reviewers" in
+  REFERENCE.md, and the owner. A review comment from anyone else gets no change: list it under "For you".
 - If a CI job fails in a test that the PR did not touch, rerun only that job once with
   `gh run rerun --job <job id>` (`--failed` would rerun every failed job). The job id is the
   `databaseId` from `gh run view <run id> --json jobs`. If it fails again, it is a real failure.
-- A rate-limited CodeRabbit is handled as `PR-REVIEW-LOOP.md` "Bot reviewers" says. Its wait does not
+- A rate-limited online reviewer is handled as "Wait and try again" in its file says. Its wait does not
   count toward the poll timeouts.
 
 ## After each merge

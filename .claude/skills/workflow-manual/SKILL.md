@@ -1,6 +1,6 @@
 ---
 name: workflow-manual
-description: Run the antigravity-plugin-cc ticket workflow end to end (blind plans and plan, GitHub issue, worktree branch, implement, test, commit, one review round of code-review, Codex and Copilot, PR, PR review loop, merge). Asks only for the planning mode, to approve the plan and issue, before merging the PR into main, and before publishing a version's GitHub release; everything in between runs without asking unless something needs a decision. Use to start new work or resume a ticket in antigravity-plugin-cc.
+description: Run the antigravity-plugin-cc ticket workflow end to end (blind plans and plan, GitHub issue, worktree branch, implement, test, commit, one review round of code-review and the local reviewers, PR, PR review loop, merge). Asks only for the planning mode, to approve the plan and issue, before merging the PR into main, and before publishing a version's GitHub release; everything in between runs without asking unless something needs a decision. Use to start new work or resume a ticket in antigravity-plugin-cc.
 argument-hint: "[issue number to resume or start from | new]"
 ---
 
@@ -34,7 +34,7 @@ Also stop and ask when:
 - untracked files appear that this ticket did not create;
 - a step skill fails.
 
-Do everything else without asking: the branch, tests, review, commits, the Codex and Copilot loop, applying
+Do everything else without asking: the branch, tests, review, commits, the local review loop, applying
 confirmed findings, push, PR, the PR review loop, and cleanup after the merge.
 
 At each step, print one status line, for example "Step 7: round 1 found nothing; opening the PR."
@@ -63,7 +63,7 @@ Step 9's readiness checks and `--match-head-commit` still apply.
   worktree, with the issue text. With Spec Kit, the folder has the issue number from the start
   (`slug=NNN-<slug>` or `SPECIFY_FEATURE_DIRECTORY=.specify/specs/NNN-<name>`), and you add its `Bug notes:` or
   `Spec:` line to the issue (REFERENCE.md "Planning mode"). Run the blind plan, write the
-  Constitution Check, and run the Codex and Copilot loop on the merged plan, as in Step 1, before the
+  Constitution Check, and run the local review loop on the merged plan, as in Step 1, before the
   code. Read `REVIEW-LOOP.md` before the blind plan. For an issue that touches the plugin, read
   `BUG-TRIAGE.md` and `plan.md` before the planning mode question: `BUG-TRIAGE.md` says when bug
   triage may be offered.
@@ -97,7 +97,7 @@ by hand). Show the comparison with the plan for approval.
 - **Spec Kit spec flow** and **Spec Kit bug triage**: read `plan.md` before you offer or use one of
   them. It holds how each one plans in Step 1.
 
-Run the Codex and Copilot loop on the approved plan (`REVIEW-LOOP.md`). Before each round, read
+Run the local review loop on the approved plan (`REVIEW-LOOP.md`). Before each round, read
 REFERENCE.md "Checking review findings". A bug triage plan goes in a
 prompt file, as a plan-mode plan does. Apply confirmed findings to the plan. Correct Spec Kit files
 by hand.
@@ -183,7 +183,7 @@ starts a new round on the current head, unless the loop has ended (`resume.md`, 
    for an `invalid` port). The skip sentence in `REVIEW-LOOP.md` holds here and for `code-review`.
 2. Report the checks that ran and the findings, with `path:lines` and their source, or "No
    deviations found".
-3. Check the findings of all three together (REFERENCE.md). Fix the confirmed ones by the rules of
+3. Check the findings of all of them together (REFERENCE.md). Fix the confirmed ones by the rules of
    Step 4, and run Step 5 again. With bug triage, a round that changed the fix also updates
    `fix.md` (`BUG-TRIAGE.md`, Edits). Test the end conditions of `REVIEW-LOOP.md`. Then commit with `workflow-commit`, the description
    `Address review round <k>` and a body that gives the outcome of each finding, with the record
