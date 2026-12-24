@@ -16,10 +16,10 @@ Stop and report if one of these fails:
 2. `git branch --show-current` is not `main` and matches `<type>/<n>-<slug>`. Take `<n>` from it.
 3. `gh auth status` shows a login, and `gh api repos/tmathura/antigravity-plugin-cc --jq .permissions.push`
    prints `true`.
-4. `git status --porcelain` is empty. If not, first put a changed spec review page back as HEAD has it
-   (the restore commands of "Before a retry" in REFERENCE.md "Spec review page"): an interrupted page
-   step left it, and nobody checked it. A `review.html` without the skill's marker stays as it is.
-   Then run `workflow-commit` for any other change.
+4. `git status --porcelain` is empty. If not, run `workflow-commit` first. When a change is the
+   `review.html` that the skill built in the ticket's own planning folder, an interrupted page step or
+   the owner left it. Ask before that: **Put it back as HEAD has it (Recommended)** (the restore
+   commands of "Before a retry" in REFERENCE.md "Spec review page") / **Commit it** / **Stop**.
 5. After `git fetch origin`, `git log origin/main..HEAD` shows at least one commit.
 
 ## Push

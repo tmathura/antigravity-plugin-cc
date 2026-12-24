@@ -55,8 +55,8 @@ How work moves from an idea to `main`. The rules behind these steps are in the
    is rejected again, when all three approve with no finding to fix, or when no finding of the round
    changes a requirement or a contract (the exact rule is in `.claude/skills/workflow-common/REVIEW-LOOP.md`). If Codex or Copilot is not set up, run this step and step 9 without it, and
    say so in the PR.
-8. Build the spec review page once before each push, also in step 9, when the Markdown of the
-   planning folder changed since the last page ("Spec review page" under "Checking review findings" in
+8. Before each push, also in step 9, build the spec review page of the planning folder once, unless
+   it is up to date with the Markdown there ("Spec review page" under "Checking review findings" in
    `.claude/skills/workflow-common/REFERENCE.md`). The page gets its own commit and no review round.
    Then open a PR into `main`. The bot reviewers (today Copilot and CodeRabbit) review each push.
 9. Review the PR in rounds. In each round, read every review, including findings that are only in a
