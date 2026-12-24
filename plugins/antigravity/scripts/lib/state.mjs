@@ -11,12 +11,14 @@
 // is not fully qualified, a data folder that overlaps the workspace, and a link in place of a folder in
 // the data folder are refused, and so is a job id with path parts; the name of the state folder comes
 // from the real path of the workspace; that name is cut to a length that every system takes; a list of jobs
-// from a state file that cannot be read is an error, not an empty list.
+// from a state file that cannot be read is an error, not an empty list; a lock owner counts as dead when
+// its pid now belongs to another process.
 import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
+import { isKnownReuse, markSelf } from "./process.mjs";
 import { resolveWorkspaceRoot } from "./workspace.mjs";
 
 const STATE_VERSION = 1;
@@ -405,6 +407,30 @@ function isPidAlive(pid) {
   }
 }
 
+function makeOwner(deadline) {
+  return { pid: process.pid, token: randomUUID(), mark: markSelf(deadline - Date.now()) };
+}
+
+// One lock wait gets one check, because each lookup on macOS starts ps: there, an owner is looked up
+// once.
+function makeOwnerCheck(options, deadline) {
+  const isPidAliveImpl = options.isPidAliveImpl ?? isPidAlive;
+  const isReused = (owner) => isKnownReuse(owner.pid, owner.mark, deadline - Date.now());
+  const lookedUp = new Map();
+  return (owner) => {
+    if (!isPidAliveImpl(owner.pid)) {
+      return false;
+    }
+    if (process.platform !== "darwin") {
+      return !isReused(owner);
+    }
+    if (!lookedUp.has(owner.token)) {
+      lookedUp.set(owner.token, isReused(owner));
+    }
+    return !lookedUp.get(owner.token);
+  };
+}
+
 function readLockOwner(lockFile) {
   try {
     const owner = JSON.parse(fs.readFileSync(lockFile, "utf8"));
@@ -490,7 +516,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 // contends on the same first free level. The token becomes part of a file name, so only a UUID is used.
 function nextReclaimLevel(lockFile, owner, seen, isAlive) {
   const token = owner?.token.toLowerCase();
-  if (!owner || !UUID.test(token) || seen.has(token) || isAlive(owner.pid)) {
+  if (!owner || !UUID.test(token) || seen.has(token) || isAlive(owner)) {
     return null;
   }
   seen.add(token);
@@ -498,14 +524,13 @@ function nextReclaimLevel(lockFile, owner, seen, isAlive) {
 }
 
 // Age alone never frees a lock: a long update by a live process must keep it.
-function reclaimDeadLock(lockFile, options) {
-  const isAlive = options.isPidAliveImpl ?? isPidAlive;
+function reclaimDeadLock(lockFile, isAlive, deadline) {
   const holder = readLockOwner(lockFile);
-  if (!holder || isAlive(holder.pid)) {
+  if (!holder || isAlive(holder)) {
     return;
   }
 
-  const reclaimer = { pid: process.pid, token: randomUUID() };
+  const reclaimer = makeOwner(deadline);
   const ownerFile = writeOwnerFile(`${lockFile}.reclaim`, reclaimer);
   const passed = [];
   const seen = new Set();
@@ -531,7 +556,7 @@ function reclaimDeadLock(lockFile, options) {
     }
     // Another reclaimer may have freed the dead lock and a live process taken it since the check above.
     const current = readLockOwner(lockFile);
-    if (current && !isAlive(current.pid)) {
+    if (current && !isAlive(current)) {
       fs.rmSync(lockFile, { force: true });
     }
   } catch (error) {
@@ -544,13 +569,12 @@ function reclaimDeadLock(lockFile, options) {
   }
 }
 
-function describeLockBlocker(lockFile, options) {
-  const isAlive = options.isPidAliveImpl ?? isPidAlive;
+function describeLockBlocker(lockFile, isAlive) {
   const holder = readLockOwner(lockFile);
   if (!holder) {
     return "The lock has no readable owner; if no Antigravity companion is running, delete it and retry.";
   }
-  if (isAlive(holder.pid)) {
+  if (isAlive(holder)) {
     return `Process ${holder.pid} holds the lock; retry when it finishes.`;
   }
   const seen = new Set();
@@ -560,7 +584,7 @@ function describeLockBlocker(lockFile, options) {
     if (level.gone) {
       return `Process ${holder.pid} has ended; retry.`;
     }
-    if (level.owner && isAlive(level.owner.pid)) {
+    if (level.owner && isAlive(level.owner)) {
       return `Process ${level.owner.pid} is freeing the lock of ended process ${holder.pid}; retry when it finishes.`;
     }
     const next = nextReclaimLevel(lockFile, level.owner, seen, () => false);
@@ -592,8 +616,9 @@ function readReclaimLevel(reclaimFile) {
 function acquireStateLock(cwd, options) {
   const lockFile = `${resolveStateFile(cwd)}.lock`;
   const timeoutMs = options.lockTimeoutMs ?? DEFAULT_LOCK_TIMEOUT_MS;
-  const owner = { pid: process.pid, token: randomUUID() };
   const deadline = Date.now() + timeoutMs;
+  const owner = makeOwner(deadline);
+  const isAlive = makeOwnerCheck(options, deadline);
   ensureStateDir(cwd);
   const ownerFile = writeOwnerFile(lockFile, owner);
   try {
@@ -605,11 +630,11 @@ function acquireStateLock(cwd, options) {
       if (tryLinkLock(ownerFile, lockFile)) {
         return { lockFile, token: owner.token };
       }
-      reclaimDeadLock(lockFile, options);
+      reclaimDeadLock(lockFile, isAlive, deadline);
       if (Date.now() >= deadline) {
         throw new Error(
           `Timed out after ${timeoutMs} ms waiting for the state lock ${lockFile}. The state was not changed. ` +
-            describeLockBlocker(lockFile, options)
+            describeLockBlocker(lockFile, isAlive)
         );
       }
       sleepSync(LOCK_RETRY_MS);

@@ -2,6 +2,21 @@
 
 ## Antigravity plugin
 
+### 1.0.1
+
+- The end of a Claude session now stops the session's jobs also on a busy Windows computer. Before, the cleanup
+  gave up after 2 seconds, and the jobs and their `agy` kept running. It now has 10 seconds for the stops.
+- `/antigravity:cancel` and the end of a Claude session no longer stop another program. Before, when a job's
+  companion was killed, the job kept its process id. If the system gave that id to another program, a later cancel
+  or the end of the session stopped that program and all that it started. Now the plugin checks that the process
+  still belongs to the job. Cancel says when it does not.
+- This also covers jobs that version 1.0.0 saved. If the plugin cannot check a process, it does not stop it. The
+  job keeps the process id, and you can run the cancel again. For a job that version 1.0.0 had already cancelled,
+  the plugin can often not tell. Cancel then names the process id, so that you can look at the process and end it by
+  hand.
+- A state lock whose owner has ended is now freed also when another program has the owner's process id. Before,
+  each job command failed until that program ended.
+
 ### 1.0.0
 
 - Initial version of the Antigravity plugin for Claude Code, a port of the Codex plugin 1.0.6.

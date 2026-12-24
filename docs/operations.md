@@ -53,11 +53,19 @@ children of each, and removes the run folder of the job. A process that does not
 process cannot be stopped, cancel says so and keeps the run folder, and you can run `/antigravity:cancel <job id>`
 again.
 
+After a companion was killed, the system can give its process id to another program. Cancel does not stop that
+program, and says so: `PID <n> now belongs to another program, so it was not stopped.` When cancel cannot check who
+has the id, it stops nothing for that id, says why, and you can run it again. For a job that version 1.0.0 had
+already cancelled, a new cancel can fail each time with "an older version saved it". Then look at that process id.
+If it is an `agy` process, end it by hand. If it is another program, leave it. The next cancel after the process has
+ended clears the id. A cancel can also fail each time with "it started at about the time of the save". The same
+advice applies.
+
 ## When a Claude session ends
 
 The plugin stops the session's queued and running jobs in the workspace that Claude is in then, and removes the
-session's jobs there with their files, also the finished ones. This takes a few seconds and goes on after Claude has
-closed. A job in another workspace, such as another worktree, goes on: cancel it from there. A job whose processes could
+session's jobs there with their files, also the finished ones. This takes a few seconds, 11.5 at most, of which
+the stops get 10, and goes on after Claude has closed. A process id that now belongs to another program is not stopped. A job in another workspace, such as another worktree, goes on: cancel it from there. A job whose processes could
 not be stopped in that time stays in the list as
 `cancelled`. Run `/antigravity:cancel <job id>` in a new session to stop it.
 

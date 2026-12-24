@@ -136,10 +136,10 @@ for (const [name, script, expected] of [
 ]) {
   test(`${name} stops the run`, async () => {
     const run = launch(script);
-    const exit = await run.client.exitPromise;
+    await run.client.exitPromise;
 
     assert.match(run.client.protocolError.message, expected);
-    assert.ok(!isAlive(run.client.proc.pid), `still alive; ${exit.error?.message ?? "the stop reported no error"}`);
+    await waitFor(() => closedPids.has(run.client.proc.pid));
   });
 }
 
@@ -176,7 +176,7 @@ test("output that cannot be read fails a run and a short command, and stops agy"
     run.client.proc[name].destroy(new Error("read failed"));
     await run.client.exitPromise;
     assert.match(run.client.protocolError.message, /output of `agy` could not be read: read failed/);
-    assert.ok(!isAlive(run.client.proc.pid));
+    await waitFor(() => closedPids.has(run.client.proc.pid));
 
     const breakOutput = ({ process: child }) => setImmediate(() => child[name].destroy(new Error("read failed")));
     subscribe("child_process", breakOutput);
@@ -185,7 +185,7 @@ test("output that cannot be read fails a run and a short command, and stops agy"
     const result = await started;
     assert.match(result.error.message, /could not be read: read failed/);
     assert.equal(result.timedOut, false);
-    assert.ok(!isAlive(result.pid));
+    await waitFor(() => closedPids.has(result.pid));
   }
 });
 
@@ -228,7 +228,7 @@ test("agy that prints no init is stopped, and that is the reason also when the r
   await run.client.exitPromise;
 
   assert.equal(run.client.protocolError.message, "`agy` did not start within 1 s.");
-  assert.ok(!isAlive(run.client.proc.pid));
+  await waitFor(() => closedPids.has(run.client.proc.pid));
 });
 
 test("a run that ends before its result keeps the exit code and stderr", async () => {

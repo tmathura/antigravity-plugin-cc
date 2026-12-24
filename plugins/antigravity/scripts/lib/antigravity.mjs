@@ -5,7 +5,8 @@
 // checked while agy runs. A review gets its context in the prompt, or in files in its own folder; its JSON is
 // taken from the answer text and checked against the schema here. A task is read-only unless it may
 // write; a task to continue is found in the plugin's own job state. There is no broker, no shared runtime and
-// no session transfer.
+// no session transfer. On Windows, a named pipe is held while agy runs, so that a later stop can tell its
+// pid from a reused one.
 /**
  * @typedef {import("./print-mode-protocol").InitEvent} InitEvent
  * @typedef {import("./print-mode-protocol").PrintModeEvent} PrintModeEvent
@@ -40,7 +41,7 @@ import {
   writeReviewPatches
 } from "./git.mjs";
 import { AgyPrintModeClient, describeFailedStop, runShortCommand, SIGNAL_EXIT_CODES } from "./print-mode.mjs";
-import { resolveLauncher } from "./process.mjs";
+import { holdChild, resolveLauncher } from "./process.mjs";
 import {
   assertPluginDataPlacement,
   ensureAgyHomeDir,
@@ -741,6 +742,8 @@ async function withPrintMode(workDir, runDir, options, fn) {
   let client = null;
   const start = () => {
     client = AgyPrintModeClient.start(workDir, options.launch);
+    // Before the caller saves the pid, so that its mark can name the pipe.
+    holdChild(client.proc);
     return client.proc?.pid ?? null;
   };
   // A job's guard starts agy inside its locked state update, so a cancel either sees the agy pid or

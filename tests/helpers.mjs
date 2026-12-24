@@ -29,6 +29,14 @@ function fileLinksWork() {
 
 export const skipFileLinks = !fileLinksWork() && "this system does not let the user make a link to a file";
 
+// The pid of an exited child can go to a new process at once on Windows. Linux and macOS never hand
+// out this pid, and Windows pids stay far below it.
+export function deadPid() {
+  const pid = 2147483644;
+  assert.throws(() => process.kill(pid, 0), { code: "ESRCH" });
+  return pid;
+}
+
 export function writeExecutable(filePath, source) {
   fs.writeFileSync(filePath, source, { encoding: "utf8", mode: 0o755 });
 }

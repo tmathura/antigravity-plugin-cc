@@ -5,9 +5,13 @@
 // and its error marks children whose root has exited; taskkill runs through runCommandAsync, so stops
 // started together run at the same time; taskkill has a time limit, and a deadline option bounds the whole
 // stop; adds runCommandStreaming; on Windows, starts no program from the working folder
-// unless the user's PATH names it, and knows an ended process in any system language.
+// unless the user's PATH names it, and knows an ended process in any system language; a mark names the
+// process that a stored pid stands for, and terminateProcessTree stops nothing when the pid now belongs
+// to another process.
 import { spawn, spawnSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import fs from "node:fs";
+import net from "node:net";
 import path from "node:path";
 import process from "node:process";
 import { setTimeout as delay } from "node:timers/promises";
@@ -16,6 +20,15 @@ const DEFAULT_FORCE_KILL_AFTER_MS = 5000;
 // Not forceKillAfterMs: a caller that asks for a short wait must not stop a healthy taskkill.
 const TASKKILL_TIMEOUT_MS = 5000;
 const EXIT_POLL_MS = 50;
+const START_LOOKUP_TIMEOUT_MS = 5000;
+// The state lock is held, or waited for, during this lookup.
+const SYNC_START_LOOKUP_TIMEOUT_MS = 1000;
+// On Windows, Date.now() and the system's record of a start differ by about 1 ms: a child can seem to
+// start just after its own mark. macOS and Linux need no slack: their start times are rounded down.
+const WINDOWS_START_SLACK_MS = 50;
+// The system can move the clock after a save, so a start this close after it proves nothing.
+const START_UNSURE_MS = 1000;
+const PIPE_FOLDER = "\\\\.\\pipe\\";
 
 // Windows looks for a bare name such as git in the working folder first, and that folder is the
 // reviewed repo. The variable turns this off only when this process has it, not through a child's env.
@@ -30,6 +43,7 @@ export function runCommand(command, args = [], options = {}) {
     encoding: "utf8",
     input: options.input,
     maxBuffer: options.maxBuffer,
+    timeout: options.timeoutMs,
     stdio: options.stdio ?? "pipe",
     // A shell would read repository-derived arguments as commands.
     shell: false,
@@ -49,7 +63,8 @@ export function runCommand(command, args = [], options = {}) {
 }
 
 // Like runCommand, but the wait does not block the event loop, so several commands can run at once.
-// Its one caller, taskkill, reads no input, so it has no input, maxBuffer or stdio option.
+// Its callers, taskkill and the start time lookup, read no input, so it has no input, maxBuffer or
+// stdio option.
 export function runCommandAsync(command, args = [], options = {}) {
   return new Promise((resolve) => {
     const child = spawn(command, args, {
@@ -258,6 +273,220 @@ function isAlive(target, killImpl, darwin = false) {
   }
 }
 
+// Windows removes a named pipe when its process ends, also when it is killed, so a pipe that is still
+// there proves that its holder lives. A connect would use up the pipe while the holder is busy.
+function pipeExists(name) {
+  return fs.readdirSync(PIPE_FOLDER).includes(name);
+}
+
+function openPipe() {
+  const name = `antigravity-companion-${randomUUID()}`;
+  const server = net.createServer((socket) => {
+    socket.on("error", () => {});
+    socket.destroy();
+  });
+  // The lookup below shows a pipe that did not open.
+  server.on("error", () => {});
+  server.unref();
+  server.listen(`${PIPE_FOLDER}${name}`);
+  try {
+    if (pipeExists(name)) {
+      return { name, server };
+    }
+  } catch {
+    // A pipe that cannot be looked up proves nothing.
+  }
+  server.close();
+  return null;
+}
+
+function readLinuxStart(pid) {
+  const stat = fs.readFileSync(`/proc/${pid}/stat`, "utf8");
+  // The program name before the last bracket can hold spaces and brackets. The start time is field 22.
+  const ticks = stat.slice(stat.lastIndexOf(")") + 2).split(" ")[19];
+  return `${fs.readFileSync("/proc/sys/kernel/random/boot_id", "utf8").trim()} ${ticks}`;
+}
+
+function startedAtMs(start, platform) {
+  if (platform === "win32") {
+    // A file time counts steps of 100 ns from the year 1601.
+    return Number(BigInt(start) / 10000n - 11644473600000n);
+  }
+  if (platform === "linux") {
+    const bootedAt = /^btime (\d+)$/m.exec(fs.readFileSync("/proc/stat", "utf8"))?.[1];
+    // Linux gives these times to programs in 100 ticks a second.
+    return Number(bootedAt) * 1000 + Number(start.split(" ")[1]) * 10;
+  }
+  return Date.parse(`${start} UTC`);
+}
+
+// Full paths, so that no program of the reviewed repo can take their place.
+function startTimeCommand(pid, platform) {
+  if (platform === "win32") {
+    const folder = `${process.env.SystemRoot}\\System32\\WindowsPowerShell\\v1.0`;
+    // Not [Process]::GetProcessById: PowerShell's Constrained Language Mode does not allow it.
+    // Windows refuses StartTime for many services to a normal user, but CIM shows it, in about 1 second.
+    const script =
+      `$ErrorActionPreference = 'Stop'; $process = Get-Process -Id ${pid}; ` +
+      "try { $process.StartTime.ToFileTimeUtc() } catch { " +
+      `try { (Get-CimInstance Win32_Process -Filter 'ProcessId=${pid}').CreationDate.ToFileTimeUtc() } catch { 'refused' } }`;
+    return {
+      command: `${folder}\\powershell.exe`,
+      args: ["-NoProfile", "-NonInteractive", "-Command", script],
+      // The module that holds Get-Process must come from the system too.
+      env: { ...process.env, PSModulePath: `${folder}\\Modules` }
+    };
+  }
+  return { command: "/bin/ps", args: ["-o", "lstart=", "-p", String(pid)], env: { LC_ALL: "C", TZ: "UTC" } };
+}
+
+function startTimeOf(result) {
+  const text = result.stdout.trim();
+  if (result.error || result.status !== 0 || !text) {
+    throw new Error(`its start time could not be read (${result.error?.code ?? `exit ${result.status}`})`);
+  }
+  if (text === "refused") {
+    throw new Error("Windows does not show its start time");
+  }
+  return text;
+}
+
+// The start time as the system gives it, to compare with a later one.
+function readStart(pid, timeoutMs) {
+  if (process.platform === "linux") {
+    return readLinuxStart(pid);
+  }
+  if (timeoutMs <= 0) {
+    throw new Error("no time was left");
+  }
+  const { command, args, env } = startTimeCommand(pid, process.platform);
+  return startTimeOf(runCommand(command, args, { env, timeoutMs }));
+}
+
+function markByStart(pid, timeLeftMs = Infinity) {
+  const savedAt = Date.now();
+  if (process.platform === "win32") {
+    return { savedAt };
+  }
+  try {
+    return { start: readStart(pid, Math.min(SYNC_START_LOOKUP_TIMEOUT_MS, timeLeftMs)), savedAt };
+  } catch {
+    return { savedAt };
+  }
+}
+
+let ownMark = null;
+
+// A mark is saved next to a pid, because the system can give the pid of an ended process to another
+// one. It holds a pipe that ends with the process (Windows), its start time (macOS and Linux), and the
+// time at which the process was alive.
+export function markSelf(timeLeftMs) {
+  if (!ownMark) {
+    const pipe = process.platform === "win32" ? openPipe() : null;
+    ownMark = pipe ? { pipe: pipe.name } : markByStart(process.pid, timeLeftMs);
+  }
+  return ownMark;
+}
+
+const childPipes = new Map();
+
+// Node keeps a child's process handle until its exit event, and Windows gives no pid away while a
+// handle is open. So the pipe is gone before the child's pid can name another process.
+export function holdChild(child) {
+  const pipe = process.platform === "win32" && child?.pid ? openPipe() : null;
+  if (pipe) {
+    childPipes.set(child.pid, pipe.name);
+    child.once("exit", () => {
+      childPipes.delete(child.pid);
+      pipe.server.close();
+    });
+  }
+}
+
+// The mark of a child, made in the same step as its start.
+export function markProcess(pid) {
+  const pipe = childPipes.get(pid);
+  return pipe ? { pipe, savedAt: Date.now() } : markByStart(pid);
+}
+
+// For the state lock, which cannot wait for PowerShell. A lookup that fails proves nothing.
+export function isKnownReuse(pid, mark, timeLeftMs) {
+  try {
+    if (mark?.pipe) {
+      return !pipeExists(mark.pipe);
+    }
+    if (mark?.start) {
+      return readStart(pid, Math.min(SYNC_START_LOOKUP_TIMEOUT_MS, timeLeftMs)) !== mark.start;
+    }
+  } catch {
+    // Not known.
+  }
+  return false;
+}
+
+async function lookUpStart(pid, platform, options) {
+  const timeoutMs = hasDeadline(options) ? options.deadline - Date.now() : START_LOOKUP_TIMEOUT_MS;
+  if (timeoutMs <= 0) {
+    throw new Error("no time was left");
+  }
+  const { command, args, env } = startTimeCommand(pid, platform);
+  return startTimeOf(await (options.runCommandImpl ?? runCommandAsync)(command, args, { env, timeoutMs }));
+}
+
+async function matchesMark(pid, mark, platform, options) {
+  if (mark.pipe) {
+    if (pipeExists(mark.pipe)) {
+      return true;
+    }
+    // Without a time, the marked process held the pipe itself.
+    if (!mark.savedAt) {
+      return false;
+    }
+  }
+  const start = platform === "linux" ? readLinuxStart(pid) : await lookUpStart(pid, platform, options);
+  if (mark.start) {
+    return start === mark.start;
+  }
+  const startedAt = startedAtMs(start, platform);
+  if (Number.isNaN(startedAt)) {
+    throw new Error(`its start time could not be read (${start})`);
+  }
+  if (startedAt > mark.savedAt + START_UNSURE_MS) {
+    return false;
+  }
+  if (startedAt > mark.savedAt + (platform === "win32" ? WINDOWS_START_SLACK_MS : 0)) {
+    throw new Error("it started at about the time of the save");
+  }
+  if (mark.unsure) {
+    throw new Error("an older version saved it");
+  }
+  return true;
+}
+
+// Who has the pid now: the "marked" process, "another" one, or "none".
+async function findPidOwner(pid, mark, platform, killImpl, options) {
+  if (!isAlive(pid, killImpl)) {
+    return "none";
+  }
+  let matches = false;
+  let lookupError = null;
+  try {
+    matches = await matchesMark(pid, mark, platform, options);
+  } catch (error) {
+    lookupError = error;
+  }
+  // The process can end during the lookup.
+  if (!isAlive(pid, killImpl)) {
+    return "none";
+  }
+  if (lookupError) {
+    throw new Error(
+      `PID ${pid} was not stopped, because the plugin could not check that it still belongs to the job: ${lookupError.message}.`
+    );
+  }
+  return matches ? "marked" : "another";
+}
+
 function killLeaderOrThrow(pid, killImpl) {
   try {
     killImpl(pid, "SIGKILL");
@@ -311,6 +540,7 @@ async function forceKillAfterWait(target, options, killImpl) {
   }
 }
 
+// options.mark is for a stored pid: the caller of its own live child needs none.
 export async function terminateProcessTree(pid, options = {}) {
   // kill(0) signals the caller's own group, and a negative pid flips the group target.
   if (!Number.isInteger(pid) || pid <= 0) {
@@ -319,7 +549,28 @@ export async function terminateProcessTree(pid, options = {}) {
 
   const platform = options.platform ?? process.platform;
   const runCommandImpl = options.runCommandImpl ?? runCommandAsync;
-  const killImpl = options.killImpl ?? process.kill.bind(process);
+  let killImpl = options.killImpl ?? process.kill.bind(process);
+
+  if (options.mark) {
+    const owner = await findPidOwner(pid, options.mark, platform, killImpl, options);
+    if (owner === "another") {
+      return { attempted: false, delivered: false, method: null, reused: true };
+    }
+    if (owner === "none") {
+      if (platform === "win32") {
+        return { attempted: false, delivered: false, method: null };
+      }
+      // The group of an ended leader can still hold its children, but a new process can get the
+      // leader's own pid at any time, so nothing below may reach that pid.
+      const killAny = killImpl;
+      killImpl = (target, signal) => {
+        if (target > 0) {
+          throw Object.assign(new Error(`PID ${target} has ended.`), { code: "ESRCH" });
+        }
+        return killAny(target, signal);
+      };
+    }
+  }
 
   if (platform === "win32") {
     // A caller with a deadline (the SessionEnd hook) must end by then, taskkill included.

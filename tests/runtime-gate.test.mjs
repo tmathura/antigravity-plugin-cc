@@ -10,7 +10,7 @@ import { pathToFileURL } from "node:url";
 
 import { GATE_HOOK, IS_WINDOWS, isAlive, readJobs, readTree, resolveStateDir, runCompanion, runScript, setUpAgy, waitFor, withEnv, writeText } from "./agy-helpers.mjs";
 import { readFakeAgyCalls, readFakeAgyRuns, SUCCESS, toolStep } from "./fake-agy-fixture.mjs";
-import { git, initGitRepo, makeTempDir, run } from "./helpers.mjs";
+import { deadPid, git, initGitRepo, makeTempDir } from "./helpers.mjs";
 
 const KEY = "AIza-marker-value";
 const LIMIT = 128 * 1024;
@@ -208,7 +208,7 @@ describe("the review gate", { concurrency: 6 }, () => {
       const agy = await setUpGate();
       change(agy.workspace);
       const runsDir = path.join(agy.dataDir, "runs");
-      const ended = path.join(runsDir, `stop-gate-${run(process.execPath, ["-e", ""]).pid}-old1`);
+      const ended = path.join(runsDir, `stop-gate-${deadPid()}-old1`);
       const live = path.join(runsDir, `stop-gate-${process.pid}-live1`);
       [ended, live].forEach((dir) => fs.mkdirSync(dir, { recursive: true }));
 

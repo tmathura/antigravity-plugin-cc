@@ -38,7 +38,7 @@ flowchart LR
 | `scripts/lib/antigravity.mjs` | The adapter. It is the only module that builds the arguments, settings and environment of `agy`, and that decides permissions. It checks the version and the sign-in, runs reviews and tasks, and checks each event of `agy`. |
 | `scripts/lib/print-mode.mjs` | The transport helper. It starts one `agy` process without a shell, sends the prompt on stdin, reads one JSON event per line and stops the process tree. |
 | `scripts/lib/print-mode-protocol.d.ts` | Types for the JSON events of `agy`, written by hand. `npm run build` checks them. |
-| `scripts/lib/process.mjs` | Runs commands without a shell, finds the real program on the `PATH` and stops process trees. |
+| `scripts/lib/process.mjs` | Runs commands without a shell, finds the real program on the `PATH` and stops process trees. Makes and checks the marks that tell whether a stored pid still belongs to its process. |
 | `scripts/lib/git.mjs` | Finds the review target and collects the diff with safe `git` options. Writes the patch files for a large review. |
 | `scripts/lib/state.mjs` | Job state, job files and the folders of the plugin. Changes to `state.json` hold a lock and replace the file in one step, so a reader never sees half a file. |
 | `scripts/lib/tracked-jobs.mjs` | Runs a job: marks it `running`, writes progress to its log and saves the final status. |
@@ -133,6 +133,9 @@ sequenceDiagram
 ```
 
 - A job that was cancelled, or whose Claude session has ended, is never claimed and never started.
+- `cancel` marks the job `cancelled` in one locked update, then stops the worker and the `agy` process: at the same
+  time on macOS and Linux, the worker first on Windows. Each pid is saved with a mark that names its process, so a
+  pid that now belongs to another program is not stopped. See [operations.md](operations.md#cancel).
 - `--resume` continues the newest finished task of the same mode, with the conversation id that the
   plugin saved.
 
