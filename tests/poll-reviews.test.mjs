@@ -24,6 +24,9 @@ for (const [name, args] of [
   ["a negative interval", [SHA, "56", "60", "-1"]],
   ["--no-copilot before the sha", ["--no-copilot", SHA, "56"]],
   ["--no-copilot before the pr", [SHA, "--no-copilot", "56"]],
+  ["--no-coderabbit before the sha", ["--no-coderabbit", SHA, "56"]],
+  ["--no-coderabbit before the pr", [SHA, "--no-coderabbit", "56"]],
+  ["--no-copilot with --no-coderabbit", [SHA, "56", "--no-copilot", "--no-coderabbit"]],
   ["an unknown flag", [SHA, "56", "60", "30", "--wait"]],
   ["an extra argument", [SHA, "56", "60", "30", "9"]]
 ]) {
@@ -40,6 +43,14 @@ test("poll-reviews takes --no-copilot after the pr, also between tries and inter
   assert.deepEqual(parseArgs([SHA, "56", "3", "--no-copilot", "5"]), expected);
   assert.deepEqual(parseArgs([SHA, "56", "--no-copilot", "3", "--no-copilot", "5"]), expected);
   assert.deepEqual(parseArgs([SHA, "56"]), { sha: SHA, pr: "56", tries: 60, intervalMs: 30_000, skipCopilot: false });
+});
+
+test("poll-reviews takes --no-coderabbit in any place after the pr, and twice", () => {
+  const expected = { sha: SHA, pr: "56", tries: 3, intervalMs: 5000, skipCopilot: false, skipCodeRabbit: true };
+  assert.deepEqual(parseArgs([SHA, "56", "--no-coderabbit", "3", "5"]), expected);
+  assert.deepEqual(parseArgs([SHA, "56", "3", "--no-coderabbit", "5"]), expected);
+  assert.deepEqual(parseArgs([SHA, "56", "3", "5", "--no-coderabbit"]), expected);
+  assert.deepEqual(parseArgs([SHA, "56", "--no-coderabbit", "3", "--no-coderabbit", "5"]), expected);
 });
 
 // GitHub times of one push; the local clock starts the poll a minute later.
@@ -94,7 +105,16 @@ function fakeGh(data, clock) {
 // readMs: how far each read moves the clock.
 async function run(
   data,
-  { start = START, tries = 60, intervalMs = 30_000, skipCopilot = false, requestedAt, readMs = 0, ghPages } = {}
+  {
+    start = START,
+    tries = 60,
+    intervalMs = 30_000,
+    skipCopilot = false,
+    skipCodeRabbit = false,
+    requestedAt,
+    readMs = 0,
+    ghPages
+  } = {}
 ) {
   const clock = { now: start };
   const fake = fakeGh(data, clock);
@@ -104,6 +124,7 @@ async function run(
     tries,
     intervalMs,
     skipCopilot,
+    skipCodeRabbit,
     requestedAt,
     ghPages: (apiPath) => {
       clock.now += readMs;
@@ -544,6 +565,45 @@ test("--no-copilot waits for CodeRabbit only and reads no timeline", async () =>
   assert.equal(done.code, 0);
 });
 
+// What only CodeRabbit's rule reads; an error shows that a read was made.
+const RABBIT_NOT_READ = {
+  comments: new Error("not read"),
+  statuses: new Error("not read"),
+  "check-runs": new Error("not read")
+};
+
+test("--no-coderabbit waits for Copilot only and does not read what only CodeRabbit's rule uses", async () => {
+  const limited = await run(
+    { reviews: [copilotReview()], statuses: [rabbitStatus("Review rate limited")] },
+    { skipCodeRabbit: true, tries: 2 }
+  );
+  assert.equal(limited.code, 0, limited.message);
+  const failing = await run({ ...RABBIT_NOT_READ, reviews: [copilotReview()] }, { skipCodeRabbit: true });
+  assert.equal(failing.code, 0, failing.message);
+  assert.ok(!failing.calls.some((call) => /comments|statuses|check-runs/.test(call)), failing.calls.join(" "));
+});
+
+test("--no-coderabbit still reports a dropped Copilot request", async () => {
+  const result = await run(
+    { ...RABBIT_NOT_READ, timeline: [request(PUSH + 5000)], "check-suites": [suite(PUSH)] },
+    { skipCodeRabbit: true }
+  );
+  assert.equal(result.code, 4, result.message);
+});
+
+test("--no-coderabbit does not take a Copilot review of an older head", async () => {
+  const result = await run(
+    {
+      reviews: [copilotReview("b".repeat(40))],
+      timeline: [request(PUSH + 5000), started(PUSH + 35_000)],
+      "check-suites": [suite(PUSH)]
+    },
+    { skipCodeRabbit: true, tries: 10 }
+  );
+  assert.equal(result.code, 1);
+  assert.equal(result.message, "timed out; still pending: copilot");
+});
+
 for (const description of ["Review rate limited", "Review paused", "Rate limit exceeded", "Review limit reached"]) {
   test(`a CodeRabbit success status "${description}" is not a review of the head`, async () => {
     const result = await run({ statuses: [rabbitStatus(description)] }, { skipCopilot: true, tries: 2 });
@@ -713,6 +773,14 @@ test("a dropped re-trigger is reported 2 minutes after the requested time, and n
   );
   assert.equal(countReads(result, "check-suites"), 0);
   assert.equal((await run(OLD_START, { start: RETRIGGER })).code, 1);
+});
+
+test("--no-coderabbit reports a dropped re-trigger when only the earlier request has a start", async () => {
+  const options = parseArgs([SHA, "56", "--no-coderabbit", "--requested-at", at(RETRIGGER).replace(".000Z", "Z")]);
+  assert.ok(options);
+  const result = await run({ ...OLD_START, ...RABBIT_NOT_READ }, { ...options, start: RETRIGGER });
+  assert.equal(result.code, 4, result.message);
+  assert.equal(result.waited, 120_000);
 });
 
 test("a poll that starts after the requested time reports the drop at the first check past 2 minutes", async () => {

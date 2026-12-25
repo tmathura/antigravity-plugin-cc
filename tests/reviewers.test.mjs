@@ -55,3 +55,30 @@ test("each reviewer file has the fixed sections in order, each with text, and na
     }
   }
 });
+
+test("the rule texts agree on a rate-limited CodeRabbit", () => {
+  const flat = (text) => text.replace(/\s+/g, " ");
+  const wait = (file) => flat(read(file).split("\n## Wait and try again\n")[1].split("\n## ")[0]);
+  const rabbit = wait("reviewers/coderabbit.md");
+  const loop = flat(read("PR-REVIEW-LOOP.md"));
+  const auto = flat(read("../workflow-auto/SKILL.md"));
+  const row = section.split("\n").find((line) => line.startsWith("| CodeRabbit |"));
+  for (const [text, part] of [
+    [rabbit, "check-runs?check_name=CodeRabbit"],
+    [rabbit, "Limited, and Copilot (GitHub) is available for this head:** skip CodeRabbit for this head"],
+    [rabbit, "Give `--no-coderabbit` to each poll for this head"],
+    [rabbit, "Copilot (GitHub) is not available for this head:** no online reviewer has read the head, so CodeRabbit is not skipped"],
+    [rabbit, "it is a timeout, also when the check run is still limited"],
+    [flat(read("reviewers/coderabbit.md")), "`CodeRabbit: not available (rate limited)`"],
+    [wait("reviewers/copilot-github.md"), 'first do "Wait and try again" in `reviewers/coderabbit.md`'],
+    [loop, 'First read "Wait and try again" in the file of each one'],
+    [loop, 'first read "Wait and try again" in the file of each pending reviewer'],
+    [loop, 'Each time a reviewer becomes not available, read "Wait and try again" again'],
+    [loop, "a poll that waited for it exits 0, or exits 1 and does not name it as pending"],
+    [row, "goes on without it, and the PR says so, as long as Copilot (GitHub) is available for the head"],
+    [auto, "Only a reviewer that really timed out is triggered again"],
+    [auto, "neither the skip nor the wait counts toward the poll timeouts"]
+  ]) {
+    assert.ok(text.includes(part), `missing: ${part}`);
+  }
+});

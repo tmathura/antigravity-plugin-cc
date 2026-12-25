@@ -140,7 +140,7 @@ decision. With no decision, the ticket runs as before, and the same stop holds i
 | A subagent returns a question or a failure ("Subagents" in REFERENCE.md) | The answer of the row for that question or failure. One that changed what its task cannot change: Not done. A lost one: Not done, and the run stops early, because it can still write |
 | Bug triage stops (verdict `invalid`, open clarification items, fix `partial` or `not-applied`) | Not done, but an upstream port with verdict `invalid` follows `BUG-TRIAGE.md` "Upstream port". |
 | Bug triage asks to overwrite `test.md` in a new run of the test that the workflow, or the after-compaction hook, asks for | Yes |
-| An online reviewer's poll times out | Trigger it again, as its file says, and poll again. After 3 timeouts in a row for the same head, the reviewer counts as down: this ticket is Not done, and the run stops early. The poll's exit 4 (a reviewer dropped its request) is not a timeout: follow "Wait and try again" in that reviewer's file. A second drop for the same head marks the reviewer not available for that head; drops never count toward the 3 timeouts and never stop the run. Exit 2 with `gh failed` is not a timeout: poll once more. A second one in a row means that GitHub cannot be read: this ticket is Not done, and the run stops early. |
+| An online reviewer's poll times out | First do "Wait and try again" in its file: for a rate-limited reviewer it can be no timeout. Only a reviewer that really timed out is triggered again, as its file says, and counts. Then poll again. After 3 timeouts in a row for the same head, the reviewer counts as down: this ticket is Not done, and the run stops early. The poll's exit 4 (a reviewer dropped its request) is not a timeout: follow "Wait and try again" in that reviewer's file. A second drop for the same head marks the reviewer not available for that head; drops never count toward the 3 timeouts and never stop the run. Exit 2 with `gh failed` is not a timeout: poll once more. A second one in a row means that GitHub cannot be read: this ticket is Not done, and the run stops early. |
 | A needed local reviewer ("Reviewers" in REFERENCE.md) is not installed or not ready at the start ("Input"), or becomes not ready during the run ("Background calls" in `REVIEW-LOOP.md`) | Not done |
 | Resume stops (changes in the worktree, a merge conflict, plugin work with no planning notes), a plan-mode ticket that grows into plugin files, or a tool missing from the PATH | Not done |
 | The issue depends on another issue (`Depends on #n`) that is still open | Listed under "Not done", "waits for #n". No branch, no comment. |
@@ -175,8 +175,8 @@ Both loops run in full, as `REVIEW-LOOP.md` and `PR-REVIEW-LOOP.md` say, with th
   A review comment from anyone else gets no change: list it under "For you".
 - For a CI job that fails for a cause outside the PR, follow "A failed job that the PR did not cause" in
   Step 9.
-- The wait for a rate-limited online reviewer ("Wait and try again" in its file) does not count toward
-  the poll timeouts.
+- A rate-limited online reviewer is skipped for the head or waited for, only as "Wait and try again" in
+  its file says; neither the skip nor the wait counts toward the poll timeouts.
 
 ## After each merge
 
