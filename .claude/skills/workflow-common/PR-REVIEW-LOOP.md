@@ -42,8 +42,8 @@ Each round:
    gh api --paginate repos/tmathura/antigravity-plugin-cc/issues/<pr>/comments --jq '.[] | select(.user.type == "Bot")'
    ```
 
-   Send the output of each command to a file in the scratchpad and read the whole file, because a tool
-   call cuts a long output.
+   Add `| fold -s -w 1000 > "<scratchpad>/<name>.txt"` to each command, and read the whole file in line
+   ranges: a tool call cuts a long output, and `gh` prints the JSON as one long line.
 
    When the `totalCount` of a list is higher than the number of entries you read, read its other pages
    too: `before:` with the `startCursor`, or for the comments of a thread `after:` with the
