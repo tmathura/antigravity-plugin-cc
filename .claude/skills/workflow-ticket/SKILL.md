@@ -26,9 +26,10 @@ Use only labels from REFERENCE.md. Do not create new ones.
 
 ## Steps
 
-First check the draft against "Tickets": the title rule, the four sections in order, `- [ ]` items
-under `## Acceptance criteria`, and exactly one type label (`documentation`, `bug` or `enhancement`). If
-a check fails, or there is no approved draft, stop, say which, and do not create the issue.
+Before step 1 (not when you do only step 4), check the draft against "Tickets": the title rule, the
+four sections in order, `- [ ]` items under `## Acceptance criteria`, and exactly one type label
+(`documentation`, `bug` or `enhancement`). If a check fails, or there is no approved draft, stop, say
+which, and do not create the issue.
 
 1. Write the body (from `## Problem` to the end, with no title or label line) to
    `<scratchpad>/issue-body.md`.
