@@ -26,8 +26,9 @@ draft. Read `isDraft` with `gh pr view <n> --json isDraft`, and the comments fro
 ## Step 8b. PR review loop
 
 Read `PR-REVIEW-LOOP.md` before this step. Run the PR review loop (there) until it ends. Before each
-round, read REFERENCE.md "Checking review findings" and `PR-REVIEW-LOOP.md` "PR review loop". With
-bug triage, also read `BUG-TRIAGE.md` (a later fix updates `fix.md` and runs the test again).
+round, read REFERENCE.md "Checking review findings" and `PR-REVIEW-LOOP.md` "PR review loop". The
+first check of the findings, the fixes to code and the commands run as "Subagents" in REFERENCE.md
+says. With bug triage, also read `BUG-TRIAGE.md` (a later fix updates `fix.md` and runs the test again).
 
 ## Step 9. Merge (always ask, unless `workflow-auto` answers)
 
