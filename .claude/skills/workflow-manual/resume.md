@@ -7,14 +7,14 @@ First check the issue against "Tickets" and fix it, as for a ticket id with no b
 the folder line is the last line and the scope lines are above it. A fix does not rename the branch or
 the planning folder.
 
-1. Take the branch that "Resume" in `SKILL.md` found, and look for its worktree with
+1. Take the branch that "Input" or "Resume" in `SKILL.md` found, and look for its worktree with
    `git -C "$MAIN" worktree list --porcelain`.
 2. Enter its worktree ("Worktrees" in REFERENCE.md). If it has no worktree, invoke
    `workflow-branch` to add one, also for a branch that is only on `origin`.
-   Then, before any work, run `git fetch origin`. When `git ls-remote` found the branch on `origin`,
-   run `git rev-list --left-right --count HEAD...origin/<branch>`. It prints how many commits only the
-   worktree has, and then how many only `origin` has. If the fetch or the count fails twice, stop and
-   report it.
+   Then, before any work, run `git fetch origin`. When `git ls-remote --heads origin "<branch>"` prints
+   the branch, run `git rev-list --left-right --count HEAD...origin/<branch>`. It prints how many commits
+   only the worktree has, and then how many only `origin` has. If one of these commands fails twice, stop
+   and report it.
    - Only `origin` has some: `git merge --ff-only origin/<branch>`. If it fails, for example because of
      a local change, stop and ask.
    - Only the worktree has some: keep them.

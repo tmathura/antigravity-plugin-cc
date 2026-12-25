@@ -140,7 +140,7 @@ done already. A resume makes no branch and no worktree for the ticket.
    in point 3. On a resume, do each part on its own, because the earlier run can have stopped between
    them. Remove the worktree only when its `git status --porcelain` is empty and its head is the
    `headRefOid` of the merged PR. Delete the local branch only when its head is that commit. If not,
-   stop and ask, because there can be work that was not merged.
+   keep it, name it in the report, and go on, because there can be work that was not merged.
 6. Run `git -C "$MAIN" pull --ff-only origin main`. Then check that the ticket's issue is closed:
    `gh issue view <issue number> --json state`. If it is open, run
    `gh issue close <issue number> --comment 'Done in PR #<n>, which is merged.'`. If the check or the
@@ -148,7 +148,7 @@ done already. A resume makes no branch and no worktree for the ticket.
 7. If the merge commit raised the plugin version, it is a release: compare the `version` in
    `git -C "$MAIN" show <merge commit>:package.json` with the one in `<merge commit>^:package.json`.
    Only for a release: read `RELEASE.md` and `RELEASE-RECORD.md` before this step. When a
-   `release-run-*.md` record in `$WT_ROOT` names this ticket, is not finished and has the result
+   `release-run-*.md` record in `$WT_ROOT` names this PR, is not finished and has the result
    `ready`, go on with "Record" in `RELEASE-RECORD.md`, and then with point 8. Otherwise do the release
    run ("Release run" in `RELEASE.md`) on the merge commit, without asking. "Record" and "Setup step 1"
    in `RELEASE-RECORD.md` say whether there is anything to run, so no version runs twice.

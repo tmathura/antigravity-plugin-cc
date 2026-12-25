@@ -53,9 +53,12 @@ ask. With `--ask-merge`, the merge and release questions are still asked. Step 9
   "none". Then take the first case that fits:
   - The issue is closed and no PR is merged: say so, name an open PR if there is one, and stop. Change
     nothing.
-  - A PR is open: resume it (see "Resume").
-  - A PR is merged into `main`: do "After the merge" in `pr-and-merge.md`, for the newest such PR. But
-    when `stateReason` is `REOPENED`, the issue asks for more work: stop and ask.
+  - The issue and one PR are open: resume the branch of that PR (`headRefName`) with `resume.md`. With
+    more than one open PR, stop and ask which one.
+  - A PR is merged into `main`: do "After the merge" in `pr-and-merge.md`, for the newest such PR, and
+    name an open PR if there is one. But when the issue is open and its `stateReason` is `REOPENED`, it
+    can ask for more work. Then ask: **More work on the ticket** (the last case below) / **Finish what is
+    left after the merge** / **Stop**.
   - A PR is merged into another base: stop and report that the change is not on `main`.
   - Anything else: look for a branch, as "Resume" says. With a branch, resume it. Without one, go on
     with the next point.
@@ -89,8 +92,9 @@ git -C "$MAIN" branch --list "feature/<n>-*" "bugfix/<n>-*"
 git -C "$MAIN" ls-remote --heads origin "feature/<n>-*" "bugfix/<n>-*"
 ```
 
-When they print more than one branch name, stop and ask. When they print one, read `resume.md`. It finds
-where the run stopped, and says from which step to go on.
+The same name here and on `origin` is one branch. When there are two or more different names, stop and
+ask. When there is one, read `resume.md`. It finds where the run stopped, and says from which step to
+go on.
 
 ## Step 0. Track the steps
 
