@@ -186,13 +186,15 @@ no other subagent.
 
 **The note.** Before each call, write the task and the files that it can change to
 `<scratchpad>/agent-<task>.txt`. `<task>` is a new short name for each call. Start the `description`
-of the Agent call with it. Write the state of the checkout to a file of its own, not to the screen,
-which can cut a long diff:
+of the Agent call with it. Write the state of the checkout, with one hash for each changed file, to a
+file of its own:
 
 ```bash
 { git rev-parse HEAD; git branch --show-current; git status --porcelain --untracked-files=all
-git ls-files --others --exclude-standard | git hash-object --stdin-paths
-git diff --cached; git diff; } > "<scratchpad>/state-<task>-before.txt"
+git diff --cached --raw --abbrev=40
+{ git -c core.quotePath=false diff --name-only --diff-filter=d
+git -c core.quotePath=false ls-files --others --exclude-standard; } |
+while IFS= read -r f; do echo "$(git hash-object -- "$f") $f"; done; } > "<scratchpad>/state-<task>-before.txt"
 ```
 
 Add the agent ID to the note when the call returns it. Write the state again before each answer that
@@ -206,15 +208,15 @@ missing did not run. Read the diff of an implementation. Compare the text that a
 cites with the file, then give the verdict.
 
 **A returned question or failure** is handled by the rule of the step that made the call. For a
-failed test, also one of an implementation, that is `workflow-manual` Step 5: the main session decides
-which kind of failure it is and counts the tries. `workflow-manual` asks the owner when its rules say
-so, and `workflow-auto` answers as its table says. When the task needs another file, the main session
-allows it when the ticket's scope needs it, within the limits of `workflow-manual` Step 4 (3
-hand-written files) and "Planning mode" (no plugin file in a plan-mode ticket). Send the answer to the
-same subagent with `SendMessage`, also a fix that `/speckit-bug-fix` still has to make. When a bug fix
-gets no more tries, tell it to write `fix.md` and end. A call that only ran commands is over: an
-implementation call fixes the code (the main session fixes text), and a new call runs the commands
-again.
+failed test, also one of an implementation, that is `workflow-manual` Step 5: the main session
+decides which kind of failure it is and counts the tries. `workflow-manual` asks the owner when its
+rules say so, and `workflow-auto` answers as its table says. When the task needs another file, the
+main session allows it when the ticket's scope needs it. A file that passes the 3-file limit of
+`workflow-manual` Step 4, or a plugin file in a plan-mode ticket, is a question for the owner or for
+the table. Send the answer to the same subagent with `SendMessage`, also a fix that
+`/speckit-bug-fix` still has to make. When a bug fix will not go on, for any reason, tell it to
+write `fix.md` with its status and end. A call that only ran commands is over: an implementation
+call fixes the code (the main session fixes text), and a new call runs the commands again.
 
 **After a summary,** a subagent can still run. Before you change anything in the checkout, look for
 `agent-*.txt` notes with no line `closed`, and find the agent with `ListAgents`, by its ID or by the
