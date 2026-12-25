@@ -173,8 +173,9 @@ over the text of a skill:
   change nothing more. Return the question or the failure, with the output of
   `git status --porcelain`. These do not stop the task: a test written first, to see it fail, and a
   build error in code that an implementation just wrote, which it fixes. Before you stop, run
-  `npm test` when `npm run test:short` does not show the cause, and write the result to `fix.md`
-  (`/speckit-bug-fix`) or `test.md` (`/speckit-bug-test`).
+  `npm test` when `npm run test:short` does not show the cause, and write a failed check of
+  `/speckit-bug-test` to `test.md`. A `/speckit-bug-fix` that stops writes no `fix.md` yet: it writes
+  it when the fix is done, or when the main session tells it to end.
 - Report each command with its exit code and its last output lines, and the details of a failure.
   An implementation also lists the changed files. A check of findings gives for each one the file,
   the line, the text found there, the code that calls it and what `main` does, and no verdict.
@@ -183,38 +184,44 @@ over the text of a skill:
 **One at a time.** While a subagent runs, the main session changes nothing in the checkout and starts
 no other subagent.
 
-**The note.** Before each call, write the task, the files that it can change and the output of these
-commands to `<scratchpad>/agent-<task>.txt`. `<task>` is a new short name for each call. Start the
-`description` of the Agent call with it.
+**The note.** Before each call, write the task and the files that it can change to
+`<scratchpad>/agent-<task>.txt`. `<task>` is a new short name for each call. Start the `description`
+of the Agent call with it. Write the state of the checkout to a file of its own, not to the screen,
+which can cut a long diff:
 
 ```bash
-git rev-parse HEAD; git branch --show-current; git status --porcelain --untracked-files=all
-git diff --cached; git diff; git ls-files --others --exclude-standard | git hash-object --stdin-paths
+{ git rev-parse HEAD; git branch --show-current; git status --porcelain --untracked-files=all
+git ls-files --others --exclude-standard | git hash-object --stdin-paths
+git diff --cached; git diff; } > "<scratchpad>/state-<task>-before.txt"
 ```
 
-Add the agent ID when the call returns it, and the output of the commands again before each answer
-that you send. Add the line `closed` when the last report is checked and no answer will follow.
+Add the agent ID to the note when the call returns it. Write the state again before each answer that
+you send. Add the line `closed` to the note when the last report is checked and no answer will follow.
 
-**Check the report before you use it.** Run the commands of the note again and compare with their
-newest output there. `HEAD`, the branch and the staged changes must be as before, and only files that
-the task can change did change: compare the diffs file by file. If not, stop and report what changed. Each command of the task must be
-in the report, with its exit code and last output lines or with a skip that "Commands" allows. One that
-is missing did not run. Read the diff of an implementation. Compare the text that a check of findings
+**Check the report before you use it.** Write the state to `state-<task>-after.txt` and compare the two
+files with `diff`. `HEAD`, the branch and the staged changes must be as before, and only files that the
+task can change did change. If not, stop and report what changed. Each command of the task must be in
+the report, with its exit code and last output lines or with a skip that "Commands" allows. One that is
+missing did not run. Read the diff of an implementation. Compare the text that a check of findings
 cites with the file, then give the verdict.
 
 **A returned question or failure** is handled by the rule of the step that made the call. For a
 failed test, also one of an implementation, that is `workflow-manual` Step 5: the main session decides
 which kind of failure it is and counts the tries. `workflow-manual` asks the owner when its rules say
 so, and `workflow-auto` answers as its table says. When the task needs another file, the main session
-decides: it allows a file that the ticket's scope needs. Send the answer to the same subagent with
-`SendMessage`. A call that only ran commands is over: an implementation call fixes the code (the main
-session fixes text), and a new call runs the commands again.
+allows it when the ticket's scope needs it, within the limits of `workflow-manual` Step 4 (3
+hand-written files) and "Planning mode" (no plugin file in a plan-mode ticket). Send the answer to the
+same subagent with `SendMessage`, also a fix that `/speckit-bug-fix` still has to make. When a bug fix
+gets no more tries, tell it to write `fix.md` and end. A call that only ran commands is over: an
+implementation call fixes the code (the main session fixes text), and a new call runs the commands
+again.
 
 **After a summary,** a subagent can still run. Before you change anything in the checkout, look for
 `agent-*.txt` notes with no line `closed`, and find the agent with `ListAgents`, by its ID or by the
 task name. If it runs, wait for its report. If it ended, or you cannot list it, ask its ID for the
-report with `SendMessage`. If it cannot be reached, or it gives no report, stop and report it. Do not start the task again, because a
-lost subagent can still write.
+report with `SendMessage`. A report that you get in this way and check counts as run. If it cannot be
+reached, or it gives no report, stop and report it. Start neither the task nor another subagent,
+because a lost subagent can still write.
 
 ## Spec Kit
 
