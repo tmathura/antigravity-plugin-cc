@@ -19,11 +19,26 @@ Stop and report if one of these fails:
 2. `git branch --show-current` is not `main` and matches `<type>/<n>-<slug>`. Take `<n>` from it.
 3. `gh auth status` shows a login, and `gh api repos/tmathura/antigravity-plugin-cc --jq .permissions.push`
    prints `true`.
-4. `git status --porcelain` is empty. If not, run `workflow-commit` first. When a change is the
-   `review.html` that the skill built in the ticket's own planning folder, ask before that: **Put it
-   back as HEAD has it (Recommended)** (point 2 of "A failed page build" in `RECOVERY.md`) /
-   **Commit it** / **Stop**.
+4. No change of this ticket is left out of the commits. This skill commits nothing but the spec review
+   page ("Push"). Read `git status --porcelain --untracked-files=all`:
+   - The `review.html` that the skill built in the ticket's own planning folder: ask **Put it back as
+     HEAD has it (Recommended)** (point 2 of "A failed page build" in `RECOVERY.md`) / **Stop**.
+   - Any other tracked change, or an untracked file that this ticket made, that is in the planning
+     folder, or that you cannot place: stop, and name each file. The caller commits it and runs a
+     review round first.
+   - Any other untracked file: go on, and name it in the report.
 5. After `git fetch origin`, `git log origin/main..HEAD` shows at least one commit.
+6. The PR of the branch is known. Leave out a PR from a fork (`isCrossRepository`). A command that
+   fails stops the push; it never means "no PR".
+
+   ```bash
+   gh pr list --head "<branch>" --state open --json number,url,isDraft,isCrossRepository
+   ```
+
+   An open PR is the PR of the branch: use its number in later commands. When there is none, run the
+   command again with `--state all` and the field `state` added. If that gives a closed or merged PR,
+   report it and ask: **Open a new one** / **Stop**, with no recommended answer. Never edit or reopen
+   a closed or merged PR.
 
 ## Push
 
@@ -40,9 +55,10 @@ Then run `git push -u origin HEAD`. If the push is rejected, stop and report. Do
 
 ## Create or update
 
-Look for a PR: `gh pr view --json number,state,url,isDraft`.
+Run the `--state open` command of check 6 again. If it fails, stop and report. Stop and report also when
+the result changed: the open PR is gone, or there is an open PR now and there was none before.
 
-**No PR yet:**
+**No open PR:**
 
 ```bash
 gh pr create --base main --head "<branch>" \
@@ -57,6 +73,8 @@ drafts, so tell the user the review loop starts when the PR is marked ready.
 only if the scope changed.
 
 ## Output
+
+Name the untracked files that check 4 let pass, and a closed or merged PR of the branch.
 
 End the reply with two lines, the PR URL and then the PR number:
 

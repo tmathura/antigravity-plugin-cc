@@ -55,6 +55,8 @@ Each round:
    Step 7, both with the skip sentence. Check the findings, fix the confirmed ones, run the commands
    again, and repeat until no confirmed finding is left, apart from one that has a `not applied:` line.
    Then **commit** with `workflow-commit`. The body lists each finding and what happened to it.
+   The commit holds every change of the ticket. A change made after the reviews of steps 5 and 6 have
+   ended goes through both again before the push.
 7. **Push and rewrite the PR body** with `workflow-pr`. It does "Spec review page" before it pushes.
 8. **Reply to every thread and resolve it.** Say what was done, or why the finding was rejected. Write
    the reply to a file and pass it with `-F body=@<file>`:
@@ -69,8 +71,8 @@ Each round:
 If the poll times out (exit 1), trigger the pending reviewer again once, as "Wait and try again" in its
 file says, and poll again. If it still times out, ask: **Wait longer (Recommended)** / **Treat <reviewer> as
 unavailable** / **Stop**. An unavailable reviewer counts as done for this head. Name it, as not
-available, in the PR body's **Review rounds** right away (`workflow-pr`); the constitution
-allows the merge only when the PR says so.
+available, in the PR body's **Review rounds** right away, with `gh pr edit` as in step 4, because
+fixes can still wait for their commit; the constitution allows the merge only when the PR says so.
 
 The loop ends only when every reviewer is done with the current head (the poll exits 0, the user
 marked it unavailable, or "Wait and try again" in its file marked it unavailable for that head), all

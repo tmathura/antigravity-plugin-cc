@@ -12,7 +12,9 @@ the planning folder.
 2. Enter its worktree ("Worktrees" in REFERENCE.md). If it has no worktree, invoke
    `workflow-branch` to add one.
 3. Find where the run stopped from `git status`, `git log origin/main..HEAD` and
-   `gh pr view --json number,state,url,reviewDecision,isDraft`. Having no PR is fine.
+   the PR lookup of check 6 in `workflow-pr`, with the field `reviewDecision` added. Ask nothing here.
+   Go on with an open PR. With no open PR and a merged one, stop and report it. A closed PR counts as no
+   PR: name it in the line of point 5. Having no PR is fine.
    A review loop whose record has an end line that counts is not opened again ("Resume" in
    `REVIEW-LOOP.md`).
 4. If the worktree has no `.claude/skills/workflow-common/REFERENCE.md`, stop and ask.
