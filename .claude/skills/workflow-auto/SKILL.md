@@ -125,10 +125,10 @@ decision. With no decision, the ticket runs as before, and the same stop holds i
 | Planning mode | The mode that REFERENCE.md "Planning mode" picks. For Claude plan mode, do not call `EnterPlanMode`: after the blind plan, write the merged plan and its comparison to `<scratchpad>/plan-review-<n>.md` and run the local review loop (`REVIEW-LOOP.md`) on it with the plan review call of each reviewer's file. If no row fits: Not done. |
 | Approve the plan and create the issue (Step 1) | Not reached: this skill always passes an issue number. For a ticket that the run finds itself, see "After each merge". |
 | Step 9, the PR is ready | **Merge now**. With `--ask-merge`, ask. If the owner answers **I'll review it myself first** or **Stop**, the ticket is Not done, held for the owner's review ("Not done" below), and also listed under "For you". A release that the owner answers **Not now** goes under "For you". |
-| Step 9, the PR is not ready | First check again: GitHub can still be computing `mergeable` (`UNKNOWN`) after a push. Then **Fix first**; for a PR that is `BEHIND` or conflicts with `main`, that is "Bring the branch up to date" in Step 9. Not done when the cause is not in the PR (after the one CI rerun below), when the merge conflict needs a decision, or when a Fix first pass changes nothing. |
-| Step 9 point 1: the head changed, or a check fails at merge time | Back to the review loops, then merge when Step 9 finds the new head ready. With `--ask-merge`, ask again. |
+| Step 9, the PR is not ready | First check again: GitHub can still be computing `mergeable` (`UNKNOWN`) after a push. Then **Fix first**; for a PR that is `BEHIND` or conflicts with `main`, that is "Bring the branch up to date" in Step 9. Not done when the cause is not in the PR (after the one rerun of Step 9), when a check is missing or still runs after the wait of Step 9 (name each one in the report), when the base is not `main`, when the merge conflict needs a decision, or when a Fix first pass changes nothing. |
+| Step 9 point 1: the head changed, or a check fails at merge time | When only a check is missing or still runs after the wait, or the base is not `main`: the row "Step 9, the PR is not ready". Otherwise: back to the review loops, then merge when Step 9 finds the new head ready. With `--ask-merge`, ask again. |
 | The plan's Constitution Check marks a principle "not met" (it needs the owner's approval) | Not done |
-| Step 9 point 3: the PR is not `MERGED` | If it is `BEHIND` or `CONFLICTING`: "Bring the branch up to date", then merge when Step 9 finds the new head ready. With `--ask-merge`, ask again. Otherwise: Not done |
+| Step 9 point 3: the PR is not `MERGED`, or it was merged into another base | Merged into another base: Not done (the change is not on `main`). If it is `BEHIND` or `CONFLICTING`: "Bring the branch up to date", then merge when Step 9 finds the new head ready. With `--ask-merge`, ask again. Otherwise: Not done |
 | Publish the release | Do the release run (`RELEASE.md`, with `RELEASE-RECORD.md`) without asking. If it allows publishing: publish; with `--ask-merge`, ask after the run. A step failed (or the CI run on the merge commit is red): "Result" creates the fix ticket, with a `Release fix:` line; in a backlog run it runs next. An open ticket with that line that cannot run (Not done, held, or skipped) stops a backlog run early, also at the start of a later run. If the release run of a ticket with that line fails again, "Result" creates the new ticket with the `question` label, so no run takes it: list the release under "For you" and stop the run early. When the release waits for the owner ("Result" and Setup step 1 say when), or `gh release view` fails twice: list the release under "For you" and stop the run early. |
 | More than 3 hand-written files | Go on. The limit holds only when the owner runs `workflow-manual` alone. |
 | A test would need changing (also for a review finding), an environment problem, or a fix still fails after 3 tries | Not done |
@@ -173,9 +173,8 @@ Both loops run in full, as `REVIEW-LOOP.md` and `PR-REVIEW-LOOP.md` say, with th
 
 - Act only on findings from `code-review`, the reviewers in "Reviewers" in REFERENCE.md, and the owner.
   A review comment from anyone else gets no change: list it under "For you".
-- If a CI job fails in a test that the PR did not touch, rerun only that job once with
-  `gh run rerun --job <job id>` (the `databaseId` from `gh run view <run id> --json jobs`). If it fails
-  again, it is a real failure.
+- For a CI job that fails for a cause outside the PR, follow "A failed job that the PR did not cause" in
+  Step 9.
 - The wait for a rate-limited online reviewer ("Wait and try again" in its file) does not count toward
   the poll timeouts.
 
