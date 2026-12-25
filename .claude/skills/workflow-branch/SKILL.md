@@ -68,6 +68,9 @@ Do not push. `workflow-pr` pushes.
 Run this after the PR is merged, or to drop a ticket. Run `ExitWorktree` (`keep`) first if the
 session is inside the worktree.
 
+First end the Codex server of the worktree ("Background call" in
+`.claude/skills/workflow-common/reviewers/codex.md`). Then run:
+
 ```bash
 MAIN="$(cd "$(git rev-parse --path-format=absolute --git-common-dir)/.." && pwd)"
 WT_ROOT="$MAIN/.claude/worktrees"
@@ -79,5 +82,5 @@ git -C "$MAIN" fetch --prune
 - If the ticket has work that was never pushed, ask before you remove anything.
 - `git worktree remove` refuses when the worktree has changes. Do not add `--force` unless the user
   says so.
-- On Windows the empty folder can stay behind, locked by VS Code. Go on, and tell the user to delete
-  it later.
+- On Windows the empty folder can stay behind, locked by a program that still runs in it, such as
+  VS Code. Go on, and tell the user to delete it later.
