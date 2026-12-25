@@ -29,8 +29,9 @@ holds:
 - the result, set by "Result" in `RELEASE.md`: `ready` (the run allows publishing, and the release is
   not published yet), `failed`, `waits` or `published`;
 - only when the owner is asked whether to publish (every mode but `workflow-auto` without
-  `--ask-merge`): `publish answer: waiting`, written in the same update as `ready`. Replace `waiting`
-  with the answer, `Publish` or `Not now`, before anything acts on it;
+  `--ask-merge`): `publish answer: waiting`, written in the same update as `ready`, or just before the
+  question when a `ready` record has no such line. Replace `waiting` with the answer, `Publish` or
+  `Not now`, before anything acts on it;
 - the fix ticket's number, for a `failed` result;
 - the time of the last update.
 

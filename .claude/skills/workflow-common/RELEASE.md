@@ -191,10 +191,10 @@ as published, and `waits` for every other outcome. A publish that stops or fails
   look again, then try once more. With no ticket after that, or when the list fails twice, the record is
   not finished, and the release waits for the owner.
 
-  When the PR's own ticket already has a `Release fix:` line, or a `CI fix:` line and step 14 failed
-  (a fix that failed again, maybe because of the environment), still create the ticket, but add the
-  `question` label to it: no run takes it until the owner has looked, and the record also
-  needs `checked by owner` ("Record" in `RELEASE-RECORD.md`).
+  When the PR's own ticket already has a `Release fix:` line, or a `CI fix:` line and step 14 failed (a
+  fix that failed again, maybe because of the environment), still create the ticket, or use the one that
+  was found, but add the `question` label to it: no run takes it until the owner has looked, and the
+  record also needs `checked by owner` ("Record" in `RELEASE-RECORD.md`).
   This rule wins over the one for a table that is not on the PR: a failed post alone does not
   retire the version, but it does not save a version whose step failed.
 - A step is `unsure`: do not publish. The release waits for the owner, who does the open steps by

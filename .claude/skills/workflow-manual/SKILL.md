@@ -41,7 +41,7 @@ ask. With `--ask-merge`, the merge and release questions are still asked. Step 9
 
 `$ARGUMENTS` is a ticket id (`12` or `#12`), or empty, or `new`.
 
-- **A ticket id whose release is not published yet:** when a `release-run-*.md` record in `$WT_ROOT`
+- **A ticket id with a `ready` release:** when a `release-run-*.md` record in `$WT_ROOT`
   names this ticket, is not finished and has the result `ready`, read `RELEASE.md`
   and `RELEASE-RECORD.md`, and go on with "Record" there, not with the points below. Then
   report as Step 9, point 8 says.
