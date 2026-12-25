@@ -63,7 +63,7 @@ The skills must work the same on macOS, Linux and Windows.
   with the file tool and pass the file (`--body-file`, `git commit -F`, `-F body=@<file>`,
   `--prompt-file`). Put a short one-line text in single quotes, and write each `'` in it as `'\''`.
 
-These tools must be on the PATH: `git` 2.31 or later; `gh` 2.48 or later; `node`; `specify` for Spec
+These tools must be on the PATH: `git` 2.31 or later; `gh` 2.50 or later; `node`; `specify` for Spec
 Kit; `uv` for Spec Kit setup and `spec-review-page`. `gh auth status` shows a login, and
 `gh api repos/tmathura/antigravity-plugin-cc --jq .permissions.push` prints `true`. If
 `command -v <tool>` prints nothing, stop and tell the user what to install.

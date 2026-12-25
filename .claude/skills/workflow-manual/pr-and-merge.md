@@ -74,8 +74,8 @@ scan.
 4. Read the result of the job from `gh run view <run id> --json attempt,status,conclusion,jobs`. If the
    run has not ended yet, watch it again under the same timer.
 5. If the job passed, `gh pr checks <n>` can still show the old failure. Look again after each background
-   `exec sleep 30` until it shows the pass, then run the readiness checks again. If the job failed
-   again, the failure is real, and the PR is not ready.
+   `exec sleep 30` until it shows the pass, then run the readiness checks again. If the job did
+   not pass, also when it was cancelled, the failure is real, and the PR is not ready.
 
 Stop the timer when this wait ends. When the rerun is refused, or the timer ends first, stop the call
 that still runs. The PR is then not ready: name the job.
