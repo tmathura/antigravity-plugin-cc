@@ -14,7 +14,8 @@ The shared poll of `PR-REVIEW-LOOP.md` step 2 waits for it. Its own exit code an
 
 - Exit 4: Copilot dropped its request. Trigger Copilot again
   (`gh pr edit <n> --add-reviewer "@copilot"`) and poll again. A second exit 4 for the same head:
-  Copilot is not available for this head. Write its skip record (below) right away (`workflow-pr`),
+  Copilot is not available for this head. Write its skip record (below) right away
+  (`gh pr edit`, as in step 4 of the loop),
   then poll again with `--no-copilot` until the other online reviewers are done. A new head starts
   with Copilot again. Exit 4 is not a timeout, never asks, and is counted apart from the timeout
   re-trigger.

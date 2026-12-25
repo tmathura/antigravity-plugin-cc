@@ -55,8 +55,8 @@ Then run `git push -u origin HEAD`. If the push is rejected, stop and report. Do
 
 ## Create or update
 
-Run the `--state open` command of check 6 again. If it fails, or no longer gives the same PR (or
-still none), stop and report.
+Run the `--state open` command of check 6 again. If it fails, stop and report. Stop and report also when
+the result changed: the open PR is gone, or there is an open PR now and there was none before.
 
 **No open PR:**
 

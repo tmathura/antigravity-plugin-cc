@@ -3,8 +3,8 @@
 ## Step 8. Push and PR
 
 Before `workflow-pr`, a change that check 4 there stops on goes through Steps 5, 6 and 7. An untracked
-file that is not the ticket's does not stop this step, also under `workflow-auto`: `workflow-pr` names
-it.
+file that is not the ticket's never stops a push, here or in Step 8b, also under `workflow-auto`:
+`workflow-pr` names it.
 
 Invoke `workflow-pr`. The PR body gets a short **Review rounds** section from the Step 7 commit bodies,
 and the **Plan comparison** from the issue.
