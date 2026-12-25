@@ -36,14 +36,43 @@ The PR is ready when all of these are true:
   fix or `rejected:` entry. Any reviewer marked unavailable is named as not available in the PR body.
 - `gh pr checks <n>` shows every check passed, or there are no checks.
 - When the branch or `origin/main` has a `plugins/` folder or `.claude-plugin/marketplace.json`,
-  `gh pr checks <n>` lists `CI (ubuntu-latest)` and `CI (windows-latest)`, each
-  passed on the head commit. A missing job is not ready. Only a PR with neither, on either side, may
-  have no checks. Wait for running checks in the
-  background with `gh pr checks <n> --watch --interval 30`.
-- `gh pr view <n> --json state,isDraft,mergeable,mergeStateStatus,headRefOid` shows `OPEN`, not a
-  draft, `MERGEABLE`, `CLEAN`, and a `headRefOid` equal to `git rev-parse HEAD`. Read it after the
-  checks have ended: while a required check runs, the state is `BLOCKED`.
+  `gh pr checks <n>` lists the expected checks `CI (ubuntu-latest)`, `CI (windows-latest)` and
+  `CodeQL`, each passed on the head commit. A missing one is not ready. Only a PR with neither, on
+  either side, may have no checks.
+- `gh pr view <n> --json state,isDraft,baseRefName,mergeable,mergeStateStatus,headRefOid` shows
+  `OPEN`, not a draft, the base `main`, `MERGEABLE`, `CLEAN`, and a `headRefOid` equal to
+  `git rev-parse HEAD`. Read it after the checks have ended: while a required check runs, the state
+  is `BLOCKED`.
 - The working tree is clean.
+
+**Wait for the checks.** Run `exec gh pr checks <n> --watch --interval 30` in the background, with one
+background `exec sleep 1800` timer ("Background calls" in `REVIEW-LOOP.md`). When the watch ends and an
+expected check is not listed, wait with a background `exec sleep 30` and watch again, under the same
+timer. Stop the timer when every expected check is listed and no check runs.
+
+When the timer ends first, stop the call that still runs and read `gh pr checks <n>` once more. If a
+check is still missing or still runs, the PR is not ready: name each such check, also `CodeQL`. Do not
+start a CodeQL scan.
+
+**A failed job that the PR did not cause.** This is a failed CI job with a cause outside the PR, such as
+a failure in a test that the PR did not touch. Run only that job again, once for each head, without
+asking. Do this only for the jobs of the workflow in "CI" ("Repo" in REFERENCE.md), never for a CodeQL
+scan.
+
+1. Wait until the run of the job has ended. Note the `attempt` from
+   `gh run view <run id> --json attempt`.
+2. Start a new background `exec sleep 1800` timer. Then run `gh run rerun --job <job id>` (the
+   `databaseId` from `gh run view <run id> --json jobs`).
+3. Look again after each background `exec sleep 30` until `attempt` is higher. Then wait with a
+   background `exec gh run watch <run id> --exit-status`.
+4. Read the result of the job from `gh run view <run id> --json attempt,status,conclusion,jobs`. If the
+   run has not ended yet, watch it again under the same timer.
+5. If the job passed, `gh pr checks <n>` can still show the old failure. Look again after each background
+   `exec sleep 30` until it shows the pass, then run the readiness checks again. If the job failed
+   again, the failure is real, and the PR is not ready.
+
+Stop the timer when this wait ends. When the rerun is refused, or the timer ends first, stop the call
+that still runs. The PR is then not ready: name the job.
 
 **Bring the branch up to date.** The ruleset on `main` ("Repo" in REFERENCE.md) merges a PR only when
 its branch has the latest `main` and its CI passed on that code. When `mergeStateStatus` is `BEHIND`, or
@@ -51,11 +80,14 @@ its branch has the latest `main` and its CI passed on that code. When `mergeStat
 
 1. `git status --porcelain` must be empty. If not, stop and ask.
 2. `git fetch origin`. If it fails, stop and report.
-3. `git merge --no-commit --no-ff origin/main`, so the merge stays staged for Step 5. If it
-   stops on a conflict that needs a decision, run `git merge --abort`, then stop and ask. Resolve
-   any other conflict and stage the result. If it says `Already up to date`, read the state again. If
-   it still shows `BEHIND` or `CONFLICTING`, stop and report. Otherwise skip point 4 and run the
-   readiness checks again.
+3. `git merge --no-commit --no-ff origin/main`, so the merge stays staged for Step 5.
+   - If it stops on a conflict, first read what `main` changed in each such file:
+     `git log -p HEAD..origin/main -- <file>`. A conflict needs a decision when one side deleted the
+     file, when logic or a published contract is in conflict, or when these commits do not explain the
+     choice. Then run `git merge --abort`, stop and ask. Resolve any other conflict and stage the
+     result.
+   - If it says `Already up to date`, read the state again. If it still shows `BEHIND` or
+     `CONFLICTING`, stop and report. Otherwise skip point 4 and run the readiness checks again.
 4. Step 5 on the staged merge. Stage each fix (`git add -u`, or `git add <path>` for a new file).
    Then commit with `git commit -F <file>`, with a message in the "Naming" format and the
    description `Merge origin/main` (as `workflow-commit` writes it). Git makes the merge commit even
@@ -66,9 +98,13 @@ Report the PR URL, the rounds of each loop, any rejected findings, and whether t
 ask:
 
 - **If it is ready:** **Merge now (Recommended)** / **I'll review it myself first** / **Stop**.
-- **If it is not ready:** say what is missing. Ask **Fix first (Recommended)** (back to Step 4) /
-  **Stop**. There is no "merge anyway": the constitution allows a merge only when tests and CI pass,
-  the review loops have finished, and every finding is fixed or rejected with its reason.
+- **If it is not ready:** say what is missing. There is no "merge anyway": the constitution allows a
+  merge only when tests and CI pass, the review loops have finished, and every finding is fixed or
+  rejected with its reason. Take the first case that fits:
+  - The base is not `main`: do not merge, and do not change the base. Stop and report it.
+  - Only a check is missing or still runs after the wait: ask **Wait once more (Recommended)** ("Wait
+    for the checks", with a new timer) / **Stop**.
+  - Anything else: ask **Fix first (Recommended)** (back to Step 4) / **Stop**.
 
 After the user's own review, ask again: **Merge now (Recommended)** / **More changes** (back to
 Step 4) / **Stop**. On **Stop**, leave the PR open and keep the worktree.
@@ -76,13 +112,16 @@ Step 4) / **Stop**. On **Stop**, leave the PR open and keep the worktree.
 To merge:
 
 1. Keep the `headRefOid` that the readiness check saw; the user approved that commit. Run the
-   readiness checks above again. If `headRefOid` changed, or a check now fails, do not merge: report
-   it, go back to the review loops for the new head (for `BEHIND`: "Bring the branch up to date"),
-   and ask again.
+   readiness checks above again. If the base is not `main`, or only a check is missing or still runs
+   after the wait, do not merge: follow "If it is not ready" above. If `headRefOid` changed, or a check
+   now fails, do not merge: report it, go back to the review loops for the new head (for `BEHIND`:
+   "Bring the branch up to date"), and ask again.
 2. Run `gh pr merge <n> --squash --delete-branch --match-head-commit <approved headRefOid>`. GitHub
    then refuses the merge if anything was pushed after the approval.
-3. Whatever exit code point 2 gave, check that `gh pr view <n> --json state,mergeable,mergeStateStatus`
-   shows `MERGED`. If it is `BEHIND` or `CONFLICTING`, bring the branch up to date and ask again.
+3. Whatever exit code point 2 gave, check that
+   `gh pr view <n> --json state,baseRefName,mergeable,mergeStateStatus` shows `MERGED` and the base
+   `main`. If it was merged into another base, stop and report: the change is not on `main`, and the
+   cleanup does not run. If it is `BEHIND` or `CONFLICTING`, bring the branch up to date and ask again.
    Otherwise, if it is not `MERGED`, stop and report.
 4. `ExitWorktree` with `action: "keep"`.
 5. Run the "Cleanup" commands in `workflow-branch`. `git branch -D` is safe only after the check
