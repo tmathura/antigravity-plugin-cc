@@ -47,7 +47,7 @@ a check fails, or there is no approved draft, stop, say which, and do not create
    label, the one that was passed in, and you as the assignee. If not, fix it once with
    `gh issue edit <n> -R tmathura/antigravity-plugin-cc --add-label <type> --remove-label <other type>`
    (or `--add-assignee @me`), and check again. If it still does not match, stop and report the
-   mismatch, and say that `#<n>` exists.
+   mismatch, and say that `#<n>` exists. A retry starts at this step: never create the issue again.
 4. **If a planning folder was named,** add the issue number to it, as "Folder names" in
    `docs/development.md` says. `NNN` is `<n>` padded to 3 digits (`printf '%03d' <n>`). Start each
    Bash call with the `MAIN=` line from REFERENCE.md, and give every path from `$MAIN`. If this step
