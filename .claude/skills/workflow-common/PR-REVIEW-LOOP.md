@@ -19,8 +19,10 @@ Each round:
 
    Exit 0: every reviewer is done. Exit 1: timed out; it prints which reviewer is still pending.
    Read "Wait and try again" in that reviewer's file before the timeout rule at the end of this section.
-   Exit 2: bad arguments (the SHA must be the full 40 characters) or `gh` failed. Any other exit code
-   belongs to one reviewer: "Wait and try again" in its file says what to do.
+   Exit 2: bad arguments (the SHA must be the full 40 characters), or `gh failed`: `gh` failed for 10
+   minutes, or still failed when the time ran out. `gh failed` says nothing about a reviewer, so it is
+   not a timeout. Poll once more. If that ends with `gh failed` too, stop and report the error. Any
+   other exit code belongs to one reviewer: "Wait and try again" in its file says what to do.
 
    Never push while a reviewer is still working: a push can cancel its review. Make fixes locally and
    push after the poll ends. This holds between a poll that ended early and the next poll too.
@@ -67,6 +69,11 @@ Each round:
    ```
 
 9. If you pushed, the push starts new reviews: go back to step 1.
+
+**Trigger again.** Before each command that triggers a reviewer again, check that
+`gh pr view <n> --json headRefOid --jq .headRefOid` still prints the head SHA of this round. If it
+prints another commit, somebody else pushed: do not trigger, stop and report it. A trigger command that
+fails is run once more. If it fails again, stop and report the error; it does not count as a trigger.
 
 If the poll times out (exit 1), trigger the pending reviewer again once, as "Wait and try again" in its
 file says, and poll again. If it still times out, ask: **Wait longer (Recommended)** / **Treat <reviewer> as

@@ -13,6 +13,7 @@ command.
 
 The shared poll of `PR-REVIEW-LOOP.md` step 2 waits for it.
 
+- Before `@coderabbitai review`, do "Trigger again" in `PR-REVIEW-LOOP.md`.
 - A rate-limited CodeRabbit (status "Review rate limited") has not reviewed the head: wait the time its
   summary comment gives (a background `exec sleep`, as "Background calls" in `REVIEW-LOOP.md` says; a
   foreground one is blocked), then post `@coderabbitai review`.
@@ -31,7 +32,9 @@ Findings live in threads, in the "outside diff range" comments in the review bod
 comment. It gives no fixed verdict words.
 
 A clean CodeRabbit review can be only a success status, or a successful `CodeRabbit` check run whose
-summary starts "Result: Success - Review completed", with no review object. A status, or a run's title
+summary starts "Result: Success - Review completed", with no review object. A run whose summary starts
+"Result: Success - Prior review carried forward" is a review of the head too: the earlier review still
+holds, and so does each thread of it that is open. A status, or a run's title
 or summary, that says "paused", "rate limit" or "limit reached" is not a review of the head.
 
 ## Outside this file

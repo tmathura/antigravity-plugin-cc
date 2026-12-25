@@ -1,10 +1,10 @@
 import path from "node:path";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
-import { parseArgs, pollReviews } from "../.claude/skills/workflow-common/poll-reviews.mjs";
+import { parseArgs, pollReviews, readGhPages } from "../.claude/skills/workflow-common/poll-reviews.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SCRIPT = path.join(ROOT, ".claude", "skills", "workflow-common", "poll-reviews.mjs");
@@ -91,7 +91,11 @@ function fakeGh(data, clock) {
   return { ghPages, calls };
 }
 
-async function run(data, { start = START, tries = 60, intervalMs = 30_000, skipCopilot = false, ghPages } = {}) {
+// readMs: how far each read moves the clock.
+async function run(
+  data,
+  { start = START, tries = 60, intervalMs = 30_000, skipCopilot = false, requestedAt, readMs = 0, ghPages } = {}
+) {
   const clock = { now: start };
   const fake = fakeGh(data, clock);
   const result = await pollReviews({
@@ -100,7 +104,11 @@ async function run(data, { start = START, tries = 60, intervalMs = 30_000, skipC
     tries,
     intervalMs,
     skipCopilot,
-    ghPages: ghPages ?? fake.ghPages,
+    requestedAt,
+    ghPages: (apiPath) => {
+      clock.now += readMs;
+      return (ghPages ?? fake.ghPages)(apiPath);
+    },
     now: () => clock.now,
     sleep: async (ms) => {
       clock.now += ms;
@@ -588,3 +596,244 @@ test("limit: a CodeRabbit 'Review finished' from before the poll start does not 
   );
   assert.equal(after.code, 0);
 });
+
+const countReads = (result, name) => result.calls.filter((call) => call.endsWith("/" + name)).length;
+
+for (const name of ["reviews", "comments", "statuses", "check-runs", "timeline", "check-suites"]) {
+  test(`one failed ${name} read does not end the poll`, async () => {
+    const failAt = START + 120_000;
+    const data = {
+      reviews: (now) => (now >= START + 300_000 ? [copilotReview()] : []),
+      statuses: RABBIT_DONE,
+      timeline: [request(PUSH + 5000), started(PUSH + 35_000)],
+      "check-suites": [suite(PUSH)]
+    };
+    const good = data[name] ?? [];
+    let failures = 0;
+    data[name] = (now) => {
+      if (now === failAt) {
+        failures += 1;
+        return new Error("HTTP 502");
+      }
+      return typeof good === "function" ? good(now) : good;
+    };
+    const result = await run(data);
+    assert.equal(failures, 1);
+    assert.equal(result.code, 0, result.message);
+    assert.equal(result.waited, 300_000);
+  });
+}
+
+test("10 minutes of failed checks end the poll with the last error", async () => {
+  const result = await run({ reviews: (now) => new Error(`failed at ${now - START}`) });
+  assert.equal(result.code, 2);
+  assert.equal(result.waited, 600_000);
+  assert.equal(result.message, "gh failed: failed at 600000");
+});
+
+test("a good check starts the 10 minutes of failures again", async () => {
+  const result = await run({ reviews: (now) => (now === START + 570_000 ? [] : new Error("HTTP 502")) }, { skipCopilot: true });
+  assert.equal(result.code, 2);
+  assert.equal(result.waited, 1_200_000);
+});
+
+test("time that runs out during an outage exits 2, and 1 when the last check is good", async () => {
+  const during = await run(
+    { statuses: (now) => (now >= START + 200_000 ? new Error("HTTP 502") : []) },
+    { skipCopilot: true, tries: 10 }
+  );
+  assert.equal(during.code, 2);
+  assert.equal(during.message, "gh failed: HTTP 502");
+  assert.equal(during.waited, 270_000);
+  const over = await run(
+    { statuses: (now) => (now < START + 270_000 ? new Error("HTTP 502") : []) },
+    { skipCopilot: true, tries: 10 }
+  );
+  assert.equal(over.code, 1);
+  assert.equal(over.message, "timed out; still pending: coderabbit");
+});
+
+test("slow gh calls do not move the end of the poll", async () => {
+  // A check takes 16 s. The seventh starts at the end time, 270 s, after a shorter sleep.
+  const result = await run({}, { skipCopilot: true, tries: 10, readMs: 4000 });
+  assert.equal(result.code, 1);
+  assert.equal(countReads(result, "reviews"), 7);
+  assert.equal(result.waited, 286_000);
+});
+
+test("a gh call that never ends is cut off", () => {
+  const execFileSyncImpl = (_file, _args, options) =>
+    execFileSync(process.execPath, ["-e", "setInterval(() => {}, 1000)"], options);
+  assert.throws(() => readGhPages("repos/x", { execFileSyncImpl, timeoutMs: 200 }), { code: "ETIMEDOUT" });
+});
+
+test("a gh call reads every page and has a limit of 120 seconds", () => {
+  let call;
+  const execFileSyncImpl = (file, args, options) => {
+    call = { file, args, timeout: options.timeout };
+    return "[[1],[2]]";
+  };
+  assert.deepEqual(readGhPages("repos/x", { execFileSyncImpl }), [[1], [2]]);
+  assert.deepEqual(call, { file: "gh", args: ["api", "repos/x", "--paginate", "--slurp"], timeout: 120_000 });
+});
+
+test("gh output that is not JSON is a failed read", async () => {
+  let reads = 0;
+  const execFileSyncImpl = (_file, args) => {
+    reads += 1;
+    if (reads === 1) {
+      return "<html>";
+    }
+    return JSON.stringify(args[1].endsWith("/check-runs") ? [{ check_runs: [rabbitRun()] }] : [[]]);
+  };
+  const result = await run(
+    {},
+    { skipCopilot: true, ghPages: (apiPath) => readGhPages(apiPath, { execFileSyncImpl }) }
+  );
+  assert.equal(result.code, 0, result.message);
+  assert.equal(result.waited, 30_000);
+});
+
+// A second request, long after the first one was started. A dropped one leaves no event.
+const RETRIGGER = PUSH + 2_000_000;
+const OLD_START = {
+  statuses: RABBIT_DONE,
+  timeline: [request(PUSH + 5000), started(PUSH + 35_000)],
+  "check-suites": [suite(PUSH)]
+};
+
+test("a dropped re-trigger is reported 2 minutes after the requested time, and not without it", async () => {
+  const data = { ...OLD_START, "check-suites": new Error("not read") };
+  const result = await run(data, { start: RETRIGGER, requestedAt: RETRIGGER });
+  assert.equal(result.code, 4, result.message);
+  assert.equal(result.waited, 120_000);
+  assert.equal(
+    result.message,
+    `copilot dropped the request made at ${at(RETRIGGER)}: no copilot_work_started since then`
+  );
+  assert.equal(countReads(result, "check-suites"), 0);
+  assert.equal((await run(OLD_START, { start: RETRIGGER })).code, 1);
+});
+
+test("a poll that starts after the requested time reports the drop at the first check past 2 minutes", async () => {
+  const soon = await run(OLD_START, { start: RETRIGGER + 80_000, requestedAt: RETRIGGER });
+  assert.equal(soon.code, 4);
+  assert.equal(soon.waited, 60_000);
+  const late = await run(OLD_START, { start: RETRIGGER + 300_000, requestedAt: RETRIGGER });
+  assert.equal(late.code, 4);
+  assert.equal(late.waited, 0);
+});
+
+test("a start at or after the requested time counts, and the timeline is not read again", async () => {
+  for (const delay of [0, 30_000]) {
+    const result = await run(
+      { ...OLD_START, timeline: [...OLD_START.timeline, started(RETRIGGER + delay)] },
+      { start: RETRIGGER, requestedAt: RETRIGGER, tries: 10 }
+    );
+    assert.equal(result.code, 1, result.message);
+    assert.equal(countReads(result, "timeline"), 1);
+  }
+});
+
+test("a review of the head from between the two requests ends the wait", async () => {
+  const review = { ...copilotReview(), submitted_at: at(RETRIGGER - 60_000) };
+  const result = await run({ ...OLD_START, reviews: [review] }, { start: RETRIGGER, requestedAt: RETRIGGER });
+  assert.equal(result.code, 0, result.message);
+  assert.equal(result.waited, 0);
+});
+
+// The checks at 0, 30, 60, 90 and 120 seconds read the reviews once each; read 6 is the one before exit 4.
+const reviewsFromRead = (first, before = () => []) => {
+  let reads = 0;
+  return () => {
+    reads += 1;
+    return reads >= first ? [copilotReview()] : before(reads);
+  };
+};
+
+for (const [name, options] of [
+  ["without a requested time", {}],
+  ["with a requested time", { requestedAt: START }]
+]) {
+  test(`a review that shows only in the last read is not a drop, ${name}`, async () => {
+    const done = await run({ statuses: RABBIT_DONE, reviews: reviewsFromRead(6) }, options);
+    assert.equal(done.code, 0, done.message);
+    assert.equal(done.waited, 120_000);
+    const rabbitPending = await run(
+      { statuses: (now) => (now >= START + 180_000 ? RABBIT_DONE : []), reviews: reviewsFromRead(6) },
+      options
+    );
+    assert.equal(rabbitPending.code, 0, rabbitPending.message);
+    assert.equal(rabbitPending.waited, 180_000);
+  });
+}
+
+test("a failed last read gives no drop in that check; the next good check gives it", async () => {
+  const reviews = reviewsFromRead(Infinity, (reads) => (reads === 6 ? new Error("HTTP 502") : []));
+  const result = await run({ statuses: RABBIT_DONE, reviews });
+  assert.equal(result.code, 4, result.message);
+  assert.equal(result.waited, 150_000);
+});
+
+const TIME = "2026-10-26T18:00:00Z";
+
+test("poll-reviews takes --requested-at after the pr, also with --no-copilot", () => {
+  const expected = { sha: SHA, pr: "56", tries: 3, intervalMs: 5000, skipCopilot: false, requestedAt: PUSH };
+  assert.deepEqual(parseArgs([SHA, "56", "3", "5", "--requested-at", TIME]), expected);
+  assert.deepEqual(parseArgs([SHA, "56", "--requested-at", TIME, "3", "5"]), expected);
+  assert.deepEqual(parseArgs([SHA, "56", "3", "--no-copilot", "--requested-at", TIME, "5"]), {
+    ...expected,
+    skipCopilot: true
+  });
+});
+
+for (const [name, args] of [
+  ["no value", [SHA, "56", "--requested-at"]],
+  ["a flag as its value", [SHA, "56", "--requested-at", "--no-copilot"]],
+  ["a place before the sha", ["--requested-at", TIME, SHA, "56"]],
+  ["a place before the pr", [SHA, "--requested-at", TIME, "56"]],
+  ["a second use", [SHA, "56", "--requested-at", TIME, "--requested-at", TIME]],
+  ["a date only", [SHA, "56", "--requested-at", "2026-10-26"]],
+  ["no zone", [SHA, "56", "--requested-at", "2026-10-26T18:00:00"]],
+  ["an offset", [SHA, "56", "--requested-at", "2026-10-26T18:00:00+02:00"]],
+  ["milliseconds", [SHA, "56", "--requested-at", "2026-10-26T18:00:00.000Z"]],
+  ["a day that does not exist", [SHA, "56", "--requested-at", "2026-02-30T18:00:00Z"]],
+  ["an hour that does not exist", [SHA, "56", "--requested-at", "2026-10-26T25:00:00Z"]]
+]) {
+  test(`poll-reviews rejects --requested-at with ${name} before calling gh`, () => {
+    const result = poll(args);
+    assert.equal(result.status, 2, result.stderr);
+    assert.match(result.stderr, /usage: node poll-reviews\.mjs .*--requested-at/);
+  });
+}
+
+const CARRIED = "Result: Success - Prior review carried forward";
+
+test("a CodeRabbit review that is carried forward to the head ends the wait", async () => {
+  const summary = [
+    CARRIED,
+    "Run ID: `036814a5-4d9e-44b6-a1b0-a1d5724d578d`",
+    "",
+    "| Step | Status | Time |",
+    "| --- | --- | --- |",
+    "| Prepare review scope | Completed | 20s 804ms |",
+    "| Prepare repository workspace | Skipped | 0s |",
+    "| Run analysis checks | Skipped | 0s |",
+    "| Generate review feedback | Skipped | 0s |",
+    "| Publish review results | Skipped | 0s |",
+    "| Time taken | | 20s 804ms |"
+  ].join("\n");
+  const result = await run({ "check-runs": [rabbitRun({ output: { title: "Finished", summary } })] }, { skipCopilot: true });
+  assert.equal(result.code, 0, result.message);
+});
+
+for (const [name, runOfHead] of [
+  ["a paused title", rabbitRun({ output: { title: "Review paused", summary: CARRIED } })],
+  ["a rate-limited summary", rabbitRun({ output: { title: "Finished", summary: `${CARRIED}. Review rate limited` } })],
+  ["a failure", rabbitRun({ conclusion: "failure", output: { title: "Finished", summary: CARRIED } })]
+]) {
+  test(`a carried-forward CodeRabbit run with ${name} does not end the wait`, async () => {
+    const result = await run({ "check-runs": [runOfHead] }, { skipCopilot: true, tries: 2 });
+    assert.equal(result.code, 1, result.message);
+  });
+}

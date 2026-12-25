@@ -1,15 +1,27 @@
 // Wait until every online reviewer has finished with one PR head.
 // Usage: node poll-reviews.mjs <head sha> <pr> [tries=60] [intervalSec=30] [--no-copilot]
+//   [--requested-at <yyyy-mm-ddThh:mm:ssZ>]
 // Exit 0: all reviewers done. Exit 1: timed out (prints who is still pending).
-// Exit 2: bad arguments (prints the usage line) or gh failed (prints "gh failed").
+// Exit 2: bad arguments (prints the usage line, at once) or gh failed (prints "gh failed" and the last
+//   error): every check failed for 10 minutes, or the last check failed when the time ran out.
 // Exit 4: Copilot dropped its request (prints the request time): 2 minutes after this poll started,
-//   the PR timeline has no copilot_work_started event since the request. Ends the poll at once.
+//   the PR timeline has no copilot_work_started event since the request, and a last read of the
+//   reviews shows no Copilot review of the head. Ends the poll at once.
 // --no-copilot: wait for CodeRabbit only (after Copilot dropped a second request for this head).
+// --requested-at: the UTC time of a re-trigger, because a dropped re-trigger can leave no event on the
+//   PR. A start counts only from this time on, and the 2 minutes run from it.
+//   Limit: this time is from the local clock and the start event from GitHub's. A local clock that is
+//   more than about 30 seconds ahead can give a false drop.
+//
+// The poll ends (tries - 1) x interval after its start, by the clock. A failed read ends only its own
+// check; the next check reads everything again. Each gh call is cut off after 2 minutes, so a call that
+// hangs can end the poll up to 2 minutes after its end time.
 //
 // Reviewers (keep in step with the online table in "Reviewers" in REFERENCE.md):
-// - copilot: done when it has a review on the head SHA. Its request time is the later of its newest
-//   review_requested event and the head's first check suite (made at the push), because a dropped
-//   request leaves no event. Both are GitHub times; the 2-minute window uses only the local clock.
+// - copilot: done when it has a review on the head SHA. Its request time is --requested-at, or else the
+//   later of its newest review_requested event and the head's first check suite (made at the push),
+//   because a dropped request can leave no event. Those two are GitHub times; the 2-minute window uses
+//   only the local clock.
 //   Limits: copilot_work_started names no head, so a late start of an earlier push's review counts
 //   as a start (the poll then times out, as before). A head whose first check suite comes after
 //   Copilot's start gives a false drop.
@@ -17,7 +29,8 @@
 //   posted "Review finished" after this script started and is no longer "Currently processing", or when
 //   its commit status on the head SHA is "success", or its "CodeRabbit" check run on the head SHA is
 //   "success" with a summary that starts "Result: Success - Review completed" (a review with no
-//   findings posts no review). No path counts while a CodeRabbit comment says "Currently
+//   findings posts no review) or "Result: Success - Prior review carried forward" (an earlier review
+//   also holds for this head). No path counts while a CodeRabbit comment says "Currently
 //   processing". A paused or limited status or run never counts. A "Review finished"
 //   from before this poll started does not count, also when an earlier poll for the same head saw
 //   none. reviewers/coderabbit.md gives the triggers and where findings live.
@@ -29,7 +42,9 @@ import { fileURLToPath } from "node:url";
 
 const repo = "repos/tmathura/antigravity-plugin-cc";
 const DROP_GRACE_MS = 120_000;
-const USAGE = "usage: node poll-reviews.mjs <40-character head sha> <pr number> [tries] [intervalSec] [--no-copilot]";
+const FAILURE_LIMIT_MS = 600_000;
+const USAGE =
+  "usage: node poll-reviews.mjs <40-character head sha> <pr number> [tries] [intervalSec] [--no-copilot] [--requested-at <yyyy-mm-ddThh:mm:ssZ>]";
 
 // Exact bot logins, so a look-alike account cannot end the wait. The REST API may add "[bot]".
 const isCopilot = (login) => /^copilot-pull-request-reviewer(\[bot\])?$/.test(login);
@@ -44,15 +59,27 @@ function items(pages) {
   return pages.flatMap((page) => (Array.isArray(page) ? page : (page?.check_suites ?? page?.check_runs ?? [])));
 }
 
+// Date.parse takes other forms too, and moves a day such as 02-30 into the next month.
+function parseUtcTime(value) {
+  const ms = time(value);
+  return Number.isFinite(ms) && new Date(ms).toISOString() === value.replace(/Z$/, ".000Z") ? ms : null;
+}
+
 export function parseArgs(argv) {
   const flag = argv.indexOf("--no-copilot");
-  const [rawSha = "", pr = "", tries = "60", intervalSec = "30", ...extra] = argv.filter(
+  const timeFlag = argv.indexOf("--requested-at");
+  const rest = [...argv];
+  // A second --requested-at stays in the list and fails the checks below.
+  const requestedAt = timeFlag === -1 ? undefined : parseUtcTime(rest.splice(timeFlag, 2)[1]);
+  const [rawSha = "", pr = "", tries = "60", intervalSec = "30", ...extra] = rest.filter(
     (arg) => arg !== "--no-copilot"
   );
   const positive = /^[1-9]\d*$/;
   // A short SHA never matches a review's commit_id, so the poll would wait until it timed out.
   if (
     (flag !== -1 && flag < 2) ||
+    (timeFlag !== -1 && timeFlag < 2) ||
+    requestedAt === null ||
     extra.length > 0 ||
     !/^[0-9a-f]{40}$/i.test(rawSha) ||
     ![pr, tries, intervalSec].every((value) => positive.test(value))
@@ -64,8 +91,19 @@ export function parseArgs(argv) {
     pr,
     tries: Number(tries),
     intervalMs: Number(intervalSec) * 1000,
-    skipCopilot: flag !== -1
+    skipCopilot: flag !== -1,
+    ...(requestedAt !== undefined && { requestedAt })
   };
+}
+
+export function readGhPages(apiPath, { execFileSyncImpl = execFileSync, timeoutMs = 120_000 } = {}) {
+  return JSON.parse(
+    execFileSyncImpl("gh", ["api", apiPath, "--paginate", "--slurp"], {
+      encoding: "utf8",
+      maxBuffer: 64 * 1024 * 1024,
+      timeout: timeoutMs
+    })
+  );
 }
 
 export async function pollReviews({
@@ -74,12 +112,14 @@ export async function pollReviews({
   tries,
   intervalMs,
   skipCopilot = false,
+  requestedAt,
   ghPages,
   now = Date.now,
   sleep,
   dropGraceMs = DROP_GRACE_MS
 }) {
   const startedAt = now();
+  const endAt = startedAt + (tries - 1) * intervalMs;
   const read = (path) => items(ghPages(`${repo}/${path}`));
   let pushedAt;
   let copilotStarted = false;
@@ -101,14 +141,14 @@ export async function pollReviews({
         (s) => isCodeRabbit(s.creator?.login) && s.state === "success" && !NOT_REVIEWED.test(s.description ?? "")
       );
       // A run also ends with success when it skipped the review, so only the summary text of a real
-      // clean review counts.
+      // clean review, or of one that is carried forward to the head, counts.
       const headRunDone = runs.some(
         (run) =>
           run.app?.slug === "coderabbitai" &&
           run.name === "CodeRabbit" &&
           run.status === "completed" &&
           run.conclusion === "success" &&
-          /^Result: Success - Review completed\b/.test(run.output?.summary ?? "") &&
+          /^Result: Success - (Review completed|Prior review carried forward)\b/.test(run.output?.summary ?? "") &&
           !NOT_REVIEWED.test(`${run.output?.title ?? ""} ${run.output?.summary ?? ""}`)
       );
       return reviewedHead || finishedSince || headStatusDone || headRunDone;
@@ -118,59 +158,81 @@ export async function pollReviews({
     delete reviewers.copilot;
   }
 
-  let pending = Object.keys(reviewers);
-  for (let attempt = 1; attempt <= tries; attempt += 1) {
-    let reviews;
-    let comments;
-    let statuses;
-    let runs;
-    try {
-      reviews = read(`pulls/${pr}/reviews`);
-      comments = read(`issues/${pr}/comments`);
-      statuses = read(`commits/${sha}/statuses`);
-      runs = read(`commits/${sha}/check-runs`);
-    } catch (error) {
-      return { code: 2, message: `gh failed: ${error.message}` };
-    }
-    pending = Object.entries(reviewers)
-      .filter(([, done]) => !done(reviews, comments, statuses, runs))
+  const pendingAfter = (...reads) =>
+    Object.entries(reviewers)
+      .filter(([, done]) => !done(...reads))
       .map(([name]) => name);
+
+  // Returns the result that ends the poll, or else the names that are still pending. A failed read throws.
+  function check(attempt) {
+    const allDone = { code: 0, message: `all reviewers done after ${attempt} check(s)` };
+    const reviews = read(`pulls/${pr}/reviews`);
+    const comments = read(`issues/${pr}/comments`);
+    const statuses = read(`commits/${sha}/statuses`);
+    const runs = read(`commits/${sha}/check-runs`);
+    let pending = pendingAfter(reviews, comments, statuses, runs);
     if (pending.length === 0) {
-      return { code: 0, message: `all reviewers done after ${attempt} check(s)` };
+      return { result: allDone };
     }
     // The timeline is long and paged; read it only when a drop could be reported, until a start shows.
-    if (pending.includes("copilot") && !copilotStarted && now() - startedAt >= dropGraceMs) {
-      let timeline;
-      try {
-        timeline = read(`issues/${pr}/timeline`);
-        // Suites do not change once made; an empty read is asked again on the next check.
-        if (pushedAt === undefined) {
-          const suiteTimes = read(`commits/${sha}/check-suites`)
-            .map((s) => time(s.created_at))
-            .filter(Number.isFinite);
-          pushedAt = suiteTimes.length > 0 ? Math.min(...suiteTimes) : undefined;
-        }
-      } catch (error) {
-        return { code: 2, message: `gh failed: ${error.message}` };
+    if (pending.includes("copilot") && !copilotStarted && now() - (requestedAt ?? startedAt) >= dropGraceMs) {
+      const timeline = read(`issues/${pr}/timeline`);
+      // Suites do not change once made; an empty read is asked again on the next check.
+      if (requestedAt === undefined && pushedAt === undefined) {
+        const suiteTimes = read(`commits/${sha}/check-suites`)
+          .map((s) => time(s.created_at))
+          .filter(Number.isFinite);
+        pushedAt = suiteTimes.length > 0 ? Math.min(...suiteTimes) : undefined;
       }
       const requestTimes = timeline
         .filter((e) => e.event === "review_requested" && e.requested_reviewer?.login === "Copilot")
         .map((e) => time(e.created_at))
         .filter(Number.isFinite);
-      const requestedAt = Math.max(pushedAt ?? -Infinity, ...requestTimes);
-      const started = timeline.some((e) => e.event === "copilot_work_started" && time(e.created_at) >= requestedAt);
-      if (!started) {
-        const at = Number.isFinite(requestedAt) ? new Date(requestedAt).toISOString() : "an unknown time";
-        return { code: 4, message: `copilot dropped the request made at ${at}: no copilot_work_started since then` };
+      const requestTime = requestedAt ?? Math.max(pushedAt ?? -Infinity, ...requestTimes);
+      const started = timeline.some((e) => e.event === "copilot_work_started" && time(e.created_at) >= requestTime);
+      if (started) {
+        // Without the push time, the start may be an earlier push's; read again until a suite shows.
+        copilotStarted = requestedAt !== undefined || pushedAt !== undefined;
+        return { pending };
       }
-      // Without the push time, the start may be an earlier push's; read again until a suite shows.
-      copilotStarted = pushedAt !== undefined;
+      // Copilot can post a review with no start event, also after the first read of this check.
+      pending = pendingAfter(read(`pulls/${pr}/reviews`), comments, statuses, runs);
+      if (pending.length === 0) {
+        return { result: allDone };
+      }
+      if (pending.includes("copilot")) {
+        const at = Number.isFinite(requestTime) ? new Date(requestTime).toISOString() : "an unknown time";
+        return {
+          result: { code: 4, message: `copilot dropped the request made at ${at}: no copilot_work_started since then` }
+        };
+      }
     }
-    if (attempt < tries) {
-      await sleep(intervalMs);
-    }
+    return { pending };
   }
-  return { code: 1, message: `timed out; still pending: ${pending.join(", ")}` };
+
+  let failingSince;
+  for (let attempt = 1; ; attempt += 1) {
+    let timedOut;
+    try {
+      const { result, pending } = check(attempt);
+      if (result) {
+        return result;
+      }
+      failingSince = undefined;
+      timedOut = { code: 1, message: `timed out; still pending: ${pending.join(", ")}` };
+    } catch (error) {
+      failingSince ??= now();
+      timedOut = { code: 2, message: `gh failed: ${error.message}` };
+      if (now() - failingSince >= FAILURE_LIMIT_MS) {
+        return timedOut;
+      }
+    }
+    const left = endAt - now();
+    if (left <= 0) {
+      return timedOut;
+    }
+    await sleep(Math.min(intervalMs, left));
+  }
 }
 
 const entry = process.argv[1];
@@ -182,10 +244,7 @@ if (entry && fs.realpathSync(entry) === fs.realpathSync(fileURLToPath(import.met
   }
   const result = await pollReviews({
     ...options,
-    ghPages: (path) =>
-      JSON.parse(
-        execFileSync("gh", ["api", path, "--paginate", "--slurp"], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 })
-      ),
+    ghPages: readGhPages,
     sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms))
   });
   (result.code === 2 ? console.error : console.log)(result.message);
