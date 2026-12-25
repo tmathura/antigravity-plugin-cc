@@ -79,11 +79,11 @@ fails is run once more. If it fails again, stop and report the error; it does no
 
 If the poll times out (exit 1), first read "Wait and try again" in the file of each pending reviewer: it
 can skip the reviewer, or say that this was no timeout. Trigger each one that is still pending again
-once, as that section says, and poll again. If it still times out, ask: **Wait longer (Recommended)** /
-**Treat <reviewer> as unavailable** / **Stop**. An unavailable reviewer counts as done for this head.
-Name it, as not available, in the PR body's **Review rounds** right away, with `gh pr edit` as in
-step 4, because fixes can still wait for their commit; the constitution allows the merge only when the
-PR says so.
+once, as that section says, and poll again. If that poll times out too, read the section again first.
+Only for a reviewer that really timed out, ask: **Wait longer (Recommended)** / **Treat <reviewer> as
+unavailable** / **Stop**. An unavailable reviewer counts as done for this head. Name it, as not
+available, in the PR body's **Review rounds** right away, with `gh pr edit` as in step 4, because
+fixes can still wait for their commit; the constitution allows the merge only when the PR says so.
 
 Each time a reviewer becomes not available, read "Wait and try again" again in the file of each reviewer
 that was skipped for this head: the skip can depend on the other reviewer. A reviewer that the user

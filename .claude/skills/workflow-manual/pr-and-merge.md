@@ -34,7 +34,8 @@ The PR is ready when all of these are true:
 - Both review loops ended by their own rules, and every finding is fixed or rejected with its
   reason. Each `not applied:` line in the plan review record or in a commit of the branch has a later
   fix or `rejected:` entry. Any reviewer marked unavailable is named as not available in the PR body.
-- `gh pr checks <n>` shows every check passed, or there are no checks.
+- `gh pr checks <n>` shows every check passed, or there are no checks. The check `CodeRabbit` can show
+  `skipping` when the PR body names CodeRabbit as not available for this head.
 - When the branch or `origin/main` has a `plugins/` folder or `.claude-plugin/marketplace.json`,
   `gh pr checks <n>` lists the expected checks `CI (ubuntu-latest)`, `CI (windows-latest)` and
   `CodeQL`, each passed on the head commit. A missing one is not ready. Only a PR with neither, on

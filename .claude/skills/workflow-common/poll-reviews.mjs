@@ -52,8 +52,8 @@ const USAGE =
 const isCopilot = (login) => /^copilot-pull-request-reviewer(\[bot\])?$/.test(login);
 const isCodeRabbit = (login) => /^coderabbitai(\[bot\])?$/.test(login);
 const time = (value) => Date.parse(value ?? "");
-// A paused or limited CodeRabbit also reports success; that is not a review of the head. Its status
-// says "rate limited" and its comment "Review limit reached"; a check run's words are not known.
+// A paused or limited CodeRabbit can also report success; that is not a review of the head. Its status
+// and its check run say "Review rate limited", and its comment "Review limit reached".
 const NOT_REVIEWED = /paused|rate limit|limit reached/i;
 
 // `gh api --paginate --slurp` prints one entry per page; a check-suites or check-runs page wraps its list.

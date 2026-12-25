@@ -74,6 +74,8 @@ test("the rule texts agree on a rate-limited CodeRabbit", () => {
     [loop, 'First read "Wait and try again" in the file of each one'],
     [loop, 'first read "Wait and try again" in the file of each pending reviewer'],
     [loop, 'Each time a reviewer becomes not available, read "Wait and try again" again'],
+    [loop, "If that poll times out too, read the section again first. Only for a reviewer that really timed out, ask"],
+    [flat(read("../workflow-manual/pr-and-merge.md")), "The check `CodeRabbit` can show `skipping` when the PR body names CodeRabbit as not available"],
     [loop, "a poll that waited for it exits 0, or exits 1 and does not name it as pending"],
     [row, "goes on without it, and the PR says so, as long as Copilot (GitHub) is available for the head"],
     [auto, "Only a reviewer that really timed out is triggered again"],

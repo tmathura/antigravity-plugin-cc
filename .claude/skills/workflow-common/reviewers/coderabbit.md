@@ -78,6 +78,7 @@ with no text is only a reply in a thread, not a review of the head.
 - `tests/poll-reviews.test.mjs`: the tests of these.
 - `tests/reviewers.test.mjs`: the test of the rate limit rule.
 - `.claude/skills/workflow-common/reviewers/copilot-github.md`: a second exit 4 points to this file.
+- `.claude/skills/workflow-manual/pr-and-merge.md` Step 9: the check of a skipped CodeRabbit.
 - `.specify/memory/constitution.md`: the merge rule in "Development workflow" covers "every bot
   reviewer", without this name.
 - No CI job names it.
