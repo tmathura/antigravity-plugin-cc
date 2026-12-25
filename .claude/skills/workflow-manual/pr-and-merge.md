@@ -45,7 +45,11 @@ The PR is ready when all of these are true:
   is `BLOCKED`.
 - The working tree is clean.
 
-**Wait for the checks.** Run `exec gh pr checks <n> --watch --interval 30` in the background, with one
+**Wait for the checks.** First read `gh pr view <n> --json mergeable`. When it is `CONFLICTING`, do not
+wait, because GitHub starts no CI for such a PR. The PR is not ready, and "Fix first" is "Bring the
+branch up to date" below.
+
+Otherwise run `exec gh pr checks <n> --watch --interval 30` in the background, with one
 background `exec sleep 1800` timer ("Background calls" in `REVIEW-LOOP.md`). When the watch ends and an
 expected check is not listed, wait with a background `exec sleep 30` and watch again, under the same
 timer. Stop the timer when every expected check is listed and no check runs.
@@ -59,10 +63,12 @@ a failure in a test that the PR did not touch. Run only that job again, once for
 asking. Do this only for the jobs of the workflow in "CI" ("Repo" in REFERENCE.md), never for a CodeQL
 scan.
 
-1. Wait until the run of the job has ended. Note the `attempt` from
-   `gh run view <run id> --json attempt`.
+1. Wait until the run of the job has ended. Read the `attempt` from
+   `gh run view <run id> --json attempt`. When it is higher than 1, this head had its rerun already,
+   maybe in an earlier session: the failure is real, and the PR is not ready.
 2. Start a new background `exec sleep 1800` timer. Then run `gh run rerun --job <job id>` (the
-   `databaseId` from `gh run view <run id> --json jobs`).
+   `databaseId` from `gh run view <run id> --json jobs`). When both jobs failed for such a cause, run
+   them again together: `gh run rerun <run id> --failed`.
 3. Look again after each background `exec sleep 30` until `attempt` is higher. Then wait with a
    background `exec gh run watch <run id> --exit-status`.
 4. Read the result of the job from `gh run view <run id> --json attempt,status,conclusion,jobs`. If the
