@@ -49,7 +49,7 @@ const server = codex.loadBrokerSession(process.cwd());
 if (server) {
   setTimeout(() => { throw new Error("The Codex server still runs."); }, 10000).unref();
   await codex.sendBrokerShutdown(server.endpoint);
-  while (await codex.waitForBrokerEndpoint(server.endpoint, 1)) await new Promise((r) => setTimeout(r, 200));
+  while (await codex.waitForBrokerEndpoint(server.endpoint, 100)) await new Promise((r) => setTimeout(r, 200));
   codex.clearBrokerSession(process.cwd());
 }
 console.log(server ? "The Codex server ended." : "No record of a Codex server.");
