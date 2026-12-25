@@ -305,32 +305,30 @@ test("SessionEnd does not stop a program that now has a job's pid; it removes th
   });
 });
 
-test("SessionEnd still closes the session and stops a job whose job file cannot be written", async () => {
+test("SessionEnd still closes the session and stops a job whose job file cannot be written", async (t) => {
   const agy = setUpSession();
-  await withCleanup(agy, async ({ cleanupSessionJobs, terminateProcessTree, resolveJobFile, updateState }) => {
+  await withCleanup(agy, async ({ cleanupSessionJobs, resolveJobFile, updateState }) => {
     const worker = startIdle();
     try {
       addJobs({ updateState }, agy, "s-1", { id: "task-unwritable", pid: worker.pid });
       // A folder where the job file should be: no file can replace it.
-      fs.mkdirSync(path.join(resolveJobFile(agy.workspace, "task-unwritable"), "blocker"), { recursive: true });
-
-      // The real stop runs, but its time is left out: one taskkill alone takes up to 1.4 s on Windows.
-      let stopMs = 0;
-      const started = Date.now();
-      await cleanupSessionJobs(agy.workspace, "s-1", {
-        terminateImpl: async (pid, options) => {
-          const stopStarted = Date.now();
-          try {
-            return await terminateProcessTree(pid, options);
-          } finally {
-            stopMs = Date.now() - stopStarted;
-          }
+      const jobFile = resolveJobFile(agy.workspace, "task-unwritable");
+      fs.mkdirSync(path.join(jobFile, "blocker"), { recursive: true });
+      const tries = [];
+      const { renameSync } = fs;
+      t.mock.method(fs, "renameSync", (from, to) => {
+        if (to === jobFile) {
+          tries.push(Date.now());
         }
+        return renameSync(from, to);
       });
 
-      // A job file that cannot be written gets only a short retry, not the state's 2 s.
-      const cleanupMs = Date.now() - started - stopMs;
-      assert.ok(cleanupMs < 1500, `${cleanupMs} ms without the ${stopMs} ms stop`);
+      await cleanupSessionJobs(agy.workspace, "s-1");
+
+      // Only a short retry, not the state's 2 s: a slow computer can delay one try past it, never two.
+      const lateTries = tries.filter((time) => time - tries[0] >= 1000);
+      assert.ok(tries.length > 0, "no try to write the job file");
+      assert.ok(lateTries.length <= 1, `${lateTries.length} of ${tries.length} tries came late`);
       await waitFor(() => !isAlive(worker.pid));
       assert.deepEqual(readClosedSessions(agy.dataDir), ["s-1"]);
       assert.equal(findJob(agy, "task-unwritable"), null);
