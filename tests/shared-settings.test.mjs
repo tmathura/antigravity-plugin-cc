@@ -43,7 +43,7 @@ test("the after-compaction hook names the files to read again and the rule for c
     "Under workflow-auto, it always includes .claude/skills/workflow-auto/SKILL.md, .claude/skills/workflow-manual/SKILL.md and .claude/skills/workflow-common/RELEASE-RECORD.md. In a checkout with no RELEASE-RECORD.md, its parts are in RELEASE.md.",
     "Before you run a check again, read the file that holds its rules: BUG-TRIAGE.md for a Spec Kit bug check, REVIEW-LOOP.md or PR-REVIEW-LOOP.md for a reviewer.",
     "When the step checks, calls, waits for or reads a reviewer, read again also the file of each such reviewer in .claude/skills/workflow-common/reviewers/ (\"Reviewers\" in REFERENCE.md has the list). In a checkout with no reviewers folder, its parts are in REVIEW-LOOP.md and PR-REVIEW-LOOP.md.",
-    "A local reviewer's call that was running can still run: recover it as \"Wait and recover\" in its file says (with no such file: with the status and result commands of its companion), before you start it again.",
+    "A local reviewer's call that was running can still run: recover it as \"Wait and recover\" in its file says (with no such file: with the status and result commands of its companion), before you start it again. The whole answer of a completed job that you recover in this way is its output.",
     "the SKILL.md of each workflow skill that called it",
     "For a step skill that workflow-manual called, that includes .claude/skills/workflow-manual/SKILL.md.",
     "Read again also the moved part of workflow-manual that the step you are on needs, or that a step which sent you there needs",
