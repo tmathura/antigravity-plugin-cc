@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 
 const settings = JSON.parse(readFileSync(new URL("../.claude/settings.json", import.meta.url), "utf8"));
@@ -96,13 +96,16 @@ function sectionText(text, name) {
   return undefined;
 }
 
-// Each `"A" in FILE.md`, `"A" in "B" in FILE.md` and `FILE.md "A"`, as { file, names } with the outer
-// section first.
+// Each `"A" in FILE.md`, `"A", "B" and "C" in FILE.md`, `"A" in "B" in FILE.md` and `FILE.md "A"`, as one
+// { file, names } per section, with the outer section first.
 function pointers(text) {
   const file = "`?([\\w$./-]+\\.md)`?";
+  const group = '("[^"]+"(?:(?:,|,? and|,? or) "[^"]+")*)';
   return [
-    ...[...flat(text).matchAll(new RegExp(`(?:"([^"]+)" in )?"([^"]+)" in ${file}`, "g"))].map(
-      ([, inner, outer, path]) => ({ file: path, names: inner ? [outer, inner] : [outer] })
+    ...[
+      ...flat(text).matchAll(new RegExp(`${group}(?: in "([^"]+)")?(?: below)?(?: is| are)? in ${file}`, "g"))
+    ].flatMap(([, inner, outer, path]) =>
+      [...inner.matchAll(/"([^"]+)"/g)].map(([, name]) => ({ file: path, names: outer ? [outer, name] : [name] }))
     ),
     ...[...flat(text).matchAll(new RegExp(`${file} "([^"]+)"`, "g"))].map(([, path, name]) => ({
       file: path,
@@ -112,15 +115,14 @@ function pointers(text) {
 }
 
 function targetOf(source, path) {
-  const name = path.split("/").at(-1);
-  if (path.startsWith("docs/")) {
-    return path;
-  }
-  if (name === "quickstart.md") {
+  if (path === "quickstart.md") {
     return ".specify/specs/002-antigravity-plugin-port/quickstart.md";
   }
-  const sameFolder = source.slice(0, source.lastIndexOf("/") + 1) + name;
-  return skillFiles.includes(sameFolder) ? sameFolder : skillFiles.find((file) => file.endsWith(`/${name}`));
+  const sameFolder = source.slice(0, source.lastIndexOf("/") + 1) + path;
+  const nearby = path.includes("/")
+    ? [path, sameFolder].find((file) => existsSync(new URL(file, ROOT)))
+    : skillFiles.find((file) => file === sameFolder);
+  return nearby ?? skillFiles.find((file) => file.endsWith(`/${path}`));
 }
 
 test("each workflow skill says once to stop and ask in a case it does not cover", () => {
@@ -143,6 +145,18 @@ test("each file next to REFERENCE.md has a row in its table of files", () => {
   for (const file of files) {
     assert.ok(table.includes(`\n| \`${file}\` |`), `no row: ${file}`);
   }
+});
+
+test("the pointer helpers read grouped and nested pointers and refuse a wrong folder or section", () => {
+  const names = (text) => pointers(text).map((pointer) => pointer.names);
+  assert.deepEqual(names('"A", "B" and "C" in `FILE.md`'), [["A"], ["B"], ["C"]]);
+  assert.deepEqual(names('"A" and "B" below are in FILE.md'), [["A"], ["B"]]);
+  assert.deepEqual(names('"Inner" in "Outer" in FILE.md'), [["Outer", "Inner"]]);
+  const source = `${SKILLS}workflow-pr/SKILL.md`;
+  assert.equal(targetOf(source, "RECOVERY.md"), `${COMMON}RECOVERY.md`);
+  assert.equal(targetOf(source, "workflow-manual/plan.md"), `${SKILLS}workflow-manual/plan.md`);
+  assert.equal(targetOf(source, "missing/RECOVERY.md"), undefined);
+  assert.equal(sectionText("# Title\n\n## A\n\ntext", "Missing"), undefined);
 });
 
 test("each pointer to a section of a file names a heading or a bold label there", () => {

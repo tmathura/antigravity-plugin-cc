@@ -67,4 +67,5 @@ step 4. Each part of that step is safe to run again.
 
 If the unnumbered folder is gone and `$MAIN/<parent>/NNN-<name>` exists for `#<n>`, check that the
 numbered folder is untracked (`git -C "$MAIN" ls-files <numbered folder>` prints nothing; if not, stop
-and report). Then skip the check of the unnumbered folder and the `mv`, and do the rest.
+and report). Then skip the first point of step 4 (both checks and the `mv`), and do the
+rest.

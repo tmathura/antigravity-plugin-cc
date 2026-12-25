@@ -48,7 +48,8 @@ Before a run, read every record:
   Setup again.
 - Any record with paths (a run happened) whose table is not posted, whose PR is known, and whose run
   has ended (cleanup state `closed` or `manual`, or a last update more than 2 hours old): post its
-  table as "Table" in `RELEASE.md` says, with unfinished steps as `unsure`.
+  table as "Table" in `RELEASE.md` says, with unfinished steps as `unsure`. A run that
+  may still be going posts its own.
 - Any other record that is not finished, this session's own too: do not touch it otherwise. Report it
   to the owner (`workflow-auto`: "For you"; `workflow-manual`: the Step 9 report), and say whether its
   last update is less than 2 hours old: then it may be a live run in another session. `workflow-auto`
