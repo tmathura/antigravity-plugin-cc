@@ -837,3 +837,49 @@ for (const [name, runOfHead] of [
     assert.equal(result.code, 1, result.message);
   });
 }
+
+const rabbitReview = (body, sha = SHA) => ({ user: { login: "coderabbitai[bot]" }, commit_id: sha, body });
+const REAL_REVIEW = "**Actionable comments posted: 2**";
+
+for (const [name, body] of [
+  ["an empty body", ""],
+  ["only spaces", " \n "],
+  ["a null body", null]
+]) {
+  test(`a CodeRabbit review of the head with ${name} does not end the wait`, async () => {
+    const result = await run({ reviews: [rabbitReview(body)] }, { skipCopilot: true, tries: 2 });
+    assert.equal(result.code, 1, result.message);
+    assert.equal(result.message, "timed out; still pending: coderabbit");
+  });
+}
+
+test("a CodeRabbit review of the head with text ends the wait, also next to an empty one", async () => {
+  for (const reviews of [[rabbitReview(REAL_REVIEW)], [rabbitReview(""), rabbitReview(REAL_REVIEW)]]) {
+    const result = await run({ reviews }, { skipCopilot: true });
+    assert.equal(result.code, 0, result.message);
+    assert.equal(result.waited, 0);
+  }
+});
+
+test("a CodeRabbit review with text of another commit does not end the wait", async () => {
+  const reviews = [rabbitReview(REAL_REVIEW, "b".repeat(40)), rabbitReview("")];
+  const result = await run({ reviews }, { skipCopilot: true, tries: 2 });
+  assert.equal(result.code, 1, result.message);
+});
+
+test("a thread reply while CodeRabbit is rate limited does not end the wait; the real review does", async () => {
+  const limited = rabbitRun({
+    conclusion: "neutral",
+    output: { title: "Review rate limited", summary: "Result: Rate limited - Review rate limited" }
+  });
+  const reply = rabbitReview("");
+  const result = await run(
+    {
+      reviews: (now) => (now >= START + 300_000 ? [reply, rabbitReview(REAL_REVIEW)] : [reply]),
+      "check-runs": [limited]
+    },
+    { skipCopilot: true }
+  );
+  assert.equal(result.code, 0, result.message);
+  assert.equal(result.waited, 300_000);
+});
