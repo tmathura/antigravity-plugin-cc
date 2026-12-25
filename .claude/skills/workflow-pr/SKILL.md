@@ -48,7 +48,7 @@ gh pr create --base main --head "<branch>" \
   --body-file "<scratchpad>/pr-body-<n>.md"
 ```
 
-Add `--draft` only when `$ARGUMENTS` says `draft` or the user asked for it. Bot reviewers do not review
+Add `--draft` only when `$ARGUMENTS` says `draft` or the user asked for it. Online reviewers do not review
 drafts, so tell the user the review loop starts when the PR is marked ready.
 
 **PR already open:** `gh pr edit <number> --body-file "<scratchpad>/pr-body-<n>.md"`. Change the title

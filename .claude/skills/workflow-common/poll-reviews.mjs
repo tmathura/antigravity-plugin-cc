@@ -1,4 +1,4 @@
-// Wait until every bot reviewer has finished with one PR head.
+// Wait until every online reviewer has finished with one PR head.
 // Usage: node poll-reviews.mjs <head sha> <pr> [tries=60] [intervalSec=30] [--no-copilot]
 // Exit 0: all reviewers done. Exit 1: timed out (prints who is still pending).
 // Exit 2: bad arguments (prints the usage line) or gh failed (prints "gh failed").
@@ -6,7 +6,7 @@
 //   the PR timeline has no copilot_work_started event since the request. Ends the poll at once.
 // --no-copilot: wait for CodeRabbit only (after Copilot dropped a second request for this head).
 //
-// Reviewers (keep in step with the "Bot reviewers" table in PR-REVIEW-LOOP.md):
+// Reviewers (keep in step with the online table in "Reviewers" in REFERENCE.md):
 // - copilot: done when it has a review on the head SHA. Its request time is the later of its newest
 //   review_requested event and the head's first check suite (made at the push), because a dropped
 //   request leaves no event. Both are GitHub times; the 2-minute window uses only the local clock.
@@ -20,8 +20,7 @@
 //   findings posts no review). No path counts while a CodeRabbit comment says "Currently
 //   processing". A paused or limited status or run never counts. A "Review finished"
 //   from before this poll started does not count, also when an earlier poll for the same head saw
-//   none. The "Bot reviewers" table gives triggers and where findings live, so it does not list the
-//   check run.
+//   none. reviewers/coderabbit.md gives the triggers and where findings live.
 //   Limits: a success on the head counts also while a re-run of the same head is going, and a status
 //   that skipped the review for another reason than a pause or a limit counts too.
 import fs from "node:fs";

@@ -14,14 +14,17 @@ in `.claude/skills/workflow-manual/`:
 
 | File | Holds | Read at |
 | --- | --- | --- |
-| `REVIEW-LOOP.md` | "Codex and Copilot review loop", "No requirement or contract change", "Background calls", "Code review round" | The start of `workflow-auto` (it finds the reviewers and runs `setup --json`); the blind plan; the plan review; `workflow-manual` Step 7; the PR review loop (the CodeRabbit wait, steps 4 and 5, the end rule); a release run ("Background calls") |
-| `PR-REVIEW-LOOP.md` | "PR review loop", "Bot reviewers" | `workflow-manual` Step 8b |
+| `REVIEW-LOOP.md` | "Local review loop", "No requirement or contract change", "Background calls", "Code review round" | The start of `workflow-auto` (the readiness of the local reviewers); the blind plan; the plan review; `workflow-manual` Step 7; the PR review loop (a wait in a reviewer's file, steps 5 and 6, the end rule); a release run ("Background calls") |
+| `PR-REVIEW-LOOP.md` | "PR review loop" | `workflow-manual` Step 8b |
+| `reviewers/<name>.md` | One reviewer: how to check, call, wait for and read it ("Reviewers", below) | A local reviewer: wherever `REVIEW-LOOP.md` is read to check or call it. An online reviewer: `PR-REVIEW-LOOP.md` steps 1 to 3 and its end rule |
 | `RELEASE.md` | "Release run", "Publishing" | `workflow-manual` Step 4 of a release ticket (the `CHANGELOG.md` entry) and Step 9 point 7 of a release; `workflow-auto` when it does a release run; a case in `RELEASE-RECORD.md` that names it |
 | `RELEASE-RECORD.md` | "Record", "Setup step 1" (with "Table as proof") and "Step 14 of the release run" | Before each release run, with `RELEASE.md`; `workflow-manual` Step 9 point 8 when a release run record exists; `workflow-auto` wherever it handles the release run records (its start, before each ticket, after each release run, after a summary, before the stop) and after each merge (step 14, the CI run) |
 | `BUG-TRIAGE.md` | "Bug triage" | Before bug triage is offered or used: the planning mode question of a ticket that touches the plugin (`workflow-manual` Step 1, or the start of Step 4 for an issue that exists), and Steps 4, 5, 6, 7 and 8b of a bug triage ticket; `workflow-commit` when bug notes are committed; a bug check that the after-compaction hook runs again |
 | `workflow-manual/resume.md` | "Resume" | `workflow-manual` for a ticket that has a branch |
 | `workflow-manual/plan.md` | The Spec Kit parts of Step 1 | Before a Spec Kit mode is offered or used: `workflow-manual` Step 1, or the planning mode question for an issue that exists. Claude plan mode does not need it |
 | `workflow-manual/pr-and-merge.md` | Steps 8, 8b and 9, "Bring the branch up to date" | `workflow-manual` Step 8, and at once on a resume that starts after it; `workflow-auto` where its table or its report names a point of Step 9 |
+
+In a checkout with no `reviewers/` folder, its parts are in `REVIEW-LOOP.md` and `PR-REVIEW-LOOP.md`.
 
 1. **Read once.** Read this file and each file in the table only if this session has not read it
    since the last of these events: the session start; a summary of the conversation; a pull; a
@@ -48,7 +51,7 @@ in `.claude/skills/workflow-manual/`:
 | Default branch | `main` |
 | Merge style | squash: `gh pr merge --squash --delete-branch`. The repo settings and the ruleset allow no other merge method, and GitHub deletes the head branch after a merge. |
 | PR template | none; use "PR body" below |
-| Branch rules | Changes to `main` go through a PR. No force-push to `main`, and no deleting it. 0 approvals needed. Bot reviewers (see `PR-REVIEW-LOOP.md`) review each push. A PR merges only when the CI jobs `CI (ubuntu-latest)` and `CI (windows-latest)` passed, CodeQL found no error alert and no security alert of high or critical level, every review thread is resolved, and its branch has the latest `main` (ruleset "Protect main + Copilot review"). |
+| Branch rules | Changes to `main` go through a PR. No force-push to `main`, and no deleting it. 0 approvals needed. Online reviewers ("Reviewers") review each push. A PR merges only when the CI jobs `CI (ubuntu-latest)` and `CI (windows-latest)` passed, CodeQL found no error alert and no security alert of high or critical level, every review thread is resolved, and its branch has the latest `main` (ruleset "Protect main + Copilot review"). |
 | CI | `.github/workflows/pull-request-ci.yml`, on each PR and on each push to `main`, so each merge commit gets its own run |
 | Security | CodeQL default setup (no workflow file) scans each PR, each push to `main`, and `main` once a week. Dependabot alerts and security updates are on, and `.github/dependabot.yml` asks for npm and GitHub Actions updates once a week. Private vulnerability reporting is on (`SECURITY.md`). |
 | Features | Wiki and Projects are off. Issues are on, with the bug form `.github/ISSUE_TEMPLATE/bug_report.yml`. Blank issues stay allowed, because `workflow-ticket` makes issues from its own body. |
@@ -78,7 +81,7 @@ Tools that must be on the PATH:
 | --- | --- |
 | `git` | 2.31 or later |
 | `gh` | 2.48 or later (the review poll uses `gh api --slurp`). `gh auth status` shows a login, and `gh api repos/tmathura/antigravity-plugin-cc --jq .permissions.push` prints `true` |
-| `node` | Codex, Copilot and the review poll use it |
+| `node` | The local reviewers and the review poll use it |
 | `specify` | only for Spec Kit |
 | `uv` | Spec Kit setup, and `spec-review-page` (its build command is in the skill's Step 4) |
 
@@ -202,9 +205,55 @@ the file test in "Is this ticket a release?" below.
 - Step skills act as soon as they are invoked. Do not add "proceed?" questions inside them.
 - If a step skill fails, show the error and ask: **Retry (Recommended)** / **Skip** / **Abort**.
 
+## Reviewers
+
+This is the only list of the workflow's reviewers. Each reviewer has one row here and one file in
+`.claude/skills/workflow-common/reviewers/`. The other workflow files say "each local reviewer" or
+"each online reviewer". `code-review` and the docs check are steps of the code review round
+(`REVIEW-LOOP.md`), not reviewers of this list.
+
+**Local reviewers** run on this machine. Each writes a blind plan, and reviews each plan, spec,
+assessment and code round (`REVIEW-LOOP.md`).
+
+| Reviewer | Record name | File | When it is missing, `workflow-auto` |
+| --- | --- | --- | --- |
+| Codex | `Codex` | `reviewers/codex.md` | Needs it. Not ready at the start: stops before any branch is made. Not ready later: the ticket is Not done |
+| Copilot CLI | `Copilot` | `reviewers/copilot-cli.md` | Needs it, as above |
+
+**Online reviewers** review the PR on GitHub (`PR-REVIEW-LOOP.md`). The constitution calls them bot
+reviewers.
+
+| Reviewer | Record name | File | When it is missing, `workflow-auto` |
+| --- | --- | --- | --- |
+| Copilot (GitHub) | `Copilot` | `reviewers/copilot-github.md` | A request dropped twice is recorded, not a hold. Timeouts: the row on poll timeouts in `workflow-auto` |
+| CodeRabbit | `CodeRabbit` | `reviewers/coderabbit.md` | A rate limit is waited for, as its file says. Timeouts: the row on poll timeouts in `workflow-auto` |
+
+Every record (a `rejected:` entry, the plan comparison, the PR body) uses the record name. The two
+`Copilot` names stay apart by their place: the `Review round` line or the `PR review` line of the
+PR body.
+
+**Sections of a file,** in this order:
+
+- Local: Readiness check and its fix; Calls; Background call; Wait and recover; Verdict words; Skip
+  records; Outside this file.
+- Online: Request a review; Wait and try again; Skip records; Read its review; Outside this file.
+
+"Outside this file" lists each script, test and doc that names the reviewer.
+
+**Add a reviewer:** add its row and its file, and change the places that its "Outside this file" names.
+An online reviewer always needs an entry in `poll-reviews.mjs`, with tests.
+
+**Remove a reviewer:** first remove its own parts from the scripts, tests and CI files that its "Outside
+this file" names. A shared file, such as `poll-reviews.mjs`, stays for the other reviewers. Change each
+rule there that still asks for the reviewer (the constitution, by its own amendment steps).
+Then delete its row and its file. Add a line to "Removed reviewers" with its record name and its skip
+records. The samples of its record name in the tests stay, because older round records use that name.
+
+**Removed reviewers:** none.
+
 ## Checking review findings
 
-A finding from Codex, Copilot or a bot reviewer is a claim, not a fact. Check each one against the code.
+A finding from a local or an online reviewer is a claim, not a fact. Check each one against the code.
 
 Also check it against the behaviour before the ticket, that is, what `main` does without this
 branch. Reject a finding that would change that behaviour, unless the issue asks for the change. If
@@ -307,7 +356,7 @@ Read its snapshot with the first command above, with `origin/<branch>` in place 
 
 ## Blind plan
 
-Before Claude's plan is shown, Codex and Copilot each write their own plan from the task alone. They
+Before Claude's plan is shown, each local reviewer writes its own plan from the task alone. They
 do not see Claude's plan, so they can find a simpler approach or a different root cause. Run it once
 per ticket, in every planning mode.
 
@@ -325,13 +374,11 @@ per ticket, in every planning mode.
    paste their text into the prompt file, because the reviewers' sandbox reads only the repo. Do
    the same in a plan review prompt file. An issue that already has a `## Plan comparison` was
    planned before: do not run the blind plan again.
-2. Start each ready reviewer with `exec node "$CODEX" task --prompt-file "<file>"` (`$CODEX` and the
-   Copilot script as in "Codex and Copilot review loop" in `REVIEW-LOOP.md`; "Background calls" there), then plan while
-   they run. `task` without `--write` is read-only, and it starts a fresh thread, so it cannot see
-   this session. Until both calls have ended, write nothing
+2. Start each ready local reviewer with the blind plan call of its file, as "Background calls" in
+   `REVIEW-LOOP.md` says, then plan while they run. Until every call has ended, write nothing
    in the checkout that shows Claude's plan: in the Spec Kit modes, read the code, and start the
    skill that writes the planning folder only after the calls end. A plan-mode plan lives outside
-   the checkout. Install and ready checks are as in "Codex and Copilot review loop" in `REVIEW-LOOP.md`: plan with the
+   the checkout. The install and ready checks are in each reviewer's file: plan with the
    ready ones, or skip this step when none is ready. A blind-plan call that fails twice only leaves
    out that reviewer's plan; a stopped call is handled as "Background calls" in `REVIEW-LOOP.md` says. Say in the
    comparison which plan is missing and why.
@@ -387,8 +434,8 @@ What ran locally (commands and results), and what CI covers. Say so if nothing c
 The issue's `## Plan comparison` section, copied.
 
 ## Review rounds
-Review round (`code-review`, Codex, Copilot): <n> rounds, last result <result per reviewer><, ended because no finding changed a requirement or a contract>. Rejected findings: <reviewer: finding: reason>.
-PR review: <n> rounds, <state> (per reviewer).
+Review round (`code-review`, <record name of each local reviewer>): <n> rounds, last result <result per reviewer><, ended because no finding changed a requirement or a contract>. Rejected findings: <reviewer: finding: reason>.
+PR review: <n> rounds, <state> (per online reviewer, by its record name).
 
 Closes #<n>
 ```
