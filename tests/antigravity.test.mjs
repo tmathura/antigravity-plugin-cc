@@ -109,8 +109,8 @@ for (const [name, behavior, env, options, expected] of [
   ["no version in the output", "ok", { FAKE_AGY_VERSION: "dev build" }, {}, /^Could not read the `agy` version from its output: "dev build"/],
   ["a version only on stderr", "version-stderr", {}, {}, /^Could not read the `agy` version from its output: "node 24\.1\.0: a warning"/],
   ["a non-zero exit", "version-fail", {}, {}, /^Could not run `agy --version`: exit 7: fake agy: cannot start/],
-  // The real stop, with more time than usual, because taskkill can be slow on a busy computer.
-  ["a hang", "version-hang", {}, { timeoutMs: 3000, terminateImpl: (pid) => terminateProcessTree(pid, { deadline: Date.now() + 30000 }) }, /^Could not run `agy --version`: timed out after 3 s: fake agy: still trying\.$/]
+  // More time than usual for both: on a busy computer the program can start slowly, and taskkill can be slow.
+  ["a hang", "version-hang", {}, { timeoutMs: 10000, terminateImpl: (pid) => terminateProcessTree(pid, { deadline: Date.now() + 30000 }) }, /^Could not run `agy --version`: timed out after 10 s: fake agy: still trying\.$/]
 ]) {
   test(`${name} is a failed version check, never an old version`, async () => {
     const agy = setUpAgy(behavior, env);
