@@ -25,7 +25,8 @@
 //   Limits: copilot_work_started names no head, so a late start of an earlier push's review counts
 //   as a start (the poll then times out, as before). A head whose first check suite comes after
 //   Copilot's start gives a false drop.
-// - coderabbit: done when it has a review on the head SHA, or, when its reviews are paused, when it
+// - coderabbit: done when it has a review with text on the head SHA (a reply in a thread makes a
+//   review with no text, which does not count), or, when its reviews are paused, when it
 //   posted "Review finished" after this script started and is no longer "Currently processing", or when
 //   its commit status on the head SHA is "success", or its "CodeRabbit" check run on the head SHA is
 //   "success" with a summary that starts "Result: Success - Review completed" (a review with no
@@ -132,7 +133,10 @@ export async function pollReviews({
       if (mine.some((c) => /Currently processing/.test(c.body))) {
         return false;
       }
-      const reviewedHead = reviews.some((r) => isCodeRabbit(r.user?.login) && r.commit_id === sha);
+      // GitHub also makes a review, with no text, when CodeRabbit only replies in a thread.
+      const reviewedHead = reviews.some(
+        (r) => isCodeRabbit(r.user?.login) && r.commit_id === sha && r.body?.trim()
+      );
       const finishedSince = mine.some(
         (c) => time(c.updated_at) > startedAt && /Review finished|Review completed/.test(c.body)
       );

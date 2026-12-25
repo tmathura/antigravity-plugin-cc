@@ -35,7 +35,8 @@ A clean CodeRabbit review can be only a success status, or a successful `CodeRab
 summary starts "Result: Success - Review completed", with no review object. A run whose summary starts
 "Result: Success - Prior review carried forward" is a review of the head too: the earlier review still
 holds, and so does each thread of it that is open. A status, or a run's title
-or summary, that says "paused", "rate limit" or "limit reached" is not a review of the head.
+or summary, that says "paused", "rate limit" or "limit reached" is not a review of the head. A review
+with no text is only a reply in a thread, not a review of the head.
 
 ## Outside this file
 
