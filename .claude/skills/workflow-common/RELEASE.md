@@ -185,9 +185,11 @@ as published, and `waits` for every other outcome. A publish that stops or fails
   number (a crash). Read the full list, because the search index can lag behind:
   `gh issue list --state all --author @me --limit 1000 --json number,body --jq '.[] | select(.body | test("(^|\n)Release fix: vX[.]Y[.]Z,")) | .number'`.
   When step 14 failed, look for the other line instead: `test("(^|\n)CI fix: <full merge commit SHA>")`.
-  If it prints a number, use that ticket (the newest, if there are several). If the create fails, look
-  again, then try once more. With no ticket after that, or when the list fails twice, the record is not
-  finished, and the release waits for the owner.
+  If it prints a number, use that ticket (the newest, if there are several). One with no `Release fix:`
+  line was made for the red CI run alone: when it is open, add that line, the note and the other failed
+  steps to it. When it is closed, write no number: the release waits for the owner. If the create fails,
+  look again, then try once more. With no ticket after that, or when the list fails twice, the record is
+  not finished, and the release waits for the owner.
 
   When the PR's own ticket already has a `Release fix:` line, or a `CI fix:` line and step 14 failed
   (a fix that failed again, maybe because of the environment), still create the ticket, but add the

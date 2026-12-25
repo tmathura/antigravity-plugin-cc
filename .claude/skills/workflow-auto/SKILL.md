@@ -205,13 +205,12 @@ takes again after each merge. In a one-ticket run, new tickets are created but n
 Fix what is missing before the next ticket. Then:
 
 - An empty folder that the OS locks goes under "Leftover folders".
-- A CI run on `main` that is still red after its one rerun gets a fix ticket, unless the PR's release
-  run record names one already. The ticket has the line `CI fix: <full merge commit SHA>`. Look for a
-  ticket with that line, and create one only when there is none, as "Result" does for step 14. If there
-  is still no ticket, the last point below applies. When the ticket of the merged PR itself has a
-  `CI fix:` line, add the `question` label to the new one: it waits for the owner, and the run stops.
-  Otherwise the fix ticket runs next in a backlog run, and if it is Not done, the run stops. A
-  one-ticket run creates it, reports the red check and stops.
+- A CI run on `main` that is still red after its one rerun gets a fix ticket. The ticket has the line
+  `CI fix: <full merge commit SHA>`. Look for a ticket with that line, and create one only when there is
+  none, as "Result" does for step 14. If there is still no ticket, the last point below applies. When
+  the ticket of the merged PR itself has a `CI fix:` line, add the `question` label to the new one: it
+  waits for the owner, and the run stops. Otherwise the fix ticket runs next in a backlog run, and if it
+  is Not done, the run stops. A one-ticket run creates it, reports the red check and stops.
 - Anything else that cannot be fixed goes under "Not done" as the blocking condition, and the run
   stops.
 
