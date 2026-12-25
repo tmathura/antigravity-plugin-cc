@@ -19,7 +19,8 @@ The shared poll of `PR-REVIEW-LOOP.md` step 2 waits for it. Its own exit code an
 - Exit 4: Copilot dropped its request. Trigger Copilot again and poll again. A second exit 4 for the
   same head: Copilot is not available for this head. Write its skip record (below) right away
   (`gh pr edit`, as in step 4 of the loop), then poll again with `--no-copilot` until the
-  other online reviewers are done. A new head starts with Copilot again. Exit 4 is not a timeout, never
+  other online reviewers are done. When CodeRabbit is rate-limited, first do "Wait and try again" in
+  `reviewers/coderabbit.md`. A new head starts with Copilot again. Exit 4 is not a timeout, never
   asks, and is counted apart from the timeout re-trigger.
 - `--no-copilot` waits for the other online reviewers only.
 - Exit 1 with `copilot` pending: the shared timeout rule at the end of `PR-REVIEW-LOOP.md`. Trigger
@@ -40,6 +41,8 @@ verdict words. It is clean when it has a review on the head SHA that reports no 
 - `.claude/skills/workflow-common/poll-reviews.mjs`: its login, its done rule, the dropped request
   (exit 4), `--requested-at` and `--no-copilot`.
 - `tests/poll-reviews.test.mjs`: the tests of these.
+- `.claude/skills/workflow-common/reviewers/coderabbit.md`: a rate-limited CodeRabbit is skipped only
+  while Copilot is available for the head.
 - `docs/development.md` step 10 and "Repo" in `REFERENCE.md`: the name of the ruleset on `main`,
   "Protect main + Copilot review". The ruleset itself is on GitHub.
 - `.specify/memory/constitution.md`: the merge rule in "Development workflow" covers "every bot
