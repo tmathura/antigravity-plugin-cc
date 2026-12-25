@@ -16,8 +16,13 @@ fix and test only for a ticket that used bug triage.
   that no untracked folder in `$MAIN/.specify/bugs/` has it. Pass it as `slug=<slug>`. The `Slug:`
   line in the assess output must equal it; if not, stop.
 - **Input:** pull `main` before assess in the main checkout. For an issue, pass the text from
-  `gh issue view <n>`, not the URL. Before each commit of the bug folder, check that it holds no
-  token, password or signed URL (constitution Principle IV), and remove any you find.
+  `gh issue view <n>`, not the URL. Before each commit of the bug folder, after the staging,
+  check the text that the commit will hold for a token, password or signed URL (constitution
+  Principle IV). Use `git diff --staged --text -- .specify/bugs/` and ignore the removed lines.
+  `--text` also shows the text of `review.html`, which a plain diff hides. For a find, first run
+  `git diff --name-only -- <file>`. If it prints the file, the file has a change that is not staged:
+  stop and report, and stage nothing. Otherwise remove the text from the file, stage the file again,
+  and check again.
 - **Results:**
   - assess verdict `invalid`, or no `assessment.md` written: stop and ask;
   - assess verdict `likely valid, needs reproduction` with open `[NEEDS CLARIFICATION]` items: stop
