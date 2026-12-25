@@ -6,7 +6,10 @@ argument-hint: "[draft]"
 
 # workflow: pr
 
-First read the repo's `.claude/skills/workflow-common/REFERENCE.md`, as its "Reading these files" says: once, and again after each summary of the conversation or change of checkout. Follow its "Commit and push rules".
+First read the repo's `.claude/skills/workflow-common/REFERENCE.md`, as its "Reading these files"
+says. Follow its "Commit and push rules".
+
+A case not covered here: stop and ask.
 
 ## Checks
 
@@ -17,16 +20,15 @@ Stop and report if one of these fails:
 3. `gh auth status` shows a login, and `gh api repos/tmathura/antigravity-plugin-cc --jq .permissions.push`
    prints `true`.
 4. `git status --porcelain` is empty. If not, run `workflow-commit` first. When a change is the
-   `review.html` that the skill built in the ticket's own planning folder, an interrupted page step or
-   the owner left it. Ask before that: **Put it back as HEAD has it (Recommended)** (the restore
-   commands of "Before a retry" in REFERENCE.md "Spec review page") / **Commit it** / **Stop**.
+   `review.html` that the skill built in the ticket's own planning folder, ask before that: **Put it
+   back as HEAD has it (Recommended)** (point 2 of "A failed page build" in `RECOVERY.md`) /
+   **Commit it** / **Stop**.
 5. After `git fetch origin`, `git log origin/main..HEAD` shows at least one commit.
 
 ## Push
 
-First do "Spec review page" in REFERENCE.md ("Checking review findings"): it builds, refreshes or
-removes the planning folder's page where that is needed, and does nothing for a ticket with no
-planning folder. If it fails, stop and do not push.
+First do "Spec review page" in REFERENCE.md: it builds, refreshes or removes the planning folder's page
+where that is needed. If it fails, stop and do not push.
 
 Then run `git push -u origin HEAD`. If the push is rejected, stop and report. Do not rebase or force.
 

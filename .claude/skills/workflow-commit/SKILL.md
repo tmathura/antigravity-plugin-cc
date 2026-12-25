@@ -6,12 +6,14 @@ argument-hint: "[imperative description] [-- commit body]"
 
 # workflow: commit
 
-First read the repo's `.claude/skills/workflow-common/REFERENCE.md`, as its "Reading these files" says: once, and again after each summary of the conversation or change of checkout. Follow its "Commit and push rules".
+First read the repo's `.claude/skills/workflow-common/REFERENCE.md`, as its "Reading these files"
+says. Follow its "Commit and push rules".
+
+A case not covered here: stop and ask.
 
 ## Input
 
-`$ARGUMENTS`: an optional one-line description. It can be followed by `--` and a commit body. A review
-round, for example, passes its findings and their outcomes as the body.
+`$ARGUMENTS`: an optional one-line description. It can be followed by `--` and a commit body.
 
 `--allow-empty` as the first word, before the description, marks a review round commit with no
 change (`REVIEW-LOOP.md` "Code review round"). Then `git status --porcelain` must print nothing: if
@@ -44,7 +46,7 @@ any file is staged, changed or new, stop and report it. Skip steps 3 and 4, and 
    (Recommended)** / **Edit the subject** / **Stop**. A description that was passed in needs no
    question.
 7. **Commit.** Write the message to `<scratchpad>/commit-msg.txt` with the file tool, not with a
-   shell heredoc (a body line that is exactly the heredoc's end word would cut the message):
+   shell heredoc:
 
    ```text
    [#<n>] <Imperative description>

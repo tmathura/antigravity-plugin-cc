@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 
 const settings = JSON.parse(readFileSync(new URL("../.claude/settings.json", import.meta.url), "utf8"));
@@ -58,5 +58,128 @@ test("the after-compaction hook names the files to read again and the rule for c
     "For a release run step, the release run record is the proof, not the summary: do not run a step again because of the summary, and go on from the record as \"Record\" in RELEASE-RECORD.md says."
   ]) {
     assert.ok(text.includes(part), `missing: ${part}`);
+  }
+});
+
+const ROOT = new URL("../", import.meta.url);
+const SKILLS = ".claude/skills/";
+const COMMON = `${SKILLS}workflow-common/`;
+const read = (file) => readFileSync(new URL(file, ROOT), "utf8").replace(/\r\n/g, "\n");
+const flat = (text) => text.replace(/\s+/g, " ");
+const skillFiles = readdirSync(new URL(SKILLS, ROOT))
+  .filter((dir) => dir.startsWith("workflow-") || dir === "spec-review-page")
+  .flatMap((dir) =>
+    readdirSync(new URL(`${SKILLS}${dir}/`, ROOT), { recursive: true }).map(
+      (name) => `${SKILLS}${dir}/${name.replaceAll("\\", "/")}`
+    )
+  )
+  .filter((file) => file.endsWith(".md"));
+
+// The text under a heading, up to the next heading of the same or a higher level, or from a bold label
+// to the next heading. Undefined when there is no such heading or label.
+function sectionText(text, name) {
+  let fenced = false;
+  const lines = text.split("\n").map((line) => {
+    fenced = line.trimStart().startsWith("```") ? !fenced : fenced;
+    return { line, level: fenced ? 0 : (line.match(/^(#{1,6}) /)?.[1].length ?? 0) };
+  });
+  const start = lines.findIndex(({ line, level }) => level > 0 && line.slice(level + 1).trim() === name);
+  if (start >= 0) {
+    const end = lines.findIndex(({ level }, index) => index > start && level > 0 && level <= lines[start].level);
+    return lines.slice(start, end < 0 ? undefined : end).map(({ line }) => line).join("\n");
+  }
+  for (const label of text.matchAll(/\*\*([^*]+)\*\*/g)) {
+    if (flat(label[1]).replace(/[.,:]$/, "") === name) {
+      return text.slice(label.index).split(/\n#{1,6} /)[0];
+    }
+  }
+  return undefined;
+}
+
+// Each `"A" in FILE.md`, `"A" in "B" in FILE.md` and `FILE.md "A"`, as { file, names } with the outer
+// section first.
+function pointers(text) {
+  const file = "`?([\\w$./-]+\\.md)`?";
+  return [
+    ...[...flat(text).matchAll(new RegExp(`(?:"([^"]+)" in )?"([^"]+)" in ${file}`, "g"))].map(
+      ([, inner, outer, path]) => ({ file: path, names: inner ? [outer, inner] : [outer] })
+    ),
+    ...[...flat(text).matchAll(new RegExp(`${file} "([^"]+)"`, "g"))].map(([, path, name]) => ({
+      file: path,
+      names: [name]
+    }))
+  ];
+}
+
+function targetOf(source, path) {
+  const name = path.split("/").at(-1);
+  if (path.startsWith("docs/")) {
+    return path;
+  }
+  if (name === "quickstart.md") {
+    return ".specify/specs/002-antigravity-plugin-port/quickstart.md";
+  }
+  const sameFolder = source.slice(0, source.lastIndexOf("/") + 1) + name;
+  return skillFiles.includes(sameFolder) ? sameFolder : skillFiles.find((file) => file.endsWith(`/${name}`));
+}
+
+test("each workflow skill says once to stop and ask in a case it does not cover", () => {
+  const skills = skillFiles.filter((file) => file.endsWith("/SKILL.md"));
+  assert.equal(skills.length, 7);
+  for (const file of skills) {
+    assert.equal(flat(read(file)).split("A case not covered here: stop and ask.").length - 1, 1, file);
+  }
+  assert.ok(
+    flat(read(`${SKILLS}workflow-auto/SKILL.md`)).includes(
+      "A case not covered here: stop and ask. In this skill that is Not done"
+    )
+  );
+});
+
+test("each file next to REFERENCE.md has a row in its table of files", () => {
+  const table = sectionText(read(`${COMMON}REFERENCE.md`), "Reading these files");
+  const files = readdirSync(new URL(COMMON, ROOT)).filter((name) => name.endsWith(".md") && name !== "REFERENCE.md");
+  assert.ok(files.includes("RECOVERY.md"));
+  for (const file of files) {
+    assert.ok(table.includes(`\n| \`${file}\` |`), `no row: ${file}`);
+  }
+});
+
+test("each pointer to a section of a file names a heading or a bold label there", () => {
+  const sources = [...skillFiles.map((file) => [file, read(file)]), ["the compact hook", compactHook().command]];
+  let count = 0;
+  for (const [source, text] of sources) {
+    for (const { file, names } of pointers(text)) {
+      // The files of a planning folder: each ticket has its own.
+      if (/^(assessment|fix|test)\.md$/.test(file)) {
+        continue;
+      }
+      const target = targetOf(source, file);
+      assert.ok(target, `${source}: no file ${file}`);
+      let part = read(target);
+      for (const name of names) {
+        part = sectionText(part, name);
+        assert.ok(part, `${source}: no section "${name}" in ${file}`);
+      }
+      count += 1;
+    }
+  }
+  assert.ok(count >= 80, `only ${count} pointers found`);
+  assert.ok(
+    pointers(compactHook().command).some(({ names }) => names.join() === "Subagents,After a summary"),
+    "the nested pointer of the hook is not read"
+  );
+});
+
+test("each local reviewer file sends a lost call to a section of RECOVERY.md", () => {
+  const local = sectionText(read(`${COMMON}REFERENCE.md`), "Local reviewers").split("**Online reviewers**")[0];
+  const files = [...local.matchAll(/`(reviewers\/[\w-]+\.md)`/g)].map(([, file]) => file);
+  assert.ok(files.length > 0);
+  for (const file of files) {
+    const found = pointers(sectionText(read(COMMON + file), "Wait and recover") ?? "").filter(
+      (pointer) => pointer.file === "RECOVERY.md"
+    );
+    assert.equal(found.length, 1, file);
+    assert.match(read(`${COMMON}RECOVERY.md`), new RegExp(`^## ${found[0].names[0]}$`, "m"), file);
   }
 });
