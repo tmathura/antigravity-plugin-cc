@@ -294,6 +294,11 @@ changed shared files.
 
 ### Upgrading
 
+Only an upgrade changes a managed file. The managed files are in `.specify/templates/`,
+`.specify/scripts/`, `.specify/extensions/` and `.claude/skills/speckit-*/`. The shared settings
+(`.claude/settings.json`) stop Claude from editing them. The `specify` commands below write the files
+themselves, so they still work.
+
 1. Find the newest release on the [releases page](https://github.com/github/spec-kit/releases).
    Run `uv tool install specify-cli --force --from git+https://github.com/github/spec-kit.git@vX.Y.Z`,
    then `specify integration upgrade claude` and `specify extension update bug`. `uv tool upgrade`
