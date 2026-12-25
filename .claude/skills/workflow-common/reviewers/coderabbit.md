@@ -6,8 +6,8 @@ Its login is `coderabbitai`.
 ## Request a review
 
 Pushes start it, until it pauses itself ("Reviews paused" in its summary comment). If CodeRabbit is
-paused, post `@coderabbitai review` as a PR comment first (one review of the new commits). If it is not
-paused, a new head needs no command.
+paused, post `@coderabbitai review` as a PR comment first. If it is not paused, a new head needs no
+command.
 
 ## Wait and try again
 

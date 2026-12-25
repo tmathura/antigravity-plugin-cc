@@ -1,19 +1,17 @@
 # workflow: PR review loop
 
-Moved out of `REFERENCE.md`. Its "Reading these files" section says when to read this file.
-
 ## PR review loop
 
-Online reviewers review a PR that is not a draft. Treat every reviewer's findings the same way. To add
-or remove a reviewer, see "Reviewers" in `REFERENCE.md`.
+Online reviewers ("Reviewers" in `REFERENCE.md`) review a PR that is not a draft. Treat every
+reviewer's findings the same way. "Commands", "Subagents", "Checking review findings" and "Spec review
+page" below are in `REFERENCE.md`.
 
 Each round:
 
 1. **Request.** Get the head SHA (`git rev-parse HEAD`) and the PR number. For each online reviewer,
-   read its file in `reviewers/` (the second table in "Reviewers" in `REFERENCE.md`), and do what
-   "Request a review" there says for this head.
+   read its file in `reviewers/`, and do what "Request a review" there says for this head.
 2. **Wait for every online reviewer on the current head.** One poll waits for all of them, in the
-   background (`run_in_background: true`). You are called again when it ends:
+   background (`run_in_background: true`):
 
    ```bash
    node .claude/skills/workflow-common/poll-reviews.mjs <head sha> <pr number> [<flag from a reviewer's file>]   # 60 tries, 30 s apart
@@ -21,18 +19,15 @@ Each round:
 
    Exit 0: every reviewer is done. Exit 1: timed out; it prints which reviewer is still pending.
    Read "Wait and try again" in that reviewer's file before the timeout rule at the end of this section.
-   Exit 2: bad arguments (it prints the usage line; the SHA must be the full 40 characters) or `gh`
-   failed (it prints "gh failed"). Any other exit code belongs to one reviewer: "Wait and try again" in
-   its file says what it means and what to do. The poll is a Node script because the worktree guard
-   blocks shell loops that call `gh`.
+   Exit 2: bad arguments (the SHA must be the full 40 characters) or `gh` failed. Any other exit code
+   belongs to one reviewer: "Wait and try again" in its file says what to do.
 
    Never push while a reviewer is still working: a push can cancel its review. Make fixes locally and
-   push after the poll ends. This holds between a poll that ended early and the next poll too:
-   another reviewer may still be reviewing.
+   push after the poll ends. This holds between a poll that ended early and the next poll too.
 3. **Read everything.** For each online reviewer, "Read its review" in its file says where its
    findings live. Read the whole body of every online review since the last round, on any commit,
-   not only the head SHA, because a body can hold findings with no thread. Read each
-   reviewer's summary comment too. Then read every thread, resolved or not:
+   because a body can hold findings with no thread. Read each reviewer's summary comment too. Then read
+   every thread, resolved or not:
 
    ```bash
    gh api graphql -F owner=tmathura -F repo=antigravity-plugin-cc -F n=<pr> -f query='
@@ -46,25 +41,23 @@ Each round:
    A finding that lives only in a review body gets one PR comment (`gh pr comment <pr> --body-file
    "<file>"`) that says what happened to it.
 
-4. **Check the findings** (see "Checking review findings" in `REFERENCE.md`). Here and in steps 5 and 6,
-   the first check, the fixes to code and the commands run in a subagent, and the main session fixes
-   text ("Subagents" in `REFERENCE.md`). Fix the confirmed ones. Run the commands from "Commands" there. If nothing was changed (every finding was rejected, or there were none), skip steps
-   5 to 7: reply and resolve (step 8), update the PR body with `gh pr edit <n> --body-file "<file>"`
-   (nothing to push), and check the loop's end rule below.
+4. **Check the findings** ("Checking review findings"). Here and in steps 5 and 6, the first check, the
+   fixes to code and the commands run in a subagent, and the main session fixes text ("Subagents"). Fix
+   the confirmed ones, and run the commands from "Commands". If nothing was changed, skip steps 5 to 7:
+   reply and resolve (step 8), update the PR body with `gh pr edit <n> --body-file "<file>"`, and check
+   the loop's end rule below.
 5. **Run a local review round on the fixes** (`REVIEW-LOOP.md`): each ready local reviewer, with the
-   working-tree call of its file and the findings as the focus.
-   Check its findings too. If you fix any of them, run the commands from "Commands" in `REFERENCE.md` again.
-   Repeat this step until an end condition of `REVIEW-LOOP.md` ends it. When condition 3 does, its end
-   line goes in the commit body of step 6.
-6. **Review the diff:** Read "Code review round" in `REVIEW-LOOP.md` before this step. `code-review` on the working diff, with the list of rejected findings
-   ("Code review round"), then the docs check of `workflow-manual` Step 7, both with the skip sentence (`REVIEW-LOOP.md`). Check the findings, fix the confirmed ones, run the commands from "Commands" in `REFERENCE.md` again, and
-   repeat until no confirmed finding is left, apart from one that has a `not applied:` line. Then **commit** with `workflow-commit`. The body lists
-   each finding and what happened to it.
-7. **Push and rewrite the PR body** with `workflow-pr`. Before it pushes, it builds, refreshes
-   or removes the spec review page, where that applies ("Spec review page" in `REFERENCE.md`).
+   working-tree call of its file and the findings as the focus. Check its findings too. If you fix any
+   of them, run the commands again. Repeat this step until an end condition of `REVIEW-LOOP.md` ends it.
+   When condition 3 does, its end line goes in the commit body of step 6.
+6. **Review the diff.** Read "Code review round" in `REVIEW-LOOP.md` before this step. Run `code-review`
+   on the working diff, with the list of rejected findings, then the docs check of `workflow-manual`
+   Step 7, both with the skip sentence. Check the findings, fix the confirmed ones, run the commands
+   again, and repeat until no confirmed finding is left, apart from one that has a `not applied:` line.
+   Then **commit** with `workflow-commit`. The body lists each finding and what happened to it.
+7. **Push and rewrite the PR body** with `workflow-pr`. It does "Spec review page" before it pushes.
 8. **Reply to every thread and resolve it.** Say what was done, or why the finding was rejected. Write
-   the reply to a file and pass it with `-F body=@<file>`, because backticks in a quoted string run as
-   commands:
+   the reply to a file and pass it with `-F body=@<file>`:
 
    ```bash
    gh api -X POST repos/tmathura/antigravity-plugin-cc/pulls/<pr>/comments/<comment databaseId>/replies -F body=@"<file>"
@@ -80,7 +73,8 @@ available, in the PR body's **Review rounds** right away (`workflow-pr`); the co
 allows the merge only when the PR says so.
 
 The loop ends only when every reviewer is done with the current head (the poll exits 0, the user
-marked it unavailable, or "Wait and try again" in its file marked it unavailable for that head), all its reviews have been read, and one of these is true:
+marked it unavailable, or "Wait and try again" in its file marked it unavailable for that head), all
+its reviews have been read, and one of these is true:
 
 - No reviewer reported a new finding for that head, and no thread is open. "Read its review" in
   each reviewer's file says what its clean review looks like.
@@ -91,5 +85,4 @@ Keep going without asking while every finding is confirmed and fixed, including 
 push the user asked for. In this loop, ask only for an unclear finding, for a fix that changes an
 existing test ("An existing test" in `REVIEW-LOOP.md`), or when 20 rounds have run: **One more
 round (Recommended)** / **Reject the open findings, each with its reason** / **Stop**. No finding is
-open at the merge (see "Local review loop" in `REVIEW-LOOP.md`).
-
+open at the merge.

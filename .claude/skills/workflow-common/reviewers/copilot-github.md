@@ -12,8 +12,7 @@ reviews an earlier push; the poll reports that as exit 4.
 
 The shared poll of `PR-REVIEW-LOOP.md` step 2 waits for it. Its own exit code and flag:
 
-- Exit 4: Copilot dropped its request: 2 minutes after the poll started, the PR timeline has no
-  `copilot_work_started` event since the request (it prints the request time). Trigger Copilot again
+- Exit 4: Copilot dropped its request. Trigger Copilot again
   (`gh pr edit <n> --add-reviewer "@copilot"`) and poll again. A second exit 4 for the same head:
   Copilot is not available for this head. Write its skip record (below) right away (`workflow-pr`),
   then poll again with `--no-copilot` until the other online reviewers are done. A new head starts

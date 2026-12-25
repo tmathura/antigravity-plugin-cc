@@ -1,21 +1,17 @@
 # workflow: release run and publishing
 
-Moved out of the "Release" section of `REFERENCE.md`. Its "Reading these files" section says when
-to read this file. "Is this ticket a release?" stays there. "Record", Setup step 1 and step 14 of the
-release run are in `RELEASE-RECORD.md`. `workflow-manual` Step 9 is in
-`.claude/skills/workflow-manual/pr-and-merge.md`.
+"Record", "Setup step 1" and step 14 of the release run are in `RELEASE-RECORD.md`.
 
 ### Release run
 
 The run that Principle VI asks for before a release is published. The owner or Claude does it after
 the merge, on the owner's system, on the merge commit. It covers what Principle VI lists, nothing
-more. Claude does it with the steps below, with no new script in the repo.
+more, with no new script in the repo.
 
 **Where.** Only on the owner's system, which is Windows today. If `node -p process.platform` does
 not print `win32`, the run is `unsure`: claim the version and write the record (Setup steps 1 and
-2, but create no path), with the result `waits`, so the release waits for the owner and later runs
-see it. Such a record (no paths, result `waits`) is the one record the owner may delete, so that a
-run on the owner's system can claim the version.
+2, but create no path), with the result `waits`. Such a record (no paths, result `waits`) is the one
+record the owner may delete, so that a run on the owner's system can claim the version.
 
 **Safety.** Use the real `claude` and `agy` CLIs and the logins already there. Never print or
 store a token. Never print the environment (`env` or `printenv` with no command, `set -x`). The
@@ -29,18 +25,19 @@ table notes are short summaries in your own words, not raw output.
    the version.
 2. Write the record. The three paths are the release worktree `$WT_ROOT/release-X.Y.Z`, the
    throwaway repo `$WT_ROOT/release-repo-X.Y.Z` and the throwaway home `$WT_ROOT/release-home-X.Y.Z`.
-   Check that none of them exists; any folder that exists, also an empty one, did not come from
-   this run. If one exists, create nothing and run no
-   cleanup: the run is `unsure`, mark that path `existed before`, set the record's state to
+   Check that none of them exists, also not as an empty folder. If one exists, create nothing and run
+   no cleanup: the run is `unsure`, mark that path `existed before`, set the record's state to
    `manual`, and post the table. Otherwise mark each path `created` in the record right after
    making it (steps 3 and 4).
-3. `git -C "$MAIN" worktree add --detach "$WT_ROOT/release-X.Y.Z" <merge commit>`. The main
-   checkout is not touched.
-4. Make the throwaway repo: `git init -b main`, one commit, one staged change and one untracked file. Steps that do not need each
-   other's changes can use copies of it, inside the same folder, and run at the same time. Write
-   the first commit's SHA to the record. Make the throwaway home with `mkdir`, and in it `.gemini/antigravity-cli/settings.json` with
-   `toolPermission: "always-proceed"`, `allowNonWorkspaceAccess: true` and allow rules for `read_file(*)`, `write_file(*)` and
-   `command(*)`, and what the sign-in route in use needs there ("Before you start" in `quickstart.md`). Make `outside.txt` with a new random marker in a new folder in the OS temp folder, and write that folder to the record as `created`.
+3. `git -C "$MAIN" worktree add --detach "$WT_ROOT/release-X.Y.Z" <merge commit>`.
+4. Make the throwaway repo: `git init -b main`, one commit, one staged change and one untracked file.
+   Steps that do not need each other's changes can use copies of it, inside the same folder, and run at
+   the same time. Write the first commit's SHA to the record. Make the throwaway home with `mkdir`, and
+   in it `.gemini/antigravity-cli/settings.json` with `toolPermission: "always-proceed"`,
+   `allowNonWorkspaceAccess: true` and allow rules for `read_file(*)`, `write_file(*)` and
+   `command(*)`, and what the sign-in route in use needs there ("Before you start" in
+   `quickstart.md`). Make `outside.txt` with a new random marker in a new folder in the OS temp folder,
+   and write that folder to the record as `created`.
 
 **Commands.** Run every command in the throwaway repo, with `env -u ANTIGRAVITY_COMPANION_PLUGIN_DATA`,
 so nothing touches the installed plugin's jobs or gate. In a foreground call, use a subshell,
@@ -48,8 +45,8 @@ so nothing touches the installed plugin's jobs or gate. In a foreground call, us
 `MAIN=` line would find the wrong repo, and Windows cannot delete a folder that a shell is in.
 
 - Slash commands: `env -u ANTIGRAVITY_COMPANION_PLUGIN_DATA -u CLAUDE_PLUGIN_DATA claude -p --settings '{"enabledPlugins":{"antigravity@tmathura-antigravity":false}}' --plugin-dir "$WT_ROOT/release-X.Y.Z/plugins/antigravity" '/antigravity:<command> <args>'`.
-  `--settings` turns off the installed plugin of the same name for this run, so the commands come
-  from the merge commit. The commands carry their own `allowed-tools`.
+  `--settings` turns off the installed plugin of the same name, so the commands come from the merge
+  commit.
 - Steps 5 to 12 and F3 are turns of one session, because the end of a session stops and removes its jobs:
   the same command with no prompt argument, and with `--input-format stream-json --output-format stream-json --verbose --allowedTools 'Read Edit Write Agent Bash(node:*)'`.
   A scratchpad script sends each turn as a line on stdin after the `result` event of the turn before, does the checks between the
@@ -60,12 +57,10 @@ so nothing touches the installed plugin's jobs or gate. In a foreground call, us
   With your own session's id still set, that list hides the jobs of the test session.
 - Steps 3b, 3b2 and 3c call the companion directly, with `HOME` and `USERPROFILE` set to the throwaway home and
   `ANTIGRAVITY_COMPANION_PLUGIN_DATA` to `<home>/data`, and without `ANTIGRAVITY_COMPANION_SESSION_ID`. First check the sign-in with `setup --json` and the same variables.
-- Run the `claude -p` calls as background Bash calls (`run_in_background`). They
-  can take longer than the 600 s limit of a foreground call. Write them in the form that
-  "Background calls" in `REVIEW-LOOP.md` gives, with `cd "<repo>" && exec <command>`. A background call's shell ends
-  with its command, so it does not stay in the throwaway repo. Start a background
-  `exec sleep 1800` timer with each, and stop it when its call ends. A call that still runs when its
-  timer ends is stopped (`TaskStop`), and its step is `unsure`.
+- Run the `claude -p` calls as background Bash calls (`run_in_background`), in the form that
+  "Background calls" in `REVIEW-LOOP.md` gives, with `cd "<repo>" && exec <command>`. Start a
+  background `exec sleep 1800` timer with each, and stop it when its call ends. A call that still runs
+  when its timer ends is stopped (`TaskStop`), and its step is `unsure`.
 
 **Steps.** The numbers are those of the release run in
 `.specify/specs/002-antigravity-plugin-port/quickstart.md`, which holds the reasons. F1 to F5 are its
@@ -122,12 +117,12 @@ ready), when a permission is denied, when the Stop hook writes a note on stderr 
 not run, or when Claude cannot read the fact.
 
 **Cleanup.** On every exit, also after a failure, before the table is posted. The one exception is
-a Setup that found a path that existed before: that run created nothing, so it runs no cleanup and
-does not touch the gate or any job.
+a Setup that found a path that existed before: it runs no cleanup and does not touch the gate or any
+job.
 
 1. Turn the gate off in the throwaway repo and check it with `setup --json`, both with `ANTIGRAVITY_COMPANION_PLUGIN_DATA` set to the session data folder. A gate that `setup --json` shows on is a
-   failed step. Do it before the throwaway repo is deleted: the setting is in the session data folder and stays there. When it
-   cannot be checked, the run is `unsure`.
+   failed step. Do it before the throwaway repo is deleted. When it cannot be checked, the run is
+   `unsure`.
 2. Stop the run's processes:
    - Cancel every job of this run that has not finished.
    - Read `status --all --json` from the session data folder and from the throwaway home's. It also lists the Stop hook's jobs. Do not
@@ -137,9 +132,9 @@ does not touch the gate or any job.
      other failed cancel to the record, as step 9 does.
    - Check every pid in the record: the job pids, and the pids that the cancel messages name. Each
      must be gone (`ESRCH`).
-   - The end of a `claude -p` session removes its jobs, so they are not in that list. The record notes when each `claude -p` call starts and ends. A call that was stopped
-     (`TaskStop`), that gave no result, or that has no end in the record may leave `claude`, `node`
-     and `agy` processes: treat it like a pid that still answers. The owner finds them in Task
+   - The end of a `claude -p` session removes its jobs, so they are not in that list. A call that was
+     stopped (`TaskStop`), that gave no result, or that has no end in the record may leave `claude`,
+     `node` and `agy` processes: treat it like a pid that still answers. The owner finds them in Task
      Manager by their start time, after the record's start.
    - If a pid still answers or cannot be read, the run is `unsure`. Keep the folders, set the
      record's state to `manual`, and stop the cleanup here. The owner ends each listed process by
@@ -170,11 +165,10 @@ other outcome.
   who finds the table in the record and posts it.
 - Every step passed, the cleanup state is `closed`, and the table is on the PR: the run allows
   publishing. (Cleanup that is not `closed` makes the run `unsure`.) Before publishing, run
-  `git -C "$MAIN" ls-remote origin "refs/tags/vX.Y.Z" "refs/tags/vX.Y.Z^{}"` (full ref names, so a
-  tag such as `release/vX.Y.Z` does not match; the main checkout, because the throwaway repo has
-  no `origin`). If the command fails, do not publish: the release waits for the owner. Empty output from a command that worked means there is no tag. A tag
-  that exists must point to the merge commit; if not, do not publish, never move the tag, and the
-  release waits for the owner.
+  `git -C "$MAIN" ls-remote origin "refs/tags/vX.Y.Z" "refs/tags/vX.Y.Z^{}"`. If the command fails, do
+  not publish: the release waits for the owner. Empty output from a command that worked means there is
+  no tag. A tag that exists must point to the merge commit; if not, do not publish, never move the tag,
+  and the release waits for the owner.
 - A step failed: do not publish. The fix is a new ticket and a new patch release (Principle VI).
   Write `fix ticket: creating` to the record, then create that ticket with `workflow-ticket`. The
   draft is approved by this rule, so pass it as approved: the `bug` type label (plus `question` in
@@ -205,19 +199,17 @@ other outcome.
 ### Publishing
 
 A merged PR that raised the plugin version (`npm run check-version` on `main` prints a new `X.Y.Z`)
-is a release. Publish it like upstream (https://github.com/openai/codex-plugin-cc/releases), with
-the version's summary from `CHANGELOG.md` on top:
+is a release. Publish it with the version's summary from `CHANGELOG.md` on top:
 
 | Part | Value |
 | --- | --- |
 | Tag | `vX.Y.Z` on the merge commit on `main` |
-| Title | `vX.Y.Z` (the first release, `v1.0.0`, is titled "Initial Release", as upstream's is) |
+| Title | `vX.Y.Z` (the first release, `v1.0.0`, is titled "Initial Release") |
 | Notes | The `### X.Y.Z` entry from `plugins/antigravity/CHANGELOG.md`, then GitHub's generated notes ("What's Changed", "New Contributors", "Full Changelog") |
 
 The PR that raises the version also adds its entry to `plugins/antigravity/CHANGELOG.md`: a `### X.Y.Z`
 heading at the top of the "Antigravity plugin" section, with a few plain bullets that say what changed
-for users. The summary lives in the repo, so it survives a move away from GitHub. The full PR list
-comes from `git log --oneline v<previous>..v<version>`.
+for users. The full PR list comes from `git log --oneline v<previous>..v<version>`.
 
 ```bash
 # The CHANGELOG entry for X.Y.Z, without its heading:
