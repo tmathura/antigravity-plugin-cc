@@ -45,8 +45,9 @@ The PR is ready when all of these are true:
   is `BLOCKED`.
 - The working tree is clean.
 
-**Wait for the checks.** First read `gh pr view <n> --json mergeable`. When it is `CONFLICTING`, do not
-wait, because GitHub starts no CI for such a PR. The PR is not ready, and "Fix first" is "Bring the
+**Wait for the checks.** Read `gh pr view <n> --json mergeable` before the wait, and again each
+time that an expected check is not listed. When it is `CONFLICTING`, stop the timer and wait no
+longer, because GitHub starts no CI for such a PR. The PR is not ready, and "Fix first" is "Bring the
 branch up to date" below.
 
 Otherwise run `exec gh pr checks <n> --watch --interval 30` in the background, with one
@@ -63,12 +64,11 @@ a failure in a test that the PR did not touch. Run only that job again, once for
 asking. Do this only for the jobs of the workflow in "CI" ("Repo" in REFERENCE.md), never for a CodeQL
 scan.
 
-1. Wait until the run of the job has ended. Read the `attempt` from
-   `gh run view <run id> --json attempt`. When it is higher than 1, this head had its rerun already,
-   maybe in an earlier session: the failure is real, and the PR is not ready.
-2. Start a new background `exec sleep 1800` timer. Then run `gh run rerun --job <job id>` (the
-   `databaseId` from `gh run view <run id> --json jobs`). When both jobs failed for such a cause, run
-   them again together: `gh run rerun <run id> --failed`.
+1. Wait until the run of the job has ended, then start a new background `exec sleep 1800` timer. Read
+   the `attempt` from `gh run view <run id> --json attempt`. When it is higher than 1, this head had
+   its rerun already, maybe in an earlier session: start no other one, and go to point 4.
+2. Run `gh run rerun --job <job id>` (the `databaseId` from `gh run view <run id> --json jobs`). When
+   both jobs failed for such a cause, run them again together: `gh run rerun <run id> --failed`.
 3. Look again after each background `exec sleep 30` until `attempt` is higher. Then wait with a
    background `exec gh run watch <run id> --exit-status`.
 4. Read the result of the job from `gh run view <run id> --json attempt,status,conclusion,jobs`. If the
