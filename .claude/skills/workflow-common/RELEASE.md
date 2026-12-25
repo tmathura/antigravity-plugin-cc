@@ -1,6 +1,6 @@
 # workflow: release run and publishing
 
-"Record", "Setup step 1" and step 14 of the release run are in `RELEASE-RECORD.md`.
+"Tag check", "Record", "Setup step 1" and step 14 of the release run are in `RELEASE-RECORD.md`.
 
 ### Release run
 
@@ -148,8 +148,10 @@ job.
 4. When nothing is left but such empty folders, set the record to `closed`.
 
 **Table.** The table (step, `pass` / `fail` / `unsure`, a short note) is a comment on the merged PR
-whose first line is `Release run vX.Y.Z`. Its second paragraph names the system and the `agy --version`. Before posting, look for a comment by the owner's login
-that starts with that line, with the query in "Table as proof" in `RELEASE-RECORD.md`
+whose first line is `Release run vX.Y.Z`. After a blank line comes the line `Merge commit: <full SHA>`,
+with the commit that the run tested. The next paragraph names the system and the
+`agy --version`. Before posting, look for a comment by the owner's login that starts with that first
+line, with the query in "Table as proof" in `RELEASE-RECORD.md`
 (the `id` is the number the edit needs). If there are several, use the newest (the last id). If
 there is one, edit it
 (`gh api -X PATCH repos/tmathura/antigravity-plugin-cc/issues/comments/<id> -F body=@<file>`);
@@ -163,12 +165,10 @@ other outcome.
 
 - The table is not on the PR (the post failed): do not publish. The release waits for the owner,
   who finds the table in the record and posts it.
-- Every step passed, the cleanup state is `closed`, and the table is on the PR: the run allows
-  publishing. (Cleanup that is not `closed` makes the run `unsure`.) Before publishing, run
-  `git -C "$MAIN" ls-remote origin "refs/tags/vX.Y.Z" "refs/tags/vX.Y.Z^{}"`. If the command fails, do
-  not publish: the release waits for the owner. Empty output from a command that worked means there is
-  no tag. A tag that exists must point to the merge commit; if not, do not publish, never move the tag,
-  and the release waits for the owner.
+- Every step passed, the cleanup state is `closed`, and the table is on the PR: do the tag check
+  ("Tag check" in `RELEASE-RECORD.md`). (Cleanup that is not `closed` makes the run `unsure`.) No tag,
+  or a tag on the merge commit: the run allows publishing. A failed check, or a tag on another commit:
+  do not publish, never move the tag, and the release waits for the owner.
 - A step failed: do not publish. The fix is a new ticket and a new patch release (Principle VI).
   Write `fix ticket: creating` to the record, then create that ticket with `workflow-ticket`. The
   draft is approved by this rule, so pass it as approved: the `bug` type label (plus `question` in
@@ -192,9 +192,9 @@ other outcome.
   If a newer version has a release by then, add `--latest=false` to `gh release create`, so the
   newer release stays the latest.
 - After `gh release create`, whether it worked or failed, check `gh release view vX.Y.Z`. The
-  release counts as published only when it is not a draft and its tag points to the merge commit.
-  If not, it waits for the owner, with what you found. Once it counts as published, set the result
-  to `published` (the owner does the same after publishing by hand).
+  release counts as published only when it is not a draft and the tag check shows its tag on
+  the merge commit. If not, it waits for the owner, with what you found. Once it counts as published,
+  set the result to `published` (the owner does the same after publishing by hand).
 
 ### Publishing
 
@@ -213,12 +213,33 @@ for users. The full PR list comes from `git log --oneline v<previous>..v<version
 
 ```bash
 # The CHANGELOG entry for X.Y.Z, without its heading:
-awk '/^### X.Y.Z/{f=1;next} /^##/{if(f)exit} f' plugins/antigravity/CHANGELOG.md | sed '/^$/d' > "<scratchpad>/release-summary-X.Y.Z.md"
+awk -v h='### X.Y.Z' '$0==h{f=1;next} /^##/{if(f)exit} f' plugins/antigravity/CHANGELOG.md | sed '/^$/d' > "<scratchpad>/release-summary-X.Y.Z.md"
 # Preview the generated part:
 gh api repos/tmathura/antigravity-plugin-cc/releases/generate-notes -f tag_name=vX.Y.Z -f target_commitish=<merge commit> --jq .body
-# Publish; GitHub puts the summary above the generated notes:
-gh release create vX.Y.Z --target <merge commit> --title "vX.Y.Z" --notes-file "<scratchpad>/release-summary-X.Y.Z.md" --generate-notes
 ```
+
+An empty summary file stops the publish. Then do these steps just before each `gh release create`, after
+any answer of the owner, also in a publish by hand:
+
+1. `gh release view vX.Y.Z` must say "release not found". If it fails for another reason, run it once
+   more. A release, a draft or a second failure stops the publish.
+2. Do the tag check ("Tag check" in `RELEASE-RECORD.md`).
+   - The tag is on the merge commit: go on.
+   - The tag is on another commit, or the check fails: stop the publish.
+   - No tag: push it, then do the tag check again. Go on only when it shows the tag on the merge commit.
+     A failed push stops the publish.
+
+     ```bash
+     git -C "$MAIN" push --no-follow-tags origin "<merge commit>:refs/tags/vX.Y.Z"
+     ```
+3. Publish. GitHub puts the summary above the generated notes:
+
+   ```bash
+   gh release create vX.Y.Z --verify-tag --title "vX.Y.Z" --notes-file "<scratchpad>/release-summary-X.Y.Z.md" --generate-notes
+   ```
+
+When the publish stops, the release waits for the owner. Never move or delete a tag, and never push one
+with force.
 
 Known issues go in tickets and the README, not in the release notes.
 

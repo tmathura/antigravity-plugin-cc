@@ -403,8 +403,12 @@ When the run passes, publish a GitHub release on that same merge commit, like
 - the title `vX.Y.Z` (the first release, `v1.0.0`, is titled "Initial Release", as upstream's is);
 - notes that are the `CHANGELOG.md` entry, followed by GitHub's generated notes.
 
+The tag must be on the merge commit before the release is made. "Publishing" in
+`.claude/skills/workflow-common/RELEASE.md` gives the checks to do just before this command, and the push
+of a missing tag:
+
 ```bash
-gh release create vX.Y.Z --target <merge commit> --title "vX.Y.Z" --notes-file <entry> --generate-notes
+gh release create vX.Y.Z --verify-tag --title "vX.Y.Z" --notes-file <entry> --generate-notes
 ```
 
 The full PR list of a release comes from git, because every squash merge puts the PR title in the

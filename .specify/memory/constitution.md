@@ -165,7 +165,9 @@ Why: the owner follows upstream releases. An upstream change must land in the sa
 - Pushes need the owner's approval. So does any permission bypass that Principle IV names
   (`--dangerously-skip-permissions`, `--mode auto`, `toolPermission` `always-proceed`, or the same
   effect) outside the test repo. Starting the
-  ticket workflow counts as approval for that ticket's own pushes and PR.
+  ticket workflow counts as approval for that ticket's own pushes and PR. The approval to publish a
+  release (the owner's answer to the publish question, or the start of `workflow-auto` without
+  `--ask-merge`) also covers the push of that version's tag on the merge commit.
 
 ## Governance
 
@@ -196,4 +198,4 @@ Why: the owner follows upstream releases. An upstream change must land in the sa
 Why: the agent trusts the spec folder at the start of each session. A decision changed in one file
 only leaves stale copies in the others, and reviews then find them one at a time.
 
-**Version**: 2.0.1 | **Ratified**: 2026-12-17 | **Last Amended**: 2026-12-23
+**Version**: 2.0.2 | **Ratified**: 2026-12-17 | **Last Amended**: 2026-12-25
