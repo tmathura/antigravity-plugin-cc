@@ -323,8 +323,9 @@ asks for the change), or when you cannot tell.
 
 **Spec review page.** It applies to the ticket's own planning folder, the one in the issue's `Spec:`
 or `Bug notes:` line. `workflow-pr` does it before each push, when every change in the folder is in a
-commit. No commit and no review round builds the page. Leave the page of a merged ticket alone. Do the
-first of these that fits:
+commit. No commit and no review round builds the page. In the commit of the page or of its removal, the
+untracked files that check 4 of `workflow-pr` let pass are left out on purpose: `workflow-commit` asks
+nothing about them. Leave the page of a merged ticket alone. Do the first of these that fits:
 
 - **An upstream port whose `assessment.md` verdict is now `invalid`** has no page. If the folder
   has a page the skill built, `git rm` it and commit with `workflow-commit`, the description
@@ -353,7 +354,8 @@ above, with `origin/<branch>` in place of `HEAD`.
    ("Subagents").
    - Before the call, note `git rev-parse HEAD` and `git branch --show-current`. Below, "status"
      is `git status --porcelain --untracked-files=all`, and `<folder>` is the folder's path
-     without the `/` at its end. Status must print nothing now, and
+     without the `/` at its end. Status must list nothing now but the untracked files that check 4 of
+     `workflow-pr` let pass (below, "the passed files"), and
      `git check-ignore -q -- <folder>/review.html` must exit with 1 (not ignored). If not, stop and
      report it. Delete `<scratchpad>/content.html` if it exists.
    - The prompt gives the checkout's absolute path, the folder's path relative to it, and the
@@ -364,8 +366,9 @@ above, with `origin/<branch>` in place of `HEAD`.
      commit. Report the build's exit code and its line `missing anchors: <n>`. Where the skill says
      to ask, stop and report the question.
    - Wait for the report. Check each report in this order:
-     - If HEAD or the branch changed, or status lists any file but `<folder>/review.html`, do not
-       retry. Stop and report what changed, so that the owner decides what happens to it.
+     - If HEAD or the branch changed, or status lists any file but `<folder>/review.html` and the
+       passed files, do not retry. Stop and report what changed, so that the owner decides what
+       happens to it.
      - If the report holds a question from the skill, ask the owner that question. Send the answer to
        the subagent with `SendMessage`, and wait for its next report. An answer that stops the build
        makes it a failed build.

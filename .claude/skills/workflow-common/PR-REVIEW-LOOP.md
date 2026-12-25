@@ -55,6 +55,8 @@ Each round:
    Step 7, both with the skip sentence. Check the findings, fix the confirmed ones, run the commands
    again, and repeat until no confirmed finding is left, apart from one that has a `not applied:` line.
    Then **commit** with `workflow-commit`. The body lists each finding and what happened to it.
+   The commit holds every change of the ticket. A change made after the reviews of steps 5 and 6 have
+   ended goes through both again before the push.
 7. **Push and rewrite the PR body** with `workflow-pr`. It does "Spec review page" before it pushes.
 8. **Reply to every thread and resolve it.** Say what was done, or why the finding was rejected. Write
    the reply to a file and pass it with `-F body=@<file>`:
