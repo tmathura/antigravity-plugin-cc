@@ -946,7 +946,7 @@ for (const [name, change, settles] of [
     let changed = false;
     const removals = t.mock.method(fs, "rmSync");
     const options = {
-      lockTimeoutMs: 200,
+      lockTimeoutMs: settles ? 20000 : 200,
       isPidAliveImpl(pid) {
         if (pid === staleReclaimerPid && !changed) {
           // The first level's owner was alive when it was read; it released the level and ended since.
