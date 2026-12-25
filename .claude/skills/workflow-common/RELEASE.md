@@ -160,37 +160,44 @@ If the post fails, or the comment cannot be found, keep the table in the record 
 what follows).
 
 **Result.** Write the result to the record: `failed` for a failed step (step 14 failing is a red CI
-run on the merge commit), `published` once the release counts as published, and `waits` for every
-other outcome.
+run on the merge commit), `ready` when the run allows publishing, `published` once the release counts
+as published, and `waits` for every other outcome. A publish that stops or fails its check is also
+`waits`, so that no later session tries it again by itself.
 
 - The table is not on the PR (the post failed): do not publish. The release waits for the owner,
   who finds the table in the record and posts it.
 - Every step passed, the cleanup state is `closed`, and the table is on the PR: do the tag check
   ("Tag check" in `RELEASE-RECORD.md`). (Cleanup that is not `closed` makes the run `unsure`.) No tag,
-  or a tag on the merge commit: the run allows publishing. A failed check, or a tag on another commit:
-  do not publish, never move the tag, and the release waits for the owner.
+  or a tag on the merge commit: the run allows publishing. When the owner is asked, in any mode, keep
+  the `publish answer` line as "Record" in `RELEASE-RECORD.md` says. A failed check, or a tag on
+  another commit: do not publish, never move the tag, and the release waits for the owner.
 - A step failed: do not publish. The fix is a new ticket and a new patch release (Principle VI).
-  Write `fix ticket: creating` to the record, then create that ticket with `workflow-ticket`. The
-  draft is approved by this rule, so pass it as approved: the `bug` type label (plus `question` in
-  the case at the end of this item); the title
+  Write `fix ticket: creating` to the record, look for the ticket (below), and when there is none,
+  create it with `workflow-ticket`. The draft is approved by this rule, so pass it as approved: the
+  `bug` type label (plus `question` in the case at the end of this item); the title
   `Fix release run step <n> of vX.Y.Z`; the four sections of "Tickets" in `docs/development.md`,
   filled from the run table (Problem: the failed step and what it showed); the line
-  `Release fix: vX.Y.Z, step <n>` (`step 14` for a red CI run); and a note that its `CHANGELOG.md`
-  entry must also say what vX.Y.Z changed ("Release" in `docs/development.md`). Write its number
-  to the record. If it cannot be created, or a record
-  still says `creating` with no number (a crash), the record is not finished: the owner looks for
-  the ticket with
-  `gh issue list --state all --author @me --search '"Release fix: vX.Y.Z" in:body'`, creates it if
-  there is none, and writes its number to the record. When the PR's own ticket already has a
-  `Release fix:` line (a fix that failed again, maybe because of the environment), still create the
-  ticket, but add the `question` label to it: no run takes it until the owner has looked, and the
-  record also needs `checked by owner` ("Record" in `RELEASE-RECORD.md`).
+  `Release fix: vX.Y.Z, step <n>` (`step 14` for a red CI run); when step 14 failed, also the line
+  `CI fix: <full merge commit SHA>`; and a note that its `CHANGELOG.md` entry must also say what vX.Y.Z
+  changed ("Release" in `docs/development.md`). Write its number to the record.
+
+  Look for the ticket before each try to create it, also when a record still says `creating` with no
+  number (a crash). Read the full list, because the search index can lag behind:
+  `gh issue list --state all --author @me --limit 1000 --json number,body --jq '.[] | select(.body | test("(^|\n)Release fix: vX[.]Y[.]Z,")) | .number'`.
+  When step 14 failed, look for the other line instead: `test("(^|\n)CI fix: <full merge commit SHA>")`.
+  If it prints a number, use that ticket (the newest, if there are several). If the create fails, look
+  again, then try once more. With no ticket after that, or when the list fails twice, the record is not
+  finished, and the release waits for the owner.
+
+  When the PR's own ticket already has a `Release fix:` line, or a `CI fix:` line and step 14 failed
+  (a fix that failed again, maybe because of the environment), still create the ticket, but add the
+  `question` label to it: no run takes it until the owner has looked, and the record also
+  needs `checked by owner` ("Record" in `RELEASE-RECORD.md`).
   This rule wins over the one for a table that is not on the PR: a failed post alone does not
   retire the version, but it does not save a version whose step failed.
 - A step is `unsure`: do not publish. The release waits for the owner, who does the open steps by
   hand on the merge commit, updates the table on the PR, and publishes only when every step passed.
-  If a newer version has a release by then, add `--latest=false` to `gh release create`, so the
-  newer release stays the latest.
+  "Publishing", step 3, also covers a newer version that has a release by then.
 - After `gh release create`, whether it worked or failed, check `gh release view vX.Y.Z`. The
   release counts as published only when it is not a draft and the tag check shows its tag on
   the merge commit. If not, it waits for the owner, with what you found. Once it counts as published,
@@ -232,7 +239,15 @@ any answer of the owner, also in a publish by hand:
      ```bash
      git -C "$MAIN" push --no-follow-tags origin "<merge commit>:refs/tags/vX.Y.Z"
      ```
-3. Publish. GitHub puts the summary above the generated notes:
+3. Find the newest version among this one and the releases that are not drafts:
+
+   ```bash
+   tags=$(gh release list --exclude-drafts --limit 1000 --json tagName --jq '.[].tagName') && printf '%s\n' "$tags" vX.Y.Z | sort -V | tail -n 1
+   ```
+
+   If it fails, run it once more. A second failure stops the publish. When it prints another version
+   than `vX.Y.Z`, add `--latest=false` to the command below, so the newer release stays the latest.
+   Then publish. GitHub puts the summary above the generated notes:
 
    ```bash
    gh release create vX.Y.Z --verify-tag --title "vX.Y.Z" --notes-file "<scratchpad>/release-summary-X.Y.Z.md" --generate-notes

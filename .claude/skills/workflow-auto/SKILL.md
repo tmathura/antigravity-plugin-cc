@@ -73,8 +73,8 @@ lines, use `--ask-merge`.
 
 At the start, before each ticket, after each release run, after a summary, and before the stop,
 read `RELEASE-RECORD.md` (by the read-once rule) and handle the release run records as "Record" there
-says. If a record is not finished (and is not this session's run that it goes on with), report it, and
-stop: at the start, before the queue; later, before the next ticket.
+says. If a record is still not finished after that (and is not this session's run that it goes on
+with), report it, and stop: at the start, before the queue; later, before the next ticket.
 
 At the start, also check the plugin version on `main`, so a release run that never ran is not lost:
 
@@ -92,8 +92,9 @@ At the start, also check the plugin version on `main`, so a release run that nev
      waits for the owner, keep the hold as it says, report it, and stop the run.
    - No release and no record: when the commit date (`git log -1 --format=%cI <sha>`) is more
      than 2 hours old, do the release run for this commit and PR before the queue (the "Publish
-     the release" row below applies, also its `--ask-merge` question before publishing). A newer one
-     may still be claimed by another session: report it and stop.
+     the release" row below applies, also its `--ask-merge` question before publishing). Then check
+     the CI run of this commit as "Ready for the next ticket" says, also before a stop. When the commit
+     is newer than 2 hours, another session may still claim it: report it and stop.
    - No release but a record: the record rules above handle it.
 
 ## Order
@@ -124,12 +125,12 @@ decision. With no decision, the ticket runs as before, and the same stop holds i
 | --- | --- |
 | Planning mode | The mode that REFERENCE.md "Planning mode" picks. For Claude plan mode, do not call `EnterPlanMode`: after the blind plan, write the merged plan and its comparison to `<scratchpad>/plan-review-<n>.md` and run the local review loop (`REVIEW-LOOP.md`) on it with the plan review call of each reviewer's file. If no row fits: Not done. |
 | Approve the plan and create the issue (Step 1) | Not reached: this skill always passes an issue number. For a ticket that the run finds itself, see "After each merge". |
-| Step 9, the PR is ready | **Merge now**. With `--ask-merge`, ask. If the owner answers **I'll review it myself first** or **Stop**, the ticket is Not done, held for the owner's review ("Not done" below), and also listed under "For you". A release that the owner answers **Not now** goes under "For you". |
+| Step 9, the PR is ready | **Merge now**. With `--ask-merge`, ask. If the owner answers **I'll review it myself first** or **Stop**, the ticket is Not done, held for the owner's review ("Not done" below), and also listed under "For you". For a release that the owner answers **Not now**, see the row "Publish the release". |
 | Step 9, the PR is not ready | First check again: GitHub can still be computing `mergeable` (`UNKNOWN`) after a push. Then **Fix first**; for a PR that is `BEHIND` or conflicts with `main`, that is "Bring the branch up to date" in Step 9. Not done when the cause is not in the PR (after the one rerun of Step 9), when a check is missing or still runs after the wait of Step 9 (name each one in the report), when the base is not `main`, when the merge conflict needs a decision, or when a Fix first pass changes nothing. |
 | Step 9 point 1: the head changed, or a check fails at merge time | When only a check is missing or still runs after the wait, or the base is not `main`: the row "Step 9, the PR is not ready". Otherwise: back to the review loops, then merge when Step 9 finds the new head ready. With `--ask-merge`, ask again. |
 | The plan's Constitution Check marks a principle "not met" (it needs the owner's approval) | Not done |
 | Step 9 point 3: the PR is not `MERGED`, or it was merged into another base | Merged into another base: Not done (the change is not on `main`). If it is `BEHIND` or `CONFLICTING`: "Bring the branch up to date", then merge when Step 9 finds the new head ready. With `--ask-merge`, ask again. Otherwise: Not done |
-| Publish the release | Do the release run (`RELEASE.md`, with `RELEASE-RECORD.md`) without asking. If it allows publishing: publish; with `--ask-merge`, ask after the run. A step failed (or the CI run on the merge commit is red): "Result" creates the fix ticket, with a `Release fix:` line; in a backlog run it runs next. An open ticket with that line that cannot run (Not done, held, or skipped) stops a backlog run early, also at the start of a later run. If the release run of a ticket with that line fails again, "Result" creates the new ticket with the `question` label, so no run takes it: list the release under "For you" and stop the run early. When the release waits for the owner ("Result" and Setup step 1 say when), or `gh release view` fails twice: list the release under "For you" and stop the run early. |
+| Publish the release | Do the release run (`RELEASE.md`, with `RELEASE-RECORD.md`) without asking. If it allows publishing: publish; with `--ask-merge`, ask after the run. A step failed (or the CI run on the merge commit is red): "Result" creates the fix ticket, with a `Release fix:` line; in a backlog run it runs next. An open ticket with that line, or with a `CI fix:` line, that cannot run (Not done, held, or skipped) stops a backlog run early, also at the start of a later run. If the release run of a ticket with that line fails again, "Result" creates the new ticket with the `question` label, so no run takes it: list the release under "For you" and stop the run early. When the release waits for the owner ("Result" and Setup step 1 say when; also when the fix ticket could not be made, and after the answer **Not now**), or `gh release view` fails twice: list the release under "For you" and stop the run early. |
 | More than 3 hand-written files | Go on. The limit holds only when the owner runs `workflow-manual` alone. |
 | A test would need changing (also for a review finding), an environment problem, or a fix still fails after 3 tries | Not done |
 | An unclear review finding, or a blind-plan difference that needs the owner's decision | Not done |
@@ -184,7 +185,8 @@ Both loops run in full, as `REVIEW-LOOP.md` and `PR-REVIEW-LOOP.md` say, with th
 scope, CI failures the PR did not cause, and docs that no longer match. For each one, search open
 and closed issues for a duplicate. Add it to a related open ticket if one exists, or else draft a
 ticket in the ticket standard and create it with `workflow-ticket`. This run approves its own
-draft, so pass it as approved. Put something only suspected under "Watch". In a backlog run, new
+draft, so pass it as approved. Leave a red CI run on `main` to its rule in "Ready for the next ticket",
+so that it gets only one ticket. Put something only suspected under "Watch". In a backlog run, new
 tickets join the queue, and so do issues the owner opened during the run: list the issues "Input"
 takes again after each merge. In a one-ticket run, new tickets are created but not fixed.
 
@@ -194,17 +196,22 @@ takes again after each merge. In a one-ticket run, new tickets are created but n
 - the worktree is removed;
 - the branch is deleted locally and on the remote;
 - `main` is pulled and clean;
-- the CI run on `main` for the merge commit ended with `success`. For a release, step 14 of its
-  release run (`RELEASE-RECORD.md`) already says so. Otherwise check it as that step does, with its one
-  rerun. A run that is missing or did not finish cannot be fixed here;
+- the CI run on `main` for the merge commit ended with `success`. A release run that reached
+  step 14 (`RELEASE-RECORD.md`) has checked it already. For every other merge commit, also when Setup
+  stopped the release run early, check it here as that step does, with its one rerun, before the run
+  stops. A run that is missing or did not finish cannot be fixed here;
 - no review thread is open.
 
 Fix what is missing before the next ticket. Then:
 
 - An empty folder that the OS locks goes under "Leftover folders".
 - A CI run on `main` that is still red after its one rerun gets a fix ticket, unless the PR's release
-  run record names one already. In a backlog run the fix ticket runs next, and if it is Not done, the
-  run stops. A one-ticket run creates it, reports the red check and stops.
+  run record names one already. The ticket has the line `CI fix: <full merge commit SHA>`. Look for a
+  ticket with that line, and create one only when there is none, as "Result" does for step 14. If there
+  is still no ticket, the last point below applies. When the ticket of the merged PR itself has a
+  `CI fix:` line, add the `question` label to the new one: it waits for the owner, and the run stops.
+  Otherwise the fix ticket runs next in a backlog run, and if it is Not done, the run stops. A
+  one-ticket run creates it, reports the red check and stops.
 - Anything else that cannot be fixed goes under "Not done" as the blocking condition, and the run
   stops.
 
