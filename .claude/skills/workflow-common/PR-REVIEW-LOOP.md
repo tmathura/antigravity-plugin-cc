@@ -36,11 +36,15 @@ Each round:
    ```bash
    gh api graphql -F owner=tmathura -F repo=antigravity-plugin-cc -F n=<pr> -f query='
      query($owner:String!,$repo:String!,$n:Int!){ repository(owner:$owner,name:$repo){ pullRequest(number:$n){
-       reviews(last:20){ nodes{ author{login} commit{oid} state body } }
-       reviewThreads(first:100){ nodes{ id isResolved isOutdated path line
-         comments(first:50){ nodes{ databaseId author{login} body } } } } } } }'
-   gh api repos/tmathura/antigravity-plugin-cc/issues/<pr>/comments --jq '.[] | select(.user.type == "Bot")'
+       reviews(last:100){ totalCount pageInfo{ startCursor } nodes{ author{login} commit{oid} state body } }
+       reviewThreads(last:100){ totalCount pageInfo{ startCursor } nodes{ id isResolved isOutdated path line
+         comments(first:100){ totalCount pageInfo{ endCursor } nodes{ databaseId author{login} body } } } } } } }'
+   gh api --paginate repos/tmathura/antigravity-plugin-cc/issues/<pr>/comments --jq '.[] | select(.user.type == "Bot")'
    ```
+
+   When the `totalCount` of a list is higher than the number of entries you read, read its other pages
+   too: `before:` with the `startCursor`, or for the comments of a thread `after:` with the
+   `endCursor`. Do this before step 4, so that all findings are handled in the same round.
 
    A finding that lives only in a review body gets one PR comment (`gh pr comment <pr> --body-file
    "<file>"`) that says what happened to it.

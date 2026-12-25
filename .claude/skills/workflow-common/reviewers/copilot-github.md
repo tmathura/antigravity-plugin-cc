@@ -33,8 +33,20 @@ is not available when the owner chose that after timeouts (the shared timeout ru
 
 ## Read its review
 
-Findings live in threads, and in the "previously missed" list in the review body. It gives no fixed
-verdict words. It is clean when it has a review on the head SHA that reports no new finding.
+Findings live in threads and in the review body. In a body, these are findings:
+
+- an item of a "Previously missed" list;
+- a sentence under "Needs a closer look" that names a defect;
+- an item of an "open issues" list.
+
+These are no findings:
+
+- a file named only in the summary table or under "Files not reviewed";
+- a sentence that only asks a person to look at the change;
+- an item of a "resolved since last review" list.
+
+An item that also has a thread is one finding. Copilot gives no fixed verdict words. It is clean when
+it has a review on the head SHA that reports no new finding, in a thread or in the body.
 
 ## Outside this file
 
