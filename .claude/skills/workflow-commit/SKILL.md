@@ -25,18 +25,23 @@ any file is staged, changed or new, stop and report it. Skip steps 3 and 4, and 
 1. **Check the branch.** If `git branch --show-current` is `main` or empty, stop. Take `<n>` from the
    branch name `<type>/<n>-<slug>`. If the name does not match, stop and report.
 2. **Look at the changes** with `git status` and `git diff --staged`.
-3. **Check bug notes.** When a file under `.specify/bugs/` is staged, read
-   `.claude/skills/workflow-common/BUG-TRIAGE.md` and check the bug folder as its "Input" rule
-   says for a commit of the bug folder.
-4. **If nothing is staged:**
-   - Before you stage a file under `.specify/bugs/` in this step (also a new file), read
-     `BUG-TRIAGE.md` and check the bug folder in the same way as step 3.
-   - When `workflow-manual` passed a file list, stage those files by name
-     (`git add -- <files>`). Leave any other changed or untracked files alone, and ask whether they
-     belong to this ticket.
-   - Otherwise ask: **Stage tracked changes with `git add -u` (Recommended)** / **Pick files** /
-     **Stop**.
+3. **Stage the changes.** Never stage a change that was left out of the commit on purpose: when a
+   command below would stage one, stop and report it before you stage anything. When `git add` fails,
+   stop and report.
+   - With a passed file list, stage those files by name (`git add -- <files>`), also when something
+     is staged already. Leave out of the command a file whose deletion is staged already, because git
+     then stages none of the list.
+   - With no list, when something is staged, keep what is staged. If this ticket also has changes that
+     are not staged, also in a file that is staged in part, ask: **Stage them too (Recommended)** /
+     **Leave them out**.
+   - With no list, when nothing is staged, ask: **Stage tracked changes with `git add -u`
+     (Recommended)** / **Stop**.
+   - Then read `git status --porcelain --untracked-files=all`. Stage each change that you made
+     for this ticket and did not leave out on purpose. Ask whether any other change belongs to this
+     ticket. Stage it if it belongs, and leave it alone if not.
    - If there is nothing to commit at all, say so and stop.
+4. **Check bug notes.** When a file under `.specify/bugs/` is staged, read
+   `.claude/skills/workflow-common/BUG-TRIAGE.md` and check the staged text as its "Input" rule says.
 5. **Write the message.**
    - Subject: `[#<n>] <Imperative description>` (see "Naming" in REFERENCE.md). If no description was
      passed, write one from the staged diff.
@@ -59,6 +64,7 @@ any file is staged, changed or new, stop and report it. Skip steps 3 and 4, and 
    Then run `git commit -F "<scratchpad>/commit-msg.txt"`, or with `--allow-empty`, run
    `git commit --allow-empty -F "<scratchpad>/commit-msg.txt"`.
 
-8. **Check** with `git status` and `git log -1 --oneline`. Report the hash and the subject.
+8. **Check** with `git status` and `git log -1 --oneline`. Report the hash, the subject and
+   each change that was left out.
 
 Do not push. `workflow-pr` pushes.
