@@ -59,8 +59,8 @@ ask. With `--ask-merge`, the merge and release questions are still asked. Step 9
     latest `mergedAt`, and name an open PR if there is one. But when the issue is open and its
     `stateReason` is `REOPENED`, it can ask for more work. Then ask: **More work on the ticket** / **Finish
     what is left after the merge** / **Stop**. For more work, first do point 5 of "After the merge", so
-    that the merged branch is not used again, and then the last case below. If point 5 keeps a branch, ask
-    first: **Go on with that branch** / **Stop**.
+    that the merged branch is not used again, and then the last case below. If point 5 keeps a branch,
+    stop and name it: the owner decides what happens to the work on it.
   - A PR is merged into another base: stop and report that the change is not on `main`.
   - Anything else: look for a branch, as "Resume" says. With a branch, resume it. Without one, go on
     with the next point.
