@@ -7,14 +7,22 @@ First check the issue against "Tickets" and fix it, as for a ticket id with no b
 the folder line is the last line and the scope lines are above it. A fix does not rename the branch or
 the planning folder.
 
-1. Find the branch: `git -C "$MAIN" branch --list "feature/<n>-*" "bugfix/<n>-*"` and
+1. Take the branch that "Resume" in `SKILL.md` found, and look for its worktree with
    `git -C "$MAIN" worktree list --porcelain`.
 2. Enter its worktree ("Worktrees" in REFERENCE.md). If it has no worktree, invoke
-   `workflow-branch` to add one.
+   `workflow-branch` to add one, also for a branch that is only on `origin`.
+   Then, before any work, run `git fetch origin`. When `git ls-remote` found the branch on `origin`,
+   run `git rev-list --left-right --count HEAD...origin/<branch>`. It prints how many commits only the
+   worktree has, and then how many only `origin` has. If the fetch or the count fails twice, stop and
+   report it.
+   - Only `origin` has some: `git merge --ff-only origin/<branch>`. If it fails, for example because of
+     a local change, stop and ask.
+   - Only the worktree has some: keep them.
+   - Both have some: stop and ask.
 3. Find where the run stopped from `git status`, `git log origin/main..HEAD` and
    the PR lookup of check 6 in `workflow-pr`, with the field `reviewDecision` added. Ask nothing here.
-   Go on with an open PR. With no open PR and a merged one, stop and report it. A closed PR counts as no
-   PR: name it in the line of point 5. Having no PR is fine.
+   Go on with an open PR. A closed PR counts as no PR: name it in the line of point 5. Having no PR is
+   fine.
    A review loop whose record has an end line that counts is not opened again ("Resume" in
    `REVIEW-LOOP.md`).
 4. If the worktree has no `.claude/skills/workflow-common/REFERENCE.md`, stop and ask.

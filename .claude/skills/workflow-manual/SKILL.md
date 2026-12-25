@@ -41,11 +41,24 @@ ask. With `--ask-merge`, the merge and release questions are still asked. Step 9
 
 `$ARGUMENTS` is a ticket id (`12` or `#12`), or empty, or `new`.
 
-- **A ticket id with a `ready` release:** when a `release-run-*.md` record in `$WT_ROOT`
-  names this ticket, is not finished and has the result `ready`, read `RELEASE.md`
-  and `RELEASE-RECORD.md`, and go on with "Record" there, not with the points below. Then
-  report as Step 9, point 8 says.
-- **A ticket id with a branch:** resume it (see "Resume").
+- **A ticket id:** first read the state of the issue and of its PRs. Until then, change nothing and
+  enter no worktree. The second command lists the PRs of this repo whose branch has the ticket's number:
+
+  ```bash
+  gh issue view <n> --json state,stateReason
+  gh pr list --state all --limit 1000 --json number,state,baseRefName,headRefName,headRefOid,isCrossRepository,mergeCommit --jq '.[] | select((.isCrossRepository | not) and (.headRefName | test("^(feature|bugfix)/<n>-")))'
+  ```
+
+  Run a command that fails once more. If it fails again, stop and report it: a failure never means
+  "none". Then take the first case that fits:
+  - The issue is closed and no PR is merged: say so, name an open PR if there is one, and stop. Change
+    nothing.
+  - A PR is open: resume it (see "Resume").
+  - A PR is merged into `main`: do "After the merge" in `pr-and-merge.md`, for the newest such PR. But
+    when `stateReason` is `REOPENED`, the issue asks for more work: stop and ask.
+  - A PR is merged into another base: stop and report that the change is not on `main`.
+  - Anything else: look for a branch, as "Resume" says. With a branch, resume it. Without one, go on
+    with the next point.
 - **A ticket id with no branch:**
   - Read the issue with `gh issue view <n>`, and assign it with
     `gh issue edit <n> -R tmathura/antigravity-plugin-cc --add-assignee @me`. Classify it with
@@ -68,8 +81,16 @@ ask. With `--ask-merge`, the merge and release questions are still asked. Step 9
 
 ## Resume
 
-Look for a branch of the ticket: `git -C "$MAIN" branch --list "feature/<n>-*" "bugfix/<n>-*"`. When it
-prints one, read `resume.md`. It finds where the run stopped, and says from which step to go on.
+Look for a branch of the ticket, here and on `origin`. The rule of "Input" for a command that fails
+holds here too:
+
+```bash
+git -C "$MAIN" branch --list "feature/<n>-*" "bugfix/<n>-*"
+git -C "$MAIN" ls-remote --heads origin "feature/<n>-*" "bugfix/<n>-*"
+```
+
+When they print more than one branch name, stop and ask. When they print one, read `resume.md`. It finds
+where the run stopped, and says from which step to go on.
 
 ## Step 0. Track the steps
 

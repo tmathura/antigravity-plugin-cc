@@ -19,7 +19,7 @@ and next to the `SKILL.md` of `workflow-manual`:
 | `BUG-TRIAGE.md` | "Bug triage" | Before bug triage is offered; Steps 4, 5, 6, 7 and 8b of a bug triage ticket; a commit of bug notes; a bug check that the after-compaction hook runs again |
 | `workflow-manual/resume.md` | "Resume" | A ticket that has a branch |
 | `workflow-manual/plan.md` | The Spec Kit parts of Step 1 | Before a Spec Kit mode is offered or used |
-| `workflow-manual/pr-and-merge.md` | Steps 8, 8b and 9, "Bring the branch up to date" | Step 8, and at once on a resume that starts after it; `workflow-auto` where it names a point of Step 9 |
+| `workflow-manual/pr-and-merge.md` | Steps 8, 8b and 9, "Bring the branch up to date", "After the merge" | Step 8, and at once on a resume that starts after it, also after the merge; `workflow-auto` where it names a point of Step 9 |
 
 1. **Read once.** Read this file, and each file in the table, again only after one of these events:
    the session start; a summary of the conversation; a pull; a merge of `origin/main` (also while it

@@ -38,8 +38,9 @@ nobody reads the change before the merge, so an issue from anyone else could ste
 issues labelled `question`, `wontfix`, `duplicate` or `invalid`. List each skipped issue under "For
 you", with the reason. A skipped `question` issue also goes under "Not done", with its hold reason and
 the decision it waits for. A one-ticket run on an issue that is skipped, closed or missing does
-nothing and reports why; the owner can run `/workflow-manual` on it. Check these rules again just
-before each ticket starts.
+nothing and reports why; the owner can run `/workflow-manual` on it. For a closed issue, look for a
+merged PR with the PR command of "Input" in `workflow-manual`. When there is one, the report says that
+`/workflow-manual <n>` finishes what is left. Check these rules again just before each ticket starts.
 
 Before the queue, run the readiness check of each local reviewer ("Reviewers" in REFERENCE.md). If one
 that the table marks as needed is not installed or not ready, stop before any branch is made, and list
@@ -113,6 +114,8 @@ created or changed tickets.
 
 Invoke `workflow-manual` with the issue number. Answer each of its questions from the table below.
 Never end the turn to ask, except for the merge and release questions with `--ask-merge`.
+For an open issue whose PR is merged already, `workflow-manual` does only what is left after the merge.
+Then do "After each merge" below.
 
 For a ticket that was held before, the owner's decision is a comment that starts `decision:`, on the
 issue, the PR or a review thread, written by the owner (its author is the login from
@@ -143,7 +146,7 @@ decision. With no decision, the ticket runs as before, and the same stop holds i
 | Bug triage asks to overwrite `test.md` in a new run of the test that the workflow, or the after-compaction hook, asks for | Yes |
 | An online reviewer's poll times out | First do "Wait and try again" in its file: for a rate-limited reviewer it can be no timeout. Only a reviewer that really timed out is triggered again, as its file says, and counts. Then poll again. After 3 timeouts in a row for the same head, the reviewer counts as down: this ticket is Not done, and the run stops early. The poll's exit 4 (a reviewer dropped its request) is not a timeout: follow "Wait and try again" in that reviewer's file. A second drop for the same head marks the reviewer not available for that head; drops never count toward the 3 timeouts and never stop the run. Exit 2 with `gh failed` is not a timeout: poll once more. A second one in a row means that GitHub cannot be read: this ticket is Not done, and the run stops early. |
 | A needed local reviewer ("Reviewers" in REFERENCE.md) is not installed or not ready at the start ("Input"), or becomes not ready during the run ("Background calls" in `REVIEW-LOOP.md`) | Not done |
-| Resume stops (changes in the worktree, a merge conflict, plugin work with no planning notes), a plan-mode ticket that grows into plugin files, or a tool missing from the PATH | Not done |
+| Resume stops (changes in the worktree, a merge conflict, a branch that differs from `origin` on both sides, more than one branch, a reopened issue with a merged PR, plugin work with no planning notes), a plan-mode ticket that grows into plugin files, or a tool missing from the PATH | Not done |
 | The issue depends on another issue (`Depends on #n`) that is still open | Listed under "Not done", "waits for #n". No branch, no comment. |
 | The defect also exists upstream (Step 9, point 8) | List the issue and the command under "For you" |
 | Any other stop that has no (Recommended) option | Not done |
@@ -167,6 +170,7 @@ For the ticket this run was working on:
 A ticket that only waited in the queue, or that waits for another issue ("Depends on"), is only
 listed in the report. A ticket that this run worked on gets the steps above even when it has no branch
 yet. A merged ticket gets none of them: the report says which cleanup is left and which step to retry.
+A reopened issue with a merged PR does get them, with the comment on the issue.
 
 ## Reviews
 

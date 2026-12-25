@@ -131,17 +131,31 @@ To merge:
    `main`. If it was merged into another base, stop and report: the change is not on `main`, and the
    cleanup does not run. If it is `BEHIND` or `CONFLICTING`, bring the branch up to date and ask again.
    Otherwise, if it is not `MERGED`, stop and report.
+
+**After the merge.** A new merge and a resume of a merged ticket both do points 4 to 8. Skip what is
+done already. A resume makes no branch and no worktree for the ticket.
+
 4. `ExitWorktree` with `action: "keep"`.
 5. Run the "Cleanup" commands in `workflow-branch`. `git branch -D` is safe only after the check
-   in point 3.
-6. Run `git -C "$MAIN" pull --ff-only origin main`.
-7. If the PR raised the plugin version, it is a release. Only for a release: read `RELEASE.md` and
-   `RELEASE-RECORD.md` before this step, then do the release run ("Release run" in `RELEASE.md`) on the
-   merge commit, without asking. Only when its result allows publishing, show the `CHANGELOG.md`
-   summary and the generated notes preview, and ask: **Publish (Recommended)** / **Not now**. Keep the
-   `publish answer` line of the record as "Record" in `RELEASE-RECORD.md` says. On **Publish**,
-   publish as "Publishing" in `RELEASE.md` says, with its checks. Otherwise follow "Result" in "Release
-   run".
+   in point 3. On a resume, do each part on its own, because the earlier run can have stopped between
+   them. Remove the worktree only when its `git status --porcelain` is empty and its head is the
+   `headRefOid` of the merged PR. Delete the local branch only when its head is that commit. If not,
+   stop and ask, because there can be work that was not merged.
+6. Run `git -C "$MAIN" pull --ff-only origin main`. Then check that the ticket's issue is closed:
+   `gh issue view <issue number> --json state`. If it is open, run
+   `gh issue close <issue number> --comment 'Done in PR #<n>, which is merged.'`. If the check or the
+   close fails twice, go on, and say in the report that the issue can still be open.
+7. If the merge commit raised the plugin version, it is a release: compare the `version` in
+   `git -C "$MAIN" show <merge commit>:package.json` with the one in `<merge commit>^:package.json`.
+   Only for a release: read `RELEASE.md` and `RELEASE-RECORD.md` before this step. When a
+   `release-run-*.md` record in `$WT_ROOT` names this ticket, is not finished and has the result
+   `ready`, go on with "Record" in `RELEASE-RECORD.md`, and then with point 8. Otherwise do the release
+   run ("Release run" in `RELEASE.md`) on the merge commit, without asking. "Record" and "Setup step 1"
+   in `RELEASE-RECORD.md` say whether there is anything to run, so no version runs twice.
+   Only when its result allows publishing, show the `CHANGELOG.md` summary and the generated notes
+   preview, and ask: **Publish (Recommended)** / **Not now**. Keep the `publish answer` line of the
+   record as "Record" in `RELEASE-RECORD.md` says. On **Publish**, publish as "Publishing" in
+   `RELEASE.md` says, with its checks. Otherwise follow "Result" in "Release run".
 8. Report the PR URL, the merge commit on `main`, the rounds of each loop, any rejected findings, the
    issue that `Closes #<n>` closed, the release URL if there is one, and the fix ticket for a failed
    release. When a `release-run-*.md` record exists in `$WT_ROOT`, read `RELEASE-RECORD.md`, and report
