@@ -117,6 +117,9 @@ Never end the turn to ask, except for the merge and release questions with `--as
 For an open issue whose PR is merged already, `workflow-manual` does only what is left after the merge.
 Then do "After each merge" below.
 
+Never change the `permissions` block of `.claude/settings.json`, unless the ticket itself asks for it.
+The hook text in the same file can change.
+
 For a ticket that was held before, the owner's decision is a comment that starts `decision:`, on the
 issue, the PR or a review thread, written by the owner (its author is the login from
 `gh api user --jq .login`) after the last `workflow-auto: waits for the owner` comment. Follow it.

@@ -50,12 +50,20 @@ commits, and counts such a check only by the output that a checked report quotes
 
 ## Shared settings
 
-`.claude/settings.json` is tracked, so every clone gets it. It holds two settings:
+`.claude/settings.json` is tracked, so every clone gets it. It holds three settings:
 
 - `CLAUDE_CODE_AUTO_COMPACT_WINDOW` is `400000`. Claude Code then summarizes the conversation at
   about 400k tokens. Claude Code caps the value at the model's own context window.
 - A `SessionStart` hook with the matcher `compact` runs after each summary. It prints the rules
   that tell a workflow session which files to read again, and when a check counts as run.
+- `permissions` holds two lists. `deny` refuses a push to `main`, a force push, and an edit of a file
+  that Spec Kit manages, also when a long session has lost the text of these rules. `allow` lets
+  read-only `gh` and `git` calls of the workflow run without a question.
+
+The push rules see only the text of a command. So they do not refuse a plain `git push` or
+`git push -u origin HEAD` on `main`, or a rare spelling. `workflow-pr` checks the branch, and the
+GitHub ruleset refuses a push to `main`. Each push rule is there for Bash and for PowerShell: with
+only Bash rules, Claude Code turns the PowerShell tool off on Windows.
 
 The hook text is inline in the settings file, not in a script. A hook runs in the session's
 current folder, so after `EnterWorktree` a relative path can run a PR worktree's copy of a

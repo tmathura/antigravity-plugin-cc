@@ -61,6 +61,97 @@ test("the after-compaction hook names the files to read again and the rule for c
   }
 });
 
+const { allow, deny } = settings.permissions;
+const denyPatterns = (tool) =>
+  deny.filter((rule) => rule.startsWith(`${tool}(`)).map((rule) => rule.slice(tool.length + 1, -1));
+
+// `*` is any text. A ` *` at the end also matches nothing, but only when it is the only `*`.
+function matches(pattern, command) {
+  const source = pattern
+    .replace(/[.+?^${}()|[\]\\]/g, "\\$&")
+    .replace(/^([^*]*) \*$/, "$1( *)?")
+    .replaceAll("*", ".*");
+  return new RegExp(`^${source}$`, "s").test(command);
+}
+const isDenied = (command) => denyPatterns("Bash").some((pattern) => matches(pattern, command));
+
+test("the deny rules refuse a push to main and a force push", () => {
+  for (const start of ["git push", "git -C . push", "git -c x.y=z push"]) {
+    // One command for each rule, so that a removed rule fails here.
+    for (const end of [
+      "origin main",
+      "origin main --tags",
+      "origin HEAD:main",
+      "origin HEAD:main --tags",
+      "origin HEAD:refs/heads/main",
+      "origin HEAD:refs/heads/main --tags",
+      "origin +HEAD",
+      "--force-with-lease origin HEAD",
+      "-f origin HEAD",
+      "origin HEAD -f",
+      "-uf origin HEAD",
+      "--mirror origin",
+      "--all origin"
+    ]) {
+      assert.ok(isDenied(`${start} ${end}`), `not denied: ${start} ${end}`);
+    }
+  }
+});
+
+test("the deny rules refuse no command of the workflow", () => {
+  for (const command of [
+    "git push -u origin HEAD",
+    "git push -u origin feature/43-deny-pushes-and-spec-edits",
+    "git push origin HEAD:main-two",
+    'git -C "$MAIN" push --no-follow-tags origin "<merge commit>:refs/tags/vX.Y.Z"',
+    "git reset --hard <first commit>",
+    "git clean -fd",
+    "git restore --source=<HEAD> --staged --worktree -- <folder>/review.html",
+    'git -C "$MAIN" pull --ff-only origin main',
+    'git -C "$MAIN" fetch origin',
+    "git add --chmod=+x .specify/scripts/bash/*.sh",
+    'git -C "$MAIN" worktree add --no-track -b "<branch>" "<path>" origin/main',
+    "specify integration upgrade claude",
+    "gh api repos/tmathura/antigravity-plugin-cc --jq .permissions.push",
+    "gh run list --workflow pull-request-ci.yml --branch main --event push --commit <merge commit> --json databaseId,status,conclusion,url"
+  ]) {
+    assert.ok(!isDenied(command), `denied: ${command}`);
+  }
+});
+
+test("the other deny rules are the same push rules for PowerShell and the four managed folders", () => {
+  const push = denyPatterns("Bash");
+  assert.ok(push.every((pattern) => /^git (-\* )?push /.test(pattern)));
+  // This is the whole list, so a rule of another kind fails here.
+  assert.deepEqual(deny, [
+    ...push.map((pattern) => `Bash(${pattern})`),
+    ...push.map((pattern) => `PowerShell(${pattern})`),
+    "Edit(**/.specify/templates/**)",
+    "Edit(**/.specify/scripts/**)",
+    "Edit(**/.specify/extensions/**)",
+    "Edit(**/.claude/skills/speckit-*/**)"
+  ]);
+});
+
+test("the allow list holds only the planned read-only calls", () => {
+  assert.deepEqual(allow, [
+    "Bash(gh pr view *)",
+    "Bash(gh pr list *)",
+    "Bash(gh pr checks *)",
+    "Bash(gh pr diff *)",
+    "Bash(gh issue view *)",
+    "Bash(gh issue list *)",
+    "Bash(gh run view *)",
+    "Bash(gh run list *)",
+    "Bash(gh release view *)",
+    "Bash(gh release list *)",
+    "Bash(git status *)",
+    "Bash(git log origin/main..HEAD)",
+    "Bash(git diff --staged)",
+    "Bash(git diff origin/main...HEAD --stat)"
+  ]);
+});
+
 const ROOT = new URL("../", import.meta.url);
 const SKILLS = ".claude/skills/";
 const COMMON = `${SKILLS}workflow-common/`;
