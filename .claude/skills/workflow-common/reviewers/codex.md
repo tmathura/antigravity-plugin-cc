@@ -42,21 +42,24 @@ locks the folder. To end the server of one worktree, run this from the main chec
 is the one from the readiness check:
 
 ```bash
-(cd "<worktree path>" && node --input-type=module -e '
+(cd "<worktree path>" && test -f .git && node --input-type=module -e '
 import { pathToFileURL } from "node:url";
 const codex = await import(pathToFileURL(process.argv[1]));
 const server = codex.loadBrokerSession(process.cwd());
-if (!server) process.exit(0);
-const answers = () => codex.waitForBrokerEndpoint(server.endpoint, 1);
-await codex.sendBrokerShutdown(server.endpoint);
-for (let i = 0; i < 50 && (await answers()); i++) await new Promise((r) => setTimeout(r, 200));
-if (await answers()) throw new Error("The Codex server still runs.");
-codex.clearBrokerSession(process.cwd());
+if (server) {
+  setTimeout(() => { throw new Error("The Codex server still runs."); }, 10000).unref();
+  await codex.sendBrokerShutdown(server.endpoint);
+  while (await codex.waitForBrokerEndpoint(server.endpoint, 1)) await new Promise((r) => setTimeout(r, 200));
+  codex.clearBrokerSession(process.cwd());
+}
+console.log(server ? "The Codex server ended." : "No record of a Codex server.");
 ' "<printed folder>scripts/lib/broker-lifecycle.mjs")
 ```
 
-- It asks only the server in this worktree's own record to end. It waits about 10 seconds at most, and
-  then removes the record. With no server, it ends with exit 0.
+- It asks only the server in this worktree's own record to end, and then removes the record. When the
+  server still runs after 10 seconds, the command fails.
+- `test -f .git` stops it in an empty folder that stayed behind. There it would find the server of the
+  main checkout.
 - Do not stop the server by its process number. In an old record, that can be another program.
 - If the readiness check printed no folder, skip the command.
 - If the command fails, go on with the cleanup, and name the failure in the report.

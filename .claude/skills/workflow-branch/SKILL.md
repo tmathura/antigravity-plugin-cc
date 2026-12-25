@@ -68,9 +68,8 @@ Do not push. `workflow-pr` pushes.
 Run this after the PR is merged, or to drop a ticket. Run `ExitWorktree` (`keep`) first if the
 session is inside the worktree.
 
-If `git worktree list` still shows the worktree, first end its Codex server ("Background call" in
-`.claude/skills/workflow-common/reviewers/codex.md`). Do not do this for an empty folder that stayed
-behind: there the command finds the server of the main checkout. Then run:
+First end the Codex server of the worktree ("Background call" in
+`.claude/skills/workflow-common/reviewers/codex.md`). Then run:
 
 ```bash
 MAIN="$(cd "$(git rev-parse --path-format=absolute --git-common-dir)/.." && pwd)"
