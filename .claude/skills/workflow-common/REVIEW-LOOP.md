@@ -70,8 +70,10 @@ ready.
 
 **The end line.** The record of the last round ends with `loop ended: <reason>`, after a blank line. The
 reason names the end condition: `only repeats of rejected findings`, `every reviewer approves` or
-`no finding changed a requirement or a contract`. When the owner ended the loop, it is
-`the owner ended the loop`. In a commit, the trailer comes after it. The record is:
+`no finding changed a requirement or a contract`. When the owner takes a finished
+round as the last one, it is `the owner ended the loop`. A round that stopped in the middle never gets
+an end line, so a resume goes on with the loop. In a commit, the trailer comes after the end line. The
+record is:
 
 - plan review: the line on the plan review in the `## Plan comparison` section of the issue, or of the
   ticket draft while there is no issue;
