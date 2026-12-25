@@ -70,7 +70,8 @@ ready.
 
 **The end line.** The record of the last round ends with `loop ended: <reason>`, after a blank line. The
 reason names the end condition: `only repeats of rejected findings`, `every reviewer approves` or
-`no finding changed a requirement or a contract`. In a commit, the trailer comes after it. The record is:
+`no finding changed a requirement or a contract`. When the owner ended the loop, it is
+`the owner ended the loop`. In a commit, the trailer comes after it. The record is:
 
 - plan review: the line on the plan review in the `## Plan comparison` section of the issue, or of the
   ticket draft while there is no issue;
@@ -171,7 +172,8 @@ local reviewer is ready, skip only their part of the round. The PR names each of
   - `code-review` and the docs check give no verdict word. Write `approve` when the rule above says so,
     and `needs-attention` when not.
   - A verdict that cannot be read is `verdict unknown`, never `approve`. So is a `code-review` or a docs
-    check that failed or was stopped. A reviewer that did not run gets its skip record in the first line.
+    check that failed, was stopped, or did not start before a stop. A reviewer that is not available gets
+    its skip record in the first line.
   - A `rejected:` line has one of these classes before its reason: `wrong` (it is not true),
     `out of scope`, `by design`, `rare case`, `wording only` or `other`.
   - A stop in the middle of a round (**Stop the loop**, or Not done under `workflow-auto`) commits the
