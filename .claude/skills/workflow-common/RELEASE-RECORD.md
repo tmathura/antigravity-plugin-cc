@@ -1,5 +1,17 @@
 # workflow: release run records
 
+## Tag check
+
+Every check of where the tag `vX.Y.Z` points is this one check:
+
+1. Run `git -C "$MAIN" ls-remote origin "refs/tags/vX.Y.Z" "refs/tags/vX.Y.Z^{}"`. A command that
+   fails is a failed check, never "no tag".
+2. Use only the lines whose name is exactly one of these two, because `ls-remote` also matches a
+   longer name that ends in it. With no such line, there is no tag.
+3. The tag's commit is the SHA on the `^{}` line (an annotated tag). With no `^{}` line, it is the
+   SHA on the other line.
+4. Compare it with the full SHA of the merge commit.
+
 ## Record
 
 **Record.** Keep a record in `$WT_ROOT/release-run-X.Y.Z.md`, not in a session's scratchpad, so that a
@@ -66,13 +78,14 @@ Before a run, read every record:
      again, stop and report the version to the owner (`workflow-auto`: "For you", and it stops
      the run early). Write no record and no `hold:` line: the next run asks again.
    - A release exists: there is nothing to run when it is not a draft, its tag points to the merge
-     commit, and one of these is true:
+     commit ("Tag check", above), and one of these is true:
      - the record for vX.Y.Z is finished ("Record") with the result `published` or the line
        `checked by owner`. A finished `failed` record without `checked by owner` does not count:
        a failed version gets no release;
      - the run table on the PR is the proof ("Table as proof", below).
 
-     In every other case, the release waits for the owner.
+     A tag check that fails is run once more. If it fails again, do as for a failed `gh release view`,
+     above. In every other case, the release waits for the owner.
    - No release exists: claim the version by creating the record, in a way that fails when it
      exists: `mkdir -p "$WT_ROOT"`, then `(set -o noclobber; : > "$WT_ROOT/release-run-X.Y.Z.md")`.
      If the create fails, touch no path and no record, and report it to the owner: the version was
@@ -98,11 +111,12 @@ Before a run, read every record:
    Read its body with
    `gh api repos/tmathura/antigravity-plugin-cc/issues/comments/<id> --jq .body`. The table is the
    proof when it has one row for each of the steps 0, 1, 2, 3, 3b, 3b2, 3c, 3d, 4 to 14 and F1 to F5,
-   and the result of each row is `pass`. In any other case, also with no such comment or a table that
-   cannot be read, it is no proof: the release waits for the owner. If a `gh` call fails, run it once
-   more. If it fails again, stop and report it, as for `gh release view` above: write no record and no
-   `hold:` line. (When "Record" makes this check for a record it reads, "Record" says what a `gh` call
-   that fails twice means.)
+   the result of each row is `pass`, and the text before the table names the merge commit of the release:
+   `Merge commit: <full SHA>`, or the form `` Merge commit `<full SHA>` ``. In any other case, also with
+   no such comment, a table that cannot be read, no commit or another commit, it is no proof: the
+   release waits for the owner. If a `gh` call fails, run it once more. If it fails again, stop and
+   report it, as for `gh release view` above: write no record and no `hold:` line. (When "Record" makes
+   this check for a record it reads, "Record" says what a `gh` call that fails twice means.)
 
    When the table is the proof, write no record, change no record and add no `hold:` line.
 

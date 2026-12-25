@@ -15,7 +15,7 @@ and next to the `SKILL.md` of `workflow-manual`:
 | `reviewers/<name>.md` | One reviewer ("Reviewers", below) | Before you check, call, wait for or read that reviewer |
 | `RECOVERY.md` | "A lost subagent report", "A failed page build", "Wait and recover", "A stopped step 4 of workflow-ticket" | Only when the case comes up |
 | `RELEASE.md` | "Release run", "Publishing" | The `CHANGELOG.md` entry of a release ticket; a release run |
-| `RELEASE-RECORD.md` | "Record", "Setup step 1" (with "Table as proof") and "Step 14 of the release run" | Before each release run; `workflow-manual` Step 9 point 8 when a release run record exists; `workflow-auto` at its start, before each ticket, after each release run, merge and summary, and before the stop |
+| `RELEASE-RECORD.md` | "Tag check", "Record", "Setup step 1" (with "Table as proof") and "Step 14 of the release run" | Before each release run; `workflow-manual` Step 9 point 8 when a release run record exists; `workflow-auto` at its start, before each ticket, after each release run, merge and summary, and before the stop |
 | `BUG-TRIAGE.md` | "Bug triage" | Before bug triage is offered; Steps 4, 5, 6, 7 and 8b of a bug triage ticket; a commit of bug notes; a bug check that the after-compaction hook runs again |
 | `workflow-manual/resume.md` | "Resume" | A ticket that has a branch |
 | `workflow-manual/plan.md` | The Spec Kit parts of Step 1 | Before a Spec Kit mode is offered or used |
