@@ -31,6 +31,9 @@ The loop ends when one of these is true. Test them in this order:
 3. No finding of the round changes a requirement or a contract ("No requirement or contract
    change", below). Test this after the round's fixes and checks, and before its record.
 
+None of them is true after a round with a `verdict unknown` ("The record", below). Only the owner can
+stop the loop then.
+
 While none of them is true, keep going without asking. Ask only the questions of "No requirement or
 contract change", or for an unclear finding, or when 10 rounds have run: **One more round
 (Recommended)** / **Reject the open findings, each with its reason** / **Stop**. No finding is open at
@@ -131,8 +134,9 @@ possible leftover process still apply to them.
 
   Then:
   - an `Address review round` commit: review only the commits since the last round, `<sha>^..HEAD`
-    (`<sha>^` is the head that the round reviewed). When the `reviewed head:` line of that commit names
-    another commit than `<sha>^`, review the whole branch;
+    (`<sha>^` is the head that the round reviewed). Review the whole branch when the `reviewed head:`
+    line of that commit names another commit than `<sha>^`, or when its record has a `not applied:`
+    line or a `verdict unknown`;
   - a merge commit, or nothing (the first round): review the whole branch, `origin/main...HEAD`.
 
 The round waits for all of them. A `code-review` or docs-check finding is checked like any other
@@ -144,13 +148,35 @@ local reviewer is ready, skip only their part of the round. The PR names each of
 
 `code-review` keeps no record between rounds, so the round keeps its own:
 
-- **The record.** The `[#<n>] Address review round <k>` commit body gives each rejected finding
-  as an entry, `rejected: <reviewer>: <finding>: <reason>`, with a blank line after it. `<reviewer>`
-  is the record name in "Reviewers" in `REFERENCE.md`, or `code-review` or `docs check`. A repeat
-  that is rejected again for the same reason gets no new entry. The lines `not applied:`,
-  `reviewed head:` and `loop ended:` go in the same body. A round that fixes nothing but has a new
-  entry, a `not applied:` line or an end line still commits: pass `--allow-empty` to
-  `workflow-commit`. A round that fixes nothing and has none of these makes no commit.
+- **The record.** Every round makes an `[#<n>] Address review round <k>` commit. When the round changed
+  nothing, pass `--allow-empty` to `workflow-commit`. The body has this form: the verdict of each
+  reviewer in the first line, then one line for each finding, each with a blank line after it.
+
+  ```text
+  Code review round 2 (2026-12-25, head 1a2b3c4): <reviewer A> needs-attention, 3 findings; <reviewer B> approve, 0 findings; code-review needs-attention, 2 findings; docs check approve, 0 findings
+
+  fixed: <reviewer A>, code-review: <finding>
+
+  rejected: <reviewer A>: <finding>: rare case: <reason>
+
+  repeat: <reviewer A>: <finding>: same reason as round 1
+
+  not applied: code-review: <finding>: <reason>
+
+  reviewed head: <sha>
+  ```
+
+  - The names are the record names in "Reviewers" in `REFERENCE.md`, `code-review`, `docs check` and
+    `speckit-analyze`. A finding that more than one of them has names them all.
+  - `code-review` and the docs check give no verdict word. Write `approve` when the rule above says so,
+    and `needs-attention` when not.
+  - A verdict that cannot be read is `verdict unknown`, never `approve`. A reviewer that did not run
+    gets its skip record in the first line.
+  - A `rejected:` line has one of these classes before its reason: `wrong` (it is not true),
+    `out of scope`, `by design`, `rare case`, `wording only` or `other`.
+  - A stop in the middle of a round (**Stop the loop**, or Not done under `workflow-auto`) commits the
+    record first, with `--allow-empty` when no finished fix goes with it. A fix that is not finished
+    stays in the working tree. Each finding that is still open gets a `not applied:` line.
 - **The round number** is the number of round commits on the branch plus one. A merge of
   `origin/main` does not reset it:
 
@@ -164,9 +190,8 @@ local reviewer is ready, skip only their part of the round. The PR names each of
   node .claude/skills/workflow-common/collect-rejected.mjs <n>
   ```
 
-  The collector exits 1 and names the commit and the line when an entry is in another form; handle
-  it as a step skill that fails. Commits are never amended, so the owner decides how to repair the
-  record.
+  Exit 3 is no failure: the list is whole, and stderr names the commit and the line of each entry in
+  another form. Go on, and report those lines. Any other exit code but 0 is a step skill that fails.
 
   Give `code-review` the range and the skip sentence, then this text and the whole list:
   `Earlier review rounds rejected these findings, with these reasons. Do not raise them again in
@@ -174,4 +199,5 @@ local reviewer is ready, skip only their part of the round. The PR names each of
   (`PR-REVIEW-LOOP.md`) use the same list. When that step 6 repeats within one round, the list also
   holds the findings that it rejected earlier in that round.
 - **An empty range.** In a Step 7 round, when `git diff --quiet <range>` succeeds, skip `code-review`
-  and the docs check in that round. They then count as `approve`.
+  and the docs check in that round. They then count as `approve`, and the first line of the record says
+  `code-review skipped, empty range; docs check skipped, empty range`.

@@ -16,9 +16,9 @@ A case not covered here: stop and ask.
 `$ARGUMENTS`: an optional one-line description. It can be followed by `--` and a commit body.
 
 `--allow-empty` as the first word, before the description, marks a review round commit with no
-change (`REVIEW-LOOP.md` "Code review round"). Then `git status --porcelain` must print nothing: if
-any file is staged, changed or new, stop and report it. Skip steps 3 and 4, and commit with
-`--allow-empty` in step 7.
+change (`REVIEW-LOOP.md` "Code review round"). If a file is staged, stop and report it. A changed or
+new file that is not staged does not stop the commit: name it in the report. Skip steps 3 and 4, and
+commit with `--allow-empty` in step 7.
 
 ## Steps
 
@@ -45,7 +45,8 @@ any file is staged, changed or new, stop and report it. Skip steps 3 and 4, and 
 5. **Write the message.**
    - Subject: `[#<n>] <Imperative description>` (see "Naming" in REFERENCE.md). If no description was
      passed, write one from the staged diff.
-   - Body: the text after `--`, wrapped at 72 characters. It is optional.
+   - Body: the text after `--`, wrapped at 72 characters. It is optional. Do not wrap the lines of a
+     round's record ("The record" in `REVIEW-LOOP.md`).
    - Trailer: from "Naming" in REFERENCE.md.
 6. **Ask only if you wrote the description yourself.** Show the message and ask: **Commit
    (Recommended)** / **Edit the subject** / **Stop**. A description that was passed in needs no
