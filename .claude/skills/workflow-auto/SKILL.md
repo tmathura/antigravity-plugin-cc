@@ -209,7 +209,7 @@ Fix what is missing before the next ticket. Then:
   `CI fix: <full merge commit SHA>`. Look for a ticket with that line, and create one only when there is
   none, with the search and the tries that "Result" gives for step 14. Use an open one as it is. A closed
   one was dealt with already: go on. If there is still no ticket, the last point below applies. When the
-  ticket of the merged PR itself has a `CI fix:` line, add the `question` label to the new one: it waits
+  ticket of the merged PR itself has a `CI fix:` line, its fix ticket gets the `question` label: it waits
   for the owner, and the run stops. Otherwise the fix ticket runs next in a backlog run, unless a release
   waits for the owner, and if it is Not done, the run stops. A one-ticket run creates it, reports the red
   check and stops.
