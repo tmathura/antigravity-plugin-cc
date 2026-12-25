@@ -139,8 +139,9 @@ done already. A resume makes no branch and no worktree for the ticket.
 5. Run the "Cleanup" commands in `workflow-branch`. `git branch -D` is safe only after the check
    in point 3. On a resume, do each part on its own, because the earlier run can have stopped between
    them. Remove the worktree only when its `git status --porcelain` is empty and its head is the
-   `headRefOid` of the merged PR. Delete the local branch only when its head is that commit. If not,
-   keep it, name it in the report, and go on, because there can be work that was not merged.
+   `headRefOid` of the merged PR. Delete the local branch only when its head is that commit and its
+   worktree is gone. If not, keep it, name it in the report, and go on, because there can be work that
+   was not merged.
 6. Run `git -C "$MAIN" pull --ff-only origin main`. Then check that the ticket's issue is closed:
    `gh issue view <issue number> --json state`. If it is open, run
    `gh issue close <issue number> --comment 'Done in PR #<n>, which is merged.'`. If the check or the

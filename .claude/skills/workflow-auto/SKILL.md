@@ -208,7 +208,8 @@ takes again after each merge. In a one-ticket run, new tickets are created but n
 
 Fix what is missing before the next ticket. Then:
 
-- An empty folder that the OS locks goes under "Leftover folders".
+- An empty folder that the OS locks goes under "Leftover folders". So does a worktree or a branch that
+  "After the merge" kept on purpose: do not delete it, and go on.
 - A CI run on `main` that is still red after its one rerun gets a fix ticket. The ticket has the line
   `CI fix: <full merge commit SHA>`. Look for a ticket with that line, and create one only when there is
   none, with the search and the tries that "Result" gives for step 14. Use an open one as it is. A closed

@@ -46,7 +46,7 @@ ask. With `--ask-merge`, the merge and release questions are still asked. Step 9
 
   ```bash
   gh issue view <n> --json state,stateReason
-  gh pr list --state all --limit 1000 --json number,state,baseRefName,headRefName,headRefOid,isCrossRepository,mergeCommit --jq '.[] | select((.isCrossRepository | not) and (.headRefName | test("^(feature|bugfix)/<n>-")))'
+  gh pr list --state all --limit 1000 --json number,state,baseRefName,headRefName,headRefOid,isCrossRepository,mergeCommit,mergedAt --jq '.[] | select((.isCrossRepository | not) and (.headRefName | test("^(feature|bugfix)/<n>-")))'
   ```
 
   Run a command that fails once more. If it fails again, stop and report it: a failure never means
@@ -55,10 +55,11 @@ ask. With `--ask-merge`, the merge and release questions are still asked. Step 9
     nothing.
   - The issue and one PR are open: resume the branch of that PR (`headRefName`) with `resume.md`. With
     more than one open PR, stop and ask which one.
-  - A PR is merged into `main`: do "After the merge" in `pr-and-merge.md`, for the newest such PR, and
-    name an open PR if there is one. But when the issue is open and its `stateReason` is `REOPENED`, it
-    can ask for more work. Then ask: **More work on the ticket** (the last case below) / **Finish what is
-    left after the merge** / **Stop**.
+  - A PR is merged into `main`: do "After the merge" in `pr-and-merge.md`, for the one with the
+    latest `mergedAt`, and name an open PR if there is one. But when the issue is open and its
+    `stateReason` is `REOPENED`, it can ask for more work. Then ask: **More work on the ticket** / **Finish
+    what is left after the merge** / **Stop**. For more work, first do point 5 of "After the merge", so
+    that the merged branch is not used again, and then the last case below.
   - A PR is merged into another base: stop and report that the change is not on `main`.
   - Anything else: look for a branch, as "Resume" says. With a branch, resume it. Without one, go on
     with the next point.
