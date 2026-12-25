@@ -60,13 +60,14 @@ check is still missing or still runs, the PR is not ready: name each such check,
 start a CodeQL scan.
 
 **A failed job that the PR did not cause.** This is a failed CI job with a cause outside the PR, such as
-a failure in a test that the PR did not touch. Run only that job again, once for each head, without
-asking. Do this only for the jobs of the workflow in "CI" ("Repo" in REFERENCE.md), never for a CodeQL
-scan.
+a lost runner, or a test that also fails now and then on `main`. Run only that job again, once for each
+head, without asking. Do this only for the jobs of the workflow in "CI" ("Repo" in REFERENCE.md), never
+for a CodeQL scan.
 
-1. Wait until the run of the job has ended, then start a new background `exec sleep 1800` timer. Read
-   the `attempt` from `gh run view <run id> --json attempt`. When it is higher than 1, this head had
-   its rerun already, maybe in an earlier session: start no other one, and go to point 4.
+1. Start a new background `exec sleep 1800` timer. When the run of the job has not ended, wait for it
+   with a background `exec gh run watch <run id>`. Then read the `attempt` from
+   `gh run view <run id> --json attempt`. When it is higher than 1, this head had its rerun already,
+   maybe in an earlier session: start no other one, and go to point 4.
 2. Run `gh run rerun --job <job id>` (the `databaseId` from `gh run view <run id> --json jobs`). When
    both jobs failed for such a cause, run them again together: `gh run rerun <run id> --failed`.
 3. Look again after each background `exec sleep 30` until `attempt` is higher. Then wait with a
@@ -74,8 +75,8 @@ scan.
 4. Read the result of the job from `gh run view <run id> --json attempt,status,conclusion,jobs`. If the
    run has not ended yet, watch it again under the same timer.
 5. If the job passed, `gh pr checks <n>` can still show the old failure. Look again after each background
-   `exec sleep 30` until it shows the pass, then run the readiness checks again. If the job did
-   not pass, also when it was cancelled, the failure is real, and the PR is not ready.
+   `exec sleep 30` until it shows the pass, then run the readiness checks again. If the job did not
+   pass, also when it was cancelled, the failure is real, and the PR is not ready.
 
 Stop the timer when this wait ends. When the rerun is refused, or the timer ends first, stop the call
 that still runs. The PR is then not ready: name the job.
