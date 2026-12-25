@@ -26,7 +26,12 @@ holds:
 - each step's result as it ends, and cancel messages;
 - whether the table is posted;
 - the cleanup state: `open`, `manual` or `closed`;
-- the result, set by "Result" in `RELEASE.md`: `failed`, `waits` or `published`;
+- the result, set by "Result" in `RELEASE.md`: `ready` (the run allows publishing, and the release is
+  not published yet), `failed`, `waits` or `published`;
+- only when the owner is asked whether to publish (every mode but `workflow-auto` without
+  `--ask-merge`): `publish answer: waiting`, written in the same update as `ready`, or just before the
+  question when a `ready` record has no such line. Replace `waiting` with the answer, `Publish` or
+  `Not now`, before anything acts on it;
 - the fix ticket's number, for a `failed` result;
 - the time of the last update.
 
@@ -34,8 +39,8 @@ A record is finished when it has no `hold:` line (the owner removes it), its cle
 `closed`, its table is posted (a record with no paths needs none), and one of these is true:
 
 - its result is `published`;
-- its result is `failed` and it names a fix ticket. When the failed version was itself a release
-  fix ("Result" in `RELEASE.md`), it also needs the line `checked by owner`;
+- its result is `failed` and it names a fix ticket. When that ticket must get
+  the `question` label ("Result" in `RELEASE.md`), it also needs the line `checked by owner`;
 - it has the line `checked by owner`. The owner adds it when nothing more is to be done, for
   example for a version the owner decides not to publish;
 - it has no paths, its result is `waits`, and the "A release exists" case of Setup step 1 finds
@@ -46,11 +51,17 @@ A record is finished when it has no `hold:` line (the owner removes it), its cle
   record counts as not finished for this read. Report the query error as the cause, not a task
   for the owner.
 
+A record is never finished when it cannot be read, or when its cleanup state, its result or its
+`publish answer` is a word not listed above, or is there twice with different words. Change nothing in
+it and publish nothing. Only the last point of the list below applies to it. A result that is not set
+yet is normal for a run that goes on.
+
 A record with no paths (no run happened: "Where" in `RELEASE.md`, or a release found by Setup step 1)
 has the cleanup state `closed` from the start and needs no table.
 
 Claude never writes `checked by owner`, never sets a `manual` record to `closed`, and never sets
-`published` on a record whose run it did not do: those are the owner's.
+`published` on a record whose run it did not do, except for a `ready` record as below: those are the
+owner's.
 
 Before a run, read every record:
 
@@ -62,13 +73,26 @@ Before a run, read every record:
   has ended (cleanup state `closed` or `manual`, or a last update more than 2 hours old): post its
   table as "Table" in `RELEASE.md` says, with unfinished steps as `unsure`. A run that
   may still be going posts its own.
-- Any other record that is not finished, this session's own too: do not touch it otherwise. Report it
-  to the owner (`workflow-auto`: "For you"; `workflow-manual`: the Step 9 report), and say whether its
-  last update is less than 2 hours old: then it may be a live run in another session. `workflow-auto`
-  stops before the queue. The owner first checks that the run is not live (its last update and its
-  pids), then finishes it by hand: stops the leftover processes (check the name in Task Manager
-  first, because pids are reused), deletes only the paths this run created (a path that was
-  there before the run is resolved by hand, not deleted), posts the table, creates the fix ticket or
+- A record that is not finished, has the result `ready` and has no `hold:` line, when it is this
+  session's own or its last update is more than 2 hours old: first look at the release. When it counts
+  as published ("Result" in `RELEASE.md`), set `published`. Otherwise go by its `publish answer`:
+  - `Publish`: publish as "Publishing" in `RELEASE.md` says, with its checks.
+  - `Not now`: do not publish. The release waits for the owner.
+  - `waiting`: ask again, as Step 9, point 7 of `workflow-manual` does. `workflow-auto`
+    without `--ask-merge` does not ask and does not publish: the release waits for the owner.
+  - No such line: nobody was asked. `workflow-auto` without `--ask-merge` publishes. Every other mode
+    asks in the same way.
+- A record that is not finished, has the result `failed`, still says `fix ticket: creating` and has no
+  `hold:` line, when it is this session's own or its last update is more than 2 hours old: look for the
+  ticket, and create it when there is none, as "Result" in `RELEASE.md` says.
+- Any other record that is not finished, this session's own too, and a `ready` one that still waits for
+  the owner: do not touch it otherwise. Report it to the owner (`workflow-auto`: "For you";
+  `workflow-manual`: the Step 9 report), and say whether its last update is less than 2 hours old: then
+  it may be a live run in another session. `workflow-auto` stops before the queue. The owner
+  first checks that the run is not live (its last update and its pids), then finishes it by hand: stops
+  the leftover processes (check the name in Task Manager first, because pids are reused), deletes only
+  the paths this run created (a path that was there before the run is resolved by hand, not deleted),
+  posts the table, creates the fix ticket (after the look for it in "Result" in `RELEASE.md`) or
   publishes, and updates the record.
 
 ## Setup step 1
@@ -124,4 +148,4 @@ Before a run, read every record:
 
 | Step | Pass when |
 | --- | --- |
-| 14 The CI run on the merge commit ("CI" in the table of "Repo" in `REFERENCE.md`). Run its commands from the main checkout, because the throwaway repo has no `origin` | Find the push run: `gh run list --workflow pull-request-ci.yml --branch main --event push --commit <merge commit> --json databaseId,status,conclusion,url` (the full 40-character SHA). If none is listed yet, wait with a background `exec sleep 30` (`run_in_background`) and look again, up to 20 times. Wait for the run with a background `exec gh run watch <run id> --exit-status`, with a background `exec sleep 1800` timer that is stopped when the watch ends. A watch that still runs when its timer ends is stopped (`TaskStop`). Then read `gh run view <run id> --json status,conclusion`. `success`: pass. Any other conclusion: note the `attempt` from `gh run view <run id> --json attempt`, rerun it once with `gh run rerun <run id> --failed`, wait until `attempt` is higher (as for a missing run), then watch and read it again. After the rerun, `success` is pass and `failure` is `fail` (a red CI run). Anything else (no run, a run that did not finish, another conclusion, a `gh` error) is `unsure`. The note gives the run link |
+| 14 The CI run on the merge commit ("CI" in the table of "Repo" in `REFERENCE.md`). Run its commands from the main checkout, because the throwaway repo has no `origin` | Find the push run: `gh run list --workflow pull-request-ci.yml --branch main --event push --commit <merge commit> --json databaseId,status,conclusion,url` (the full 40-character SHA). If none is listed yet, wait with a background `exec sleep 30` (`run_in_background`) and look again, up to 20 times. Wait for the run with a background `exec gh run watch <run id> --exit-status`, with a background `exec sleep 1800` timer that is stopped when the watch ends. A watch that still runs when its timer ends is stopped (`TaskStop`). Then read `gh run view <run id> --json status,conclusion`. `success`: pass. Any other conclusion: note the `attempt` from `gh run view <run id> --json attempt`. When it is higher than 1, the one rerun was used, maybe in an earlier session: start no other one. When it is 1, rerun it once with `gh run rerun <run id> --failed`, wait until `attempt` is higher (as for a missing run), then watch and read it again. Once the one rerun was used, `success` is pass and `failure` is `fail` (a red CI run). Anything else (no run, a run that did not finish, another conclusion, a `gh` error) is `unsure`. The note gives the run link |

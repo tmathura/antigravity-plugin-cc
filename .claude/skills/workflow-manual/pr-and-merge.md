@@ -138,9 +138,10 @@ To merge:
 7. If the PR raised the plugin version, it is a release. Only for a release: read `RELEASE.md` and
    `RELEASE-RECORD.md` before this step, then do the release run ("Release run" in `RELEASE.md`) on the
    merge commit, without asking. Only when its result allows publishing, show the `CHANGELOG.md`
-   summary and the generated notes preview, and ask: **Publish (Recommended)** / **Not now**. On
-   **Publish**, publish as "Publishing" in `RELEASE.md` says, with its checks. Otherwise follow
-   "Result" in "Release run".
+   summary and the generated notes preview, and ask: **Publish (Recommended)** / **Not now**. Keep the
+   `publish answer` line of the record as "Record" in `RELEASE-RECORD.md` says. On **Publish**,
+   publish as "Publishing" in `RELEASE.md` says, with its checks. Otherwise follow "Result" in "Release
+   run".
 8. Report the PR URL, the merge commit on `main`, the rounds of each loop, any rejected findings, the
    issue that `Closes #<n>` closed, the release URL if there is one, and the fix ticket for a failed
    release. When a `release-run-*.md` record exists in `$WT_ROOT`, read `RELEASE-RECORD.md`, and report
