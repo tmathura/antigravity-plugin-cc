@@ -82,9 +82,9 @@ Before a run, read every record:
     without `--ask-merge` does not ask and does not publish: the release waits for the owner.
   - No such line: nobody was asked. `workflow-auto` without `--ask-merge` publishes. Every other mode
     asks in the same way.
-- A record with the result `failed` that still says `fix ticket: creating` and has no `hold:` line, when
-  it is this session's own or its last update is more than 2 hours old: look for the ticket, and create
-  it when there is none, as "Result" in `RELEASE.md` says.
+- A record that is not finished, has the result `failed`, still says `fix ticket: creating` and has no
+  `hold:` line, when it is this session's own or its last update is more than 2 hours old: look for the
+  ticket, and create it when there is none, as "Result" in `RELEASE.md` says.
 - Any other record that is not finished, this session's own too, and a `ready` one that still waits for
   the owner: do not touch it otherwise. Report it to the owner (`workflow-auto`: "For you";
   `workflow-manual`: the Step 9 report), and say whether its last update is less than 2 hours old: then
