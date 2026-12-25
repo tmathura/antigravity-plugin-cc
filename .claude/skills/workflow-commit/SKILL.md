@@ -31,7 +31,8 @@ any file is staged, changed or new, stop and report it. Skip steps 3 and 4, and 
    - With a passed file list, stage those files by name (`git add -- <files>`), also when something
      is staged already. Leave out of the command a file whose deletion is staged already, because git
      then stages none of the list.
-   - With no list, when something is staged, keep what is staged.
+   - With no list, when something is staged, keep what is staged. Every other change then counts as left
+     out on purpose, also one in a file that is staged in part.
    - With no list, when nothing is staged, ask: **Stage tracked changes with `git add -u`
      (Recommended)** / **Stop**.
    - Then read `git status --porcelain --untracked-files=all`. Stage each change that you made
