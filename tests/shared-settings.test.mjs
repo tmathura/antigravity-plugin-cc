@@ -52,6 +52,8 @@ test("the after-compaction hook names the files to read again and the rule for c
     ".claude/skills/workflow-manual/pr-and-merge.md for Steps 8, 8b and 9.",
     "2. Read again the scratchpad files",
     "is not its output: run the check again.",
+    "A check that a subagent ran counts only when you checked its report, and only by the exit code and last output lines that the report quotes (for /speckit-analyze: by its whole report).",
+    "A subagent that was running can still run: find it as \"After a summary\" in \"Subagents\" in REFERENCE.md says, before you change the checkout or start its task again.",
     "When /speckit-bug-test then asks to overwrite test.md, confirm it.",
     "For a release run step, the release run record is the proof, not the summary: do not run a step again because of the summary, and go on from the record as \"Record\" in RELEASE-RECORD.md says."
   ]) {

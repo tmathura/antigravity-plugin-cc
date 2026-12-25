@@ -146,6 +146,7 @@ as a decision. With no decision, the ticket runs as before, and the same stop ho
 | A review loop reaches its round limit | One more round. There is no cap. |
 | Untracked files that this ticket did not create | Not done |
 | A step skill fails | Retry once, then Not done |
+| A subagent returns a question or a failure ("Subagents" in REFERENCE.md) | The answer of the row for that question or failure. One that is lost, or that changed what its task cannot change: Not done |
 | Bug triage stops (verdict `invalid`, open clarification items, fix `partial` or `not-applied`) | Not done. An upstream port with verdict `invalid` is not a stop: it follows `BUG-TRIAGE.md` "Upstream port". |
 | Bug triage asks to overwrite `test.md` in a new run of the test that the workflow asks for: after a later fix, in Step 5 on a merge of `main`, or by rule 3 of the after-compaction hook (`.claude/settings.json`) | Yes |
 | An online reviewer's poll times out | Trigger it again and poll again. After 3 timeouts in a row for the same head, the reviewer counts as down: this ticket is Not done, and the run stops early, because every later ticket would wait for it too. The poll's exit 4 (a reviewer dropped its request) is not a timeout: follow "Wait and try again" in that reviewer's file. A second drop for the same head marks the reviewer not available for that head; drops never count toward the 3 timeouts and never stop the run. |

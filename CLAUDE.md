@@ -43,6 +43,11 @@ docs/                             architecture, configuration, operations, conve
 | Check versions | `npm run check-version` |
 | Validate plugin | `claude plugin validate .` |
 
+The ticket workflow runs implementation, tests and the first check of review findings in subagents
+whose Agent call names `opus` or `sonnet`; the main session keeps the verdicts, gates, scope and
+commits, and counts such a check only by the output that a checked report quotes ("Subagents" in
+`.claude/skills/workflow-common/REFERENCE.md`).
+
 ## Shared settings
 
 `.claude/settings.json` is tracked, so every clone gets it. It holds two settings:
