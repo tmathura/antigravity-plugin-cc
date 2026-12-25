@@ -19,7 +19,8 @@ fix and test only for a ticket that used bug triage.
   `gh issue view <n>`, not the URL. Before each commit of the bug folder, after the staging,
   check the text that the commit will hold for a token, password or signed URL (constitution
   Principle IV). Use `git diff --staged --text -- .specify/bugs/` and ignore the removed lines.
-  `--text` also shows the text of `review.html`, which a plain diff hides. For a find, first run
+  `--text` also shows the text of `review.html`, which a plain diff hides. A find in a page that
+  `spec-review-page` built comes from the Markdown: stop and report. For any other find, first run
   `git diff --name-only -- <file>`. If it prints the file, the file has a change that is not staged:
   stop and report, and stage nothing. Otherwise remove the text from the file, stage the file again,
   and check again.

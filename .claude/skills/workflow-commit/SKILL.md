@@ -34,9 +34,9 @@ any file is staged, changed or new, stop and report it. Skip steps 3 and 4, and 
    - With no list, when something is staged, keep what is staged.
    - With no list, when nothing is staged, ask: **Stage tracked changes with `git add -u`
      (Recommended)** / **Stop**.
-   - Then read `git status --porcelain --untracked-files=all`. For each change that is not staged, ask
-     whether it belongs to this ticket, unless it was left out on purpose. Stage it if it belongs.
-     Leave the others alone.
+   - Then read `git status --porcelain --untracked-files=all`. Stage each change that you made
+     for this ticket and did not leave out on purpose. Ask whether any other change belongs to this
+     ticket. Stage it if it belongs, and leave it alone if not.
    - If there is nothing to commit at all, say so and stop.
 4. **Check bug notes.** When a file under `.specify/bugs/` is staged, read
    `.claude/skills/workflow-common/BUG-TRIAGE.md` and check the staged text as its "Input" rule says.
