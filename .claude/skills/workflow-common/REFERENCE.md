@@ -469,8 +469,8 @@ Closes #<n>
   triage), or says what changed against the plan (spec flow).
 - Leave out **Plan comparison** when the issue has none.
 - Leave out **Review rounds** until there is something to report. It has one line for each round and
-  for each rejected finding. The record of a PR review round that changed nothing is only here, so a
-  rewrite keeps it word for word.
+  for each rejected finding. The record of a PR review round that made no commit is only here, so a
+  rewrite keeps it word for word, with its `not applied:` lines.
 - Do not add a "Generated with Claude Code" footer.
 - Each push to an open PR rewrites the body so it describes the branch as it is now. Never add a
   change log to it.

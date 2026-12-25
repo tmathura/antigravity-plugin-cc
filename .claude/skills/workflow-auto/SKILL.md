@@ -161,7 +161,8 @@ decision. With no decision, the ticket runs as before, and the same stop holds i
 For the ticket this run was working on:
 
 1. When a review round is not finished, write its record first ("The record" in `REVIEW-LOOP.md`, or
-   step 4 in `PR-REVIEW-LOOP.md`). Then leave the branch and the worktree as they are.
+   step 4 in `PR-REVIEW-LOOP.md`; for a plan review, its line in `## Plan comparison` of the issue). Then
+   leave the branch and the worktree as they are.
 2. If it has an open PR that is not a draft, make it a draft with `gh pr ready <n> --undo`, and
    comment `workflow-auto: made draft`. Do not post that comment for a PR that was a draft already:
    `workflow-manual` Step 8 reads it to know who made the draft.

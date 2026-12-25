@@ -52,14 +52,14 @@ Then run `git push -u origin HEAD`. If the push is rejected, stop and report. Do
 1. Read `git log origin/main..HEAD` (subjects and bodies), `git diff origin/main...HEAD --stat`, the
    diff, and the issue (`gh issue view <n>`). Also read the present body of the open PR, or of the
    newest closed one when none is open: `gh pr view <number> --json body --jq .body`. If that fails,
-   stop and report.
+   stop and report. A branch with no PR in check 6 has no such body.
 2. Write the body to `<scratchpad>/pr-body-<n>.md` in the "PR body" shape from REFERENCE.md.
-3. Check that **Review rounds** has each rejected finding of both review loops. Compare it with these
-   three sources, and add what is missing:
+3. Check that **Review rounds** has each round, each rejected finding and each open `not applied:` line of
+   both review loops. Compare it with these three sources, and add what is missing:
    - `node .claude/skills/workflow-common/collect-rejected.mjs <n>` ("Code review round" in
      `REVIEW-LOOP.md` explains its exit codes);
-   - the `Address PR review round` commits of the branch;
-   - the body that point 1 read.
+   - the round commits of the branch, `Address review round` and `Address PR review round`;
+   - the body that point 1 read, if there is one.
 
 ## Create or update
 

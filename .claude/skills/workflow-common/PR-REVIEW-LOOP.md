@@ -69,7 +69,7 @@ Each round:
 5. **Run a local review round on the fixes** (`REVIEW-LOOP.md`): each ready local reviewer, with the
    working-tree call of its file and the findings as the focus. Check its findings too. If you fix any
    of them, run the commands again. Repeat this step until an end condition of `REVIEW-LOOP.md` ends it.
-   When condition 3 does, its end line goes in the commit body of step 6.
+   Its end line goes in the commit body of step 6.
 6. **Review the diff.** Read "Code review round" in `REVIEW-LOOP.md` before this step. Run `code-review`
    on the working diff, with the list of rejected findings, then the docs check of `workflow-manual`
    Step 7, both with the skip sentence. Check the findings, fix the confirmed ones, run the commands
