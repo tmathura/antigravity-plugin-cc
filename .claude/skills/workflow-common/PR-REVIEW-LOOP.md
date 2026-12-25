@@ -42,8 +42,9 @@ Each round:
    gh api --paginate repos/tmathura/antigravity-plugin-cc/issues/<pr>/comments --jq '.[] | select(.user.type == "Bot")'
    ```
 
-   Add `| fold -s -w 1000 > "<scratchpad>/<name>.txt"` to each command, and read the whole file in line
-   ranges: a tool call cuts a long output, and `gh` prints the JSON as one long line.
+   Start each call with `set -o pipefail`, and add `| fold -s -w 1000 > "<scratchpad>/<name>.txt"` to each
+   command. Then a failed `gh` still fails the call. Read the whole file in line ranges: a tool call cuts
+   a long output, and `gh` prints the JSON as one long line.
 
    When the `totalCount` of a list is higher than the number of entries you read, read its other pages
    too: `before:` with the `startCursor`, or for the comments of a thread `after:` with the
