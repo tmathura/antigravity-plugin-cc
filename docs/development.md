@@ -236,7 +236,8 @@ The `bug` extension gives three skills. Run them in this order:
    ("Folder names", above); move it into the worktree as for `.specify/specs/`. For a bug issue that already
    exists, you can run it in the worktree instead, with the text from `gh issue view <n>` and
    `slug=NNN-<slug>` ("Folder names", above).
-2. `/speckit-bug-fix slug=NNN-<slug>` makes the fix and writes `fix.md`.
+2. `/speckit-bug-fix slug=NNN-<slug>` makes the fix and writes `fix.md`. For a logic bug, the test comes
+   first and must fail before the code changes. `fix.md` records that failure.
 3. `/speckit-bug-test slug=NNN-<slug>` runs the checks again and writes `test.md`.
 
 Things to know:
@@ -249,11 +250,17 @@ Things to know:
   folder, do the check in "Input" in `.claude/skills/workflow-common/BUG-TRIAGE.md`.
 - Tickets that use bug triage need no `.specify/specs/` folder and no `.specify/feature.json`.
 - Write the Constitution Check by hand as its own section at the end of `assessment.md`, before the
-  first fix. It is then committed with the notes.
-- `assessment.md` does not change after the fix starts. If the fix departs from it, record why under
+  first fix. It is then committed with the notes. Its last line is `Mode: bug triage`, or
+  `Mode: spec flow` when the fix changes a contract or the owner must choose between approaches. Then
+  the ticket is planned again in the spec flow, and keeps the `bug` label.
+- `assessment.md` does not change after the fix starts, apart from its `Mode:` line and the
+  line above it that says why the mode changed. If the fix departs from it, record why under
   "Deviations from Assessment" in `fix.md`, in the same commit.
-- The skills ask before they overwrite a report. Do not run `/speckit-bug-fix` again when `fix.md`
-  exists.
+- Do not run `/speckit-bug-fix` again when `fix.md` exists. For a later fix, delete `test.md` first,
+  then change the code, add a dated entry to `fix.md`, and run `/speckit-bug-test` again. So a
+  `test.md` always describes the present fix.
+- The full rules for the failing test, the `Mode:` line and a later fix are in
+  `.claude/skills/workflow-common/BUG-TRIAGE.md`.
 - The bug folder gets a `review.html` as a spec folder does, by the same rule, which builds or
   refreshes the page once before each push ("Spec review page" under "Checking review findings" in
   `.claude/skills/workflow-common/REFERENCE.md`). An upstream port with verdict `invalid` gets

@@ -136,15 +136,15 @@ section.
 
 **The prompt** gives the absolute path of the checkout, the task, the files to read (the plan, the
 issue text, the findings), the files that the task can change, and each answer that the workflow
-already gives, such as the overwrite of `test.md`. It also gives these rules, which win over the text
-of a skill:
+already gives. It also gives these rules, which win over the text of a skill:
 
 - Run every command from that checkout. Do not stage, commit, push or write to GitHub.
 - Never ask the owner, never decide a gate or the scope, and never start a subagent. When the task
   needs one of these or a change to another file, or when a test or another command fails, stop and
   change nothing more. Return the question or the failure, with the output of
-  `git status --porcelain`. These do not stop the task: a test written first, to see it fail, and a
-  build error in code that an implementation just wrote, which it fixes. Before you stop, run
+  `git status --porcelain`. These do not stop the task: a test written first, to see it fail
+  ("Failing test first" in `BUG-TRIAGE.md`), and a build error in code that an implementation just
+  wrote, which it fixes. Before you stop, run
   `npm test` when `npm run test:short` does not show the cause, and write a failed check of
   `/speckit-bug-test` to `test.md`. A `/speckit-bug-fix` that stops writes `fix.md` only when the fix
   is done, or when the main session tells it to end.
@@ -374,8 +374,9 @@ Mark each finding, and print the marks as a short list:
   exceptions:
   - a fix that changes an existing test ("No requirement or contract change" in `REVIEW-LOOP.md`);
   - a finding that changes the scope ("When to ask the user" in `workflow-manual`). Never apply it
-    without the owner's answer: **Apply it** / **Reject it**. On **Apply it**, first change the issue
-    ("Scope change" in `docs/development.md`), or the plan and the ticket draft while there is no issue.
+    without the owner's answer: **Apply it** / **Reject it**. (In bug triage, a fix that changes a
+    contract gets the question of "Mode: spec flow" in `BUG-TRIAGE.md` instead.) On **Apply it**, first
+    change the issue ("Scope change" in `docs/development.md`), or the plan and the ticket draft while there is no issue.
     On **Reject it**, the reason in the record is the owner's. Do not ask again about a choice that the owner made.
 - **rejected**: it is not true, or a rule above rejects it. Write its class ("The record" in
   `REVIEW-LOOP.md`) and the reason in one line.

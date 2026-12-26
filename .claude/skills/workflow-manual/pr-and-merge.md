@@ -25,7 +25,7 @@ A draft PR needs a check, because online reviewers skip drafts. Read `isDraft` w
 
 Read `PR-REVIEW-LOOP.md` before this step. Run the PR review loop (there) until it ends. Before each
 round, read REFERENCE.md "Checking review findings" and `PR-REVIEW-LOOP.md` "PR review loop". With bug
-triage, also read `BUG-TRIAGE.md` (a later fix updates `fix.md` and runs the test again).
+triage, also read `BUG-TRIAGE.md` ("A later fix" there).
 
 ## Step 9. Merge (always ask, unless `workflow-auto` answers)
 
@@ -100,7 +100,9 @@ its branch has the latest `main` and its CI passed on that code. When `mergeStat
      result.
    - If it says `Already up to date`, read the state again. If it still shows `BEHIND` or
      `CONFLICTING`, stop and report. Otherwise skip point 4 and run the readiness checks again.
-4. Step 5 on the staged merge. Stage each fix (`git add -u`, or `git add <path>` for a new file).
+4. Step 5 on the staged merge. With bug triage, this is a new run of the bug test too, so first delete
+   an old `test.md` ("A later fix" in `BUG-TRIAGE.md`). Stage each fix (`git add -u`, or
+   `git add <path>` for a new file).
    Write a message in the "Naming" format, with the description `Merge origin/main`, to a file (as
    `workflow-commit` writes it). Do "The check of a text" in `SENSITIVE-TEXT.md` on that file, and
    commit with `git commit -F <file>`. Git makes the merge commit even when the merge changes no file.

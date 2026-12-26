@@ -172,9 +172,10 @@ Read the root `CLAUDE.md` in the worktree, the docs it links to, and `.specify/m
 - The implementation runs in a subagent ("Subagents" in REFERENCE.md): the `tasks.md` work,
   `/speckit-bug-fix`, or the edits of a plan-mode plan. The decisions below stay in the main session.
 - With Spec Kit feature planning, work through `tasks.md` and tick each task when it is done.
-- With bug triage, read `BUG-TRIAGE.md` before this step. Run `/speckit-bug-fix slug=NNN-<slug>`,
-  then handle its result ("Bug triage" there). For an upstream port with verdict `invalid`, skip fix
-  and test, and update the `UPSTREAM.md` row instead.
+- With bug triage, read `BUG-TRIAGE.md` before this step. Run `/speckit-bug-fix slug=NNN-<slug>`
+  with "Failing test first" (there) in its prompt, then handle its result ("Bug triage" there). When
+  `fix.md` exists, do not run it again: a fix that is still needed follows "A later fix" there. For an
+  upstream port with verdict `invalid`, skip fix and test, and update the `UPSTREAM.md` row instead.
 - When the work drifts, ask first ("When to ask the user"). After the answer, add the dated scope line
   to the issue ("Tickets") when the scope of the ticket changes.
 - When a decision, a count, the scope, the approach or the shape of a test departs from the spec, do
@@ -199,7 +200,8 @@ and handle its result ("Bug triage" there).
 
 If something fails, decide which kind of failure it is **before you touch a test**:
 
-- **The code is wrong:** fix it, go back to Step 4, and test again. Ask after 3 failed attempts.
+- **The code is wrong:** fix it, go back to Step 4, and test again. Ask after 3 failed attempts. With
+  bug triage, the fix follows "A later fix" in `BUG-TRIAGE.md`.
 - **The test is wrong:** stop and ask before you change it.
 - **The environment is wrong** (tools, PATH, network, auth): stop and ask.
 
@@ -236,10 +238,10 @@ a round start.
    deviations found".
 3. Check the findings of all of them together. The first check of the findings and each fix to code run
    in a subagent ("Subagents" in REFERENCE.md). Fix the confirmed ones by the rules of Step 4, and run
-   Step 5 again. With bug triage, a round that changed the fix also updates `fix.md` (`BUG-TRIAGE.md`,
-   Edits). Test the end conditions of `REVIEW-LOOP.md`. Then commit with `workflow-commit`, the
-   description `Address review round <k>` and the record that `REVIEW-LOOP.md` "Code review round"
-   describes as the body. Then run the next round, until the loop ends by its rules.
+   Step 5 again. With bug triage, each fix to code follows "A later fix" in `BUG-TRIAGE.md`. Test the
+   end conditions of `REVIEW-LOOP.md`. Then commit with `workflow-commit`, the description
+   `Address review round <k>` and the record that `REVIEW-LOOP.md` "Code review round" describes as
+   the body. Then run the next round, until the loop ends by its rules.
 
 ## Steps 8, 8b and 9. Push and PR, PR review loop, merge
 
