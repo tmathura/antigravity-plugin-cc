@@ -19,6 +19,11 @@ How work moves from an idea to `main`. The rules behind these steps are in the
    it is not clear which row fits, ask the owner. If a plan-mode ticket grows into plugin files, stop
    and plan it again with Spec Kit.
 
+   Look for existing code first and use it. Do not copy it, but code that mirrors upstream keeps the
+   upstream modules, also when that means a copy (constitution, Principle II). A change may hold a
+   refactor that it needs and that keeps the behaviour of each existing caller. The plan names it, with
+   the callers that change and the reason (constitution, "Development workflow").
+
    Before your plan is shown, each local reviewer writes its own plan from the issue text (or
    the task description) alone, while you plan. Compare the plans, take what is better into
    yours, and keep the comparison in the issue as `## Plan comparison`. A difference that needs a

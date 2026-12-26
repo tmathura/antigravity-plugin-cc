@@ -119,8 +119,9 @@ Update it after each ticket, and the instructions before each ticket. Sections, 
    worktree and PR; why, in one or two sentences; the decision the owner must make, the options and
    the recommendation; and the ticket it waits for.
 2. **To verify:** each choice the run made for the owner, with the ticket and the reason. Also each
-   instruction that was followed, each earlier answer that was used, and each line that
-   `collect-rejected.mjs` names with exit 3.
+   instruction that was followed, each earlier answer that was used, each refactor that a change
+   needed (constitution, "Development workflow"), and each line that `collect-rejected.mjs` names with
+   exit 3.
 3. **For you:** a release run in progress (its version); each release run record in state `manual`,
    with what it asks the owner to do; releases that wait for the owner, with the merge commit, the PR
    and the link to the run table; PRs the owner holds (remove the `question` label when you have
