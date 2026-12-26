@@ -2,6 +2,12 @@
 
 ## Antigravity plugin
 
+### 1.0.3
+
+- In a long Claude session on Windows, the plugin no longer makes Bash commands fail as too long. Before, it wrote
+  its two session variables to Claude Code's env file again at each start, resume, `/clear` and summary. Now the
+  file holds each of them once, and the next start also removes the old copies.
+
 ### 1.0.2
 
 - On a busy Windows computer, cancel and the end of a Claude session no longer leave a running job process behind
