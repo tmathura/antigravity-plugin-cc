@@ -36,7 +36,7 @@ test("the after-compaction hook names the files to read again and the rule for c
     ".claude/skills/workflow-auto/SKILL.md",
     ".claude/skills/workflow-manual/SKILL.md",
     "<scratchpad>/workflow-auto-report.md",
-    "If this session does not run workflow-auto, workflow-manual or a step skill that one of them calls, do nothing.",
+    "If this session does not run workflow-auto, workflow-manual or a step skill that one of them calls, do nothing more.",
     "only when you ran it after this compaction, or when the summary quotes its output",
     "Do this before you go on with the current step",
     "1. Read again .claude/skills/workflow-common/REFERENCE.md, the files next to it that the step you are on names (REVIEW-LOOP.md, PR-REVIEW-LOOP.md, RELEASE.md, RELEASE-RECORD.md, BUG-TRIAGE.md), the SKILL.md of the skill whose step you are on,",
@@ -58,6 +58,23 @@ test("the after-compaction hook names the files to read again and the rule for c
     "For a release run step, the release run record is the proof, not the summary: do not run a step again because of the summary, and go on from the record as \"Record\" in RELEASE-RECORD.md says."
   ]) {
     assert.ok(text.includes(part), `missing: ${part}`);
+  }
+});
+
+test("on a ticket branch, each session reads the planning folder, also after a summary", () => {
+  const hook = compactHook().command;
+  const rule = hook.indexOf('read the ticket\'s planning folder again, as "Session start" in CLAUDE.md says');
+  assert.ok(rule >= 0, "the hook does not name the planning folder");
+  assert.ok(rule < hook.indexOf("If this session does not run workflow-auto"), "the rule is only for a workflow session");
+  const section = flat(sectionText(read("CLAUDE.md"), "Session start") ?? "");
+  for (const part of [
+    "read the ticket's planning folder",
+    "With no such folder, read nothing more.",
+    "`assessment.md` and `fix.md`",
+    "Of a file over 25 KB, read the headings (`grep -n '^#'`) and only the sections that the present step needs.",
+    "A spec describes the change. The code shows how things work now."
+  ]) {
+    assert.ok(section.includes(part), `missing: ${part}`);
   }
 });
 
@@ -206,6 +223,9 @@ function pointers(text) {
 }
 
 function targetOf(source, path) {
+  if (path === "CLAUDE.md") {
+    return path;
+  }
   if (path === "quickstart.md") {
     return ".specify/specs/002-antigravity-plugin-port/quickstart.md";
   }

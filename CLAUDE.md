@@ -14,6 +14,22 @@ This file only gives directions. The rules live in the files below.
   release. While a feature is being built, keep its spec folder in step with the code, as
   "Keeping the spec current" there says.
 
+## Session start
+
+On a ticket branch (`feature/<n>-...` or `bugfix/<n>-...`), read the ticket's planning folder before
+the work, at the start of the session and after each summary. Say in one line what you read.
+
+- The folder is the one that the folder line of the issue names, or `.specify/bugs/NNN-*` or
+  `.specify/specs/NNN-*` with the number of the branch ("Folder names" in docs/development.md). With
+  no such folder, read nothing more.
+- For a bug, read `assessment.md` and `fix.md`. For a spec, read `spec.md`, and in `tasks.md` the open
+  tasks and the task in work. Early in a ticket some of these files are not there yet: read the ones
+  that exist.
+- Of a file over 25 KB, read the headings (`grep -n '^#'`) and only the sections that the present
+  step needs.
+
+A spec describes the change. The code shows how things work now.
+
 ## Layout
 
 ```
@@ -55,8 +71,9 @@ commits, and counts such a check only by the output that a checked report quotes
 
 - `CLAUDE_CODE_AUTO_COMPACT_WINDOW` is `400000`. Claude Code then summarizes the conversation at
   about 400k tokens. Claude Code caps the value at the model's own context window.
-- A `SessionStart` hook with the matcher `compact` runs after each summary. It prints the rules
-  that tell a workflow session which files to read again, and when a check counts as run.
+- A `SessionStart` hook with the matcher `compact` runs after each summary. It sends each session on
+  a ticket branch to "Session start" (above). It also prints the rules that tell a workflow session
+  which files to read again, and when a check counts as run.
 - `permissions` holds two lists. `deny` refuses a push to `main`, a force push, and an edit of a file
   that Spec Kit manages, also when a long session has lost the text of these rules. `allow` lets
   read-only `gh` and `git` calls of the workflow run without a question.
