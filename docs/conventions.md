@@ -11,7 +11,8 @@ shows these rules:
 - ESM `.mjs` files. Imports use the `node:` prefix: built-ins first, then a blank line, then local
   files (`scripts/lib/git.mjs`).
 - Double quotes, semicolons, 2-space indent, LF line endings.
-- Small functions with named exports. Helpers stay private to their module.
+- Small functions with named exports. Helpers stay private to their module until a second module of
+  this repo needs one. Then the helper is exported and used, not copied.
 - Collaborators come in through an `options` argument, so that tests can replace them, as
   `runCommandImpl` and `killImpl` do in `scripts/lib/process.mjs`.
 - Functions return a result object (`{ status, stdout, stderr, error }`). A `*Checked` version throws
@@ -23,6 +24,11 @@ Where this repo is different from upstream:
 
 - Start child processes with an argument array and no shell. Upstream `scripts/lib/process.mjs` uses a
   shell on Windows. This repo does not (constitution, Principle IV).
+- Use the code that is in the repo already before you write new code, and do not copy it. But code
+  that mirrors upstream keeps the upstream modules, also when that means a copy (constitution,
+  Principle II).
+- A change may hold a refactor that it needs and that keeps the behaviour of each existing caller. The
+  plan names it, with the callers that change and the reason (constitution, "Development workflow").
 - No runtime dependencies.
 - Rename `codex` to `antigravity` in names. The CLI itself is `agy`.
 
@@ -49,6 +55,8 @@ After:
 These rules apply from the port onward. Until then, a docs change gets a review of its diff.
 
 - A behaviour change comes with its tests in the same PR.
+- See the test of new behaviour fail without the code; if the code came first, take the new behaviour
+  out by hand, see the test fail, and put it back, never with `git stash`.
 - Run tests with `node --test tests/*.test.mjs` and `node:assert/strict`. Node 22 expands the glob
   itself, so this works on Windows too.
 - Use a fake `agy` CLI, like upstream `tests/fake-codex-fixture.mjs`, and helpers like upstream
@@ -60,7 +68,10 @@ These rules apply from the port onward. Until then, a docs change gets a review 
 
 ## Docs
 
-- Each fact lives in one file. Other files link to it.
+- Each fact lives in one file. Other files link to it. This holds for the files of a spec folder too,
+  with the exceptions in the [constitution](../.specify/memory/constitution.md)
+  ("Implementation-to-Spec Consistency").
+- The steps to operate the plugin are in [operations.md](operations.md), not in a spec.
 - Change the docs in the same PR as the behaviour.
 - Write plainly, in the style of ASD-STE100: short sentences, one idea in each, everyday words. Keep
   code names exactly as they are.

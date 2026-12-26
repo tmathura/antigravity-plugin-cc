@@ -15,18 +15,26 @@ How work moves from an idea to `main`. The rules behind these steps are in the
    | Does not touch the plugin: docs outside it, tests only, tooling, CI, Spec Kit, the workflow | Claude plan mode |
 
    A change to the plugin always uses Spec Kit, so its reasoning is committed with the code. A plan
-   made in Claude plan mode is not saved in the repo. If it is not clear which row fits, ask the
-   owner. If a plan-mode ticket grows into plugin files, stop and plan it again with Spec Kit.
+   made in Claude plan mode is not saved as a file in the repo. Its reason is in the PR body
+   ("History", below). If it is not clear which row fits, ask the owner. If a plan-mode ticket grows
+   into plugin files, stop and plan it again with Spec Kit.
 
-   Before your plan is shown, Codex and Copilot each write their own plan from the issue text (or
-   the task description) alone, while you plan. Compare the three plans, take what is better into
+   Look for existing code first and use it. Do not copy it, but code that mirrors upstream keeps the
+   upstream modules, also when that means a copy (constitution, Principle II). A change may hold a
+   refactor that it needs and that keeps the behaviour of each existing caller. The plan names it, with
+   the callers that change and the reason (constitution, "Development workflow").
+
+   Before your plan is shown, each local reviewer writes its own plan from the issue text (or
+   the task description) alone, while you plan. Compare the plans, take what is better into
    yours, and keep the comparison in the issue as `## Plan comparison`. A difference that needs a
    decision goes to the owner.
 
    The bug triage plan is `assessment.md` plus a Constitution Check that you write in it, because
-   the assessment has none. Run the plan's Constitution Check. Have Codex and Copilot review the
+   the assessment has none. Run the plan's Constitution Check. Have each local reviewer review the
    plan (for the spec flow: `spec.md`, `plan.md` and `tasks.md`), and apply their confirmed findings.
-   This review runs in rounds and stops as step 7 does.
+   Here and in steps 7 and 9, the owner decides about a finding that changes the scope ("Checking
+   review findings" in `.claude/skills/workflow-common/REFERENCE.md`). This review runs in rounds and
+   stops as step 7 does. Each round is a comment on the issue.
 2. Open a GitHub issue from the plan, as "Tickets" (below) says, or use the one that already exists.
    If you planned with Spec Kit, add the issue number to the planning folder ("Folder names",
    below). Give the issue its type label before its branch is made. When the issue already exists,
@@ -46,21 +54,20 @@ How work moves from an idea to `main`. The rules behind these steps are in the
    pass. Do this before every commit, also in the review rounds below. The workflow skills run the
    same tests with a short report ("Commands" in `.claude/skills/workflow-common/REFERENCE.md`).
 6. Commit with the subject `[#n] Imperative description`.
-7. Review the branch in rounds. In each round, run three reviews at the same time:
-   `/codex:adversarial-review` and `/copilot:adversarial-review`, both with
-   `--scope branch --base origin/main`, and a code review of the diff with its check against
-   `CLAUDE.md` and the docs it links to. Tell all three, here and in step 9, to skip a `review.html`
-   that `spec-review-page` built. Fix the confirmed findings, record rejected ones with the
+7. Review the branch in rounds. In each round, run these reviews at the same time:
+   the branch review of each local reviewer (its file gives the call), and a code review of the diff
+   with its check against `CLAUDE.md` and the docs it links to. Tell all of them, here and in step 9,
+   to skip a `review.md` that `spec-review-page` built. Fix the confirmed findings, record rejected ones with the
    reason, test, and commit. Stop when every finding of the round was rejected in an earlier round and
-   is rejected again, when all three approve with no finding to fix, or when no finding of the round
-   changes a requirement or a contract (the exact rule is in `.claude/skills/workflow-common/REVIEW-LOOP.md`). If Codex or Copilot is not set up, run this step and step 9 without it, and
+   is rejected again, when all of them approve with no finding to fix, or when no finding of the round
+   changes a requirement or a contract (the exact rule is in `.claude/skills/workflow-common/REVIEW-LOOP.md`). If a local reviewer is not set up, run this step and step 9 without it, and
    say so in the PR.
 8. Before each push, also in step 9, build the spec review page of the planning folder once, unless
-   it is up to date with the Markdown there ("Spec review page" under "Checking review findings" in
+   it is up to date with the other Markdown there ("Spec review page" under "Checking review findings" in
    `.claude/skills/workflow-common/REFERENCE.md`). The page gets its own commit and no review round.
-   Then open a PR into `main`. The bot reviewers (today Copilot and CodeRabbit) review each push.
+   Then open a PR into `main`. The online reviewers review each push.
 9. Review the PR in rounds. In each round, read every review, including findings that are only in a
-   review body or summary comment. Fix the confirmed findings, have Codex and Copilot review the
+   review body or summary comment. Fix the confirmed findings, have each local reviewer review the
    fixes (this review stops as step 7 does), review the diff and check it against `CLAUDE.md`, test, commit and push. Answer and
    resolve every thread, then wait for the next reviews. Stop when no reviewer has findings and no
    thread is open, or when every finding left was rejected in an earlier round.
@@ -86,13 +93,22 @@ How work moves from an idea to `main`. The rules behind these steps are in the
     (`.github/workflows/pull-request-ci.yml`) also runs on each push to `main`, so the merge commit
     gets its own run. If the PR raised the plugin version, do the release run and, only if it and
     that CI run pass, publish the release ("Release", below).
+12. Make the export PR: a second, small PR on the branch `export/<n>-history`. It holds only files
+    that `npm run history -- export` wrote ("History", below). It needs no plan and no local review.
+    CI and the online reviewers still check it. The answer that allowed the merge of the ticket covers
+    it. If it fails, the ticket is still done, and the next export copies what is missing. The steps
+    are in `.claude/skills/workflow-common/EXPORT.md`.
 
 The `workflow-*` Claude Code skills in `.claude/skills/` run these steps. Start with
 `/workflow-manual`. `/workflow-auto` runs the open tickets, or one, from plan to merge without asking,
-and reports what is not done; which tickets it takes and its options are in its skill. The skills'
+and reports what is not done; which tickets it takes and its options are in its skill. With
+`/workflow-auto <n> <text>`, the text is the owner's instructions for that ticket.
+`/workflow-auto new <task text>` plans a new task, creates its issue and runs it. The skills'
 shared rules are in `.claude/skills/workflow-common/REFERENCE.md` and the files that its index
 names. The long parts of `workflow-manual` (`resume.md`, `plan.md` and `pr-and-merge.md`) are next to
 its `SKILL.md`. Each of those files is read at the step that needs it.
+The list of the local and online reviewers, with how to add or remove one, is "Reviewers" in
+`REFERENCE.md`.
 The skills load only when this repo is open as the project in Claude Code. You can also follow the
 steps by hand.
 
@@ -128,16 +144,137 @@ port, or one filed by hand) is made to match before its branch is made.
   - `good first issue`, `help wanted`, `accessibility`: as GitHub defines them.
 
   Never create a new label.
-- **Scope change:** when the scope changes during the work, edit the issue body and add a dated line
-  that says what changed and why. Put it above the folder line, if there is one.
+- **Scope change:** when the scope has to change during the work, ask the owner first. Then edit the
+  issue body, with the acceptance criteria that change, and add a dated line that says what changed and
+  why. Put it above the folder line, if there is one. This holds too for a change that comes from the
+  plan review or a later review round. The issue always has the criteria and the scope of the plan.
 - **Upstream:** when the defect also exists in codex-plugin-cc and upstream has not fixed it, the
   owner reports it there, or finds the upstream issue that already reports it. The issue then gets
   a comment that starts "Reported upstream: openai/codex-plugin-cc#n". A port of an upstream fix
   needs no such comment.
 - **Closing:** for an issue with its own change, the PR body has `Closes #n`, so the merge closes the
-  issue. Do not tick the acceptance boxes; the PR body ("Change" and "Testing") says what was done
-  and how it was checked. Close an issue with no change of its own (`duplicate`, `invalid`,
-  `wontfix`) by hand, after its comment: as a duplicate, or as not planned.
+  issue. The PR body ("Change" and "Testing") says what was done and how it was checked. Close an issue
+  with no change of its own (`duplicate`, `invalid`, `wontfix`) by hand, after its comment: as a
+  duplicate, or as not planned.
+- **Acceptance boxes:** tick a box only after the merge, when the merged PR or a later step, such as the
+  release run, shows that the criterion is met. A criterion that is not met keeps its open box, and one
+  comment on the issue says why, for all such criteria together. An issue that closes as duplicate, invalid
+  or not planned keeps its boxes open.
+
+## History
+
+The repo keeps its own history, so that a person or an agent with only a clone can read what changed,
+why, which options were dropped, what was checked and what is left open. The reasons for this form are
+in the decision records 0001 to 0007 in [docs/decisions](decisions/README.md).
+
+### What is where
+
+| Place | What it holds | Who writes it |
+| --- | --- | --- |
+| The PR body, which is also the message of the squash commit on `main` | The record of a ticket: problem, change, testing, plan comparison, review rounds, state. For a plan-mode change, this is where the reason is | The ticket, once. Nobody writes a history file by hand |
+| `docs/history/github/YYYY/MM/` | A raw copy of each issue, PR and release: `issue-NNN.md`, `pull-NNN.md`, `release-vX.Y.Z.md` | `npm run history -- export`, in the export PR |
+| `docs/history/YYYY/MM/ticket-NNN.md` (`pr-NNN.md` for a merged PR with no ticket, or a later PR of a ticket) | The entry of a merged change: its issue, PR, commit, state and planning notes, then six fields that point to the sections of the PR | The same command |
+| `docs/history/YYYY/MM/release-run-vX.Y.Z.md` | The result of a release run | The same command, from the table on the merged PR ("Release", below) |
+| `docs/history/README.md`, `current-state.md`, `open.md`, `gaps.md`, each month's `README.md`, `docs/decisions/README.md` | The index, the current state, the open issues and PRs, the facts that no source gives, the list of decision records | The same command. Do not edit them |
+| `docs/decisions/NNNN-title.md` | One decision | The session that makes the decision ("Decision records", below) |
+
+An entry finds a section of the PR by its heading, so keep the headings of "PR body" in
+`.claude/skills/workflow-common/REFERENCE.md`. When the PR has no such section, the field says
+`not recorded`, and `gaps.md` lists it. You can complete such a field by hand, in a ticket, when a
+source gives the fact. Name the source, and leave the marker lines, the headings and the header as they
+are. The command keeps your text. Do not invent a fact.
+
+Do not change the `[#n]` at the start of a PR title after the merge. The entry has its file name from it,
+so a link to the old name would be dead.
+
+### Is the page behind `main`?
+
+`docs/history/current-state.md` is built at each export. So it is behind `main` until the export PR of
+the last ticket is merged, and it stays behind when an export fails. Check it with two commands, which
+need only the clone. Run them from the root of the checkout:
+
+```bash
+git log -5 --format='%H %s' origin/main
+git grep -l 'Commit on `main`: `<that commit>`' -- 'docs/history/[0-9]*'
+```
+
+1. In the output of the first command, take the newest commit whose subject is not
+   `[#n] Export the history of #n (#p)`. If all five are exports, list more.
+2. The second command looks for that commit in the entries. If it prints a file, the page has the last
+   merged change. If it prints nothing, the page is behind.
+
+`origin/main` is `main` at your last fetch, so fetch first when you have the network.
+
+When the page is behind, take the facts from `git log origin/main` and from GitHub, not from the page.
+The check sees only merges into `main`. An issue, an open PR or a release can have changed since the
+export, so ask GitHub also when the answer must be exact.
+
+### Commands
+
+| Purpose | Command |
+| --- | --- |
+| Read GitHub, write the raw copies, then build | `npm run history -- export --finds <file outside the repo>` |
+| Build the entries and the pages from the raw copies, with no network | `npm run history -- build` |
+| Fail when a page is stale, an entry is malformed, a link is dead or text is sensitive | `npm run history -- check` (`npm test` runs it) |
+| Check any file for sensitive text | `npm run history -- scan <file>...` |
+
+`export` needs `gh` with a login. The other commands need only Node. The exit codes and all the options
+are at the top of `scripts/history.mjs`. When a write stops half-way, run the command again.
+
+`export` reads everything on GitHub each time, so it also copies a later edit of an old issue or PR. A
+file whose content did not change stays the same.
+
+### What the export does not copy
+
+- An export PR. Its record is its squash commit.
+- A draft release and a pending review, because not everyone can see them. The text of a draft release is
+  still checked.
+- A secret or a private detail. The copy says `[removed: <kind>]` in its place. A secret that is public
+  stops the export before it writes a history file.
+- A long run of encoded characters, such as the hidden state of a review bot. The copy says how many
+  characters were there.
+- The "updated" time of GitHub, because an export PR that names an issue changes it.
+
+An issue, a PR or a release that GitHub no longer has keeps its raw copy, with the line `gone: true`. A PR
+that was merged into another branch than `main` has a raw copy and no entry. A release run counts only when
+its table is a comment of the owner on the merged PR that set the version, with the first line
+`Release run vX.Y.Z`.
+
+The raw copies are for reading. They cannot be loaded back into GitHub.
+
+### Decision records
+
+A decision gets a record when no ticket records it: a choice between options, an idea that was dropped, or
+a limit that the owner set. A decision in a plan comparison or a spec folder needs none.
+
+- Each decision has one file, `docs/decisions/NNNN-title-with-dashes.md`. `NNNN` is the next free number.
+  A number is never used again.
+- The template is MADR 4.0.0 minimal, with three lines at the top:
+
+  ```markdown
+  # NNNN. Title
+
+  - Status: accepted
+  - Date: YYYY-MM-DD
+  - Source: the ticket, the owner, or "session transcript" with its date
+
+  ## Context
+  ## Options considered
+  ## Decision
+  ## Consequences
+  ```
+
+- An accepted record is not rewritten. A later decision gets a new record that says which one it replaces.
+  The old one gets only a new status line: `- Status: superseded by [NNNN](file)`.
+- The session that makes the decision writes the record, in the PR of its ticket. With no ticket, the
+  record gets its own `documentation` ticket.
+- Run `npm run history -- build` after you add a record, in the same PR. `npm test` fails when the list is
+  stale, or when two records have the same number.
+
+### Sensitive text
+
+What may not get into a commit or onto GitHub, and the check of each text, are in
+`.claude/skills/workflow-common/SENSITIVE-TEXT.md`.
 
 ## Spec Kit
 
@@ -152,10 +289,11 @@ Run the skills in this order:
 1. `/speckit-specify SPECIFY_FEATURE_DIRECTORY=.specify/specs/<name> <feature description>` writes
    `.specify/specs/<name>/spec.md`. Before the issue exists, use the name alone; when the issue
    exists, use `.specify/specs/NNN-<name>` ("Folder names", below).
-2. `/speckit-clarify` (optional) answers open questions in the spec.
+2. `/speckit-clarify` (optional) asks the open questions in the spec. The owner answers them.
 3. `/speckit-plan` writes `plan.md`.
 4. `/speckit-tasks` writes `tasks.md`.
-5. `/speckit-analyze` (optional) checks the spec, plan and tasks against each other.
+5. `/speckit-analyze` checks the spec, plan and tasks against each other. It is required, and runs until
+   it is clean ("The analyze passes" in `.claude/skills/workflow-common/REFERENCE.md`).
 6. `/speckit-implement` works through `tasks.md`.
 
 `/speckit-checklist` (optional) writes a requirements checklist. Run it only after `/speckit-plan`.
@@ -187,7 +325,7 @@ Things to know:
 - The tasks template says tests are optional. In this repo the constitution (Principle VI) asks for
   them, so `tasks.md` must include test tasks.
 - `/speckit-specify`, `/speckit-plan` and `/speckit-tasks` rewrite their files. Make later corrections
-  by hand, then run `/speckit-analyze` again.
+  by hand, then run `/speckit-analyze` again until it is clean (step 5, above).
 - The bundled Spec Kit workflow (`.specify/workflows/`) was deleted because nothing uses it. If an
   upgrade brings it back, delete it again.
 
@@ -222,7 +360,8 @@ The `bug` extension gives three skills. Run them in this order:
    ("Folder names", above); move it into the worktree as for `.specify/specs/`. For a bug issue that already
    exists, you can run it in the worktree instead, with the text from `gh issue view <n>` and
    `slug=NNN-<slug>` ("Folder names", above).
-2. `/speckit-bug-fix slug=NNN-<slug>` makes the fix and writes `fix.md`.
+2. `/speckit-bug-fix slug=NNN-<slug>` makes the fix and writes `fix.md`. For a logic bug, the test comes
+   first and must fail before the code changes. `fix.md` records that failure.
 3. `/speckit-bug-test slug=NNN-<slug>` runs the checks again and writes `test.md`.
 
 Things to know:
@@ -232,16 +371,21 @@ Things to know:
 - Commit the bug folder with the fix. Once the fix has merged, the folder is history.
 - The assess skill quotes the report in `assessment.md` and records any URL it was given exactly as
   given. Give it the issue text, not a URL. Pasted logs can also hold secrets. Before you commit the
-  folder, check that it holds no token, password or signed URL; the constitution (Principle IV)
-  keeps credentials out of the repo.
+  folder, do the check in "Input" in `.claude/skills/workflow-common/BUG-TRIAGE.md`.
 - Tickets that use bug triage need no `.specify/specs/` folder and no `.specify/feature.json`.
 - Write the Constitution Check by hand as its own section at the end of `assessment.md`, before the
-  first fix. It is then committed with the notes.
-- `assessment.md` does not change after the fix starts. If the fix departs from it, record why under
+  first fix. It is then committed with the notes. Its last line is `Mode: bug triage`, or
+  `Mode: spec flow` when the fix changes a contract or the owner must choose between approaches. Then
+  the ticket is planned again in the spec flow, and keeps the `bug` label.
+- `assessment.md` does not change after the fix starts, apart from its `Mode:` line and the
+  line above it that says why the mode changed. If the fix departs from it, record why under
   "Deviations from Assessment" in `fix.md`, in the same commit.
-- The skills ask before they overwrite a report. Do not run `/speckit-bug-fix` again when `fix.md`
-  exists.
-- The bug folder gets a `review.html` as a spec folder does, by the same rule, which builds or
+- Do not run `/speckit-bug-fix` again when `fix.md` exists. For a later fix, delete `test.md` first,
+  then change the code, add a dated entry to `fix.md`, and run `/speckit-bug-test` again. So a
+  `test.md` always describes the present fix.
+- The full rules for the failing test, the `Mode:` line and a later fix are in
+  `.claude/skills/workflow-common/BUG-TRIAGE.md`.
+- The bug folder gets a `review.md` as a spec folder does, by the same rule, which builds or
   refreshes the page once before each push ("Spec review page" under "Checking review findings" in
   `.claude/skills/workflow-common/REFERENCE.md`). An upstream port with verdict `invalid` gets
   none: its PR holds only `assessment.md` and the `UPSTREAM.md` row. If a review round changes the
@@ -250,19 +394,26 @@ Things to know:
 ### Keeping the spec current
 
 While a feature is being built, its spec folder must describe the feature as it is being built
-(constitution, "Implementation-to-Spec Consistency"). Once the work has merged, the folder is
-history.
+and state each fact in one file. The rule and its exceptions are in the
+[constitution](../.specify/memory/constitution.md) ("Implementation-to-Spec Consistency"). When a
+session reads the folder, and how much of it, is in "Session start" in [CLAUDE.md](../CLAUDE.md). Once
+the work has merged, the folder is history.
 
 When a decision, a count, the scope, the approach or the shape of a test departs from the spec, do
 one sweep before you push:
 
 1. In `research.md`, record the new decision with its date and reason. Keep the old decision as the
    rejected alternative.
-2. Carry the change through the rest of the folder: a dated entry under "Clarifications" in
-   `spec.md`; `plan.md` (summary, Technical Context, Constitution Check, project structure and
-   phases); `data-model.md`; `contracts/`; the `tasks.md` task that did the work (add a suffixed
-   task, such as `T053b`, if work was added); `checklists/`; and any file the feature added.
-3. Run `/speckit-analyze` and fix what it finds.
+2. Add a dated entry under "Clarifications" in `spec.md`. Change the fact in the one file that states
+   it. For added work, add a suffixed task to `tasks.md`, such as `T053b`. Then look in every file of
+   the folder, but not in the generated `review.md` (step 5), for the old and the new value, and for
+   text that says or follows from the old decision in other words, such as the structure and phases in
+   `plan.md`. Replace each copy with a link to the file that states the fact, and correct the other
+   text. Keep the dated record. Keep a copy that a `/speckit-*` skill needs, with the new value. Move a
+   step to operate the plugin to `docs/operations.md`.
+3. Run `/speckit-analyze` until it is clean ("The analyze passes" in
+   `.claude/skills/workflow-common/REFERENCE.md`). Its "A later change" says what to do in the issue
+   before step 1.
 4. Commit the spec changes with the code, in the same commit.
 5. Before the push, not after each commit, build or refresh the spec review page where it applies
    ("Spec review page" under "Checking review findings" in `.claude/skills/workflow-common/REFERENCE.md`).
@@ -293,6 +444,11 @@ and needs `python`. Do not run `init` again on this repo: `--force` overwrites
 changed shared files.
 
 ### Upgrading
+
+Only an upgrade changes a managed file. The managed files are in `.specify/templates/`,
+`.specify/scripts/`, `.specify/extensions/` and `.claude/skills/speckit-*/`. The shared settings
+(`.claude/settings.json`) stop Claude from editing them. The `specify` commands below write the files
+themselves, so they still work.
 
 1. Find the newest release on the [releases page](https://github.com/github/spec-kit/releases).
    Run `uv tool install specify-cli --force --from git+https://github.com/github/spec-kit.git@vX.Y.Z`,
@@ -385,7 +541,8 @@ In the PR that raises the version:
 After the merge, do the release run that the constitution asks for (Principle VI): on the owner's
 system, on a detached checkout of the merge commit, with `claude --plugin-dir` in a throwaway git
 repo. The owner or Claude does it. The steps are in "Release run" in
-`.claude/skills/workflow-common/RELEASE.md`. Its table (each step, pass, fail or unsure, and a
+`.claude/skills/workflow-common/RELEASE.md`, and the rules for its record and its CI step are in
+`RELEASE-RECORD.md` next to it. Its table (each step, pass, fail or unsure, and a
 note) is a comment on the merged PR.
 
 The CI run on the merge commit on `main` must pass too. It is the last step of the release run, so
@@ -402,8 +559,12 @@ When the run passes, publish a GitHub release on that same merge commit, like
 - the title `vX.Y.Z` (the first release, `v1.0.0`, is titled "Initial Release", as upstream's is);
 - notes that are the `CHANGELOG.md` entry, followed by GitHub's generated notes.
 
+The tag must be on the merge commit before the release is made. "Publishing" in
+`.claude/skills/workflow-common/RELEASE.md` gives the checks to do just before this command, and the push
+of a missing tag:
+
 ```bash
-gh release create vX.Y.Z --target <merge commit> --title "vX.Y.Z" --notes-file <entry> --generate-notes
+gh release create vX.Y.Z --verify-tag --title "vX.Y.Z" --notes-file <entry> --generate-notes
 ```
 
 The full PR list of a release comes from git, because every squash merge puts the PR title in the

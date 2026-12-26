@@ -36,6 +36,11 @@ Why: the owner follows upstream releases. An upstream change must land in the sa
   repos.
 - Code from other Antigravity ports, such as other Antigravity plugins for Claude Code, MUST NOT be
   copied. Those repos are read for ideas only.
+- Code that is in the repo already MUST be used before new code is written. It MUST NOT be copied.
+  The exception is code that mirrors upstream codex-plugin-cc: it keeps the upstream module
+  boundaries (Principle I), also when that means a copy.
+- A copy that is on `main` already, and that the change does not need, is out of the scope of the
+  change.
 - Other Antigravity plugins for Claude Code MUST NOT be installed. Review tools that the owner
   chooses, such as the Codex and Copilot plugins used in the workflow, are allowed.
 - The plugin MUST NOT have runtime npm dependencies. It uses Node built-ins only.
@@ -93,6 +98,9 @@ Why: the owner follows upstream releases. An upstream change must land in the sa
   approval never removes the rules for a read-only run.
 - Tokens and other credentials MUST NOT appear in the repo, the job files or the logs. Sign-in stays
   with `agy login` or the variables in the Antigravity docs (`GEMINI_API_KEY`, `AGY_ADC_AUTH`).
+- Private details, such as a home folder path or the name of a customer, MUST NOT appear in the
+  repo. This also holds for the message of a commit and for the title and body of a PR. The list is in
+  [SENSITIVE-TEXT.md](../../.claude/skills/workflow-common/SENSITIVE-TEXT.md).
 - Child processes MUST start without a shell: `spawn` or `execFile` with an argument array. If
   Windows needs a `.cmd` shim, it MUST live in one helper. Tests MUST cover spaces and shell
   characters in the arguments.
@@ -150,6 +158,15 @@ Why: the owner follows upstream releases. An upstream change must land in the sa
 
 - Each change has one GitHub issue and one branch, `<type>/<n>-<slug>`, in its own worktree. Commit
   subjects are `[#n] Imperative description`. PRs are squash-merged into `main`.
+- One exception is the export PR. After its own PR is merged, a ticket MAY have one more branch,
+  `export/<n>-history`, with its own worktree and PR. A ticket MUST NOT have more than one open and more
+  than one merged export PR. An export PR MUST hold only files that the history export command wrote
+  ("History" in [docs/development.md](../../docs/development.md)). It needs no plan. A PR that holds a
+  hand-written change is not an export PR and follows every rule of this section.
+- A change MAY hold the refactor that it needs: existing code is moved or reshaped, for example so
+  that a new caller can use it, and each existing caller keeps its behaviour. The plan, the spec or
+  the bug notes MUST name it, with the callers that change and the reason. Any other refactor is its
+  own ticket.
 - A plan's Constitution Check MUST mark each principle as met (with the planned proof), not relevant
   (with the reason), or not met. "Not met" is allowed only where a principle allows a change. It then
   needs the owner's approval and a line in Complexity Tracking. Anything else needs an amendment.
@@ -159,13 +176,20 @@ Why: the owner follows upstream releases. An upstream change must land in the sa
   - the Codex and Copilot review loop and the review loop of every bot reviewer on the PR have
     finished, or the PR says a reviewer was not available;
   - each finding is fixed, or recorded with the reason it was rejected.
+- An export PR is merged without the Codex and Copilot review loop, because it holds no hand-written
+  change. Every other condition above MUST still hold, and the PR MUST say that this loop did not run and
+  why.
 - `UPSTREAM.md` records the upstream commit that was last checked. It gives each upstream change a
   status: ported, pending, or skipped with a reason. The checked commit moves forward only when every
   change has a status.
 - Pushes need the owner's approval. So does any permission bypass that Principle IV names
   (`--dangerously-skip-permissions`, `--mode auto`, `toolPermission` `always-proceed`, or the same
   effect) outside the test repo. Starting the
-  ticket workflow counts as approval for that ticket's own pushes and PR.
+  ticket workflow counts as approval for that ticket's own pushes and PR, and for those of its export PR.
+  The approval to merge the ticket's PR (the owner's answer to the merge question, or the start of
+  `workflow-auto` without `--ask-merge`) also covers the merge of its export PR. The approval to publish a
+  release (the owner's answer to the publish question, or the start of `workflow-auto` without
+  `--ask-merge`) also covers the push of that version's tag on the merge commit.
 
 ## Governance
 
@@ -176,24 +200,30 @@ Why: the owner follows upstream releases. An upstream change must land in the sa
 
 ### Implementation-to-Spec Consistency (non-negotiable)
 
-- Every session reads the feature's spec folder (`.specify/specs/NNN-<name>/`) first. While the
-  feature is being built, the folder MUST describe the feature as it is being built.
+- Every session on a ticket branch MUST first read the ticket's planning files, also after a summary.
+  They are the files of its spec folder (`.specify/specs/NNN-<name>/`) or bug folder
+  (`.specify/bugs/NNN-<slug>/`) that "Session start" in [CLAUDE.md](../../CLAUDE.md) names. Of a large
+  file it reads the headings and the sections that the step needs.
+- While the feature is being built, the spec folder MUST describe the feature as it is being built.
 - When the work departs from any file in the spec folder, in scope, approach, a decision, a count or
   the shape of a test, those files MUST be updated in the same commit as the code, before the PR is
   pushed.
 - The update MUST give the date and the reason. It MUST keep the earlier decision as the rejected
   alternative.
-- The change MUST be carried through every file that repeats it. A decision changed in `research.md`
-  also appears in `plan.md` (summary, Technical Context, Constitution Check, project structure and
-  phases), in `data-model.md`, in `contracts/`, in the `tasks.md` task that did the work, in a dated
-  entry under "Clarifications" in `spec.md`, and in `checklists/`. Files that a feature adds, such as
-  a call-site map, count too.
+- Each fact, such as a number, a rule, a contract shape or a decision, MUST be stated in one file of
+  the folder. The other files link to it or give its id. A change is made in that file. A copy that is
+  found in the change MUST be replaced by a link. Files that a feature adds, such as a call-site map,
+  count too. The generated `review.md` does not count.
+- The dated entry in `research.md` and under "Clarifications" in `spec.md` is the record, not a copy.
+  A copy that a `/speckit-*` skill needs is allowed, and MUST change with its source. Examples are a
+  field limit in a task, and the setup and test commands in `quickstart.md` that prove the feature.
+- The steps to operate the plugin MUST be in `docs/operations.md`, not in a spec.
 - A page built from the spec folder MUST be rebuilt in the same change.
 - `/speckit-analyze` MUST run on the result.
 - A change recorded only in a PR body or a commit message is a silent change. It is not allowed.
 - Once the feature has merged, its spec folder is history. Later work does not update it.
 
-Why: the agent trusts the spec folder at the start of each session. A decision changed in one file
-only leaves stale copies in the others, and reviews then find them one at a time.
+Why: the agent trusts the spec folder at the start of each session. Each copy of a fact can go
+stale, and reviews then find the copies one at a time.
 
-**Version**: 2.0.1 | **Ratified**: 2026-12-17 | **Last Amended**: 2026-12-23
+**Version**: 2.5.0 | **Ratified**: 2026-12-17 | **Last Amended**: 2026-12-26

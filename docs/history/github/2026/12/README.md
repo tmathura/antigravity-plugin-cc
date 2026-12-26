@@ -1,0 +1,128 @@
+# Raw copies of 2026-12
+
+Built by `npm run history`. Do not edit.
+
+- [Issue #1: Bring in the project rules and ticket workflow from copilot-plugin-cc](issue-001.md), closed
+- [Issue #2: Choose the agy transport and map the Codex calls](issue-002.md), closed
+- [Issue #3: Add the base layout, version check, CI and test setup](issue-003.md), closed
+- [Issue #4: Port the shared runtime modules](issue-004.md), closed
+- [Issue #5: Add the agy adapter and /antigravity:setup](issue-005.md), closed
+- [Issue #6: Add /antigravity:review and /antigravity:adversarial-review](issue-006.md), closed
+- [Issue #7: Add /antigravity:rescue and the background job commands](issue-007.md), closed
+- [Issue #8: Add the Stop-hook review gate and session hooks](issue-008.md), closed
+- [Issue #9: Release version 1.0.0](issue-009.md), closed
+- [Issue #15: Keep Windows paths, apostrophes and empty values in slash command arguments](issue-015.md), closed
+- [Issue #16: Delete the files of a removed job that were locked](issue-016.md), closed
+- [Issue #20: Keep the text after a slash command away from the shell](issue-020.md), closed
+- [Issue #26: Pause the macOS job in CI](issue-026.md), closed
+- [Issue #28: End a review loop when no finding changes a requirement or a contract](issue-028.md), closed
+- [Issue #29: Print short test output in the ticket workflow](issue-029.md), closed
+- [Issue #30: Keep the spec review page out of the local reviews, and build it once before a push](issue-030.md), closed
+- [Issue #31: Split workflow-manual into step files read at the step that needs them](issue-031.md), closed
+- [Issue #32: Load only the release run parts that workflow-auto needs at its start](issue-032.md), closed
+- [Issue #33: Keep the reviewers in one list, with one file per reviewer](issue-033.md), closed
+- [Issue #34: Run implementation, tests and finding checks in subagents that name their model](issue-034.md), closed
+- [Issue #35: Remove rules for rare cases from the workflow skills](issue-035.md), closed
+- [Issue #36: Make workflow-pr push only reviewed commits and edit only an open PR](issue-036.md), closed
+- [Issue #37: Check the staged text of bug notes before each commit](issue-037.md), closed
+- [Issue #38: Publish a release only on the merge commit, with the notes of its own version](issue-038.md), closed
+- [Issue #39: Hold the run while a release waits, and make one fix ticket for a red CI run](issue-039.md), closed
+- [Issue #40: Bound the CI wait and tighten the checks before a merge](issue-040.md), closed
+- [Issue #41: Resume a ticket from its real state on GitHub](issue-041.md), closed
+- [Issue #42: Give resume a table of where each ticket state goes on](issue-042.md), closed
+- [Issue #43: Deny pushes to main, force-pushes and edits of Spec Kit files in the shared settings](issue-043.md), closed
+- [Issue #44: Make the review poll survive a gh outage and see each finished review](issue-044.md), closed
+- [Issue #45: Read every review thread and every finding in a Copilot review body](issue-045.md), closed
+- [Issue #46: Record the reviewer and the outcome of every review finding](issue-046.md), closed
+- [Issue #47: Keep the reason for each change in the squash commit on main](issue-047.md), closed
+- [Issue #48: State each spec fact in one file, with no operating steps in a spec](issue-048.md), closed
+- [Issue #49: Allow a refactor that a change needs, and reuse code first](issue-049.md), closed
+- [Issue #50: Add the failing test first and a way to the spec flow to bug triage](issue-050.md), closed
+- [Issue #51: Ask the owner about open requirements, drift and findings that change the scope](issue-051.md), closed
+- [Issue #52: Let workflow-auto take instructions from the owner and keep their answers](issue-052.md), closed
+- [Issue #53: Give the spec review and the assessment review their own focus text](issue-053.md), closed
+- [Issue #54: Run speckit-analyze until it is clean, and stop to ask after three passes](issue-054.md), closed
+- [Issue #55: Read the ticket's planning folder at session start and after a summary](issue-055.md), closed
+- [Issue #56: Tick the acceptance criteria when a ticket is done](issue-056.md), closed
+- [Issue #57: Build the spec review page as Markdown that GitHub shows](issue-057.md), closed
+- [Issue #58: Colour the changed diagram boxes and add alert boxes to the spec review page](issue-058.md), closed
+- [Issue #59: Post each plan review round as a comment on the issue](issue-059.md), closed
+- [Issue #60: Let workflow-auto start from a new task text](issue-060.md), closed
+- [Issue #62: Make the process tests pass in every full test run on Windows](issue-062.md), closed
+- [Issue #63: Export the history of each ticket to the repo, as the sister repos do](issue-063.md), closed
+- [Issue #64: End a review loop on approval only when no finding is left to fix](issue-064.md), closed
+- [Issue #82: Stop a state lock test from failing on a slow computer](issue-082.md), closed
+- [Issue #85: Do not count a CodeRabbit thread reply as a review in the poll](issue-085.md), closed
+- [Issue #86: Skip a rate-limited CodeRabbit in the PR review loop](issue-086.md), closed
+- [Issue #91: Stop the Codex server of a worktree when its ticket is cleaned up](issue-091.md), closed
+- [Issue #92: Make two tests with a short time limit pass on a busy computer](issue-092.md), closed
+- [Issue #95: Do not report a slow taskkill as a failed stop on Windows](issue-095.md), closed
+- [Issue #101: Do not take a live process for gone when Windows misses its pipe](issue-101.md), closed
+- [Issue #106: Write each session variable once, not at each start of the hook](issue-106.md), closed
+- [PR #10: [#1] Bring in the project rules and ticket workflow](pull-010.md), closed
+- [PR #11: [#1] Bring in the project rules and ticket workflow](pull-011.md), merged
+- [PR #12: [#2] Choose the agy transport and map the Codex calls](pull-012.md), merged
+- [PR #13: [#3] Add the base layout, version check, CI and test setup](pull-013.md), merged
+- [PR #14: [#4] Port the shared runtime modules](pull-014.md), merged
+- [PR #17: [#5] Add the agy adapter and /antigravity:setup](pull-017.md), merged
+- [PR #18: [#15] Keep Windows paths and apostrophes in command arguments](pull-018.md), merged
+- [PR #19: [#6] Add the review and adversarial-review commands](pull-019.md), merged
+- [PR #21: [#7] Add rescue, background tasks and the job commands](pull-021.md), merged
+- [PR #22: [#20] Keep the text after a slash command away from the shell](pull-022.md), merged
+- [PR #23: [#16] Delete the files of a removed job that were locked](pull-023.md), merged
+- [PR #24: [#8] Add the Stop-hook review gate and session hooks](pull-024.md), merged
+- [PR #25: [#9] Release version 1.0.0](pull-025.md), merged
+- [PR #27: [#26] Pause the macOS job in CI](pull-027.md), merged
+- [PR #61: [#28] End a review loop when no finding changes a contract](pull-061.md), merged
+- [PR #65: [#64] End a loop on approval only when no finding is left to fix](pull-065.md), merged
+- [PR #66: [#29] Print short test output in the ticket workflow](pull-066.md), merged
+- [PR #67: [#30] Build the spec review page once before a push](pull-067.md), merged
+- [PR #68: [#31] Split workflow-manual into step files](pull-068.md), merged
+- [PR #69: [#62] Stop SessionEnd jobs in time, and only a job's own process](pull-069.md), merged
+- [PR #70: Bump actions/checkout from 6.0.2 to 7.0.1](pull-070.md), open
+- [PR #71: Bump actions/setup-node from 6.3.0 to 7.2.0](pull-071.md), open
+- [PR #72: build(deps-dev): Bump @types/node from 22.20.8 to 26.6.12](pull-072.md), open
+- [PR #73: build(deps-dev): Bump typescript from 6.0.3 to 7.1.2](pull-073.md), open
+- [PR #74: [#32] Split the release record rules out of RELEASE.md](pull-074.md), merged
+- [PR #75: [#33] Keep the reviewers in one list with one file per reviewer](pull-075.md), merged
+- [PR #76: [#34] Run implementation, tests and finding checks in subagents](pull-076.md), merged
+- [PR #77: [#35] Remove rules for rare cases from the workflow skills](pull-077.md), merged
+- [PR #78: [#37] Check the staged text of bug notes before each commit](pull-078.md), merged
+- [PR #79: [#36] Push only reviewed commits and edit only an open PR](pull-079.md), merged
+- [PR #80: [#38] Publish a release only on the commit that was tested](pull-080.md), merged
+- [PR #81: [#44] Make the review poll survive a gh outage and see each review](pull-081.md), merged
+- [PR #83: [#82] Stop a state lock test from failing on a slow computer](pull-083.md), merged
+- [PR #84: [#40] Bound the CI wait and tighten the checks before a merge](pull-084.md), merged
+- [PR #87: [#85] Do not count a CodeRabbit thread reply as a review in the poll](pull-087.md), merged
+- [PR #88: [#86] Skip a rate-limited CodeRabbit in the PR review loop](pull-088.md), merged
+- [PR #89: [#39] Hold the run for a waiting release and one CI fix ticket](pull-089.md), merged
+- [PR #90: [#41] Resume a ticket from its real state on GitHub](pull-090.md), merged
+- [PR #93: [#91] Stop the Codex server of a worktree at the cleanup](pull-093.md), merged
+- [PR #94: [#92] Make two timing tests pass on a busy computer](pull-094.md), merged
+- [PR #96: [#43] Deny pushes to main, force pushes and Spec Kit edits](pull-096.md), merged
+- [PR #97: [#45] Read every review thread and Copilot body finding](pull-097.md), merged
+- [PR #98: [#46] Record every review finding in one fixed form](pull-098.md), merged
+- [PR #99: [#47] Keep the reason for each change in the squash commit](pull-099.md), merged
+- [PR #100: [#51] Ask the owner about scope and open requirements](pull-100.md), merged
+- [PR #102: [#54] Run speckit-analyze until it is clean](pull-102.md), merged
+- [PR #103: [#42] Give resume a table of where each state goes on](pull-103.md), merged
+- [PR #104: [#48] State each spec fact in one file](pull-104.md), merged
+- [PR #105: [#50] See a bug test fail before the fix](pull-105.md), merged
+- [PR #107: [#52] Take the owner's instructions in workflow-auto](pull-107.md), merged
+- [PR #108: [#53] Give spec and assessment reviews their own text](pull-108.md), merged
+- [PR #109: [#49] Allow a needed refactor and reuse code first](pull-109.md), merged
+- [PR #110: [#55] Read the planning folder at session start](pull-110.md), merged
+- [PR #111: [#56] Tick the acceptance criteria after the merge](pull-111.md), merged
+- [PR #112: [#57] Build the spec review page as Markdown](pull-112.md), merged
+- [PR #113: [#59] Post each plan review round on the issue](pull-113.md), merged
+- [PR #114: [#58] Colour changed boxes on the spec review page](pull-114.md), merged
+- [PR #115: [#60] Let workflow-auto start from a new task text](pull-115.md), merged
+- [PR #116: [#63] Export the history of each ticket to the repo](pull-116.md), merged
+- [PR #118: [#101] Look twice before a missing pipe means an ended process](pull-118.md), merged
+- [PR #120: [#106] Write each session variable once to the env file](pull-120.md), merged
+- [PR #122: [#95] Give a slow taskkill up to 12 seconds on Windows](pull-122.md), merged
+- [Release v1.0.0](release-v1.0.0.md), published
+- [Release v1.0.1](release-v1.0.1.md), published
+- [Release v1.0.2](release-v1.0.2.md), published
+- [Release v1.0.3](release-v1.0.3.md), published
+- [Release v1.0.4](release-v1.0.4.md), published

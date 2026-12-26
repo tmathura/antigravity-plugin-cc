@@ -1,43 +1,54 @@
 ---
 name: spec-review-page
-description: Build a one-page reading companion for a Spec Kit spec folder (.specify/specs/NNN-<name>/) or a bug triage folder (.specify/bugs/NNN-<slug>/) so a reviewer can judge it without reading every Markdown file. Writes review.html into the spec folder with the change in one screen, what moved since the last read, two or three mechanism diagrams, a few worked examples, what breaks for consumers, a short list of things to check, and the source files embedded with line-cited claims. Use when asked to make a spec easier to review, to build or refresh the review page, or after a spec has been updated and needs re-reviewing. Invoke with an optional spec directory, for example "/spec-review-page .specify/specs/NNN-<name>".
+description: Build a one-page reading companion, review.md, for a Spec Kit spec folder (.specify/specs/NNN-<name>/) or a bug triage folder (.specify/bugs/NNN-<slug>/), so a reviewer can judge it without reading every Markdown file. It shows the change, what moved since the last read, diagrams, examples, what breaks, what to check, and line-cited claims. Use when asked to make a spec easier to review, to build or refresh the review page, or after a spec has been updated and needs re-reviewing. Invoke with an optional spec directory, for example "/spec-review-page .specify/specs/NNN-<name>".
 allowed-tools: Read, Glob, Grep, Bash, Write
 ---
 
 # Spec review page
 
-One HTML page that lets a reviewer decide on a spec in about ten minutes. It condenses, it does not
-duplicate. Nothing on the page asks the reviewer for input.
+One Markdown page that lets a reviewer decide on a spec in about ten minutes. It condenses, it does not
+duplicate. Nothing on the page asks the reviewer for input. GitHub shows it with its headings, tables,
+diagrams and collapsed parts.
 
-It works for both kinds of planning folder that the ticket workflow commits: a spec folder
-`.specify/specs/NNN-<name>/` (spec flow) and a bug folder `.specify/bugs/NNN-<slug>/` (bug triage, with
-`assessment.md`, `fix.md` and `test.md`). "Spec folder" below means either.
+It works for both kinds of planning folder: a spec folder `.specify/specs/NNN-<name>/` and a bug folder
+`.specify/bugs/NNN-<slug>/` (with `assessment.md`, `fix.md` and `test.md`). "Spec folder" below means
+either. The page is a plain file, `review.md`, in the spec folder.
 
-The page is a plain file, `review.html`, written into the spec folder next to the Markdown it
-condenses. It opens from disk in any browser. It needs network access for the mermaid script and
-the Google fonts, unless the browser has them cached. The template pins the mermaid version and carries its hash, so the browser
-refuses a changed file. Without network the diagrams show as text, and the page uses system fonts.
+A case not covered here: stop and ask.
 
 ## What the page must be
 
-The reviewer's complaint that created this skill: reading spec, plan, research, data model,
-contract, quickstart and tasks is too much to hold in one head. The page fixes that by answering, in
-order: what is this, what changed since I last looked, how does it work, what does it look like in
-practice, who does it break, what should I check. Everything else is collapsed until needed.
+The page answers, in order: what is this, what changed since I last looked, how does it work, what
+does it look like in practice, who does it break, what should I check. Everything else is collapsed
+until needed. Do not relax these rules:
 
-Rules that came from reviewer feedback. Do not relax them.
-
-- **No review controls.** No dropdowns, checkboxes, note boxes, verdicts, progress counters or
-  exports. The one input the template ships is the search box that filters the embedded source
-  files in the appendix; it reads nothing from the reviewer and keeps no state.
+- **No review controls.** No dropdowns, checkboxes, note fields for the reviewer, verdicts, progress
+  counters or exports.
 - **Budget.** Sections 1 to 6 together stay under about 1800 words. At most three diagrams open on
-  the page. At most five worked examples. At most ten things to check. If there is more, the page is
-  becoming the problem it solves. Cut, or collapse into section 7.
-- **Every claim carries a citation** to a source line, as a chip that jumps to the embedded file.
-- **Diagrams show a mechanism**, not a list of boxes. What flows where, which edge is added or
-  removed, what a request passes through. Prefer a before-and-after. Use mermaid in
-  `<pre class="mermaid">`; the template's mermaid script renders it. Do not put `;` in diagram
-  text: mermaid reads it as the end of a statement, and the diagram shows a syntax error.
+  the page. At most five worked examples. At most ten things to check. If there is more, cut, or
+  collapse into section 7.
+- **Every claim carries a citation**, a link that opens the source line on GitHub.
+- **Diagrams show a mechanism**, not a list of boxes: what flows where, which edge is added or
+  removed, what a request passes through. Prefer a before-and-after. Use a fenced `mermaid` block.
+  Do not put `;` in diagram text: mermaid reads it as the end of a statement.
+- **Colours show what changed.** In a `flowchart`, give each removed, new or changed box its class
+  (`A["old check"]:::removed`), and copy the `classDef` lines of the classes in use. Put `,` between
+  the parts, never `;`. A box that stays the same has no class. Use no colours in a
+  `sequenceDiagram`: GitHub shows an error for them.
+
+  ```text
+  classDef removed fill:#ffebe9,stroke:#cf222e,color:#1f2328
+  classDef new fill:#dafbe1,stroke:#1a7f37,color:#1f2328
+  classDef changed fill:#fff8c5,stroke:#9a6700,color:#1f2328
+  ```
+
+  The words of the box still say what changed, because a colour alone does not reach every reader.
+- **At most two alert boxes on a page**, each only where it fits: `WARNING` or `CAUTION` above "What
+  breaks for someone else", `IMPORTANT` for the one decision that the reviewer must judge, `NOTE` for
+  a promise that nothing changes, `TIP` for where to start reading. Write the marker, such as
+  `> [!WARNING]`, alone on the first line, and start each next line with `>`. Leave an empty line
+  before and after a box, or GitHub joins two boxes. Put a box only at the top level, never in a list,
+  a table or a `<details>` part.
 - **Plain writing.** Simplified Technical English. Short sentences, one thought each, everyday words.
   Keep exact identifiers, metric names and codes as written.
 
@@ -47,135 +58,148 @@ Rules that came from reviewer feedback. Do not relax them.
    from the branch `<type>/<n>-<slug>`, pad it to 3 digits (`printf '%03d' <n>`) and glob
    `.specify/specs/NNN-*` and `.specify/bugs/NNN-*` (no trailing `/`). If nothing matches, or more
    than one folder matches, ask for the path. The ticket number `<n>` for step 4 is the
-   folder's `NNN` without its leading zeros, because the folder carries the issue number. A folder
-   with no number yet (`.specify/specs/<name>/`, before the issue exists) takes `<n>` from the
-   branch; if there is none, ask. Before you read any file in it, check that no folder on the way
-   to it, nor the folder, nor anything in it is a link. For `.specify/specs/NNN-<name>`:
-   `find .specify .specify/specs "<spec dir>" -maxdepth 0 -type l` and
-   `find "<spec dir>" -type l` both print nothing; for `.specify/bugs/NNN-<slug>` the first
-   command is `find .specify .specify/bugs "<spec dir>" -maxdepth 0 -type l`; for a folder elsewhere, list
-   every folder on its path in the first command. Write the
-   paths without a trailing `/`, or `find` follows a linked folder and prints nothing. A link can point at a file outside
-   the folder, such as a `.env`, and reading it would put its text in the page. If it prints
-   anything, stop and ask. The build refuses such a folder too, for every folder from the repo
-   root down; folders above the repo root are not its to check.
-2. Snapshot: `git log -1 --format='%h %ad' --date=short -- <spec dir>`. If the folder's Markdown has
-   uncommitted changes (`git status --porcelain -- ':(icase)<spec dir>/*.md'` prints something), use
-   the working tree, pass `--snapshot <hash>-wip` so the page says so, and say it
-   again in the change section. The next refresh diffs from `<hash>`, so changes already shown
-   from a working tree can appear as new once more; that is accepted. If the folder has no commit
-   yet (the command prints nothing), use the repository `HEAD` hash with `-wip` and today's date
-   for `--date`. The delta rule is one rule, used in steps 2, 3 and 4: the page gets a delta
-   section only when a previous page exists **and** the spec Markdown has at least one commit;
-   otherwise skip the diff and omit the section.
-3. Previous page: if `<spec dir>/review.html` exists and carries this skill's marker comment in
-   its head (the build checks the first 4000 characters; the template puts the marker right after
-   the viewport meta), read the snapshot hash from its `spec-review-snapshot` meta tag. That hash is where "what moved
-   since last time" starts. The build prints it too. When the request names another snapshot to start
-   from, use that one; when it says to leave the section out, do so. A value such as `a1b2c3d-wip` came from a
-   working-tree build: drop the `-wip` suffix before any git command and keep it only when you
-   quote the previous page. If the file exists without the marker, someone else wrote it: stop and
+   folder's `NNN` without its leading zeros. A folder with no number yet (`.specify/specs/<name>/`,
+   before the issue exists) takes `<n>` from the branch; if there is none, ask.
+
+   Before you read any file in it, check that neither the folder, nor a folder on the way to it, nor
+   anything in it is a link. A link can point outside the folder, such as to a `.env`. For
+   `.specify/specs/NNN-<name>`, `find .specify .specify/specs "<spec dir>" -maxdepth 0 -type l` and
+   `find "<spec dir>" -type l` both print nothing. For `.specify/bugs/NNN-<slug>` the first command is
+   `find .specify .specify/bugs "<spec dir>" -maxdepth 0 -type l`; for a folder elsewhere, list every
+   folder on its path in it. Write the paths without a trailing `/`, or `find` follows a linked folder
+   and prints nothing. If a command prints anything, stop and ask.
+2. Snapshot: `git log -1 --format='%h %ad' --date=short -- '<spec dir>' ':(exclude)<spec dir>/review.md'`.
+   If the folder's Markdown has uncommitted changes
+   (`git status --porcelain -- ':(icase)<spec dir>/*.md' ':(exclude)<spec dir>/review.md'` prints
+   something), use the working tree, pass `--snapshot <hash>-wip`, and say it again in the change
+   section. If the folder has no commit yet (the first command prints nothing), use the repository
+   `HEAD` hash with `-wip` and today's date for `--date`.
+3. Previous page: if `<spec dir>/review.md` exists and its first line is this skill's marker comment
+   (`<!-- spec-review-page: generated by ...; snapshot: <hash> -->`), read the snapshot hash from that
+   line. When the request names another snapshot to start from, use that one; when it says to leave the
+   "What moved" section out, do so. Drop a `-wip` suffix before any git command and keep it only when
+   you quote the previous page. If the file exists without the marker, someone else wrote it: stop and
    ask before touching it.
+4. The delta rule, for steps 2, 3 and 4: the page gets the section "What moved since you last read it"
+   only when a previous page exists, the commit in its first line exists
+   (`git cat-file -e '<hash>^{commit}'` ends with exit 0) **and** the spec Markdown has at least one
+   commit. Otherwise skip the diff and omit the section. When that commit is gone, as after a squash
+   merge, the build writes the reason on the page. Omit the section too when you build the same snapshot
+   again and the page has that reason.
 
 ## Step 2: Read everything, then the code where the spec makes a claim about it
 
-Read every Markdown file in the folder, including `contracts/` and `checklists/`. Do not skim.
+Read every Markdown file in the folder, including `contracts/` and `checklists/`. Do not skim. Leave out
+the page itself: `<spec dir>/review.md` is no source, and a change of it is no change of the spec.
 
-Then verify against the code the claims a reviewer would most want checked: a statement that a path
+Then verify with Grep, against the code, the claims a reviewer would most want checked: that a path
 does or does not do something today, a count of files or call sites, a version, a line the spec says
-exists. Use Grep. A verified claim is stated on the page as verified. An unverifiable one is not
-stated as fact.
+exists. State a verified claim on the page as verified. Do not state an unverifiable one as fact.
 
-When the delta rule of step 1 holds (a previous page exists and the Markdown has a commit), run
-`git diff <hash> -- "<spec dir>" ':(exclude)<spec dir>/review.html'` with the `-wip` suffix
-dropped, and read the commit messages since. For a `-wip` build, also list new Markdown files
-with `git status --porcelain -- ':(icase)<spec dir>/*.md'` (any case, as the build reads them), because `git diff` does not show untracked
-files. The generated page is left out of both because it is not spec content. That is the raw material for section 2. When the rule does not hold, there is no
-section 2.
+When the delta rule of step 1 holds, run
+`git diff <hash> -- '<spec dir>' ':(exclude)<spec dir>/review.md'`, and read the commit messages
+since. For a `-wip` build, also list new Markdown files with the `git status` command of step 1,
+because `git diff` does not show untracked files. That is the raw material for section 2.
 
-## Step 3: Write the content fragment
+## Step 3: Write the content
 
-Write `content.html` to the scratchpad. It is a fragment: the `<section>` blocks only, no head, no
-nav, no sources. `template.html` in this skill folder supplies everything around it, and its nav
-lists the section ids below, so keep them.
+Write `content.md` to the scratchpad, never in the spec folder. It holds the sections only. The build
+adds the title, the line with the ticket and the snapshot, and the list `## Sources` at the end. Each
+section is a `## <title>` heading with the exact title of the table below.
 
 Section order and content:
 
-| id | Title | Holds |
-| --- | --- | --- |
-| `change` | The change | Problem in two sentences. Fix in one. What grew since the first draft, if anything. A stat strip: decisions, requirements, tasks, public changes, things that do not change. One short card per settled decision, named by its label in the spec (a heading, or a bold label such as `**Decision (read-only runs)**`), with one citation. |
-| `delta` | What moved since you last read it | Only when the delta rule of step 1 holds. One table: then, now, citation. One line saying how many of the previous page's checks are resolved and which are still open. Otherwise omit the section and its nav entry. |
-| `how` | How it works | Two or three mermaid diagrams, each with a caption that states the claim. A before-and-after of the defect if there is one. The mechanism that the decisions turn on. Further mechanisms go in `<details>` under this section, closed. |
-| `examples` | Examples | At most five cards. Each names a concrete input, the expected outcome in one line, and why it matters in one or two sentences. Choose cases that changed the design or are easy to get wrong. Say that nothing was run. |
-| `breaks` | What breaks for someone else | One table: who, what changes, where listed. Include the case where nothing changes if that is a guarantee the spec makes. Delivery order goes in a closed `<details>` here, one line per phase. |
-| `check` | What to check before approving | Numbered list, at most ten. Each item is a contradiction between two files, a promise with no task behind it, a stale count, or a decision left to implementation. Bold first line, one or two sentences, citations to both sides. Mark items carried over from the previous page. Close with one sentence naming what the spec defers on purpose. |
-| `lookup` | Look-ups | All in closed `<details>`: glossary of the words the spec leans on, rename tables, one line per requirement and success criterion with its id linking to its source line. |
-
-**For a bug folder** the same sections and ids hold, filled from `assessment.md`, `fix.md` and
-`test.md`. A folder that has no `fix.md` or `test.md` yet (an assessment before the fix) leaves
-those parts out.
-
-| id | Holds, for a bug folder |
+| Title | Holds |
 | --- | --- |
-| `change` | The symptom in two sentences ("Symptom"), the fix in one ("Summary" in `fix.md`). A stat strip: files changed, tests added, checks passed and failed ("Checks Performed"), deviations. One card each for the root cause ("Root Cause Hypothesis") and the remediation chosen. |
-| `delta` | As above. |
-| `how` | The defect as a before-and-after diagram of the code path ("Suspected Code Paths", "Root Cause Hypothesis"), and what the fix changes in it ("Changes"). |
-| `examples` | The reproduction ("Reproduction") and the checks that prove the fix ("Tests Added or Updated", "Checks Performed"). |
-| `breaks` | Who the fix affects ("Risks & Considerations"), and what stays the same. |
-| `check` | Each deviation from the assessment ("Deviations from Assessment"), a check that failed, was skipped or is partial, an open question still open, a residual risk ("Residual Risks"), and the Constitution Check rows that need proof. |
-| `lookup` | Glossary, and one line per changed file with its line in "Changes". |
+| The change | Problem in two sentences. Fix in one. What grew since the first draft, if anything. A table with one row of figures: decisions, requirements, tasks, public changes, things that do not change. One short paragraph per settled decision, named by its label in the spec (a heading or a bold label), with one citation. |
+| What moved since you last read it | Only when the delta rule of step 1 holds. One table: then, now, citation. One line saying how many of the previous page's checks are resolved and which are still open. Otherwise omit the section. |
+| How it works | Two or three mermaid diagrams, each with a caption that states the claim: a before-and-after of the defect if there is one, and the mechanism that the decisions turn on. Further mechanisms go in closed `<details>` here. |
+| Examples | At most five, each under its own `###` heading. Each names a concrete input, the expected outcome in one line, and why it matters in one or two sentences. Choose cases that changed the design or are easy to get wrong. Say that nothing was run. |
+| What breaks for someone else | One table: who, what changes, where listed. Include the case where nothing changes if the spec guarantees it. Delivery order goes in closed `<details>` here, one line per phase. |
+| What to check before approving | Numbered list, at most ten: a contradiction between two files, a promise with no task behind it, a stale count, or a decision left to implementation. Bold first line, one or two sentences, citations to both sides. Mark items carried over from the previous page. Close with one sentence naming what the spec defers on purpose. |
+| Look-ups | All in closed `<details>`: glossary of the words the spec leans on, rename tables, one line per requirement and success criterion with its id and its citation. |
 
-Markup to use, all styled by the template: `.eyebrow`, `.stat` (one `div` per figure, the number
-in `b`, the label and its citation in `span`), `.grid2` with `.card`, `.pill`
-(`new`, `del`, `open`, `mod`, `p1`), `.callout`, `figure` with `pre.mermaid` and `figcaption`,
-`.tbl` around `table`, `ol.checks`, `ol.phases`, `ul.req`, `ul.gloss`, `details` with a
-`summary` and a `.body` div, and `.note`.
+**For a bug folder** the same sections hold, filled from `assessment.md`, `fix.md` and
+`test.md`. Leave out the parts whose file does not exist yet.
+
+| Title | Holds, for a bug folder |
+| --- | --- |
+| The change | The symptom in two sentences ("Symptom"), the fix in one ("Summary" in `fix.md`). A table with one row of figures: files changed, tests added, checks passed and failed ("Checks Performed"), deviations. One short paragraph each for the root cause ("Root Cause Hypothesis") and the remediation chosen. |
+| What moved since you last read it | As above. |
+| How it works | The defect as a before-and-after diagram of the code path ("Suspected Code Paths", "Root Cause Hypothesis"), and what the fix changes in it ("Changes"). |
+| Examples | The reproduction ("Reproduction") and the checks that prove the fix ("Tests Added or Updated", "Checks Performed"). |
+| What breaks for someone else | Who the fix affects ("Risks & Considerations"), and what stays the same. |
+| What to check before approving | Each deviation from the assessment ("Deviations from Assessment"), a check that failed, was skipped or is partial, an open question still open, a residual risk ("Residual Risks"), and the Constitution Check rows that need proof. |
+| Look-ups | Glossary, and one line per changed file with its line in "Changes". |
+
+Use only what GitHub shows: headings, tables, lists, alert boxes, fenced `mermaid` blocks, and
+`<details>` with a `<summary>`. Write them like this:
+
+- In a table, write `\|` for a pipe that is part of the text.
+- Leave an empty line after the `<summary>` line and after `</details>`. If not, GitHub shows the
+  Markdown that follows as plain text.
+- Write the caption of a diagram as a plain paragraph below the block.
 
 ### Citations
 
-Every chip is `<a class="cite" href="#<slug>-L<n>"><label></a>`. The slug is the file path,
-lower-cased, every run of characters outside `a-z0-9` replaced by one hyphen, trimmed:
-`spec.md` → `spec-md`, `contracts/companion-cli.md` → `contracts-companion-cli-md`,
-`checklists/requirements.md` → `checklists-requirements-md`. The label is short and reads
-`<file>:<line>`, as the template's legend says: `spec.md:142`, `companion-cli:9`, `checklist:11`,
-`tasks:282`.
+Write `[[cite <file>:<line>]]`, with the path from the spec folder: `[[cite spec.md:142]]`,
+`[[cite contracts/companion-cli.md:9]]`. The build makes a link of it that opens the line on GitHub.
+Never write such a link by hand, because the build does not check its line.
 
-Cite the line where the claim starts, not the heading above it. The build step prints every cited
-line so you can check each one landed. Fix any that did not before you hand the page over.
+Put a space before a citation. Put no citation in a code block, in a code span or in raw HTML, such as
+a `<summary>`: GitHub makes no link there.
+
+Cite the line where the claim starts, not the heading above it. Fix any citation that did not land on
+its line before you hand the page over.
 
 ## Step 4: Build and check
 
+The build sends the page to GitHub. So first read `content.md` and the title for a secret or a private
+detail (`.claude/skills/workflow-common/SENSITIVE-TEXT.md`, "What may not get out"). On a find, do not
+build. Say only its kind and its place. The build does the scan itself, but without the private words.
+So when the file `$WT_ROOT/history-terms.txt` is there ("Shell and paths" in
+`.claude/skills/workflow-common/REFERENCE.md` gives the lines that set `WT_ROOT`), write the title to
+`<scratchpad>/title.txt` and run this first. It must end with exit 0:
+
 ```bash
-uv run --no-project --python '>=3.9' python .claude/skills/spec-review-page/build.py "<spec dir>" "<scratchpad>/content.html" --ticket '#<n>' --title '<spec title>' --snapshot <hash> --date <yyyy-mm-dd>
+node scripts/history.mjs scan --terms "$WT_ROOT/history-terms.txt" "<scratchpad>/content.md" "<scratchpad>/title.txt"
+```
+
+Then build:
+
+```bash
+uv run --no-project --python '>=3.9' python .claude/skills/spec-review-page/build.py "<spec dir>" "<scratchpad>/content.md" --ticket '#<n>' --title '<spec title>' --snapshot <hash> --date <yyyy-mm-dd>
 ```
 
 Write each `'` in the title as `'\''`. Double quotes would run a backtick or `$(...)` in it.
 
-The build writes `<spec dir>/review.html`. It overwrites only a file that carries its own marker, so
-a page someone wrote by hand is never lost. It embeds every Markdown file with one anchored span per
-line, substitutes the header fields, and then:
+The build writes `<spec dir>/review.md`, and overwrites only a file whose first line is its own marker.
+It refuses a spec folder that is or holds a link, and a content file inside the spec folder. It fails
+when a citation names a file or a line that does not exist, and when "What moved since you last read it"
+is there against the delta rule.
 
-- fails if any citation points at an anchor that does not exist;
-- refuses a spec folder that is a link or holds one (a symlink or a Windows junction), and an
-  `--out` that is a link;
-- prints every cited line, so each can be read against the claim it supports;
-- prints the word count and the diagram count of the fragment outside `<details>`, so the budget
-  can be checked.
+Before it writes, it scans the page for secrets, and then sends it to GitHub's renderer
+(`gh api markdown`). It fails when the scan finds something, when a citation is no link in the answer,
+or when the Sources list is missing or inside a `<details>`. So it needs `node`, and `gh` with a login.
+Without them it writes nothing.
 
-The nav shows the "What moved" entry only when the fragment has a `delta` section. A `delta`
-section with no previous page in the spec folder fails the build. To write somewhere else, pass
-`--out <file>`; the previous page is still the spec folder's `review.html`.
+It prints every cited line: read each one against the claim it supports. It also prints the word count
+and the diagram count of the content outside `<details>`: check the budget. The build passed only when
+it ended with exit 0 and its last line starts with `wrote`.
+
+The build does not check the colours, the diagrams or the alert boxes. `gh api markdown` draws no
+diagram, and the build looks only at the links and the Sources list in its answer.
 
 ## Step 5: Hand over
 
 Tell the reviewer, in a few lines: the path of the page, what moved since the last page if there was
-one, and which items in section 6 are new. Do not repeat the page. Whether `review.html` is committed
-with the spec is the reviewer's call; do not commit it unasked.
+one, and which items in section 6 are new. Say also that the build did not check the colours, the
+diagrams and the alert boxes, and that the owner looks at them on GitHub, in the light and the dark
+theme. Do not repeat the page. Do not commit `review.md` unasked.
 
 ## What not to do
 
-- Do not write anything into the spec folder except `review.html`. The content fragment and any
-  helper output stay in the scratchpad.
-- Do not add a section the table above does not name. Fold it into `lookup` or drop it.
-- Do not paraphrase a claim you have not read in the source. Read first, then cite.
-- Do not present a finding about the code as fact without a Grep that shows it.
+- Do not write anything into the spec folder except `review.md`. Other output stays in the scratchpad.
+- Do not add a section the table above does not name.
+- Do not paraphrase a claim you have not read in the source, and do not present a finding about the
+  code as fact without a Grep that shows it.

@@ -1,0 +1,68 @@
+# History of 2026-12
+
+Built by `npm run history`. Do not edit.
+
+- 2026-12-17: [#1 Bring in the project rules and ticket workflow from copilot-plugin-cc](ticket-001.md). Commit `be751a5`, PR #11, merged with version 0.0.0, not released.
+- 2026-12-18: [#2 Choose the agy transport and map the Codex calls](ticket-002.md). Commit `bfb881b`, PR #12, merged, not a release.
+- 2026-12-19: [#3 Add the base layout, version check, CI and test setup](ticket-003.md). Commit `fa33669`, PR #13, merged with version 0.1.0, not released.
+- 2026-12-22: [#4 Port the shared runtime modules](ticket-004.md). Commit `56e53c0`, PR #14, merged, not a release.
+- 2026-12-22: [#5 Add the agy adapter and /antigravity:setup](ticket-005.md). Commit `e451a60`, PR #17, merged, not a release.
+- 2026-12-22: [#15 Keep Windows paths, apostrophes and empty values in slash command arguments](ticket-015.md). Commit `84d7544`, PR #18, merged, not a release.
+- 2026-12-23: [#6 Add /antigravity:review and /antigravity:adversarial-review](ticket-006.md). Commit `acf53e5`, PR #19, merged, not a release.
+- 2026-12-23: [#7 Add /antigravity:rescue and the background job commands](ticket-007.md). Commit `6466d48`, PR #21, merged, not a release.
+- 2026-12-23: [#20 Keep the text after a slash command away from the shell](ticket-020.md). Commit `eb9b7dc`, PR #22, merged, not a release.
+- 2026-12-23: [#16 Delete the files of a removed job that were locked](ticket-016.md). Commit `1660a4d`, PR #23, merged, not a release.
+- 2026-12-23: [#8 Add the Stop-hook review gate and session hooks](ticket-008.md). Commit `baee752`, PR #24, merged, not a release.
+- 2026-12-23: [#9 Release version 1.0.0](ticket-009.md). Commit `b5ced76`, PR #25, released as v1.0.0 (release, release run).
+- 2026-12-23: [Release run v1.0.0](release-run-v1.0.0.md), PR #25.
+- 2026-12-23: [#26 Pause the macOS job in CI](ticket-026.md). Commit `ec51735`, PR #27, merged, not a release.
+- 2026-12-23: [#28 End a review loop when no finding changes a requirement or a contract](ticket-028.md). Commit `19001d0`, PR #61, merged, not a release.
+- 2026-12-24: [#64 End a review loop on approval only when no finding is left to fix](ticket-064.md). Commit `7c90c61`, PR #65, merged, not a release.
+- 2026-12-24: [#29 Print short test output in the ticket workflow](ticket-029.md). Commit `4b1c8c6`, PR #66, merged, not a release.
+- 2026-12-24: [#30 Keep the spec review page out of the local reviews, and build it once before a push](ticket-030.md). Commit `84b0ada`, PR #67, merged, not a release.
+- 2026-12-24: [#31 Split workflow-manual into step files read at the step that needs them](ticket-031.md). Commit `2ec454a`, PR #68, merged, not a release.
+- 2026-12-24: [#62 Make the process tests pass in every full test run on Windows](ticket-062.md). Commit `75e041e`, PR #69, released as v1.0.1 (release, release run).
+- 2026-12-24: [Release run v1.0.1](release-run-v1.0.1.md), PR #69.
+- 2026-12-24: [#32 Load only the release run parts that workflow-auto needs at its start](ticket-032.md). Commit `fba069c`, PR #74, merged, not a release.
+- 2026-12-25: [#33 Keep the reviewers in one list, with one file per reviewer](ticket-033.md). Commit `2e6c660`, PR #75, merged, not a release.
+- 2026-12-25: [#34 Run implementation, tests and finding checks in subagents that name their model](ticket-034.md). Commit `8818292`, PR #76, merged, not a release.
+- 2026-12-25: [#35 Remove rules for rare cases from the workflow skills](ticket-035.md). Commit `6346676`, PR #77, merged, not a release.
+- 2026-12-25: [#37 Check the staged text of bug notes before each commit](ticket-037.md). Commit `739ccb7`, PR #78, merged, not a release.
+- 2026-12-25: [#36 Make workflow-pr push only reviewed commits and edit only an open PR](ticket-036.md). Commit `b3b1474`, PR #79, merged, not a release.
+- 2026-12-25: [#38 Publish a release only on the merge commit, with the notes of its own version](ticket-038.md). Commit `7a1ac0d`, PR #80, merged, not a release.
+- 2026-12-25: [#44 Make the review poll survive a gh outage and see each finished review](ticket-044.md). Commit `abf3b5e`, PR #81, merged, not a release.
+- 2026-12-25: [#82 Stop a state lock test from failing on a slow computer](ticket-082.md). Commit `58b2e7a`, PR #83, merged, not a release.
+- 2026-12-25: [#40 Bound the CI wait and tighten the checks before a merge](ticket-040.md). Commit `d2670d5`, PR #84, merged, not a release.
+- 2026-12-25: [#85 Do not count a CodeRabbit thread reply as a review in the poll](ticket-085.md). Commit `b48e1b6`, PR #87, merged, not a release.
+- 2026-12-25: [#86 Skip a rate-limited CodeRabbit in the PR review loop](ticket-086.md). Commit `b673f83`, PR #88, merged, not a release.
+- 2026-12-25: [#39 Hold the run while a release waits, and make one fix ticket for a red CI run](ticket-039.md). Commit `57c8866`, PR #89, merged, not a release.
+- 2026-12-25: [#41 Resume a ticket from its real state on GitHub](ticket-041.md). Commit `9eaed11`, PR #90, merged, not a release.
+- 2026-12-25: [#91 Stop the Codex server of a worktree when its ticket is cleaned up](ticket-091.md). Commit `6879a4e`, PR #93, merged, not a release.
+- 2026-12-25: [#92 Make two tests with a short time limit pass on a busy computer](ticket-092.md). Commit `e358d78`, PR #94, merged, not a release.
+- 2026-12-25: [#43 Deny pushes to main, force-pushes and edits of Spec Kit files in the shared settings](ticket-043.md). Commit `9368bb5`, PR #96, merged, not a release.
+- 2026-12-25: [#45 Read every review thread and every finding in a Copilot review body](ticket-045.md). Commit `5cac1ff`, PR #97, merged, not a release.
+- 2026-12-26: [#46 Record the reviewer and the outcome of every review finding](ticket-046.md). Commit `b7ad42c`, PR #98, merged, not a release.
+- 2026-12-26: [#47 Keep the reason for each change in the squash commit on main](ticket-047.md). Commit `82081c9`, PR #99, merged, not a release.
+- 2026-12-26: [#51 Ask the owner about open requirements, drift and findings that change the scope](ticket-051.md). Commit `2457356`, PR #100, merged, not a release.
+- 2026-12-26: [#54 Run speckit-analyze until it is clean, and stop to ask after three passes](ticket-054.md). Commit `5e9e87d`, PR #102, merged, not a release.
+- 2026-12-26: [#42 Give resume a table of where each ticket state goes on](ticket-042.md). Commit `484346a`, PR #103, merged, not a release.
+- 2026-12-26: [#48 State each spec fact in one file, with no operating steps in a spec](ticket-048.md). Commit `5af84a8`, PR #104, merged, not a release.
+- 2026-12-26: [#50 Add the failing test first and a way to the spec flow to bug triage](ticket-050.md). Commit `060b1c8`, PR #105, merged, not a release.
+- 2026-12-26: [#52 Let workflow-auto take instructions from the owner and keep their answers](ticket-052.md). Commit `f372b6e`, PR #107, merged, not a release.
+- 2026-12-26: [#53 Give the spec review and the assessment review their own focus text](ticket-053.md). Commit `79f4bb4`, PR #108, merged, not a release.
+- 2026-12-26: [#49 Allow a refactor that a change needs, and reuse code first](ticket-049.md). Commit `fbc4477`, PR #109, merged, not a release.
+- 2026-12-26: [#55 Read the ticket's planning folder at session start and after a summary](ticket-055.md). Commit `505f3b1`, PR #110, merged, not a release.
+- 2026-12-26: [#56 Tick the acceptance criteria when a ticket is done](ticket-056.md). Commit `36a4449`, PR #111, merged, not a release.
+- 2026-12-26: [#57 Build the spec review page as Markdown that GitHub shows](ticket-057.md). Commit `651515c`, PR #112, merged, not a release.
+- 2026-12-26: [#59 Post each plan review round as a comment on the issue](ticket-059.md). Commit `34855c0`, PR #113, merged, not a release.
+- 2026-12-26: [#58 Colour the changed diagram boxes and add alert boxes to the spec review page](ticket-058.md). Commit `06d35eb`, PR #114, merged, not a release.
+- 2026-12-26: [#60 Let workflow-auto start from a new task text](ticket-060.md). Commit `2002825`, PR #115, merged, not a release.
+- 2026-12-26: [#63 Export the history of each ticket to the repo, as the sister repos do](ticket-063.md). Commit `04570e5`, PR #116, merged, not a release.
+- 2026-12-26: [#101 Do not take a live process for gone when Windows misses its pipe](ticket-101.md). Commit `35da8bf`, PR #118, released as v1.0.2 (release, release run).
+- 2026-12-26: [Release run v1.0.2](release-run-v1.0.2.md), PR #118.
+- 2026-12-26: [#106 Write each session variable once, not at each start of the hook](ticket-106.md). Commit `f4f7354`, PR #120, released as v1.0.3 (release, release run).
+- 2026-12-26: [Release run v1.0.3](release-run-v1.0.3.md), PR #120.
+- 2026-12-26: [#95 Do not report a slow taskkill as a failed stop on Windows](ticket-095.md). Commit `3c70a52`, PR #122, released as v1.0.4 (release, release run).
+- 2026-12-26: [Release run v1.0.4](release-run-v1.0.4.md), PR #122.
+
+The raw copies of this month: [list](../../github/2026/12/README.md).
