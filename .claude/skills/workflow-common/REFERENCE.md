@@ -224,22 +224,24 @@ fails is no pass: handle it as a step skill that fails.
 2. A pass is clean when it reports nothing, or only findings that were left, and no earlier
    finding is open.
 3. Stop after 3 passes that were not clean, or after a pass with an open finding for which nothing was
-   changed. Write the line of point 4, then ask: **Three more passes (Recommended)** / **Leave the
-   open findings, each with its reason** / **Stop**. After the second answer, one more pass must be
-   clean.
+   changed. Write the line of point 4 with `; stopped` at its end, then ask: **Three more passes
+   (Recommended)** / **Leave the open findings, each with its reason** / **Stop**. After the first
+   answer, the count to 3 starts again. After the second, one more pass must be clean.
 4. After each pass, write one line in the `## Plan comparison` section of the issue, above the line on
    the plan review. It replaces the line of the pass before:
    - `Analyze: clean after <n> passes; left: <finding>: <class>: <reason>`, or `left: none`;
    - `Analyze: not clean after <n> passes; open: <finding>; left: <finding>: <class>: <reason>`, with
-     `none` for an empty list. A session that goes on takes the count and both lists from this line.
+     `none` for an empty list. A session that goes on takes the count and both lists from this line. When
+     it ends with `; stopped`, get the answer of point 3 before the next pass.
 
    While there is no issue, write it in that section of the ticket draft. When the issue has no such
    section yet, add it with the whole comparison. The body of the commit that holds the spec change has
    the clean line too. A spec with no clean line in the issue has not passed.
 
-**A later change.** Before you change a file in the spec folder after a clean pass, take the `Analyze:`
-line out of the issue, or out of the ticket draft (also for an edit after **Edit first**). After the
-change, do the passes again, counted from 1. A tick in `tasks.md`, `review.html` and the issue number
+**A later change.** Before you change a file in the spec folder after a clean pass (also for an edit
+after **Edit first**), change the line in the issue or in the ticket draft to
+`Analyze: not clean after 0 passes; open: none; left: <the list as it was>`. After the change, do the
+passes again, counted from 1. Check a finding that was left again only when the change touches it. A tick in `tasks.md`, `review.html` and the issue number
 that `workflow-ticket` adds are no such change.
 
 ### Planning mode

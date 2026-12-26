@@ -24,7 +24,7 @@ the planning folder.
    Go on with an open PR. If the PR is merged by now, go back to "Input". A closed PR counts as no PR:
    name it in the line of point 5. Having no PR is fine.
    A spec with `tasks.md` and no `Analyze: clean` line in the issue first does "The analyze passes" in
-   REFERENCE.md, and then goes on from the step that you found here.
+   REFERENCE.md. Then read the state of this point again, because the passes can have changed files.
    A review loop whose record has an end line that counts is not opened again ("Resume" in
    `REVIEW-LOOP.md`).
 4. If the worktree has no `.claude/skills/workflow-common/REFERENCE.md`, stop and ask.
