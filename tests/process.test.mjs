@@ -2,6 +2,7 @@
 // antigravity plugin; adds tests for no shell, resolveLauncher, the process tree kill,
 // runCommandStreaming and the marks of stored pids.
 import fs from "node:fs";
+import net from "node:net";
 import path from "node:path";
 import { spawn, spawnSync } from "node:child_process";
 import { EventEmitter } from "node:events";
@@ -917,11 +918,11 @@ test("a pipe that only the first list misses still proves that its process lives
 });
 
 test("a held child gets its pipe also when the first list misses the new pipe", { skip: !isWindows }, (t) => {
-  const readdirSync = fs.readdirSync;
-  let looks = 0;
-  t.mock.method(fs, "readdirSync", (...args) => {
-    looks += 1;
-    return looks === 1 ? [] : readdirSync(...args);
+  const pipes = mockPipeLists(t);
+  const { listen } = net.Server.prototype;
+  t.mock.method(net.Server.prototype, "listen", function (address) {
+    pipes.lists = [["other"], ["other", path.basename(address)]];
+    return listen.call(this, address);
   });
   const child = Object.assign(new EventEmitter(), { pid: 1234 });
   holdChild(child);
