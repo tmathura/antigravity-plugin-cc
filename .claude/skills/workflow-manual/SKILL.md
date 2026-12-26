@@ -174,8 +174,8 @@ Read the root `CLAUDE.md` in the worktree, the docs it links to, and `.specify/m
 - With Spec Kit feature planning, work through `tasks.md` and tick each task when it is done.
 - With bug triage, read `BUG-TRIAGE.md` before this step. Run `/speckit-bug-fix slug=NNN-<slug>`
   with "Failing test first" (there) in its prompt, then handle its result ("Bug triage" there). When
-  `fix.md` exists, do not run it again, but follow "A later fix" there. For an upstream port with
-  verdict `invalid`, skip fix and test, and update the `UPSTREAM.md` row instead.
+  `fix.md` exists, do not run it again: a fix that is still needed follows "A later fix" there. For an
+  upstream port with verdict `invalid`, skip fix and test, and update the `UPSTREAM.md` row instead.
 - When the work drifts, ask first ("When to ask the user"). After the answer, add the dated scope line
   to the issue ("Tickets") when the scope of the ticket changes.
 - When a decision, a count, the scope, the approach or the shape of a test departs from the spec, do

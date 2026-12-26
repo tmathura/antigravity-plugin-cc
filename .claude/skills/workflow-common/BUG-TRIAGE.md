@@ -84,8 +84,8 @@ fix and test only for a ticket that used bug triage.
   2. Fix the code in a subagent, with the failure or the finding, `fix.md` and "Failing test first" in
      its prompt.
   3. Add a dated entry under "Deviations from Assessment" in `fix.md`, with the command and the
-     failure of the test before this fix. Set its status, and its
-     recommendation for a new assessment, to what holds now.
+     failure of the test before this fix, or why this fix needs no such test (no logic bug, or no test
+     can catch it). Set its status, and its recommendation for a new assessment, to what holds now.
   4. Run `/speckit-bug-test` again, once, as part of the Step 5 that follows the fix.
 
   Also delete an old `test.md` before a new run of the test for another reason, such as a merge of
