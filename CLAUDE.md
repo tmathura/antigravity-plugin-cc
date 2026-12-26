@@ -20,9 +20,10 @@ On a ticket branch (`feature/<n>-...` or `bugfix/<n>-...`), read the ticket's pl
 the work: at the start of the session, when you enter the branch, and after each summary. Say in one
 line what you read.
 
-- The folder is the one that the folder line of the issue names. Only when the issue has no such line,
-  it is `.specify/bugs/NNN-*` or `.specify/specs/NNN-*` with the number of the branch ("Folder names"
-  in docs/development.md). With no such folder, read nothing more.
+- The folder is the one that the folder line of the issue names. Only when the issue has no such line
+  or cannot be read, or that folder is not there, it is `.specify/bugs/NNN-*` or
+  `.specify/specs/NNN-*` with the number of the branch ("Folder names" in docs/development.md). With
+  no such folder, read nothing more.
 - In a bug folder, read `assessment.md` and `fix.md`. In a spec folder, read `spec.md`, and in
   `tasks.md` the open tasks and the task in work. Early in a ticket some of these files are not
   there yet: read the ones that exist.

@@ -70,7 +70,7 @@ test("on a ticket branch, each session reads the planning folder, also after a s
   for (const part of [
     "read the ticket's planning folder",
     "at the start of the session, when you enter the branch, and after each summary",
-    "Only when the issue has no such line, it is",
+    "Only when the issue has no such line or cannot be read, or that folder is not there, it is",
     "With no such folder, read nothing more.",
     "In a bug folder, read `assessment.md` and `fix.md`. In a spec folder, read `spec.md`, and in `tasks.md`",
     "Of a file over 25 KB, read the headings (`grep -n '^#'`) and only the sections that the present step needs.",
