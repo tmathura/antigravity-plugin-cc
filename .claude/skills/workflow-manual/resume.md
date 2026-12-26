@@ -43,8 +43,11 @@ that still holds the placeholders of its template counts as not there.
 **The bug test is due** when `fix.md` has the status `applied` and asks for no new assessment, and
 `test.md` is not there. Before the next commit, push or merge, whatever the row: compare the code with
 `fix.md`, write a missing dated entry ("A later fix" in `BUG-TRIAGE.md`), then run `/speckit-bug-test`.
+When nothing shows that the test failed before that fix, first see it fail as "Failing test first" there
+says.
 
-"The work" is a commit with changes of the ticket other than its planning folder. A file that is surely
+"The work" is a commit with changes of the ticket other than its planning folder. The bug folder of a
+ticket that moves to the spec flow counts as planning folder too, until it is removed. A file that is surely
 not the ticket's is no change of the ticket. Steps 8, 8b and 9 are in `pr-and-merge.md`.
 
 | Row | State | Go on at |
@@ -54,7 +57,7 @@ not the ticket's is no change of the ticket. Steps 8, 8b and 9 are in `pr-and-me
 | 3 | The ticket has changes outside its planning folder, committed or not, and one of these holds: they touch the plugin and there is no planning folder; or `spec.md` is there without `plan.md` or `tasks.md` | Stop and ask |
 | 4 | `spec.md` is there without `plan.md` or `tasks.md` | The next skill of the order in "Spec Kit" in REFERENCE.md. Never `/speckit-specify` again: it writes over the spec |
 | 5 | `tasks.md` is there, and the issue has no `Analyze: clean` line | "The analyze passes" in REFERENCE.md. An `Analyze:` line that is not clean says there how to go on |
-| 6 | `assessment.md` has no Constitution Check, or says `Mode: spec flow`, or has no `Mode:` line and there is no `fix.md`; or `fix.md` ends with a `Mode: spec flow` line | First the stops of "Results" in `BUG-TRIAGE.md` for its verdict, then "Constitution Check" or "Mode: spec flow" there. Never `/speckit-bug-assess` again |
+| 6 | `assessment.md` has no Constitution Check, or says `Mode: spec flow`, or has no `Mode:` line and there is no `fix.md` | First the stops of "Results" in `BUG-TRIAGE.md` for its verdict, then "Constitution Check" or "Mode: spec flow" there. Never `/speckit-bug-assess` again |
 | 7 | No commit has the work, and the issue has no `## Plan comparison`, or its plan review has no end line, or the ticket touches the plugin and has no planning folder | The part of the planning that is missing ("Input" in `SKILL.md`, a ticket id with no branch). Keep the planning files that are there |
 | 8 | Only the `review.html` of the planning folder is not committed | Step 8: check 4 of `workflow-pr` handles the page |
 | 9 | Changes of the ticket are not committed | In bug triage with a `fix.md`, first the stops of "Results" in `BUG-TRIAGE.md` for its status, and never `/speckit-bug-fix` again. When `test.md` is not there, the bug test is due (above). Then, when the code review loop has ended and the PR is open and is no draft of the owner: the PR review loop from its step 2 (`PR-REVIEW-LOOP.md`), with the head of the PR as the head SHA, because a reviewer can still be at work. The changes in the worktree count as changes of that round, and each finding is checked against them. For a draft that the run made, begin at its step 3, and mark it ready only after the push of its step 7, as Step 8 says. Otherwise: Step 4, compare the changes with the plan and finish them, then Step 5 |

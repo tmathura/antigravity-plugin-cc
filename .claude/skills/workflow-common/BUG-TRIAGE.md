@@ -48,12 +48,14 @@ fix and test only for a ticket that used bug triage.
     `## Plan comparison`, because the new plan gets its own review.
   - When `/speckit-plan` has written `research.md`, put the cause and its evidence there by hand. Only
     then remove the bug folder.
-  - When this need shows only after the fix has started, first write `Mode: spec flow: <why>` as the
-    last line of `fix.md`, so that a resume stops too. Make an open PR of this ticket a draft and say
-    why in its body, so that it is not merged. Then ask instead: **New ticket in the spec flow, and
-    close this one (Recommended)** / **Stop**. The branch and its fix stay as they are. For a finding
-    whose fix changes a contract, this question takes the place of **Apply it** / **Reject it**. When
-    the owner rejects the finding, take the line out again.
+  - When this need shows only after the fix has started, first change the last line of `assessment.md`
+    to `Mode: spec flow`, so that a resume stops here too. Then ask instead: **New ticket in the spec
+    flow, and close this one (Recommended)** / **Stop**. The branch and its fix stay as they are. After
+    either answer, make an open PR of this ticket a draft and say why in its body, so that it is not
+    merged. (Under `workflow-auto`, "Not done" makes the draft.)
+  - For a finding whose fix changes a contract, that question takes the place of **Apply it** /
+    **Reject it**, and has a third answer: **Reject the finding**. Then the line becomes
+    `Mode: bug triage` again, and the PR stays as it is.
 - **Failing test first:** the prompt of each fix of a logic bug says: write the test, run it, see it
   fail for the cause in `assessment.md` (for a later fix: for the failure or the finding in the
   prompt), and only then change the code. A test that already fails for that cause is enough. A test
@@ -76,7 +78,8 @@ fix and test only for a ticket that used bug triage.
   1. Delete `test.md`.
   2. Fix the code in a subagent, with the failure or the finding, `fix.md` and "Failing test first" in
      its prompt.
-  3. Add a dated entry under "Deviations from Assessment" in `fix.md`. Set its status, and its
+  3. Add a dated entry under "Deviations from Assessment" in `fix.md`, with the command and the
+     failure of the test before this fix. Set its status, and its
      recommendation for a new assessment, to what holds now.
   4. Run `/speckit-bug-test` again, once, as part of the Step 5 that follows the fix.
 

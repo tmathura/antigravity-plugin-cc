@@ -253,8 +253,8 @@ Things to know:
   first fix. It is then committed with the notes. Its last line is `Mode: bug triage`, or
   `Mode: spec flow` when the fix changes a contract or the owner must choose between approaches. Then
   the ticket is planned again in the spec flow, and keeps the `bug` label.
-- `assessment.md` does not change after the fix starts. If the fix departs from it, record why under
-  "Deviations from Assessment" in `fix.md`, in the same commit.
+- `assessment.md` does not change after the fix starts, apart from its `Mode:` line. If the fix
+  departs from it, record why under "Deviations from Assessment" in `fix.md`, in the same commit.
 - Do not run `/speckit-bug-fix` again when `fix.md` exists. For a later fix, delete `test.md` first,
   then change the code, add a dated entry to `fix.md`, and run `/speckit-bug-test` again. So a
   `test.md` always describes the present fix.
