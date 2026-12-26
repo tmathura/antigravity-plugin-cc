@@ -2,4 +2,42 @@
 
 Built by `npm run history`. Do not edit. Each line is a field of an entry that says `not recorded`: no source gives the fact yet.
 
-No gaps.
+- [#1 Bring in the project rules and ticket workflow from copilot-plugin-cc](2026/12/ticket-001.md): Options dropped
+- [#1 Bring in the project rules and ticket workflow from copilot-plugin-cc](2026/12/ticket-001.md): Left open
+- [#2 Choose the agy transport and map the Codex calls](2026/12/ticket-002.md): Left open
+- [#3 Add the base layout, version check, CI and test setup](2026/12/ticket-003.md): Left open
+- [#4 Port the shared runtime modules](2026/12/ticket-004.md): Left open
+- [#5 Add the agy adapter and /antigravity:setup](2026/12/ticket-005.md): Left open
+- [#15 Keep Windows paths, apostrophes and empty values in slash command arguments](2026/12/ticket-015.md): Left open
+- [#6 Add /antigravity:review and /antigravity:adversarial-review](2026/12/ticket-006.md): Left open
+- [#7 Add /antigravity:rescue and the background job commands](2026/12/ticket-007.md): Left open
+- [#20 Keep the text after a slash command away from the shell](2026/12/ticket-020.md): Left open
+- [#16 Delete the files of a removed job that were locked](2026/12/ticket-016.md): Left open
+- [#8 Add the Stop-hook review gate and session hooks](2026/12/ticket-008.md): Left open
+- [#9 Release version 1.0.0](2026/12/ticket-009.md): Left open
+- [#26 Pause the macOS job in CI](2026/12/ticket-026.md): Left open
+- [#28 End a review loop when no finding changes a requirement or a contract](2026/12/ticket-028.md): Left open
+- [#64 End a review loop on approval only when no finding is left to fix](2026/12/ticket-064.md): Left open
+- [#29 Print short test output in the ticket workflow](2026/12/ticket-029.md): Left open
+- [#30 Keep the spec review page out of the local reviews, and build it once before a push](2026/12/ticket-030.md): Left open
+- [#31 Split workflow-manual into step files read at the step that needs them](2026/12/ticket-031.md): Left open
+- [#62 Make the process tests pass in every full test run on Windows](2026/12/ticket-062.md): Left open
+- [#32 Load only the release run parts that workflow-auto needs at its start](2026/12/ticket-032.md): Left open
+- [#33 Keep the reviewers in one list, with one file per reviewer](2026/12/ticket-033.md): Left open
+- [#34 Run implementation, tests and finding checks in subagents that name their model](2026/12/ticket-034.md): Left open
+- [#35 Remove rules for rare cases from the workflow skills](2026/12/ticket-035.md): Left open
+- [#37 Check the staged text of bug notes before each commit](2026/12/ticket-037.md): Left open
+- [#36 Make workflow-pr push only reviewed commits and edit only an open PR](2026/12/ticket-036.md): Left open
+- [#38 Publish a release only on the merge commit, with the notes of its own version](2026/12/ticket-038.md): Left open
+- [#44 Make the review poll survive a gh outage and see each finished review](2026/12/ticket-044.md): Left open
+- [#82 Stop a state lock test from failing on a slow computer](2026/12/ticket-082.md): Left open
+- [#40 Bound the CI wait and tighten the checks before a merge](2026/12/ticket-040.md): Left open
+- [#85 Do not count a CodeRabbit thread reply as a review in the poll](2026/12/ticket-085.md): Left open
+- [#86 Skip a rate-limited CodeRabbit in the PR review loop](2026/12/ticket-086.md): Left open
+- [#39 Hold the run while a release waits, and make one fix ticket for a red CI run](2026/12/ticket-039.md): Left open
+- [#41 Resume a ticket from its real state on GitHub](2026/12/ticket-041.md): Left open
+- [#91 Stop the Codex server of a worktree when its ticket is cleaned up](2026/12/ticket-091.md): Left open
+- [#92 Make two tests with a short time limit pass on a busy computer](2026/12/ticket-092.md): Left open
+- [#43 Deny pushes to main, force-pushes and edits of Spec Kit files in the shared settings](2026/12/ticket-043.md): Left open
+- [#45 Read every review thread and every finding in a Copilot review body](2026/12/ticket-045.md): Left open
+- [#46 Record the reviewer and the outcome of every review finding](2026/12/ticket-046.md): Left open
