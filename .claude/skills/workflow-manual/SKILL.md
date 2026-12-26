@@ -227,8 +227,8 @@ a round start.
    Kit feature planning, also check it against the whole spec folder, not only the files of the diff.
    In the changed text of the folder, report a fact that another file of the folder states too, and a
    step to operate the plugin. The dated record is allowed, and so is a copy that a `/speckit-*` skill
-   needs ("Implementation-to-Spec Consistency" in the constitution). Report a copy with an old value,
-   also a copy that a skill needs. Name the file where each one belongs. With bug triage, check it
+   needs ("Implementation-to-Spec Consistency" in the constitution). Report each copy that has an old
+   value, also when a skill needs that copy. Name the file where each one belongs. With bug triage, check it
    against `assessment.md` and the "Deviations from Assessment" in `fix.md` (only `assessment.md` for
    an `invalid` port). In Claude plan mode, also check it against the acceptance criteria of the issue.
    The skip sentence in `REVIEW-LOOP.md` holds here and for `code-review`.
