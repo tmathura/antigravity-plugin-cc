@@ -360,9 +360,10 @@ Also check it against the behaviour before the ticket: what `main` does without 
 finding that would change that behaviour, unless the issue asks for the change, or the ticket cannot do
 without it. The owner's instructions ("Instructions of the owner" in `workflow-auto`) count as part of the
 issue here, but the plan wins over one when the `Instructions:` line says `kept:`. If that behaviour is a
-real problem, say so in the reason, so that it can get its own ticket. A change that the ticket cannot do without, and that the issue does not ask for, is a finding
-that changes the scope (**confirmed**, below). A finding on what the issue asks for, or one that says
-this branch broke that behaviour, is checked as usual.
+real problem, say so in the reason, so that it can get its own ticket. A change that the ticket cannot do
+without, and that the issue does not ask for, is a finding that changes the scope (**confirmed**, below),
+but not a refactor that the change needs (`workflow-manual` Step 4). A finding on what the issue asks for,
+or one that says this branch broke that behaviour, is checked as usual.
 
 Fix a finding only when it can happen in normal use, loses data, is a security problem, or breaks
 something that the ticket, the constitution, or `CLAUDE.md` and the docs it links to ask for. Reject

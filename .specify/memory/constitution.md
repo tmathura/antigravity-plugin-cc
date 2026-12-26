@@ -158,10 +158,10 @@ Why: the owner follows upstream releases. An upstream change must land in the sa
 
 - Each change has one GitHub issue and one branch, `<type>/<n>-<slug>`, in its own worktree. Commit
   subjects are `[#n] Imperative description`. PRs are squash-merged into `main`.
-- A change MAY hold the refactor that it needs: existing code is moved or reshaped so that a new
-  caller can use it, and each existing caller keeps its behaviour. The plan, the spec or the bug
-  notes MUST name it, with the callers that change and the reason. Any other refactor is its own
-  ticket.
+- A change MAY hold the refactor that it needs: existing code is moved or reshaped, for example so
+  that a new caller can use it, and each existing caller keeps its behaviour. The plan, the spec or
+  the bug notes MUST name it, with the callers that change and the reason. Any other refactor is its
+  own ticket.
 - A plan's Constitution Check MUST mark each principle as met (with the planned proof), not relevant
   (with the reason), or not met. "Not met" is allowed only where a principle allows a change. It then
   needs the owner's approval and a line in Complexity Tracking. Anything else needs an amendment.
