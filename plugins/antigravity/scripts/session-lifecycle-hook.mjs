@@ -2,7 +2,8 @@
 // Changed from upstream codex-plugin-cc (Apache-2.0), through copilot-plugin-cc: ported from
 // session-lifecycle-hook.mjs for the Antigravity CLI, with no broker and no transcript path. SessionStart
 // exports the data folder under the companion's own name, not CLAUDE_PLUGIN_DATA, and both events use Claude
-// Code's own CLAUDE_PLUGIN_DATA over an inherited export. SessionEnd starts the cleanup in a process of its
+// Code's own CLAUDE_PLUGIN_DATA over an inherited export. An export replaces the older ones of the same
+// variable in the env file. SessionEnd starts the cleanup in a process of its
 // own. The cleanup closes the session and marks its active jobs cancelled in one locked update, stops their
 // companions and agy processes by one shared deadline, and then removes the session's finished jobs and the
 // jobs it stopped. A pid whose stop shows it has exited, or that now belongs to another program, counts as
@@ -25,6 +26,7 @@ import {
   resolvePluginDataDir,
   updateState,
   useHookPluginData,
+  writeFileAtomic,
   writeJobFile
 } from "./lib/state.mjs";
 import { nowIso, reusedPidNote, SESSION_ID_ENV, stopJobProcesses, stopMarks } from "./lib/tracked-jobs.mjs";
@@ -58,10 +60,20 @@ function shellEscape(value) {
 }
 
 function appendEnvVar(name, value) {
-  if (!process.env.CLAUDE_ENV_FILE || value == null || value === "") {
+  const envFile = process.env.CLAUDE_ENV_FILE;
+  if (!envFile || value == null || value === "") {
     return;
   }
-  fs.appendFileSync(process.env.CLAUDE_ENV_FILE, `export ${name}=${shellEscape(value)}\n`, "utf8");
+  const line = `export ${name}=${shellEscape(value)}\n`;
+  // Claude Code runs SessionStart many times with one file, and puts the file in front of each Bash command.
+  // A value can hold quotes and line breaks, so the match goes to the end of what shellEscape wrote.
+  const ownExports = new RegExp(`(?<=^|\\n)export ${name}='[^']*(?:'"'"'[^']*)*'\\n`, "g");
+  const text = fs.existsSync(envFile) ? fs.readFileSync(envFile, "utf8") : "";
+  const found = text.match(ownExports) ?? [];
+  if (found.length === 1 && found[0] === line) {
+    return;
+  }
+  writeFileAtomic(envFile, text.replace(ownExports, "") + line);
 }
 
 // The job file should agree with the state, also for a job that is kept after a failed stop. The

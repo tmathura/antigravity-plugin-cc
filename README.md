@@ -293,6 +293,8 @@ a problem, Claude goes on and fixes it first.
   git in a review (`agy` cannot do the same thing).
 - The session hook gives the plugin data folder to the commands in a variable of its own,
   `ANTIGRAVITY_COMPANION_PLUGIN_DATA`. Upstream sets `CLAUDE_PLUGIN_DATA`, which other plugins read too (correctness).
+- The session hook keeps each of its variables once in the env file of Claude Code, with the newest value. Upstream adds
+  them again at each start, resume, `/clear` and summary, until Bash on Windows refuses each command as too long (correctness).
 - A review with nothing to review says so and does not start `agy` (correctness).
 - The review payload with `--json` has `antigravity` in place of `codex`. Its `target` has no `baseRef`, because the
   exact branch name can hold your `GEMINI_API_KEY`; the label names the branch (security).
