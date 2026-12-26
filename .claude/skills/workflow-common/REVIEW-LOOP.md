@@ -206,7 +206,7 @@ the findings, with a blank line before and after it.
   Exit 3 is no failure: the list is whole, and stderr names the commit and the line of each entry in
   another form. Go on, and report those lines. Any other exit code but 0 is a step skill that fails.
 
-  Give `code-review` the range and the skip sentence, then this text and the whole list:
+  Give `code-review` the range, the skip sentence and the owner's instructions, then this text and the whole list:
   `Earlier review rounds rejected these findings, with these reasons. Do not raise them again in
   other words; raise one only with new evidence:`. The docs check and step 6 of the PR review loop
   (`PR-REVIEW-LOOP.md`) use the same list. When that step 6 repeats within one round, the list also

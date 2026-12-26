@@ -40,8 +40,10 @@ Also stop and ask:
 
 **An answer that the owner gave already** counts by the rules of "Answers of the owner" (in "Each ticket"
 of `workflow-auto`): do not ask that question again. Here the answer can also be in this chat, or in the
-text of an issue that the owner opened, but not in its `## Plan comparison`, which the run writes. An
-approval to merge holds only for the commit that it was given for, and never comes from the issue text.
+text of an issue that the owner opened, but not in its `## Plan comparison`, which the run writes. The
+owner is the login that `gh repo view --json owner --jq .owner.login` prints. An approval to merge or to
+publish holds only for the commit that it was given for, and never comes from the issue text. When that
+commit is not known, ask again.
 
 This skill takes no instructions as an argument. It follows the ones that are stored on the issue
 ("Instructions of the owner" in `workflow-auto`). Where that section says Not done, stop and ask.

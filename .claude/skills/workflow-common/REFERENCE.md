@@ -357,7 +357,8 @@ A finding from a local or an online reviewer is a claim, not a fact. Check each 
 
 Also check it against the behaviour before the ticket: what `main` does without this branch. Reject a
 finding that would change that behaviour, unless the issue asks for the change, or the ticket cannot do
-without it. If that behaviour is a real problem, say so in the reason, so that it can get its own
+without it. The owner's instructions ("Instructions of the owner" in `workflow-auto`) count as part of the
+issue here. If that behaviour is a real problem, say so in the reason, so that it can get its own
 ticket. A change that the ticket cannot do without, and that the issue does not ask for, is a finding
 that changes the scope (**confirmed**, below). A finding on what the issue asks for, or one that says
 this branch broke that behaviour, is checked as usual.
@@ -457,7 +458,7 @@ not see Claude's plan. Run it once per ticket, in every planning mode.
 1. Write `<scratchpad>/blind-plan-<n>.md` with the file tool. In Step 1, before the issue exists,
    use a short kebab-case name for the task in place of `<n>`. Put in it this request, then the
    issue title and body from `gh issue view <n>` (in Step 1: the task description), without the
-   folder line:
+   folder line, and then the owner's instructions, when there are any:
 
    > Plan the change that the text below asks for, in the repo in the current directory. Read the
    > code and docs you need, but do not change any file. Give a short plan, as a list: the root cause
