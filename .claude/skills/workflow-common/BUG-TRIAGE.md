@@ -30,23 +30,30 @@ fix and test only for a ticket that used bug triage.
     and ask before the fix;
   - fix status `partial` or `not-applied`, or `fix.md` recommends a new assessment: stop and ask, and
     do not run test;
+  - the new test passes before the fix, or fails for another cause ("Failing test first"): correct the
+    new test once. When it still does not fail for the cause, the assessment can be wrong: stop and ask;
   - test result `failed`, or `partial` with any failed check: a Step 5 failure;
   - test result `partial` only because a check was skipped or not run: say why in the PR body.
 - **Constitution Check:** write it by hand as its own section at the end of `assessment.md`, before
   the first fix (also for an `invalid` port). Its last line is `Mode: bug triage` or `Mode: spec flow`.
   It is the spec flow when the fix changes a contract ("A requirement or a contract" in
   `REFERENCE.md`), or when the owner must choose between approaches. Otherwise it is bug triage, also
-  for a fix that only brings the code back to a requirement or a contract.
+  for a fix that only brings the code back to a requirement or a contract. When the review of the
+  assessment changes the fix, write this line again. Read it just before the first fix.
 - **Mode: spec flow:** ask **Plan it in the spec flow (Recommended)** / **Stop**. After the first
-  answer, plan the ticket again in the spec flow. The `bug` label and the branch stay.
-  - Change the folder line of the issue to `Spec:`, and take the old plan review line out of its
+  answer, plan the ticket again in the spec flow. The `bug` label and the branch stay. When the folder
+  line of the issue says `Spec:` already, the owner gave this answer before: do not ask again, and do
+  only what is left.
+  - First change the folder line of the issue to `Spec:`, and take the old plan review line out of its
     `## Plan comparison`, because the new plan gets its own review.
   - When `/speckit-plan` has written `research.md`, put the cause and its evidence there by hand. Only
     then remove the bug folder.
-  - When this need shows only after the fix has started, stop and ask instead: **New ticket in the
-    spec flow, and close this one (Recommended)** / **Stop**. The branch and its fix stay as they are.
-    With either answer, make an open PR of this ticket a draft and say why in its body, so that it is
-    not merged.
+  - When this need shows only after the fix has started, first write `Mode: spec flow: <why>` as the
+    last line of `fix.md`, so that a resume stops too. Make an open PR of this ticket a draft and say
+    why in its body, so that it is not merged. Then ask instead: **New ticket in the spec flow, and
+    close this one (Recommended)** / **Stop**. The branch and its fix stay as they are. For a finding
+    whose fix changes a contract, this question takes the place of **Apply it** / **Reject it**. When
+    the owner rejects the finding, take the line out again.
 - **Failing test first:** the prompt of each fix of a logic bug says: write the test, run it, see it
   fail for the cause in `assessment.md` (for a later fix: for the failure or the finding in the
   prompt), and only then change the code. A test that already fails for that cause is enough. A test
@@ -69,8 +76,9 @@ fix and test only for a ticket that used bug triage.
   1. Delete `test.md`.
   2. Fix the code in a subagent, with the failure or the finding, `fix.md` and "Failing test first" in
      its prompt.
-  3. Add a dated entry under "Deviations from Assessment" in `fix.md`.
-  4. Run `/speckit-bug-test` again.
+  3. Add a dated entry under "Deviations from Assessment" in `fix.md`. Set its status, and its
+     recommendation for a new assessment, to what holds now.
+  4. Run `/speckit-bug-test` again, once, as part of the Step 5 that follows the fix.
 
   Also delete an old `test.md` before a new run of the test for another reason, such as a merge of
   `main`. So a `test.md` always describes the present fix, and a `fix.md` with the status `applied` and
