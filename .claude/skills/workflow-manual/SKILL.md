@@ -154,8 +154,9 @@ Run the local review loop on the approved plan (`REVIEW-LOOP.md`; a spec and a b
 their own text there). Before each round, read REFERENCE.md "Checking review findings". A bug triage
 plan goes in a prompt file, as a plan-mode plan does. Apply confirmed findings to the plan, but ask
 first about one that changes the scope ("When to ask the user"). Correct Spec Kit files by hand. When the
-review ends, compare the acceptance criteria and the scope of the issue, or of the ticket draft, with the
-plan, and change them to match ("Scope change" in `docs/development.md`).
+review ends, and before its end line is written, compare the acceptance criteria and the scope of the
+issue, or of the ticket draft, with the plan, and change them to match ("Scope change" in
+`docs/development.md`).
 
 Draft the ticket from the plan: its title, body and one type label, as "Tickets" in
 `docs/development.md` says, with the `## Plan comparison` section. Pass the type label to

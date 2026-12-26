@@ -158,8 +158,8 @@ port, or one filed by hand) is made to match before its branch is made.
   issue. The PR body ("Change" and "Testing") says what was done and how it was checked. Close an issue
   with no change of its own (`duplicate`, `invalid`, `wontfix`) by hand, after its comment: as a
   duplicate, or as not planned.
-- **Acceptance boxes:** tick a box only after the merge, when the merged PR shows that the criterion is
-  met. A criterion that is not met keeps its open box, and one comment on the issue says why, for all
+- **Acceptance boxes:** tick a box only after the merge, when the merged PR or a later step, such as the
+  release run, shows that the criterion is met. A criterion that is not met keeps its open box, and one comment on the issue says why, for all
   such criteria together. An issue that closes as duplicate, invalid or not planned keeps its boxes open.
 
 ## Spec Kit

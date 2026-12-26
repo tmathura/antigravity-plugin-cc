@@ -51,9 +51,11 @@ The PR is ready when all of these are true:
   with `gh pr edit`, after "The check of a text" in `SENSITIVE-TEXT.md`.
 - Read the issue again. Each of its acceptance criteria is met, with its proof under **Change** or
   **Testing** in the PR body, or has a `Not met:` line that "PR body" in REFERENCE.md allows.
+  When only this text is missing in the PR body, correct it with `gh pr edit`, as in the point above.
 - The planning files are finished. They are in the folder that the folder line of the issue names. Only a
   plan-mode ticket has no such folder. A file that must be there and is not makes the PR not ready.
-  - Spec folder: each task in `tasks.md` is ticked, or has a `Not met:` line, as a criterion does.
+  - Spec folder: each task in `tasks.md` is ticked. Work that can be done only after the merge is an
+    acceptance criterion, not a task.
   - Bug folder: `fix.md` has the status `applied`, and `test.md` has the result `verified`. The result
     `partial` is enough only when a check was skipped or not run, no check failed, and the PR body says why
     ("Results" in `BUG-TRIAGE.md`). An upstream port with verdict `invalid` has neither file.
@@ -137,10 +139,9 @@ Step 4) / **Stop**. On **Stop**, leave the PR open and keep the worktree.
 **To merge:**
 
 1. Keep the `headRefOid` that the readiness check saw; the user approved that commit. Run the
-   readiness checks above again. If the base is not `main`, only a check is missing or still runs after
-   the wait, or only an issue that the ticket depends on is open, do not merge: follow "If it is not
-   ready" above. If `headRefOid` changed, or a check now fails, do not merge: report it, go back to the
-   review loops for the new head (for `BEHIND`: "Bring the branch up to date"), and ask again.
+   readiness checks above again. If one of them does not hold, do not merge. When `headRefOid` changed, or
+   a CI check failed, report it, go back to the review loops for the new head (for `BEHIND`: "Bring the
+   branch up to date"), and ask again. In any other case, follow "If it is not ready" above.
 2. Merge with the PR title and the PR body as the commit message. Read both from GitHub, because somebody
    can have edited them. Run each command in its own call:
 
@@ -198,11 +199,21 @@ done already. A resume makes no branch and no worktree for the ticket.
    `gh issue view <issue number> --json state,stateReason`. If it is open, run
    `gh issue close <issue number> --comment 'Done in PR #<n>, which is merged.'`. If the check or the
    close fails twice, go on, and say in the report that the issue can still be open.
-
-   Then tick the acceptance boxes ("Acceptance boxes" under "Tickets" in `docs/development.md`), also on a
+7. If the merge commit raised the plugin version, it is a release: compare the `version` in
+   `git -C "$MAIN" show <merge commit>:package.json` with the one in `<merge commit>^:package.json`.
+   Only for a release: read `RELEASE.md` and `RELEASE-RECORD.md` before this step. When a
+   `release-run-*.md` record in `$WT_ROOT` names this PR, is not finished and has the result
+   `ready`, go on with "Record" in `RELEASE-RECORD.md`, and then with point 8. Otherwise do the release
+   run ("Release run" in `RELEASE.md`) on the merge commit, without asking. "Record" and "Setup step 1"
+   in `RELEASE-RECORD.md` say whether there is anything to run, so no version runs twice.
+   Only when its result allows publishing, show the `CHANGELOG.md` summary and the generated notes
+   preview, and ask: **Publish (Recommended)** / **Not now**. Keep the `publish answer` line of the
+   record as "Record" in `RELEASE-RECORD.md` says. On **Publish**, publish as "Publishing" in
+   `RELEASE.md` says, with its checks. Otherwise follow "Result" in "Release run".
+8. Tick the acceptance boxes ("Acceptance boxes" under "Tickets" in `docs/development.md`), also on a
    resume that finds the issue closed. Leave the issue alone when it is closed as `NOT_PLANNED` or
    `DUPLICATE`, or when its state could not be read. When a step below fails twice, stop the ticking, say
-   so in the report, and go on with point 7.
+   so in the report, and go on.
    - Read the body of the merged PR, and save the issue body. An empty body is a failure:
 
      ```bash
@@ -212,8 +223,9 @@ done already. A resume makes no branch and no worktree for the ticket.
      ```
 
    - In the new file, change `- [ ]` to `- [x]` with the file tool. Do it only in the lines under
-     `## Acceptance criteria`, up to the next `##` heading, and only for a criterion that the PR shows as met
-     and that has no `Not met:` line.
+     `## Acceptance criteria`, up to the next `##` heading, and only for a criterion that the PR body
+     shows as met, or that has a `Not met:` line there and was met after the merge, such as by the release
+     run.
    - Compare the two files with `diff`. When they are the same, write nothing. When any other line differs,
      that is a failure. Otherwise write the new body, but only when the live one is still the saved one:
 
@@ -231,18 +243,8 @@ done already. A resume makes no branch and no worktree for the ticket.
      comment with that first line, and below it one line for each open criterion with its reason: the one of
      its `Not met:` line, or what the PR does not show. Write it to a file, read it as `SENSITIVE-TEXT.md`
      says, and use `gh issue comment <issue number> --body-file <file>`.
-7. If the merge commit raised the plugin version, it is a release: compare the `version` in
-   `git -C "$MAIN" show <merge commit>:package.json` with the one in `<merge commit>^:package.json`.
-   Only for a release: read `RELEASE.md` and `RELEASE-RECORD.md` before this step. When a
-   `release-run-*.md` record in `$WT_ROOT` names this PR, is not finished and has the result
-   `ready`, go on with "Record" in `RELEASE-RECORD.md`, and then with point 8. Otherwise do the release
-   run ("Release run" in `RELEASE.md`) on the merge commit, without asking. "Record" and "Setup step 1"
-   in `RELEASE-RECORD.md` say whether there is anything to run, so no version runs twice.
-   Only when its result allows publishing, show the `CHANGELOG.md` summary and the generated notes
-   preview, and ask: **Publish (Recommended)** / **Not now**. Keep the `publish answer` line of the
-   record as "Record" in `RELEASE-RECORD.md` says. On **Publish**, publish as "Publishing" in
-   `RELEASE.md` says, with its checks. Otherwise follow "Result" in "Release run".
-8. Report the PR URL, the merge commit on `main`, the rounds of each loop, any rejected findings, the
+
+   Then report the PR URL, the merge commit on `main`, the rounds of each loop, any rejected findings, the
    issue that `Closes #<n>` closed, the release URL if there is one, and the fix ticket for a failed
    release. When a `release-run-*.md` record exists in `$WT_ROOT`, read `RELEASE-RECORD.md`, and report
    each release run record that is not finished ("Record" there), with what it asks of the owner. If the
