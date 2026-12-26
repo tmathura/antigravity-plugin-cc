@@ -18,7 +18,7 @@ and next to the `SKILL.md` of `workflow-manual`:
 | `RELEASE.md` | "Release run", "Publishing" | The `CHANGELOG.md` entry of a release ticket; a release run |
 | `RELEASE-RECORD.md` | "Tag check", "Record", "Setup step 1" (with "Table as proof") and "Step 14 of the release run" | Before each release run; `workflow-manual` Step 9 point 8 when a release run record exists; `workflow-auto` at its start, before each ticket, after each release run, merge and summary, and before the stop |
 | `BUG-TRIAGE.md` | "Bug triage" | Before bug triage is offered; Steps 4, 5, 6, 7 and 8b of a bug triage ticket; a commit of bug notes; a bug check that the after-compaction hook runs again |
-| `workflow-manual/resume.md` | "Resume" | A ticket that has a branch |
+| `workflow-manual/resume.md` | "Resume", "Where the run goes on" | A ticket that has a branch |
 | `workflow-manual/plan.md` | The Spec Kit parts of Step 1 | Before a Spec Kit mode is offered or used |
 | `workflow-manual/pr-and-merge.md` | Steps 8, 8b and 9, "Bring the branch up to date", "After the merge" | Step 8, and at once on a resume that starts after it, also after the merge; `workflow-auto` where it names a point of Step 9 |
 
@@ -276,8 +276,8 @@ test in "Is this ticket a release?" below.
   When you plan in the worktree for an issue that already exists, add it yourself: append it to the
   body from `gh issue view <n> -R tmathura/antigravity-plugin-cc --json body --jq .body` in a scratchpad
   file, then `gh issue edit <n> -R tmathura/antigravity-plugin-cc --body-file <file>`.
-- On resume, plugin work with no `.specify/bugs/NNN-<slug>/` or `.specify/specs/NNN-<name>/` in the
-  branch: stop and ask. A plan-mode ticket that grows into plugin files: stop and ask.
+- On resume, the table "Where the run goes on" in `workflow-manual/resume.md` says what to do with
+  planning that is missing or not finished. A plan-mode ticket that grows into plugin files: stop and ask.
 - **Spec flow:** pass the folder: `/speckit-specify SPECIFY_FEATURE_DIRECTORY=.specify/specs/NNN-<name>
   <description>` when the issue exists, or `.specify/specs/<name>` in Step 1, before the issue exists.
   In Step 1, first check that no untracked `$MAIN/.specify/specs/<name>/` exists. Then follow the order

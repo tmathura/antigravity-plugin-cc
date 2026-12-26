@@ -111,8 +111,8 @@ git -C "$MAIN" ls-remote --heads origin "feature/<n>-*" "bugfix/<n>-*"
 ```
 
 The same name here and on `origin` is one branch. When there are two or more different names, stop and
-ask. When there is one, read `resume.md`. It finds where the run stopped, and says from which step to
-go on.
+ask. When there is one, read `resume.md`. It finds where the run stopped, and its table says from which
+step to go on, also when a part of the planning is missing.
 
 ## Step 0. Track the steps
 
@@ -163,7 +163,9 @@ Read the root `CLAUDE.md` in the worktree, the docs it links to, and `.specify/m
 ## Step 4. Implement
 
 - For an existing issue that has not been planned yet, plan it first ("Input", a ticket id with no
-  branch), and add the comparison to the issue (REFERENCE.md "Blind plan").
+  branch), and add the comparison to the issue (REFERENCE.md "Blind plan"). When the issue has a
+  `## Plan comparison` with an end line of its plan review, the planning is done: do not ask for the
+  mode, and do not plan again.
 - Before you write code, say in a few lines which files you will change and why.
 - The implementation runs in a subagent ("Subagents" in REFERENCE.md): the `tasks.md` work,
   `/speckit-bug-fix`, or the edits of a plan-mode plan. The decisions below stay in the main session.
