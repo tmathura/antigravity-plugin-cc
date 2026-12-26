@@ -97,7 +97,8 @@ How work moves from an idea to `main`. The rules behind these steps are in the
 The `workflow-*` Claude Code skills in `.claude/skills/` run these steps. Start with
 `/workflow-manual`. `/workflow-auto` runs the open tickets, or one, from plan to merge without asking,
 and reports what is not done; which tickets it takes and its options are in its skill. With
-`/workflow-auto <n> <text>`, the text is the owner's instructions for that ticket. The skills'
+`/workflow-auto <n> <text>`, the text is the owner's instructions for that ticket.
+`/workflow-auto new <task text>` plans a new task, creates its issue and runs it. The skills'
 shared rules are in `.claude/skills/workflow-common/REFERENCE.md` and the files that its index
 names. The long parts of `workflow-manual` (`resume.md`, `plan.md` and `pr-and-merge.md`) are next to
 its `SKILL.md`. Each of those files is read at the step that needs it.
