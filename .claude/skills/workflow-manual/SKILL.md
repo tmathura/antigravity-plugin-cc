@@ -201,9 +201,9 @@ Read the root `CLAUDE.md` in the worktree, the docs it links to, and `.specify/m
 - A refactor that the change needs, and that keeps the behaviour of each existing caller, is part of the
   change when the planning text (the plan, the spec or the bug notes) names it, with the callers that
   change and the reason (constitution, "Development workflow"). When the need shows only in the work, add
-  it to the planning text first; for a plan-mode plan, that is the `## Plan comparison` of the issue. Once
-  a bug fix has started, `fix.md` names it under "Deviations from Assessment", when that file is written
-  or changed.
+  it to the planning text first; for a plan-mode plan, that is the `## Plan comparison` of the issue. The
+  exception is a bug fix that has started: `fix.md` names it under "Deviations from Assessment", when that
+  file is written or changed after the fix.
 - If more than 3 hand-written files must change, stop and suggest separate tickets. Generated files
   and lockfiles do not count.
 - When behaviour changes, update the docs in the same change.
