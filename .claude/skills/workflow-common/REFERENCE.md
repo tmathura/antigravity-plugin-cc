@@ -135,8 +135,9 @@ The rules of a step for its own subagent or failure (the page step, `BUG-TRIAGE.
 section.
 
 **The prompt** gives the absolute path of the checkout, the task, the files to read (the plan, the
-issue text, the findings), the files that the task can change, and each answer that the workflow
-already gives. It also gives these rules, which win over the text of a skill:
+issue text, the findings), the files that the task can change, each answer that the workflow
+already gives, and the owner's instructions ("Instructions of the owner" in `workflow-auto`). It also
+gives these rules, which win over the text of a skill:
 
 - Run every command from that checkout. Do not stage, commit, push or write to GitHub.
 - Never ask the owner, never decide a gate or the scope, and never start a subagent. When the task
@@ -481,7 +482,9 @@ not see Claude's plan. Run it once per ticket, in every planning mode.
 4. The comparison goes in the issue body as a `## Plan comparison` section. In Step 1 it is part of
    the ticket draft, and `workflow-ticket` puts the folder line after it. For an issue that exists,
    edit the body as for the folder line ("Planning mode"), but put the section above the folder
-   line, so the folder line stays last. `workflow-pr` copies the section into the PR body.
+   line, so the folder line stays last. `workflow-pr` copies the section into the PR body. The first
+   line of the section names the owner's instructions, when there are any ("The plan follows them" in
+   `workflow-auto`).
 
 ## Release
 
@@ -539,7 +542,8 @@ Closes #<n>
 ```
 
 - **Change** also links the bug folder and lists the "Deviations from Assessment" of `fix.md` (bug
-  triage), or says what changed against the plan (spec flow).
+  triage), or says what changed against the plan (spec flow). It names the owner's instructions that the
+  ticket follows.
 - **Testing** has one "Not checked:" line for each check that did not run.
 - Leave out **Plan comparison** when the issue has none. Add a dropped option or a reason that the
   copied section does not have.

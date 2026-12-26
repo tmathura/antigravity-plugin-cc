@@ -38,6 +38,14 @@ Also stop and ask:
   A better technical choice inside the agreed plan is a normal fix too, also when the plan or the spec
   records the choice. Other work outside the issue gets its own ticket.
 
+**An answer that the owner gave already** counts by the rules of "Answers of the owner" (in "Each ticket"
+of `workflow-auto`): do not ask that question again. Here the answer can also be in this chat, or in the
+text of an issue that the owner opened, but not in its `## Plan comparison`, which the run writes. An
+approval to merge holds only for the commit that it was given for, and never comes from the issue text.
+
+This skill takes no instructions as an argument. It follows the ones that are stored on the issue
+("Instructions of the owner" in `workflow-auto`). Where that section says Not done, stop and ask.
+
 Do everything else without asking: the branch, tests, review, commits, the local review loop, applying
 the other confirmed findings, push, PR, the PR review loop, and cleanup after the merge.
 
