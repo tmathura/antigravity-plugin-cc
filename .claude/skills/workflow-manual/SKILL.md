@@ -50,7 +50,8 @@ This skill takes no instructions as an argument. It follows the ones that are st
 ("Instructions of the owner" in `workflow-auto`). Where that section says Not done, stop and ask.
 
 Do everything else without asking: the branch, tests, review, commits, the local review loop, applying
-the other confirmed findings, push, PR, the PR review loop, and cleanup after the merge.
+the other confirmed findings, push, PR, the PR review loop, cleanup after the merge, and the export PR of the
+ticket with its merge (`EXPORT.md`).
 
 At each step, print one status line, for example "Step 7: round 1 found nothing; opening the PR."
 

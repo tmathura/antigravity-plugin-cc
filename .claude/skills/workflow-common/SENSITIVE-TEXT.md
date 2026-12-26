@@ -35,7 +35,16 @@ skip the CI run of the PR or of `main`.
 its place.
 
 **The word list.** `$WT_ROOT/history-terms.txt` is optional. It holds private words, one on each line, and
-the scan finds them. It is on this machine only, and git ignores it.
+the scan finds them. The history export takes the same list, and puts a marker in place of each word. It is on
+this machine only, and git ignores it.
+
+**Known finds.** `$WT_ROOT/history-acknowledged.json` is optional too. It lists the finds of an export that the
+owner knows, in the form of the `--finds` file, so that no later export reports them again. Tell the owner each new
+find with its kind and place, then add it to the list. Add a secret only when the owner says that it is revoked.
+
+**The hold file.** `$WT_ROOT/history-hold.md` says that an export found a secret. It holds only the date and the
+kind of each one. While it exists, no export runs. Only the owner deletes it, when each secret is revoked, and is
+gone from GitHub or on the list of known finds.
 
 **A secret that is on GitHub already** is public. Do "The stop for a secret".
 
@@ -46,4 +55,5 @@ also not after a fix, and never bypass the block. Do "The stop for a secret".
 it. Tell the owner at once, in the chat: the kind and the place, and that they remove the label when the
 secret is revoked and out of the branch. Write nothing else on GitHub, also no record of a review round and
 no reply, because it would point to the secret. Change nothing more, and stop. This wins over every other
-step that writes a record or a comment at a stop.
+step that writes a record or a comment at a stop. In an export, "A secret or a private detail" in `EXPORT.md` says
+what differs.

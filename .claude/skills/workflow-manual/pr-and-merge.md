@@ -121,7 +121,7 @@ its branch has the latest `main` and its CI passed on that code. When `mergeStat
    branch. Run the readiness checks again.
 
 Report the PR URL, the rounds of each loop, any rejected findings, and whether the PR is ready. Then
-ask:
+ask, and say that a merge answer also covers the export PR of the ticket (`EXPORT.md`):
 
 - **If it is ready:** **Merge now (Recommended)** / **I'll review it myself first** / **Stop**.
 - **If it is not ready:** say what is missing. There is no "merge anyway": the constitution allows a
@@ -186,7 +186,7 @@ Step 4) / **Stop**. On **Stop**, leave the PR open and keep the worktree.
    cleanup does not run. If it is `BEHIND` or `CONFLICTING`, bring the branch up to date and ask again.
    Otherwise, if it is not `MERGED`, stop and report.
 
-**After the merge.** A new merge and a resume of a merged ticket both do points 4 to 8. Skip what is
+**After the merge.** A new merge and a resume of a merged ticket both do points 4 to 10. Skip what is
 done already. A resume makes no branch and no worktree for the ticket.
 
 4. `ExitWorktree` with `action: "keep"`.
@@ -211,7 +211,7 @@ done already. A resume makes no branch and no worktree for the ticket.
    preview, and ask: **Publish (Recommended)** / **Not now**. Keep the `publish answer` line of the
    record as "Record" in `RELEASE-RECORD.md` says. On **Publish**, publish as "Publishing" in
    `RELEASE.md` says, with its checks. Otherwise follow "Result" in "Release run". Whatever stops this
-   point, also do point 8, before the run stops.
+   point, also do points 8 to 10, before the run stops.
 8. Tick the acceptance boxes ("Acceptance boxes" under "Tickets" in `docs/development.md`), also on a
    resume that finds the issue closed. When a step below fails twice, stop the ticking, say so in the report,
    and go on.
@@ -250,11 +250,15 @@ done already. A resume makes no branch and no worktree for the ticket.
        `gh issue comment <issue number> --body-file <file>`.
 
      Write the text to a file first, and read it as `SENSITIVE-TEXT.md` says.
-
-   Then report the PR URL, the merge commit on `main`, the rounds of each loop, any rejected findings, the
+9. Make the export PR of the ticket, as `EXPORT.md` says, also when the release run failed or the release
+   waits. If it fails, the ticket is still done. When a criterion could be met only by the export, do point 8
+   again after it. The next export copies that tick.
+10. Report the PR URL, the merge commit on `main`, the rounds of each loop, any rejected findings, the
    issue that `Closes #<n>` closed, the release URL if there is one, and the fix ticket for a failed
-   release. When a `release-run-*.md` record exists in `$WT_ROOT`, read `RELEASE-RECORD.md`, and report
-   each release run record that is not finished ("Record" there), with what it asks of the owner. If the
+   release. Report the export PR with its merge commit, or why there is none, a red CI run on `main` for it,
+   and each new sensitive find by its kind and place. When a `release-run-*.md` record exists in
+   `$WT_ROOT`, read `RELEASE-RECORD.md`, and report each release run record that
+   is not finished ("Record" there), with what it asks of the owner. If the
    defect also exists in codex-plugin-cc and upstream has not fixed it ("Tickets", Upstream), say so.
    The owner reports it upstream, or finds the upstream issue. Give the owner the command to run with
    that upstream issue number:

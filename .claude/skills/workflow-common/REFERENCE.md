@@ -11,23 +11,25 @@ and next to the `SKILL.md` of `workflow-manual`:
 | File | Holds | Read at |
 | --- | --- | --- |
 | `REVIEW-LOOP.md` | "Local review loop", "The record of a plan review round", "No requirement or contract change", "Background calls", "Code review round" | The start of `workflow-auto`; the blind plan; each review of a plan or of code; a release run ("Background calls") |
-| `PR-REVIEW-LOOP.md` | "PR review loop" | `workflow-manual` Step 8b |
+| `PR-REVIEW-LOOP.md` | "PR review loop" | `workflow-manual` Step 8b; `EXPORT.md` step 9 |
 | `reviewers/<name>.md` | One reviewer ("Reviewers", below) | Before you check, call, wait for or read that reviewer |
-| `SENSITIVE-TEXT.md` | "What may not get out", "The check of a text", "A secret that is on GitHub already", "Push protection", "The stop for a secret" | Before each commit; before each create, edit and merge of a PR; before you write an issue or a comment; a push that GitHub refuses; a secret on GitHub |
+| `EXPORT.md` | "The export record", "Steps", "After a summary", "A failed export", "A secret or a private detail", "The export PR body" | `workflow-manual` Step 9 point 9; `workflow-pr` and `workflow-commit` on an export branch; after a summary, when an export record is open |
+| `SENSITIVE-TEXT.md` | "What may not get out", "The check of a text", "The hold file", "Known finds", "A secret that is on GitHub already", "Push protection", "The stop for a secret" | Before each commit; before each create, edit and merge of a PR; before you write an issue or a comment; a push that GitHub refuses; a secret on GitHub |
 | `RECOVERY.md` | "A lost subagent report", "A failed page build", "Wait and recover", "A stopped step 4 of workflow-ticket" | Only when the case comes up |
 | `RELEASE.md` | "Release run", "Publishing" | The `CHANGELOG.md` entry of a release ticket; a release run |
-| `RELEASE-RECORD.md` | "Tag check", "Record", "Setup step 1" (with "Table as proof") and "Step 14 of the release run" | Before each release run; `workflow-manual` Step 9 point 8 when a release run record exists; `workflow-auto` at its start, before each ticket, after each release run, merge and summary, and before the stop |
+| `RELEASE-RECORD.md` | "Tag check", "Record", "Setup step 1" (with "Table as proof") and "Step 14 of the release run" | Before each release run; `workflow-manual` Step 9 point 10 when a release run record exists; `workflow-auto` at its start, before each ticket, after each release run, merge and summary, and before the stop; `EXPORT.md` step 12 |
 | `BUG-TRIAGE.md` | "Bug triage" | Before bug triage is offered; Steps 4, 5, 6, 7 and 8b of a bug triage ticket; a commit of bug notes; a bug check that the after-compaction hook runs again |
 | `workflow-manual/resume.md` | "Resume", "Where the run goes on" | A ticket that has a branch |
 | `workflow-manual/plan.md` | The Spec Kit parts of Step 1 | Before a Spec Kit mode is offered or used |
-| `workflow-manual/pr-and-merge.md` | Steps 8, 8b and 9, "Bring the branch up to date", "After the merge" | Step 8, and at once on a resume that starts after it, also after the merge; `workflow-auto` where it names a point of Step 9 |
+| `workflow-manual/pr-and-merge.md` | Steps 8, 8b and 9, "Bring the branch up to date", "After the merge" | Step 8, and at once on a resume that starts after it, also after the merge; `workflow-auto` where it names a point of Step 9; `EXPORT.md` step 11 |
 
 1. **Read once.** Read this file, and each file in the table, again only after one of these events:
    the session start; a summary of the conversation; a pull; a merge of `origin/main` (also while it
    is still staged); entering or leaving a worktree or another checkout; and, for one file, an edit
    of that file. After such an event, read a file again when the next step needs it, from the
    checkout you now work in. Only after a summary, the after-compaction hook
-   (`.claude/settings.json`) says which files to read again at once.
+   (`.claude/settings.json`) says which files to read again at once. After a summary, also look for a
+   record `<scratchpad>/export-*.md` that is open: "After a summary" in `EXPORT.md` comes first then.
 2. **Pointers.** When the instruction you are carrying out points to a section in another of these
    files, read that file first, by rule 1. Follow a pointer inside a case (a PR review loop round, a
    bug triage ticket, a release, an `--allow-empty` round commit) only when that case applies. A file
@@ -89,12 +91,15 @@ WT_ROOT="$MAIN/.claude/worktrees"                                               
 | Commit subject | `[#<n>] Imperative description`, 72 characters at most, no full stop at the end |
 | Commit trailer | a blank line, then the `Co-Authored-By:` line that Claude Code gives for this session. Leave it out if there is none. Do not write a model name from memory. |
 | PR title | the commit subject format, for the whole change |
+| Export branch | `export/<n>-history`, with the number of the ticket (`EXPORT.md`) |
+| Export worktree | `$WT_ROOT/export-<n>-history` |
+| Export commit subject and PR title | `[#<n>] Export the history of #<n>`, exactly |
 
 ## Worktrees
 
-- Each ticket gets one worktree under `$WT_ROOT`.
+- Each ticket gets one worktree under `$WT_ROOT`, and after its merge one more for its export.
 - The main checkout stays on `main`. Do not edit it for a ticket.
-- If `.env` exists in the main checkout, copy it into each new worktree. Copy nothing else.
+- If `.env` exists in the main checkout, copy it into each new worktree of a ticket. Copy nothing else.
 - Enter a worktree with `EnterWorktree`. Set `path` exactly as `git worktree list --porcelain` prints
   it after `worktree ` (on Windows `C:/...`, not `/c/...`).
 - If the session is in another worktree, call `ExitWorktree` with `action: "keep"` first. Remove a
@@ -296,6 +301,8 @@ test in "Is this ticket a release?" below.
   the Step 9 question, and publish only after the user answers the Step 9 release question. The one
   exception: starting `workflow-auto` without `--ask-merge` gives permission to merge each PR that
   Step 9 finds ready, and to publish each release whose release run allows publishing.
+- The permission for a ticket covers its export PR too (`EXPORT.md`): its commit, push and PR, and its
+  merge once the ticket's own PR is merged. There is no second merge question.
 - Never commit or push on `main`.
 - Never `git add .` or `git add -A`. Stage files by name, or use `git add -u`.
 - If a hook fails, fix the cause and make a new commit. Never use `--no-verify`. Never `--amend`.
@@ -516,7 +523,8 @@ in `RELEASE.md`), and say the level and the reason in the PR body. These files d
 
 ## PR body
 
-The squash commit on `main` is this body, so it is the one record of the ticket.
+The squash commit on `main` is this body, so it is the one record of the ticket. Keep the headings as they are,
+because the history export finds a section by its heading. An export PR has the shape in `EXPORT.md` instead.
 
 ```markdown
 ## Problem

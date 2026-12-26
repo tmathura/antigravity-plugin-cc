@@ -171,17 +171,20 @@ Update it after each ticket, and the instructions before each ticket. Sections, 
    with what it asks the owner to do; releases that wait for the owner, with the merge commit, the PR
    and the link to the run table; PRs the owner holds (remove the `question` label when you have
    decided, also if you merge the PR yourself); upstream reports, with the command from
-   `workflow-manual` Step 9, point 8; the issues this run skipped, with the reason; and review comments,
-   `decision:` comments and instruction comments from other people.
+   `workflow-manual` Step 9, point 10; each failed export, with its reason and what is left of it; each new
+   sensitive find of an export, by its kind and place; the issues this run skipped, with the reason; and
+   review comments, `decision:` comments and instruction comments from other people.
 4. **Done:** the issue, PR, merge commit, the release URL (or "not published" and why) and the
-   run-table link if any, the rounds of each loop, and rejected findings with their reasons.
+   run-table link if any, the rounds of each loop, and rejected findings with their reasons. Also the export PR
+   with its merge commit, `no export needed`, or that the export failed.
 5. **New tickets:** also the fix ticket of a failed release run.
 6. **Order (current).**
 7. **Watch.**
 8. **Leftover folders:** also the paths that an `open` release run record still lists.
 
 After a summary of the conversation, read the report again. If you cannot read the mode in its first
-lines, use `--ask-merge`.
+lines, use `--ask-merge`. Then finish an open export record ("After a summary" in `EXPORT.md`), before the
+release run records and the next ticket.
 
 At the start, before each ticket, after each release run, after a summary, and before the stop,
 read `RELEASE-RECORD.md` (by the read-once rule) and handle the release run records as "Record" there
@@ -263,6 +266,7 @@ issue counts as an answer. With no answer, the ticket runs as before, and the sa
 | The plan's Constitution Check marks a principle "not met" (it needs the owner's approval) | Not done |
 | Step 9 point 3: the PR is not `MERGED`, or it was merged into another base | Merged into another base: Not done (the change is not on `main`). If it is `BEHIND` or `CONFLICTING`: "Bring the branch up to date", then merge when Step 9 finds the new head ready. With `--ask-merge`, ask again. Otherwise: Not done |
 | Publish the release | Do the release run (`RELEASE.md`, with `RELEASE-RECORD.md`) without asking. If it allows publishing: publish; with `--ask-merge`, ask after the run. A step failed (or the CI run on the merge commit is red): "Result" creates the fix ticket, with a `Release fix:` line; in a backlog run it runs next. An open ticket with that line, or with a `CI fix:` line, that cannot run (Not done, held, or skipped) stops a backlog run early, also at the start of a later run. If the release run of a ticket with that line fails again, "Result" creates the new ticket with the `question` label, so no run takes it: list the release under "For you" and stop the run early. When the release waits for the owner ("Result" and Setup step 1 say when; also when the fix ticket could not be made, and after the answer **Not now**), or `gh release view` fails twice: list the release under "For you" and stop the run early. |
+| Step 9 point 9, the export PR | Do it with no question, also with `--ask-merge`, and before each early stop that the row above asks for. `EXPORT.md` answers what stops or fails in it, not the other rows of this table. The ticket stays under "Done", with no comment and no label. List a failed export under "For you", and go on with the next ticket. Only a secret ("A secret or a private detail" in `EXPORT.md`) stops the run early. |
 | More than 3 hand-written files | Go on. The limit holds only when the owner runs `workflow-manual` alone. |
 | A test would need changing (also for a review finding), an environment problem, or a fix still fails after 3 tries | Not done |
 | An unclear review finding, or a blind-plan difference that needs the owner's decision | Not done |
@@ -280,7 +284,7 @@ issue counts as an answer. With no answer, the ticket runs as before, and the sa
 | A needed local reviewer ("Reviewers" in REFERENCE.md) is not installed or not ready at the start ("Input"), or becomes not ready during the run ("Background calls" in `REVIEW-LOOP.md`) | Not done |
 | Resume stops (a merge conflict that needs a decision, a branch that differs from `origin` on both sides, more than one branch, a reopened issue with a merged PR, a state with no row, or a row that says stop, in "Where the run goes on" in `resume.md`), a plan-mode ticket that grows into plugin files, or a tool missing from the PATH | Not done |
 | The issue depends on another issue (`Depends on #n`) that is still open | Listed under "Not done", "waits for #n". No branch, no comment. |
-| The defect also exists upstream (Step 9, point 8) | List the issue and the command under "For you" |
+| The defect also exists upstream (Step 9, point 10) | List the issue and the command under "For you" |
 | An open requirement ("When to ask the user" in `workflow-manual`) | Not done, with each open question in the comment. Do not start the questions of `/speckit-clarify`, because it shows only one at a time: list the open points of `spec.md` yourself. |
 | Drift ("When to ask the user" in `workflow-manual`) | Not done, with each open question in the comment |
 | A finding changes the scope ("When to ask the user" in `workflow-manual`) | Not done, with each such finding of the round in the comment |
@@ -345,16 +349,17 @@ so that it gets only one ticket. Put something only suspected under "Watch". In 
 tickets join the queue, and so do issues the owner opened during the run: list the issues "Input"
 takes again after each merge. In a one-ticket run, new tickets are created but not fixed.
 
-**Ready for the next ticket.** Check:
+**Ready for the next ticket.** Check, after the export of the ticket has ended:
 
 - the PR is merged and the issue is closed;
 - the worktree is removed;
-- the branch is deleted locally and on the remote;
+- the branch is deleted locally and on the remote. What is left of an export does not fail these two points:
+  list it under "For you";
 - `main` is pulled and clean;
-- the CI run on `main` for the merge commit ended with `success`. A release run that reached
-  step 14 (`RELEASE-RECORD.md`) has checked it already. For every other merge commit, also when Setup
-  stopped the release run early, check it here as that step does, with its one rerun, before the run
-  stops. A run that is missing or did not finish cannot be fixed here;
+- the CI run on `main` for the merge commit ended with `success`, and so did the one for the merge commit of
+  the export PR. A release run that reached step 14 (`RELEASE-RECORD.md`), and step 12 of `EXPORT.md`, have
+  checked theirs already. For every other merge commit, also when Setup stopped the release run early,
+  check it here as that step does, with its one rerun, before the run stops. A run that is missing or did not finish cannot be fixed here;
 - no review thread is open.
 
 Fix what is missing before the next ticket. Then:

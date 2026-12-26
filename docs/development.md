@@ -15,9 +15,9 @@ How work moves from an idea to `main`. The rules behind these steps are in the
    | Does not touch the plugin: docs outside it, tests only, tooling, CI, Spec Kit, the workflow | Claude plan mode |
 
    A change to the plugin always uses Spec Kit, so its reasoning is committed with the code. A plan
-   made in Claude plan mode is not saved as a file in the repo ("Where the reason is kept", below). If
-   it is not clear which row fits, ask the owner. If a plan-mode ticket grows into plugin files, stop
-   and plan it again with Spec Kit.
+   made in Claude plan mode is not saved as a file in the repo. Its reason is in the PR body
+   ("History", below). If it is not clear which row fits, ask the owner. If a plan-mode ticket grows
+   into plugin files, stop and plan it again with Spec Kit.
 
    Look for existing code first and use it. Do not copy it, but code that mirrors upstream keeps the
    upstream modules, also when that means a copy (constitution, Principle II). A change may hold a
@@ -93,6 +93,11 @@ How work moves from an idea to `main`. The rules behind these steps are in the
     (`.github/workflows/pull-request-ci.yml`) also runs on each push to `main`, so the merge commit
     gets its own run. If the PR raised the plugin version, do the release run and, only if it and
     that CI run pass, publish the release ("Release", below).
+12. Make the export PR: a second, small PR on the branch `export/<n>-history`. It holds only files
+    that `npm run history -- export` wrote ("History", below). It needs no plan and no local review.
+    CI and the online reviewers still check it. The answer that allowed the merge of the ticket covers
+    it. If it fails, the ticket is still done, and the next export copies what is missing. The steps
+    are in `.claude/skills/workflow-common/EXPORT.md`.
 
 The `workflow-*` Claude Code skills in `.claude/skills/` run these steps. Start with
 `/workflow-manual`. `/workflow-auto` runs the open tickets, or one, from plan to merge without asking,
@@ -106,14 +111,6 @@ The list of the local and online reviewers, with how to add or remove one, is "R
 `REFERENCE.md`.
 The skills load only when this repo is open as the project in Claude Code. You can also follow the
 steps by hand.
-
-### Where the reason is kept
-
-- The reason for a plan-mode change is in its squash commit on `main`. The message of that commit is the
-  PR body, checked for secrets and private details
-  (`.claude/skills/workflow-common/SENSITIVE-TEXT.md`).
-- A decision that belongs to no ticket goes in `docs/decisions/`, one short file for each. Make the folder
-  with the first record.
 
 ## Tickets
 
@@ -163,6 +160,121 @@ port, or one filed by hand) is made to match before its branch is made.
   release run, shows that the criterion is met. A criterion that is not met keeps its open box, and one
   comment on the issue says why, for all such criteria together. An issue that closes as duplicate, invalid
   or not planned keeps its boxes open.
+
+## History
+
+The repo keeps its own history, so that a person or an agent with only a clone can read what changed,
+why, which options were dropped, what was checked and what is left open. The reasons for this form are
+in the decision records 0001 to 0007 in [docs/decisions](decisions/README.md).
+
+### What is where
+
+| Place | What it holds | Who writes it |
+| --- | --- | --- |
+| The PR body, which is also the message of the squash commit on `main` | The record of a ticket: problem, change, testing, plan comparison, review rounds, state. For a plan-mode change, this is where the reason is | The ticket, once. Nobody writes a history file by hand |
+| `docs/history/github/YYYY/MM/` | A raw copy of each issue, PR and release: `issue-NNN.md`, `pull-NNN.md`, `release-vX.Y.Z.md` | `npm run history -- export`, in the export PR |
+| `docs/history/YYYY/MM/ticket-NNN.md` (`pr-NNN.md` for a merged PR with no ticket, or a later PR of a ticket) | The entry of a merged change: its issue, PR, commit, state and planning notes, then six fields that point to the sections of the PR | The same command |
+| `docs/history/YYYY/MM/release-run-vX.Y.Z.md` | The result of a release run | The same command, from the table on the merged PR ("Release", below) |
+| `docs/history/README.md`, `current-state.md`, `open.md`, `gaps.md`, each month's `README.md`, `docs/decisions/README.md` | The index, the current state, the open issues and PRs, the facts that no source gives, the list of decision records | The same command. Do not edit them |
+| `docs/decisions/NNNN-title.md` | One decision | The session that makes the decision ("Decision records", below) |
+
+An entry finds a section of the PR by its heading, so keep the headings of "PR body" in
+`.claude/skills/workflow-common/REFERENCE.md`. When the PR has no such section, the field says
+`not recorded`, and `gaps.md` lists it. You can complete such a field by hand, in a ticket, when a
+source gives the fact. Name the source, and leave the marker lines, the headings and the header as they
+are. The command keeps your text. Do not invent a fact.
+
+Do not change the `[#n]` at the start of a PR title after the merge. The entry has its file name from it,
+so a link to the old name would be dead.
+
+### Is the page behind `main`?
+
+`docs/history/current-state.md` is built at each export. So it is behind `main` until the export PR of
+the last ticket is merged, and it stays behind when an export fails. Check it with two commands, which
+need only the clone. Run them from the root of the checkout:
+
+```bash
+git log -5 --format='%H %s' origin/main
+git grep -l 'Commit on `main`: `<that commit>`' -- 'docs/history/[0-9]*'
+```
+
+1. In the output of the first command, take the newest commit whose subject is not
+   `[#n] Export the history of #n (#p)`. If all five are exports, list more.
+2. The second command looks for that commit in the entries. If it prints a file, the page has the last
+   merged change. If it prints nothing, the page is behind.
+
+`origin/main` is `main` at your last fetch, so fetch first when you have the network.
+
+When the page is behind, take the facts from `git log origin/main` and from GitHub, not from the page.
+The check sees only merges into `main`. An issue, an open PR or a release can have changed since the
+export, so ask GitHub also when the answer must be exact.
+
+### Commands
+
+| Purpose | Command |
+| --- | --- |
+| Read GitHub, write the raw copies, then build | `npm run history -- export --finds <file outside the repo>` |
+| Build the entries and the pages from the raw copies, with no network | `npm run history -- build` |
+| Fail when a page is stale, an entry is malformed, a link is dead or text is sensitive | `npm run history -- check` (`npm test` runs it) |
+| Check any file for sensitive text | `npm run history -- scan <file>...` |
+
+`export` needs `gh` with a login. The other commands need only Node. The exit codes and all the options
+are at the top of `scripts/history.mjs`. When a write stops half-way, run the command again.
+
+`export` reads everything on GitHub each time, so it also copies a later edit of an old issue or PR. A
+file whose content did not change stays the same.
+
+### What the export does not copy
+
+- An export PR. Its record is its squash commit.
+- A draft release and a pending review, because not everyone can see them. The text of a draft release is
+  still checked.
+- A secret or a private detail. The copy says `[removed: <kind>]` in its place. A secret that is public
+  stops the export before it writes a history file.
+- A long run of encoded characters, such as the hidden state of a review bot. The copy says how many
+  characters were there.
+- The "updated" time of GitHub, because an export PR that names an issue changes it.
+
+An issue, a PR or a release that GitHub no longer has keeps its raw copy, with the line `gone: true`. A PR
+that was merged into another branch than `main` has a raw copy and no entry. A release run counts only when
+its table is a comment of the owner on the merged PR that set the version, with the first line
+`Release run vX.Y.Z`.
+
+The raw copies are for reading. They cannot be loaded back into GitHub.
+
+### Decision records
+
+A decision gets a record when no ticket records it: a choice between options, an idea that was dropped, or
+a limit that the owner set. A decision in a plan comparison or a spec folder needs none.
+
+- Each decision has one file, `docs/decisions/NNNN-title-with-dashes.md`. `NNNN` is the next free number.
+  A number is never used again.
+- The template is MADR 4.0.0 minimal, with three lines at the top:
+
+  ```markdown
+  # NNNN. Title
+
+  - Status: accepted
+  - Date: YYYY-MM-DD
+  - Source: the ticket, the owner, or "session transcript" with its date
+
+  ## Context
+  ## Options considered
+  ## Decision
+  ## Consequences
+  ```
+
+- An accepted record is not rewritten. A later decision gets a new record that says which one it replaces.
+  The old one gets only a new status line: `- Status: superseded by [NNNN](file)`.
+- The session that makes the decision writes the record, in the PR of its ticket. With no ticket, the
+  record gets its own `documentation` ticket.
+- Run `npm run history -- build` after you add a record, in the same PR. `npm test` fails when the list is
+  stale, or when two records have the same number.
+
+### Sensitive text
+
+What may not get into a commit or onto GitHub, and the check of each text, are in
+`.claude/skills/workflow-common/SENSITIVE-TEXT.md`.
 
 ## Spec Kit
 
