@@ -41,7 +41,8 @@ the scan finds them. It is on this machine only, and git ignores it.
 **Push protection.** GitHub can refuse a push because it found a secret in it. Never try that push again,
 also not after a fix, and never bypass the block. Do "The stop for a secret".
 
-**The stop for a secret.** Tell the owner the kind and the place at once, in the chat. Add the label
-`question` to the issue, so that no later run takes it. Write nothing else on GitHub, also no record of a
-review round and no reply, because it would point to the secret. Change nothing more, and stop. This wins
-over every other step that writes a record or a comment at a stop.
+**The stop for a secret.** Add the label `question` to the issue, so that no later `workflow-auto` run takes
+it. Tell the owner at once, in the chat: the kind and the place, and that they remove the label when the
+secret is revoked and out of the branch. Write nothing else on GitHub, also no record of a review round and
+no reply, because it would point to the secret. Change nothing more, and stop. This wins over every other
+step that writes a record or a comment at a stop.

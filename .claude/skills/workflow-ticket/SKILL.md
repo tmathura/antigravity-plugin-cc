@@ -32,7 +32,8 @@ four sections in order, `- [ ]` items under `## Acceptance criteria`, and exactl
 which, and do not create the issue.
 
 1. Write the body (from `## Problem` to the end, with no title or label line) to
-   `<scratchpad>/issue-body.md`.
+   `<scratchpad>/issue-body.md`. Read it and the title for "What may not get out" in
+   `.claude/skills/workflow-common/SENSITIVE-TEXT.md`, and take out what you find.
 2. Create the issue with its type label. Repeat `--label` for any other label from "Tickets":
 
    ```bash
