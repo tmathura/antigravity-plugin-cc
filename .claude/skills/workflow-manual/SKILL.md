@@ -71,13 +71,11 @@ ask. With `--ask-merge`, the merge and release questions are still asked. Step 9
     more than one open PR, stop and ask which one.
   - A PR is merged into `main`: do "After the merge" in `pr-and-merge.md`, for the one with the
     latest `mergedAt`, and name an open PR if there is one. But when the issue is open and its
-    `stateReason` is `REOPENED`, it can ask for more work. Then ask: **More work on the ticket** / **Finish
-    what is left after the merge** / **Stop**. For more work, first do point 5 of "After the merge", so
-    that the merged branch is not used again. If point 5 keeps a branch, stop and name it: the owner
-    decides what happens to the work on it. The new work gets its own plan: in the issue, change the
-    heading `## Plan comparison` to `## Earlier plan comparison` and remove its `Analyze:` line. A plugin
-    ticket gets a new planning folder, `NNN-<slug>-2`, and its folder line names that one. Then do the
-    last case below.
+    `stateReason` is `REOPENED`, it can ask for more work. Then ask: **A new ticket for the new work
+    (Recommended)** / **Finish what is left after the merge** / **Stop**. New work never goes on under the
+    merged ticket, because its plan, its planning folder and its PR are finished. For a new ticket, first
+    note the new request, then do "After the merge", which closes this issue, and start at Step 1 with
+    the new request.
   - A PR is merged into another base: stop and report that the change is not on `main`.
   - Anything else: look for a branch, as "Resume" says. With a branch, resume it. Without one, go on
     with the next point.
