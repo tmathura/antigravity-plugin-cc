@@ -2,6 +2,12 @@
 
 ## Antigravity plugin
 
+### 1.0.2
+
+- On a busy Windows computer, cancel and the end of a Claude session no longer leave a running job process behind
+  because Windows did not list it for a moment. The plugin now looks a second time before it takes a process for
+  ended. The check of the state lock's owner does the same.
+
 ### 1.0.1
 
 - The end of a Claude session now stops the session's jobs also on a busy Windows computer. Before, the cleanup

@@ -4,6 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { spawn, spawnSync } from "node:child_process";
+import { EventEmitter } from "node:events";
 import { setTimeout as delay } from "node:timers/promises";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -11,6 +12,7 @@ import assert from "node:assert/strict";
 import {
   binaryAvailable,
   holdChild,
+  isKnownReuse,
   markProcess,
   markSelf,
   resolveLauncher,
@@ -885,6 +887,82 @@ test("on Windows, a marked pid is stopped only while its pipe is there or its st
     assert.deepEqual(commands.slice(1).map(({ command }) => command), verdict === "stopped" ? ["taskkill"] : [], name);
     assert.equal(verdictOf(stop), verdict, name);
   }
+});
+
+// Each look at the pipes gets the next list, and a look after the last list fails.
+function mockPipeLists(t) {
+  const state = { lists: [] };
+  t.mock.method(fs, "readdirSync", () => {
+    if (state.lists.length === 0) {
+      throw new Error("no list");
+    }
+    return state.lists.shift();
+  });
+  return state;
+}
+
+test("a pipe that only the first list misses still proves that its process lives", async (t) => {
+  const pipes = mockPipeLists(t);
+  const mark = { pipe: "held" };
+
+  pipes.lists = [["other"], ["other", "held"]];
+  const { outcome, commands } = await stopMarked(mark, "win32", {});
+  pipes.lists = [["other"], ["other", "held"]];
+  const reuse = isKnownReuse(1234, mark, 1000);
+
+  assert.deepEqual(
+    { reused: outcome.reused ?? false, commands: commands.map(({ command }) => command), reuse },
+    { reused: false, commands: ["taskkill"], reuse: false }
+  );
+});
+
+test("a held child gets its pipe also when the first list misses the new pipe", { skip: !isWindows }, (t) => {
+  const readdirSync = fs.readdirSync;
+  let looks = 0;
+  t.mock.method(fs, "readdirSync", (...args) => {
+    looks += 1;
+    return looks === 1 ? [] : readdirSync(...args);
+  });
+  const child = Object.assign(new EventEmitter(), { pid: 1234 });
+  holdChild(child);
+  try {
+    assert.deepEqual(Object.keys(markProcess(child.pid)), ["pipe", "savedAt"]);
+  } finally {
+    child.emit("exit");
+  }
+});
+
+test("a second look at the pipes that fails stops nothing and proves nothing", async (t) => {
+  const pipes = mockPipeLists(t);
+  const mark = { pipe: "held" };
+
+  pipes.lists = [["other"]];
+  const { outcome, commands, signals } = await stopMarked(mark, "win32", {});
+  pipes.lists = [["other"]];
+  const reuse = isKnownReuse(1234, mark, 1000);
+
+  assert.deepEqual(
+    { error: outcome.error?.message, commands, signals, reuse },
+    {
+      error: "PID 1234 was not stopped, because the plugin could not check that it still belongs to the job: no list.",
+      commands: [],
+      signals: [],
+      reuse: false
+    }
+  );
+});
+
+test("a pipe that two lists miss is gone, and no third list is read", async (t) => {
+  const pipes = mockPipeLists(t);
+  const mark = { pipe: "gone" };
+
+  pipes.lists = [["other"], ["other"], ["gone"]];
+  const { outcome, commands } = await stopMarked(mark, "win32", {});
+  assert.deepEqual([outcome, commands, pipes.lists], [REUSED, [], [["gone"]]]);
+
+  pipes.lists = [["other"], ["other"], ["gone"]];
+  assert.equal(isKnownReuse(1234, mark, 1000), true);
+  assert.deepEqual(pipes.lists, [["gone"]]);
 });
 
 test("on macOS, a marked pid is stopped only when its start is the same, or not later than the mark", async () => {
