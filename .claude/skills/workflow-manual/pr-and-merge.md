@@ -214,8 +214,8 @@ done already. A resume makes no branch and no worktree for the ticket.
    point, also do point 8, before the run stops.
 8. Tick the acceptance boxes ("Acceptance boxes" under "Tickets" in `docs/development.md`), also on a
    resume that finds the issue closed. Leave the issue alone when it is closed as `NOT_PLANNED` or
-   `DUPLICATE`, or when its state could not be read. When a step below fails twice, stop the ticking, say
-   so in the report, and go on.
+   `DUPLICATE`, or when its state could not be read (the first command of
+   point 6). When a step below fails twice, stop the ticking, say so in the report, and go on.
    - Read the body of the merged PR, and save the issue body. An empty body is a failure:
 
      ```bash
