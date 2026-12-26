@@ -533,6 +533,9 @@ Not checked: <a check that did not run>: <reason>
 The issue's `## Plan comparison` section, copied. It names each dropped option with its reason.
 
 ## Review rounds
+Plan review: <n> rounds.
+- Rejected: <reviewer>: <finding>: <class>: <reason>
+
 Review round (`code-review`, <record name of each local reviewer>): <n> rounds, last result <result per reviewer><, ended because no finding changed a requirement or a contract>.
 - Round <k>: <verdict of each reviewer>; <n> fixed, <n> rejected.
 - Rejected: <reviewer>: <finding>: <class>: <reason>
@@ -556,11 +559,12 @@ Closes #<n>
 - **Testing** has one "Not checked:" line for each check that did not run.
 - Leave out **Plan comparison** when the issue has none. Add a dropped option or a reason that the
   copied section does not have.
-- Leave out **Review rounds** until there is something to report. It has one line for each round,
-  and for each rejected finding. The record of a PR review round that made no commit is only here, so a
+- Leave out **Review rounds** until there is something to report. It has one line for each round
+  of the last two loops, and for each rejected finding. Leave out its part on the plan review when no
+  plan review ran. The record of a PR review round that made no commit is only here, so a
   rewrite keeps it word for word.
-- **State** holds each open `not applied:` line of both review loops, word for word. Remove the line when a
-  later record says that the finding is fixed or rejected.
+- **State** holds each open `not applied:` line of the plan review and of both review loops, word for word.
+  Remove the line when a later record says that the finding is fixed or rejected.
 - **State** also has one `Not met:` line for each acceptance criterion of the issue that is not met. It is
   allowed only for one that can be met only after the merge, that the owner agreed to leave open, or that
   falls away because an upstream port has the verdict `invalid`. A rewrite keeps the line word for word.
