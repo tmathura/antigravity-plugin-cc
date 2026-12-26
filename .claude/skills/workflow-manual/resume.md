@@ -34,9 +34,10 @@ the planning folder.
 
 ## Where the run goes on
 
-In a spec ticket, first write `.specify/feature.json` from the `Spec:` line of the issue ("Using it" in
-`docs/development.md`), because a new worktree has none. When the issue has no such line, take the
-folder with the ticket's number, and add the line ("Planning mode" in REFERENCE.md). A planning file
+When a spec ticket has its folder, first write `.specify/feature.json` from the `Spec:` line of the
+issue ("Using it" in `docs/development.md`), because a new worktree has none. When the issue has no
+such line, take the folder with the ticket's number, and add the line ("Planning mode" in
+REFERENCE.md). A planning file
 that still holds the placeholders of its template counts as not there.
 
 "The work" is a commit with changes of the ticket other than its planning folder. A file that is surely
