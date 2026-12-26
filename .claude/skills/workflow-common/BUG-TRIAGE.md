@@ -21,7 +21,9 @@ fix and test only for a ticket that used bug triage.
   check the text that the commit will hold for a token, password or signed URL (constitution
   Principle IV). Use
   `git diff --staged --text -- .specify/bugs/ ':(exclude,glob).specify/bugs/*/review.md'` and ignore
-  the removed lines. The review page is no bug note: its build checks its text. For a find, first run
+  the removed lines. The review page is no bug note: its build checks its text. Leave the `:(exclude...)`
+  part out when the first line of `review.md` is not the marker of `spec-review-page`, because then
+  somebody wrote it by hand. For a find, first run
   `git diff --name-only -- <file>`. If it prints the file, the file has a change that is not staged:
   stop and report, and stage nothing. Otherwise remove the text from the file, stage the file again,
   and check again.

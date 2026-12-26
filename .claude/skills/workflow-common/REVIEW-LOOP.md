@@ -48,7 +48,8 @@ merge only when each one is fixed or rejected with a reason.
 
 Copy the text word for word, with the path of the planning folder for `<folder>`. Name each Markdown
 file that the folder and its subfolders have now, but not the review page `<folder>/review.md`. When
-there are owner's instructions, add them, marked as the owner's. The spec text is the focus text of the working-tree call. The assessment text goes in the
+there are owner's instructions, add them, marked as the owner's. The spec text is the focus text of the
+working-tree call. The assessment text goes in the
 prompt file, above `assessment.md` and the issue text (the task description, while there is no issue). In
 `workflow-manual` Step 7 of an `invalid` port, it is the focus text of the branch call, without its last
 line. Write a focus text to a scratchpad file, and give the call `"$(cat '<file>')"` in place of

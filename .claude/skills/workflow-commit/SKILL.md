@@ -40,7 +40,8 @@ commit with `--allow-empty` in step 7.
      for this ticket and did not leave out on purpose. Ask whether any other change belongs to this
      ticket. Stage it if it belongs, and leave it alone if not.
    - If there is nothing to commit at all, say so and stop.
-4. **Check bug notes.** When a file under `.specify/bugs/` other than a `review.md` is staged, read
+4. **Check bug notes.** When a file under `.specify/bugs/` other than a `review.md` that
+   `spec-review-page` built is staged, read
    `.claude/skills/workflow-common/BUG-TRIAGE.md` and check the staged text as its "Input" rule says.
 5. **Write the message.**
    - Subject: `[#<n>] <Imperative description>` (see "Naming" in REFERENCE.md). If no description was

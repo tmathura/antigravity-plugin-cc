@@ -237,6 +237,20 @@ test("a page whose old commit is gone builds and gives the reason, but What move
   assert.ok(fs.readFileSync(ctx.page, "utf8").includes(`\n\n${NO_COMMIT}\n\n`));
 });
 
+test("a second build with the same snapshot keeps the reason, and one with another snapshot drops it", { skip }, () => {
+  const ctx = makeSpecWithCommit();
+  const same = { snapshot: ctx.commit };
+  buildOk(ctx, GOOD, { snapshot: "0000000" });
+  buildOk(ctx, GOOD, same);
+  const first = fs.readFileSync(ctx.page, "utf8");
+  assert.ok(first.includes(`\n\n${NO_COMMIT}\n\n`));
+  buildOk(ctx, GOOD, same);
+  assert.equal(fs.readFileSync(ctx.page, "utf8"), first);
+  assertFails(build(ctx, WITH_DELTA, same), /the commit of the previous page does not exist/);
+  buildOk(ctx, WITH_DELTA, { snapshot: "def5678" });
+  assert.ok(!fs.readFileSync(ctx.page, "utf8").includes(NO_COMMIT));
+});
+
 test("line numbers count LF as git and grep do, CRLF counts once, and a BOM is dropped", { skip }, () => {
   const ctx = makeSpec({ "spec.md": "\ufeff# Spec\r\n\r\nx\fy\u2028y\r\nz\rw\r\r\nlast\n" });
   const { stdout } = buildOk(ctx, "\ufeff[[cite spec.md:1]]\r\n[[cite spec.md:3]]\r\n[[cite spec.md:4]] [[cite spec.md:5]]\r\n");

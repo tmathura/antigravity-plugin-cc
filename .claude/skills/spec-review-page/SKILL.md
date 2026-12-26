@@ -137,7 +137,9 @@ its line before you hand the page over.
 
 The build sends the page to GitHub. So first read `content.md` and the title for a secret or a private
 detail (`.claude/skills/workflow-common/SENSITIVE-TEXT.md`, "What may not get out"). On a find, do not
-build. Say only its kind and its place. The build does the scan itself.
+build. Say only its kind and its place. The build does the scan itself, but without the private words.
+So when the word list that this file names is there, first run
+`node scripts/history.mjs scan --terms "<word list>" "<scratchpad>/content.md"`. It must end with exit 0.
 
 ```bash
 uv run --no-project --python '>=3.9' python .claude/skills/spec-review-page/build.py "<spec dir>" "<scratchpad>/content.md" --ticket '#<n>' --title '<spec title>' --snapshot <hash> --date <yyyy-mm-dd>
