@@ -56,18 +56,29 @@ Each round:
 
 4. **Check the findings** ("Checking review findings"). Here and in steps 5 and 6, the first check, the
    fixes to code and the commands run in a subagent, and the main session fixes text ("Subagents"). Fix
-   the confirmed ones, and run the commands from "Commands". If nothing was changed, skip steps 5 to 7:
-   reply and resolve (step 8), update the PR body with `gh pr edit <n> --body-file "<file>"`, and check
-   the loop's end rule below.
+   the confirmed ones, and run the commands from "Commands". If nothing was changed, skip steps 5 to 7,
+   and make no commit, because each push starts every online review again:
+   - First add the record of the round to **Review rounds** in the present PR body
+     (`gh pr view <n> --json body --jq .body`), in the form of step 6, with
+     `gh pr edit <n> --body-file "<file>"`. Do this before any reply, so that no round looks finished
+     without its record.
+   - Then reply and resolve (step 8), and check the loop's end rule below.
+
+   A stop in the middle of a round also writes its record in the PR body first. Each finding that is
+   still open gets a `not applied:` line.
 5. **Run a local review round on the fixes** (`REVIEW-LOOP.md`): each ready local reviewer, with the
    working-tree call of its file and the findings as the focus. Check its findings too. If you fix any
    of them, run the commands again. Repeat this step until an end condition of `REVIEW-LOOP.md` ends it.
-   When condition 3 does, its end line goes in the commit body of step 6.
+   Its end line goes in the commit body of step 6.
 6. **Review the diff.** Read "Code review round" in `REVIEW-LOOP.md` before this step. Run `code-review`
    on the working diff, with the list of rejected findings, then the docs check of `workflow-manual`
    Step 7, both with the skip sentence. Check the findings, fix the confirmed ones, run the commands
    again, and repeat until no confirmed finding is left, apart from one that has a `not applied:` line.
-   Then **commit** with `workflow-commit`. The body lists each finding and what happened to it.
+   Then **commit** with `workflow-commit` and the description `Address PR review round <k>`. `<k>` is one
+   more than the highest round in these commits and in the PR body. The body has the form of "The
+   record" in `REVIEW-LOOP.md`, without `reviewed head:`. Its first line starts with
+   `PR review round <k> (...)` and names the online reviewers, and then the reviewers of steps 5 and 6
+   when they ran. An online reviewer gives no fixed verdict words: write `clean` or `<n> findings`.
    The commit holds every change of the ticket. A change made after the reviews of steps 5 and 6 have
    ended goes through both again before the push.
 7. **Push and rewrite the PR body** with `workflow-pr`. It does "Spec review page" before it pushes.

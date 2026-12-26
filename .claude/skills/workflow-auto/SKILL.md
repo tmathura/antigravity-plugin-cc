@@ -55,7 +55,8 @@ an old one) whose first lines give the argument and the mode from `$ARGUMENTS` (
 1. **Not done:** for each ticket, the number, title and link; where it stopped, with its branch,
    worktree and PR; why, in one or two sentences; the decision the owner must make, the options and
    the recommendation; and the ticket it waits for.
-2. **To verify:** each choice the run made for the owner, with the ticket and the reason.
+2. **To verify:** each choice the run made for the owner, with the ticket and the reason. Also each line
+   that `collect-rejected.mjs` names with exit 3.
 3. **For you:** a release run in progress (its version); each release run record in state `manual`,
    with what it asks the owner to do; releases that wait for the owner, with the merge commit, the PR
    and the link to the run table; PRs the owner holds (remove the `question` label when you have
@@ -159,7 +160,10 @@ decision. With no decision, the ticket runs as before, and the same stop holds i
 
 For the ticket this run was working on:
 
-1. Leave its branch and worktree as they are.
+1. When a review round is not finished, write its record first ("The record" in `REVIEW-LOOP.md`, or
+   step 4 in `PR-REVIEW-LOOP.md`; for a plan review, its line in `## Plan comparison` of the issue, with
+   the whole comparison when the issue does not have it yet). Then leave the branch and the worktree as
+   they are.
 2. If it has an open PR that is not a draft, make it a draft with `gh pr ready <n> --undo`, and
    comment `workflow-auto: made draft`. Do not post that comment for a PR that was a draft already:
    `workflow-manual` Step 8 reads it to know who made the draft.

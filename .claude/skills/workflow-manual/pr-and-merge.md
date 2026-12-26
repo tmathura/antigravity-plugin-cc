@@ -6,8 +6,7 @@ Before `workflow-pr`, a change that check 4 there stops on goes through Steps 5,
 file that is not the ticket's never stops a push, here or in Step 8b, also under `workflow-auto`:
 `workflow-pr` names it.
 
-Invoke `workflow-pr`. The PR body gets a short **Review rounds** section from the Step 7 commit bodies,
-and the **Plan comparison** from the issue.
+Invoke `workflow-pr`. The PR body gets the **Review rounds**, and the **Plan comparison** from the issue.
 
 A draft PR needs a check, because online reviewers skip drafts. Read `isDraft` with
 `gh pr view <n> --json isDraft`, and the comments from all pages with
@@ -32,8 +31,9 @@ triage, also read `BUG-TRIAGE.md` (a later fix updates `fix.md` and runs the tes
 The PR is ready when all of these are true:
 
 - Both review loops ended by their own rules, and every finding is fixed or rejected with its
-  reason. Each `not applied:` line in the plan review record or in a commit of the branch has a later
-  fix or `rejected:` entry. Any reviewer marked unavailable is named as not available in the PR body.
+  reason. Each `not applied:` line in the plan review record, in a commit of the branch or in the PR
+  body has a later fix or `rejected:` entry. Any reviewer marked unavailable is named as not
+  available in the PR body.
 - `gh pr checks <n>` shows every check passed, or there are no checks. The check `CodeRabbit` can show
   `skipping` when the PR body names CodeRabbit as not available for this head.
 - When the branch or `origin/main` has a `plugins/` folder or `.claude-plugin/marketplace.json`,

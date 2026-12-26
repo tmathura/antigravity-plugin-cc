@@ -206,9 +206,8 @@ a round start.
    in a subagent ("Subagents" in REFERENCE.md). Fix the confirmed ones by the rules of Step 4, and run
    Step 5 again. With bug triage, a round that changed the fix also updates `fix.md` (`BUG-TRIAGE.md`,
    Edits). Test the end conditions of `REVIEW-LOOP.md`. Then commit with `workflow-commit`, the
-   description `Address review round <k>` and a body that gives the outcome of each finding, with the
-   record that `REVIEW-LOOP.md` "Code review round" describes. A round that fixes nothing commits as
-   that section says. Then run the next round, until the loop ends by its rules.
+   description `Address review round <k>` and the record that `REVIEW-LOOP.md` "Code review round"
+   describes as the body. Then run the next round, until the loop ends by its rules.
 
 ## Steps 8, 8b and 9. Push and PR, PR review loop, merge
 

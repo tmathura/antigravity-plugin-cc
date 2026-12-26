@@ -272,8 +272,9 @@ reviewers.
 | Copilot (GitHub) | `Copilot` | `reviewers/copilot-github.md` | A request dropped twice is recorded, not a hold. Timeouts: the row on poll timeouts in `workflow-auto` |
 | CodeRabbit | `CodeRabbit` | `reviewers/coderabbit.md` | Rate-limited: goes on without it, and the PR says so, as long as Copilot (GitHub) is available for the head. Otherwise waits for the limit, as its file says. Timeouts: the row on poll timeouts in `workflow-auto` |
 
-Every record (a `rejected:` entry, the plan comparison, the PR body) uses the record name. The two
-`Copilot` names stay apart by their line in the PR body: `Review round` or `PR review`.
+Every record (of a review round, the plan comparison, the PR body) uses the record name. The two
+`Copilot` names stay apart by their line in the PR body: `Review round` or `PR review`. The record of
+a PR review round can name both, so there the online one is `Copilot (GitHub)`.
 
 **Sections of a file,** in this order:
 
@@ -312,7 +313,8 @@ Mark each finding, and print the marks as a short list:
 - **confirmed**: it is true, and the rules above do not reject it. Apply it without asking. The one
   exception is a fix that changes an existing test ("No requirement or contract change" in
   `REVIEW-LOOP.md`).
-- **rejected**: it is not true, or a rule above rejects it. Write the reason in one line.
+- **rejected**: it is not true, or a rule above rejects it. Write its class ("The record" in
+  `REVIEW-LOOP.md`) and the reason in one line.
 - **unclear**: you cannot tell. Ask: **Apply the confirmed findings, skip the unclear (Recommended)** /
   **Choose which** / **Stop the loop**.
 
@@ -452,14 +454,23 @@ What ran locally (commands and results), and what CI covers. Say so if nothing c
 The issue's `## Plan comparison` section, copied.
 
 ## Review rounds
-Review round (`code-review`, <record name of each local reviewer>): <n> rounds, last result <result per reviewer><, ended because no finding changed a requirement or a contract>. Rejected findings: <reviewer: finding: reason>.
-PR review: <n> rounds, <state> (per online reviewer, by its record name).
+Review round (`code-review`, <record name of each local reviewer>): <n> rounds, last result <result per reviewer><, ended because no finding changed a requirement or a contract>.
+- Round <k>: <verdict of each reviewer>; <n> fixed, <n> rejected.
+- Rejected: <reviewer>: <finding>: <class>: <reason>
+
+PR review: <n> rounds. Last review of each online reviewer: <record name>, <state>, on <short sha>.
+- Round <k>: <verdict of each reviewer>; <n> fixed, <n> rejected.
+- Rejected: <reviewer>: <finding>: <class>: <reason>
 
 Closes #<n>
 ```
 
+- **Change** also links the bug folder and lists the "Deviations from Assessment" of `fix.md` (bug
+  triage), or says what changed against the plan (spec flow).
 - Leave out **Plan comparison** when the issue has none.
-- Leave out **Review rounds** until there is something to report.
+- Leave out **Review rounds** until there is something to report. It has one line for each round,
+  for each rejected finding and for each open `not applied:` finding. The record of a PR review round
+  that made no commit is only here, so a rewrite keeps it word for word, with its `not applied:` lines.
 - Do not add a "Generated with Claude Code" footer.
 - Each push to an open PR rewrites the body so it describes the branch as it is now. Never add a
   change log to it.
