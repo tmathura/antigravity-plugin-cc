@@ -46,7 +46,7 @@ commit with `--allow-empty` in step 7.
    - Subject: `[#<n>] <Imperative description>` (see "Naming" in REFERENCE.md). If no description was
      passed, write one from the staged diff.
    - Body: the text after `--`, wrapped at 72 characters. It is optional. Do not wrap the lines of a
-     round's record ("The record" in `REVIEW-LOOP.md`).
+     round's record ("The record" in `REVIEW-LOOP.md`) and an `Analyze:` line.
    - Trailer: from "Naming" in REFERENCE.md.
 6. **Ask only if you wrote the description yourself.** Show the message and ask: **Commit
    (Recommended)** / **Edit the subject** / **Stop**. A description that was passed in needs no

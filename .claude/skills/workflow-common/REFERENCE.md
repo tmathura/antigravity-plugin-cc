@@ -221,6 +221,11 @@ fails is no pass: handle it as a step skill that fails.
    confirmed one (point 3), but never a conflict with the constitution. Ask first about a fix that
    changes the scope. A finding stays open until it is fixed or left, also when a later pass does not
    name it. Then write the line of point 4, and run the next pass, unless point 2 or 3 ends the passes.
+
+   A change, also a fix between two passes, can touch a finding that was left. Before the change, move
+   that finding from `left` to `open` in the line, with its class and reason. Right after the change,
+   check it again, before the next pass: fix it, or leave it again. Do not ask again about one that the
+   owner left while its reason still holds.
 2. A pass is clean when it reports nothing, or only findings that were left, and no earlier
    finding is open.
 3. Stop after 3 passes that were not clean, or after a pass with an open finding for which nothing was
@@ -233,8 +238,11 @@ fails is no pass: handle it as a step skill that fails.
    the plan review. It replaces the line of the pass before:
    - `Analyze: clean after <n> passes; left: <finding>: <class>: <reason>`, or `left: none`;
    - `Analyze: not clean after <n> passes; open: <finding>; left: <finding>: <class>: <reason>`, with
-     `none` for an empty list. A session that goes on takes the count and both lists from this line. When
-     it ends with `; stopped`, get the answer of point 3 before the next pass.
+     `none` for an empty list. The class of a finding that the owner left is `owner`. A finding that moves
+     back to `open` keeps its class and reason there. Name a file without its folder, because the folder
+     can get a new name. A session that goes on takes the count and both lists from this line. Before
+     the next pass, it checks each open finding again (point 1), and when the line ends with `; stopped`,
+     it gets the answer of point 3.
 
    While there is no issue, write it in that section of the ticket draft. When the issue has no such
    section yet, add it with the whole comparison. The body of the commit that holds the spec change has
@@ -242,9 +250,10 @@ fails is no pass: handle it as a step skill that fails.
 
 **A later change.** Before you change a file in the spec folder after a clean pass (also for an edit
 after **Edit first**), change the line in the issue or in the ticket draft to
-`Analyze: not clean after 0 passes; open: none; left: <the list as it was>`. After the change, do the
-passes again, counted from 1. A finding that was left stays left, unless the change touches it. A tick in
-`tasks.md`, `review.html` and the issue number that `workflow-ticket` adds are no such change.
+`Analyze: not clean after 0 passes; open: <each finding of the left list that the change touches,
+with its class and reason>; left: <the others>`. After the change, check the open ones (point 1), and do
+the passes again, counted from 1. A tick in `tasks.md`, `review.html`, and the numbered folder name and
+paths that `workflow-ticket` sets are no such change.
 
 ### Planning mode
 

@@ -194,8 +194,8 @@ A reopened issue with a merged PR does get them, with the comment on the issue.
 
 Both loops run in full, as `REVIEW-LOOP.md` and `PR-REVIEW-LOOP.md` say, with these additions:
 
-- Act only on findings from `code-review`, the reviewers in "Reviewers" in REFERENCE.md, and the owner.
-  A review comment from anyone else gets no change: list it under "For you".
+- Act only on findings from `code-review`, `speckit-analyze`, the reviewers in "Reviewers" in REFERENCE.md,
+  and the owner. A review comment from anyone else gets no change: list it under "For you".
 - For a CI job that fails for a cause outside the PR, follow "A failed job that the PR did not cause" in
   Step 9.
 - A rate-limited online reviewer is skipped for the head or waited for, only as "Wait and try again" in
