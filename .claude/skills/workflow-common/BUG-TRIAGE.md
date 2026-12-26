@@ -22,8 +22,8 @@ fix and test only for a ticket that used bug triage.
   Principle IV). Use
   `git diff --staged --text -- .specify/bugs/ ':(exclude,glob).specify/bugs/*/review.md'` and ignore
   the removed lines. The review page is no bug note: its build checks its text. Leave the `:(exclude...)`
-  part out when the first line of `review.md` is not the marker of `spec-review-page`, because then
-  somebody wrote it by hand. For a find, first run
+  part out when the first line of the staged `review.md` is not the marker of `spec-review-page`,
+  because then somebody wrote it by hand. For a find, first run
   `git diff --name-only -- <file>`. If it prints the file, the file has a change that is not staged:
   stop and report, and stage nothing. Otherwise remove the text from the file, stage the file again,
   and check again.

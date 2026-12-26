@@ -66,7 +66,8 @@ until needed. Do not relax these rules:
    only when a previous page exists, the commit in its first line exists
    (`git cat-file -e '<hash>^{commit}'` ends with exit 0) **and** the spec Markdown has at least one
    commit. Otherwise skip the diff and omit the section. When that commit is gone, as after a squash
-   merge, the build writes the reason on the page.
+   merge, the build writes the reason on the page. Omit the section too when you build the same snapshot
+   again and the page has that reason.
 
 ## Step 2: Read everything, then the code where the spec makes a claim about it
 
@@ -138,8 +139,15 @@ its line before you hand the page over.
 The build sends the page to GitHub. So first read `content.md` and the title for a secret or a private
 detail (`.claude/skills/workflow-common/SENSITIVE-TEXT.md`, "What may not get out"). On a find, do not
 build. Say only its kind and its place. The build does the scan itself, but without the private words.
-So when the word list that this file names is there, first run
-`node scripts/history.mjs scan --terms "<word list>" "<scratchpad>/content.md"`. It must end with exit 0.
+So when the file `$WT_ROOT/history-terms.txt` is there ("Shell and paths" in
+`.claude/skills/workflow-common/REFERENCE.md` gives the lines that set `WT_ROOT`), write the title to
+`<scratchpad>/title.txt` and run this first. It must end with exit 0:
+
+```bash
+node scripts/history.mjs scan --terms "$WT_ROOT/history-terms.txt" "<scratchpad>/content.md" "<scratchpad>/title.txt"
+```
+
+Then build:
 
 ```bash
 uv run --no-project --python '>=3.9' python .claude/skills/spec-review-page/build.py "<spec dir>" "<scratchpad>/content.md" --ticket '#<n>' --title '<spec title>' --snapshot <hash> --date <yyyy-mm-dd>

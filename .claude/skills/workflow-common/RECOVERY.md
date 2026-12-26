@@ -21,6 +21,9 @@ Check a report that you get in this way as "Check the report before you use it" 
 failed build is a step skill that fails, but ask only **Retry (Recommended)** / **Abort**, because a
 skipped refresh would push a stale page.
 
+When the build says that the file changed while it ran, somebody wrote the page by hand meanwhile. Keep
+that file: do not retry, stop and report it.
+
 Before a retry:
 
 1. Run the first check of the report again (HEAD, the branch, and the files that status lists).
