@@ -54,6 +54,7 @@ change. A fix that only adds a test or corrects wording does not.
 It is not true when:
 
 - a reviewer that was ready when the round started gave no report in it;
+- a finding that changes the scope was applied, because no reviewer has seen that change;
 - a finding was left unapplied (a `not applied:` line, below);
 - `HEAD` moved during the round: `git rev-parse HEAD` just before the record gives another commit than
   before the reviewers started.

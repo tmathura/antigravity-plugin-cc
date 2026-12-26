@@ -155,7 +155,7 @@ decision. With no decision, the ticket runs as before, and the same stop holds i
 | Resume stops (changes in the worktree, a merge conflict, a branch that differs from `origin` on both sides, more than one branch, a reopened issue with a merged PR, plugin work with no planning notes), a plan-mode ticket that grows into plugin files, or a tool missing from the PATH | Not done |
 | The issue depends on another issue (`Depends on #n`) that is still open | Listed under "Not done", "waits for #n". No branch, no comment. |
 | The defect also exists upstream (Step 9, point 8) | List the issue and the command under "For you" |
-| An open requirement ("When to ask the user" in `workflow-manual`) | Not done. The comment names the question, its options and the recommendation. |
+| An open requirement ("When to ask the user" in `workflow-manual`) | Not done. First collect every open question of the ticket. One comment names them all, each with its options and the recommendation. |
 | Drift ("When to ask the user" in `workflow-manual`) | Not done. The comment names the question, its options and the recommendation. |
 | A finding changes the scope ("When to ask the user" in `workflow-manual`) | Not done. The comment names the finding, its options and the recommendation. |
 | Any other stop that has no (Recommended) option | Not done |
