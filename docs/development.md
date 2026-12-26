@@ -273,10 +273,12 @@ one sweep before you push:
 1. In `research.md`, record the new decision with its date and reason. Keep the old decision as the
    rejected alternative.
 2. Add a dated entry under "Clarifications" in `spec.md`. Change the fact in the one file that states
-   it. For added work, add a suffixed task to `tasks.md`, such as `T053b`. Then search every file of
-   the folder for the old and the new value. Replace each copy with a link to the file that states the
-   fact. Keep the dated record. Keep a copy that a `/speckit-*` skill needs, with the new value. Move a
-   step to operate the plugin to `docs/operations.md`.
+   it. For added work, add a suffixed task to `tasks.md`, such as `T053b`. Then look in every file of
+   the folder for the old and the new value, and for text that says or follows from the old decision in
+   other words, such as the structure and phases in `plan.md`. Replace each copy with a link to the file
+   that states the fact, and correct the other text. Keep the dated record. Keep a copy that a
+   `/speckit-*` skill needs, with the new value. Move a step to operate the plugin to
+   `docs/operations.md`.
 3. Run `/speckit-analyze` until it is clean ("The analyze passes" in
    `.claude/skills/workflow-common/REFERENCE.md`). Its "A later change" says what to do in the issue
    before step 1.

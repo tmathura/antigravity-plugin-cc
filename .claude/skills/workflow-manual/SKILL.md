@@ -226,12 +226,12 @@ a round start.
 1. The docs check: check the diff against `CLAUDE.md` and the docs it links to. With Spec
    Kit feature planning, also check it against the whole spec folder, not only the files of the diff.
    In the changed text of the folder, report a fact that another file of the folder states too, and a
-   step to operate the plugin. Report any copy with an old value, also an allowed copy. Name the file
-   where each one belongs. The rule and what it allows are in "Implementation-to-Spec Consistency" in
-   the constitution. With bug triage, check it against `assessment.md` and the "Deviations from
-   Assessment" in `fix.md` (only `assessment.md` for an `invalid` port). In Claude plan mode, also
-   check it against the acceptance criteria of the issue. The skip sentence in `REVIEW-LOOP.md` holds
-   here and for `code-review`.
+   step to operate the plugin. The dated record is allowed, and so is a copy that a `/speckit-*` skill
+   needs ("Implementation-to-Spec Consistency" in the constitution). Report a copy with an old value,
+   also a copy that a skill needs. Name the file where each one belongs. With bug triage, check it
+   against `assessment.md` and the "Deviations from Assessment" in `fix.md` (only `assessment.md` for
+   an `invalid` port). In Claude plan mode, also check it against the acceptance criteria of the issue.
+   The skip sentence in `REVIEW-LOOP.md` holds here and for `code-review`.
 2. Report the checks that ran and the findings, with `path:lines` and their source, or "No
    deviations found".
 3. Check the findings of all of them together. The first check of the findings and each fix to code run
