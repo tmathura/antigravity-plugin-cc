@@ -165,7 +165,9 @@ or a decision starts a new plan review. Then ask this question again. On **Creat
 
 ## Step 2. Branch
 
-Work out the type and slug ("Naming" in REFERENCE.md). Print the branch name. Invoke
+Work out the type and slug ("Naming" in REFERENCE.md). When a closed PR of this ticket has that branch name,
+add `-2` to the slug, or the next free number: the new PR must not take over the records of the closed one.
+Print the branch name. Invoke
 `workflow-branch` with the issue number, type and slug.
 
 ## Step 3. Read the repo context

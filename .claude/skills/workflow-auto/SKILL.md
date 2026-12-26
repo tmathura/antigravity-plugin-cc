@@ -65,9 +65,9 @@ default of a step skill. It never changes:
 - a hold: what is Not done stays Not done.
 
 An instruction that asks for one of these, or that no step can follow, is not stored. The ticket is Not
-done before a branch is made, and the comment names the instruction. After such a hold, or one of "Store",
-the ticket is held again until instructions are stored after it (the same text counts when only the post
-had failed), or the owner decides to go on without them.
+done before a branch is made, and the comment names the instruction. After such a hold, one of
+"Store", or one for a lost text ("The report"), the ticket is held again until the owner gives instructions
+that are stored now or were stored already, or decides to go on without them.
 
 **Store.** When the ticket is taken, first read the text for what may not get out (`SENSITIVE-TEXT.md`).
 On a find, post nothing of the text: the ticket is Not done, and the comment and the report say only the
@@ -98,8 +98,8 @@ The owner decides:
   add `kept: <link of the decision>` (`kept: in the chat, <date>` without a comment). From then on, the
   plan stands where an instruction differs from it, and the readers get the decision with the instructions.
 - **Plan again.** The owner first takes the section and the folder line out of the issue, closes the PR, and
-  removes the worktree and the branch, also on `origin`. The comment says so, and asks for this decision on
-  the issue, because a closed PR is not read again. It also answers **Open a new one** in `workflow-pr`.
+  removes the worktree and the branch, also on `origin`. The comment says so. The next run then plans the
+  ticket like a new one, on a branch with another name (Step 2 of `workflow-manual`).
 
 **Give them to each fresh reader,** marked as the owner's, or it reports the work as a defect: in the
 prompt of the blind plan, of the plan review, of each subagent (also the one that builds the spec review
