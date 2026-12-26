@@ -61,9 +61,9 @@ Say only the kind and the place of the find, or that the check failed. Do the sa
 of the text, or of a question about it, before you write it to the report or the last message.
 
 **Then end all start checks,** those of "Input" and of "The report". One more is only for a new task: when the
-main checkout has an untracked planning folder (`git status --porcelain`), stop and name it. Only then start
-`workflow-manual` with `new`, and give its Step 1 the task text. The table in "Each ticket" answers its
-questions. So the run approves the plan and the ticket draft itself. List both under "To verify", with the
+main checkout has an untracked planning folder (`git -C "$MAIN" status --porcelain`), stop and name it.
+Only then start `workflow-manual` with `new`, and give its Step 1 the task text. The table in "Each ticket"
+answers its questions. So the run approves the plan and the ticket draft itself. List both under "To verify", with the
 link of the issue. When the issue exists, write its number to the report at once. Then finish Step 1 (the
 kept plan review rounds and the line on the plan review). The same run goes on at Step 2, and does not plan again.
 
@@ -82,15 +82,16 @@ It is the issue with the title and the `## Problem` section of the draft, made a
 of the body can differ, because later steps add the folder line and the line on the plan review.
 
 - A number from the failed call, or exactly one issue: take it. Do only the steps of `workflow-ticket` that
-  are left after the create call, before anything else, and never give that skill the draft again. When they
-  fail again, the ticket is Not done.
+  are left after the create call, and never give that skill the draft again. When they fail again, post the
+  kept plan review rounds all the same, and then the ticket is Not done.
 - None: create the issue, but never try more than twice. After the second failure, the task is Not done.
 - More than one, or a search that fails twice: the task is Not done. Say that the issue can exist.
 
 **After a stop,** a planning folder that is still in the main checkout stays there. Name its path in the
 report, and say that it blocks Spec Kit planning of every other ticket there. It does so until the owner
-goes on with the issue or, when there is no issue, deletes the folder and starts `new` again. For a stop
-before the issue exists, also see "No issue yet" in "Not done".
+goes on with the issue (first "A stopped step 4 of workflow-ticket" in `RECOVERY.md`, when the issue has no
+folder line) or, when there is no issue, deletes the folder and starts `new` again. For a stop before the
+issue exists, also see "No issue yet" in "Not done".
 
 ## Instructions of the owner
 
