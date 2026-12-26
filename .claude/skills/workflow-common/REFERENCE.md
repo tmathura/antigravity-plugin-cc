@@ -202,6 +202,9 @@ Do the same when a report does not come.
 - The questions of `/speckit-clarify` are for the owner ("When to ask the user" in `workflow-manual`).
   An assumption that `/speckit-specify` or `/speckit-clarify` wrote for a requirement that the issue
   leaves open is such a question too.
+- `tasks.md` holds no work that can be done only after the merge. When `/speckit-tasks` writes such a task,
+  take it out, and make it an acceptance criterion of the issue. The release run needs neither,
+  because the workflow always does it.
 - Specs go in `.specify/specs/NNN-<name>/` (see "Naming"). `.specify/feature.json` points to the
   current spec. It is per checkout and gitignored.
 - `workflow-branch` creates the branch, not Spec Kit.

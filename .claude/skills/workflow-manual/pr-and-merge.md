@@ -54,8 +54,8 @@ The PR is ready when all of these are true:
   When only this text is missing in the PR body, correct it with `gh pr edit`, as in the point above.
 - The planning files are finished. They are in the folder that the folder line of the issue names. Only a
   plan-mode ticket has no such folder. A file that must be there and is not makes the PR not ready.
-  - Spec folder: each task in `tasks.md` is ticked. Work that can be done only after the merge is an
-    acceptance criterion, not a task.
+  - Spec folder: each task in `tasks.md` is ticked. "Spec Kit" in REFERENCE.md says what to do with one
+    that can be done only after the merge.
   - Bug folder: `fix.md` has the status `applied`, and `test.md` has the result `verified`. The result
     `partial` is enough only when a check was skipped or not run, no check failed, and the PR body says why
     ("Results" in `BUG-TRIAGE.md`). An upstream port with verdict `invalid` has neither file.
@@ -139,9 +139,10 @@ Step 4) / **Stop**. On **Stop**, leave the PR open and keep the worktree.
 **To merge:**
 
 1. Keep the `headRefOid` that the readiness check saw; the user approved that commit. Run the
-   readiness checks above again. If one of them does not hold, do not merge. When `headRefOid` changed, or
-   a CI check failed, report it, go back to the review loops for the new head (for `BEHIND`: "Bring the
-   branch up to date"), and ask again. In any other case, follow "If it is not ready" above.
+   readiness checks above again. If one of them does not hold, do not merge. When the base is `main` and
+   `headRefOid` changed or a CI check failed, report it, go back to the review loops for the new head (for
+   `BEHIND`: "Bring the branch up to date"), and ask again. In any other case, follow "If it is not ready"
+   above.
 2. Merge with the PR title and the PR body as the commit message. Read both from GitHub, because somebody
    can have edited them. Run each command in its own call:
 
@@ -209,7 +210,8 @@ done already. A resume makes no branch and no worktree for the ticket.
    Only when its result allows publishing, show the `CHANGELOG.md` summary and the generated notes
    preview, and ask: **Publish (Recommended)** / **Not now**. Keep the `publish answer` line of the
    record as "Record" in `RELEASE-RECORD.md` says. On **Publish**, publish as "Publishing" in
-   `RELEASE.md` says, with its checks. Otherwise follow "Result" in "Release run".
+   `RELEASE.md` says, with its checks. Otherwise follow "Result" in "Release run". Whatever stops this
+   point, also do point 8, before the run stops.
 8. Tick the acceptance boxes ("Acceptance boxes" under "Tickets" in `docs/development.md`), also on a
    resume that finds the issue closed. Leave the issue alone when it is closed as `NOT_PLANNED` or
    `DUPLICATE`, or when its state could not be read. When a step below fails twice, stop the ticking, say
@@ -237,12 +239,16 @@ done already. A resume makes no branch and no worktree for the ticket.
 
      When `cmp` finds a difference, somebody edited the issue: start again with the save. After the write,
      read the body again. Only an empty line at its end can differ from the new file.
-   - When a criterion stays open, read the comments of the issue from all pages (the command of Step 8, with
-     the issue number). When the owner's login already posted one that starts with
-     `Acceptance criteria left open:`, post nothing, and post nothing when the read fails. Otherwise post one
-     comment with that first line, and below it one line for each open criterion with its reason: the one of
-     its `Not met:` line, or what the PR does not show. Write it to a file, read it as `SENSITIVE-TEXT.md`
-     says, and use `gh issue comment <issue number> --body-file <file>`.
+   - The issue has at most one comment on open criteria. Its first line is `Acceptance criteria left open:`.
+     Below it is one line for each open criterion with its reason (the one of its `Not met:` line, or what the
+     PR does not show), or `none`. Look for one by the owner's login on all pages (the command of Step 8, with
+     the issue number and `id` added). When the read fails, write nothing.
+     - It is there: when its text is not right any more, correct it with
+       `gh api -X PATCH repos/tmathura/antigravity-plugin-cc/issues/comments/<id> -F body=@<file>`.
+     - It is not there, and a criterion stays open: post it with
+       `gh issue comment <issue number> --body-file <file>`.
+
+     Write the text to a file first, and read it as `SENSITIVE-TEXT.md` says.
 
    Then report the PR URL, the merge commit on `main`, the rounds of each loop, any rejected findings, the
    issue that `Closes #<n>` closed, the release URL if there is one, and the fix ticket for a failed
