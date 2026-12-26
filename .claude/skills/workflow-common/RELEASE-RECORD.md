@@ -75,7 +75,8 @@ Before a run, read every record:
   may still be going posts its own.
 - A record that is not finished, has the result `ready` and has no `hold:` line, when it is this
   session's own or its last update is more than 2 hours old: first look at the release. When it counts
-  as published ("Result" in `RELEASE.md`), set `published`. Otherwise go by its `publish answer`:
+  as published ("Result" in `RELEASE.md`), set `published`, and do point 8 as "Result" says. Otherwise go
+  by its `publish answer`:
   - `Publish`: publish as "Publishing" in `RELEASE.md` says, with its checks.
   - `Not now`: do not publish. The release waits for the owner.
   - `waiting`: ask again, as Step 9, point 7 of `workflow-manual` does. `workflow-auto`

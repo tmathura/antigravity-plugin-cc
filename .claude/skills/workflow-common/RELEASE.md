@@ -203,7 +203,9 @@ as published, and `waits` for every other outcome. A publish that stops or fails
 - After `gh release create`, whether it worked or failed, check `gh release view vX.Y.Z`. The
   release counts as published only when it is not a draft and the tag check shows its tag on
   the merge commit. If not, it waits for the owner, with what you found. Once it counts as published,
-  set the result to `published` (the owner does the same after publishing by hand).
+  set the result to `published` (the owner does the same after publishing by hand). Then do point 8 of
+  Step 9 (`workflow-manual/pr-and-merge.md`) for the ticket of the PR, because the release can meet a
+  criterion that was open.
 
 ### Publishing
 

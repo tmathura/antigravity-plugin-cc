@@ -148,15 +148,20 @@ port, or one filed by hand) is made to match before its branch is made.
   Never create a new label.
 - **Scope change:** when the scope has to change during the work, ask the owner first. Then edit the
   issue body, with the acceptance criteria that change, and add a dated line that says what changed and
-  why. Put it above the folder line, if there is one.
+  why. Put it above the folder line, if there is one. This holds too for a change that comes from the
+  plan review or a later review round. The issue always has the criteria and the scope of the plan.
 - **Upstream:** when the defect also exists in codex-plugin-cc and upstream has not fixed it, the
   owner reports it there, or finds the upstream issue that already reports it. The issue then gets
   a comment that starts "Reported upstream: openai/codex-plugin-cc#n". A port of an upstream fix
   needs no such comment.
 - **Closing:** for an issue with its own change, the PR body has `Closes #n`, so the merge closes the
-  issue. Do not tick the acceptance boxes; the PR body ("Change" and "Testing") says what was done
-  and how it was checked. Close an issue with no change of its own (`duplicate`, `invalid`,
-  `wontfix`) by hand, after its comment: as a duplicate, or as not planned.
+  issue. The PR body ("Change" and "Testing") says what was done and how it was checked. Close an issue
+  with no change of its own (`duplicate`, `invalid`, `wontfix`) by hand, after its comment: as a
+  duplicate, or as not planned.
+- **Acceptance boxes:** tick a box only after the merge, when the merged PR or a later step, such as the
+  release run, shows that the criterion is met. A criterion that is not met keeps its open box, and one
+  comment on the issue says why, for all such criteria together. An issue that closes as duplicate, invalid
+  or not planned keeps its boxes open.
 
 ## Spec Kit
 

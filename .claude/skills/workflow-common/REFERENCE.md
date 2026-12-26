@@ -202,6 +202,9 @@ Do the same when a report does not come.
 - The questions of `/speckit-clarify` are for the owner ("When to ask the user" in `workflow-manual`).
   An assumption that `/speckit-specify` or `/speckit-clarify` wrote for a requirement that the issue
   leaves open is such a question too.
+- `tasks.md` holds no work that can be done only after the merge. When `/speckit-tasks` writes such a task,
+  take it out, and make it an acceptance criterion of the issue. The release run needs neither,
+  because the workflow always does it.
 - Specs go in `.specify/specs/NNN-<name>/` (see "Naming"). `.specify/feature.json` points to the
   current spec. It is per checkout and gitignored.
 - `workflow-branch` creates the branch, not Spec Kit.
@@ -538,6 +541,7 @@ PR review: <n> rounds. Last review of each online reviewer: <record name>, <stat
 
 ## State
 What is left open, or "Nothing is left open."
+Not met: <acceptance criterion>: <reason>
 
 Closes #<n>
 
@@ -555,6 +559,10 @@ Closes #<n>
   rewrite keeps it word for word.
 - **State** holds each open `not applied:` line of both review loops, word for word. Remove the line when a
   later record says that the finding is fixed or rejected.
+- **State** also has one `Not met:` line for each acceptance criterion of the issue that is not met. It is
+  allowed only for one that can be met only after the merge, that the owner agreed to leave open, or that
+  falls away because an upstream port has the verdict `invalid`. A rewrite keeps the line word for word.
+  Remove it when the criterion is met.
 - The last lines are `Closes #<n>`, a blank line and the trailer of the commits, so that the squash
   commit keeps the trailer. Leave the trailer out if the commits have none.
 - Do not add a "Generated with Claude Code" footer.
