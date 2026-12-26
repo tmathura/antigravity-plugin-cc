@@ -78,8 +78,9 @@ Check that: the cause is shown in the code; the fix is the smallest one that rem
 listed tests would fail before the fix and cover its failure paths, or the assessment says why no test can
 do that; the listed files are the ones that must change; the Constitution Check is honest. For an upstream
 port, the fix is the upstream change, adapted to this repo. When the verdict is invalid, there is no fix
-and no test to judge: check only, against the code of this repo, that the bug cannot happen here, and that
-the Constitution Check is honest. Report only defects that matter in practice. <the skip sentence>
+and no test to judge: check only that the reason for it is true (for an upstream port: that the bug cannot
+happen in the code of this repo), and that the Constitution Check is honest. Report only defects that
+matter in practice. <the skip sentence>
 End with one line: Verdict: approve or Verdict: needs-attention.
 ```
 
@@ -141,10 +142,11 @@ The blind plan and the code review round start the local reviewers as background
 (`run_in_background`). Read each call's output when it ends.
 
 In each background Bash call that may be stopped with `TaskStop`, the last command is
-`exec <command>`, and nothing else in the call starts a process. Only these may come with it: the
-`MAIN=` and `WT_ROOT=` lines before it, a `cd "<dir>" &&` in front of the `exec`, and an input
-redirect from a file, `< "<file>"`, at its end. The command starts with a program name or with
-`env`, never with `VAR=value`. For example:
+`exec <command>`, and nothing else in the call starts a process that can still run then. Only these may
+come with it: the `MAIN=` and `WT_ROOT=` lines before it, a `cd "<dir>" &&` in front of the `exec`, an
+argument `"$(cat '<file>')"`, because that `cat` ends before the `exec`, and an input redirect from a
+file, `< "<file>"`, at its end. The command starts with a program name or with `env`, never with
+`VAR=value`. For example:
 
 ```bash
 exec sleep 1800
