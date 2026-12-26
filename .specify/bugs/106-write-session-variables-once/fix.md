@@ -46,16 +46,7 @@ node --test --test-name-pattern="SessionStart (writes each|replaces all|gives an
 - Second test: the same message. The three old copies of each variable were still in the file.
 - Third test: `0 !== 1`. The hook only added lines, so it did no rename and ended with exit 0.
 
-After the fix:
-
-- `node --test --test-name-pattern="SessionStart" tests/runtime-session.test.mjs`: 5 passed, 0 failed, 0 skipped. This
-  count has the shell part as a test of its own.
-- `node --test tests/runtime-session.test.mjs`: 14 passed, 0 failed, 0 skipped.
-- `npm run build` and `git diff --check`: exit 0.
-- The reproduction of the assessment: 171 bytes after one start, and 171 bytes after 17 starts, with one copy of each
-  variable. After a start with a new session id, a shell reads the new id and the value of the other program.
-
-The full test suite was not run in this step.
+After the fix, the three tests pass. [test.md](test.md) has the results of all checks.
 
 ## Deviations from Assessment
 
