@@ -54,7 +54,8 @@ When GitHub refuses it because of a secret, follow "Push protection" in
 1. Read `git log origin/main..HEAD` (subjects and bodies), `git diff origin/main...HEAD --stat`, the
    diff, and the issue (`gh issue view <n>`). Also read the present body of the open PR, or of the
    newest closed one when none is open: `gh pr view <number> --json body --jq .body`. If that fails,
-   stop and report. A branch with no PR in check 6 has no such body.
+   stop and report. A branch with no PR in check 6 has no such body. Do not read or use the body of a closed
+   PR when the owner decided to plan the ticket again ("The plan follows them" in `workflow-auto`).
 2. Write the body to `<scratchpad>/pr-body-<n>.md` in the "PR body" shape from REFERENCE.md.
 3. Check that **Review rounds** has each round and each rejected finding of both review loops, and that
    **State** has each open `not applied:` line and none that a later record closed. Compare them with these

@@ -66,7 +66,8 @@ default of a step skill. It never changes:
 
 An instruction that asks for one of these, or that no step can follow, is not stored. The ticket is Not
 done before a branch is made, and the comment names the instruction. After such a hold, or one of "Store",
-the ticket is held again until the owner gave new instructions, or a decision to go on without them.
+the ticket is held again until instructions are stored after it (the same text counts when only the post
+had failed), or the owner decides to go on without them.
 
 **Store.** When the ticket is taken, first read the text for what may not get out (`SENSITIVE-TEXT.md`).
 On a find, post nothing of the text: the ticket is Not done, and the comment and the report say only the
@@ -94,11 +95,11 @@ any work. When they differ, the ticket is Not done, because the finished work ca
 The owner decides:
 
 - **Go on with the present plan.** Set the line to the comments that held at the time of that decision, and
-  add `kept: <link of the decision>`. From then on, the plan stands where an instruction differs from it, and
-  the readers get the decision with the instructions.
+  add `kept: <link of the decision>` (`kept: in the chat, <date>` without a comment). From then on, the
+  plan stands where an instruction differs from it, and the readers get the decision with the instructions.
 - **Plan again.** The owner first takes the section and the folder line out of the issue, closes the PR, and
-  removes the worktree and the branch, also on `origin`. The comment says so. This decision also answers
-  **Open a new one** in `workflow-pr`. The new PR takes no record from the closed one.
+  removes the worktree and the branch, also on `origin`. The comment says so, and asks for this decision on
+  the issue, because a closed PR is not read again. It also answers **Open a new one** in `workflow-pr`.
 
 **Give them to each fresh reader,** marked as the owner's, or it reports the work as a defect: in the
 prompt of the blind plan, of the plan review, of each subagent (also the one that builds the spec review
@@ -110,6 +111,8 @@ names them for the online reviewers ("PR body" in REFERENCE.md).
 Keep the report in `<scratchpad>/workflow-auto-report.md`. At the start, write a new report (replace
 an old one) whose first lines give the issue number and the mode from `$ARGUMENTS` (`ask-merge: yes` or
 `ask-merge: no`), and then the instructions that hold, each with its ticket, once their text is checked.
+When the argument has instructions, write `instructions: given, not stored yet` until "Store" is done. If
+that line is still there after a summary and the text is gone, the ticket is Not done.
 Update it after each ticket, and the instructions before each ticket. Sections, in this order:
 
 1. **Not done:** for each ticket, the number, title and link; where it stopped, with its branch,
