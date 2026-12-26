@@ -277,8 +277,9 @@ Things to know:
 
 While a feature is being built, its spec folder must describe the feature as it is being built
 and state each fact in one file. The rule and its exceptions are in the
-[constitution](../.specify/memory/constitution.md) ("Implementation-to-Spec Consistency"). Once the
-work has merged, the folder is history.
+[constitution](../.specify/memory/constitution.md) ("Implementation-to-Spec Consistency"). When a
+session reads the folder, and how much of it, is in "Session start" in [CLAUDE.md](../CLAUDE.md). Once
+the work has merged, the folder is history.
 
 When a decision, a count, the scope, the approach or the shape of a test departs from the spec, do
 one sweep before you push:
