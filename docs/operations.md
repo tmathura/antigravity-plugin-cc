@@ -49,9 +49,9 @@ Run `/antigravity:cancel <job id>`. Without a job id, the command cancels the on
 session. A job whose processes could not be stopped counts as active.
 
 Cancel first marks the job `cancelled`. Then it stops the job's companion process and the `agy` process, with the
-children of each, and removes the run folder of the job. A process that does not stop in 5 seconds is killed. If a
-process cannot be stopped, cancel says so and keeps the run folder, and you can run `/antigravity:cancel <job id>`
-again.
+children of each, and removes the run folder of the job. On macOS and Linux, a process that does not stop in
+5 seconds is killed. On Windows, `taskkill` ends the process at once, and gets up to 12 seconds. If a process
+cannot be stopped, cancel says so and keeps the run folder, and you can run `/antigravity:cancel <job id>` again.
 
 After a companion was killed, the system can give its process id to another program. Cancel does not stop that
 program, and says so: `PID <n> now belongs to another program, so it was not stopped.` When cancel cannot check who

@@ -206,7 +206,7 @@ a problem, Claude goes on and fixes it first.
   your own PATH names that folder, such as with `.` (security).
 - When `taskkill` fails, the plugin waits a short time for the processes of the job to end, and names
   each one that still runs. It counts a child that already ended as stopped, and knows an ended process
-  in any system language (correctness).
+  in any system language. A `taskkill` that does not end gets at most 12 seconds (correctness).
 - A progress line that cannot be written to the job log does not fail the run. A run that prints
   its progress shows the first such error. A log that cannot be read hides only the progress of its own
   job in the status (correctness).

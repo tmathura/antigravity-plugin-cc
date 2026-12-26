@@ -2,6 +2,12 @@
 
 ## Antigravity plugin
 
+### 1.0.4
+
+- On a very busy Windows computer, the plugin no longer gives up a stop that is only slow. Before, `/antigravity:cancel`
+  and other stops failed when `taskkill` needed more than 5 seconds, and the process kept running. `taskkill` now
+  gets up to 12 seconds.
+
 ### 1.0.3
 
 - In a long Claude session on Windows, the plugin no longer makes Bash commands fail as too long. Before, it wrote
