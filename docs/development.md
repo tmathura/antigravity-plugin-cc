@@ -168,7 +168,8 @@ Run the skills in this order:
 2. `/speckit-clarify` (optional) asks the open questions in the spec. The owner answers them.
 3. `/speckit-plan` writes `plan.md`.
 4. `/speckit-tasks` writes `tasks.md`.
-5. `/speckit-analyze` (optional) checks the spec, plan and tasks against each other.
+5. `/speckit-analyze` checks the spec, plan and tasks against each other. It is required, and runs until
+   it is clean ("The analyze passes" in `.claude/skills/workflow-common/REFERENCE.md`).
 6. `/speckit-implement` works through `tasks.md`.
 
 `/speckit-checklist` (optional) writes a requirements checklist. Run it only after `/speckit-plan`.
@@ -200,7 +201,7 @@ Things to know:
 - The tasks template says tests are optional. In this repo the constitution (Principle VI) asks for
   them, so `tasks.md` must include test tasks.
 - `/speckit-specify`, `/speckit-plan` and `/speckit-tasks` rewrite their files. Make later corrections
-  by hand, then run `/speckit-analyze` again.
+  by hand, then run `/speckit-analyze` again until it is clean (step 5, above).
 - The bundled Spec Kit workflow (`.specify/workflows/`) was deleted because nothing uses it. If an
   upgrade brings it back, delete it again.
 
@@ -274,7 +275,9 @@ one sweep before you push:
    `spec.md`; `plan.md` (summary, Technical Context, Constitution Check, project structure and
    phases); `data-model.md`; `contracts/`; the `tasks.md` task that did the work (add a suffixed
    task, such as `T053b`, if work was added); `checklists/`; and any file the feature added.
-3. Run `/speckit-analyze` and fix what it finds.
+3. Run `/speckit-analyze` until it is clean ("The analyze passes" in
+   `.claude/skills/workflow-common/REFERENCE.md`). Its "A later change" says what to do in the issue
+   before step 1.
 4. Commit the spec changes with the code, in the same commit.
 5. Before the push, not after each commit, build or refresh the spec review page where it applies
    ("Spec review page" under "Checking review findings" in `.claude/skills/workflow-common/REFERENCE.md`).

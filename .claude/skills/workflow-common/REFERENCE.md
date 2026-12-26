@@ -196,7 +196,8 @@ Do the same when a report does not come.
 
 - Use Spec Kit only if `$MAIN/.specify/` exists and `command -v specify` finds the CLI.
 - The order is `/speckit-specify`, then `/speckit-clarify` if the spec has open questions, then
-  `/speckit-plan`, `/speckit-tasks` and `/speckit-analyze` (in a subagent: "Subagents").
+  `/speckit-plan`, `/speckit-tasks` and `/speckit-analyze` (in a subagent: "Subagents"), until it is
+  clean ("The analyze passes", below).
 - The questions of `/speckit-clarify` are for the owner ("When to ask the user" in `workflow-manual`).
   An assumption that `/speckit-specify` or `/speckit-clarify` wrote for a requirement that the issue
   leaves open is such a question too.
@@ -204,7 +205,55 @@ Do the same when a report does not come.
   current spec. It is per checkout and gitignored.
 - `workflow-branch` creates the branch, not Spec Kit.
 - `/speckit-specify`, `/speckit-plan` and `/speckit-tasks` rewrite their files and lose earlier
-  decisions. Make corrections by hand, then run `/speckit-analyze` again.
+  decisions. Make corrections by hand, then do "The analyze passes" again.
+
+### The analyze passes
+
+`/speckit-analyze` is required in the spec flow. Run it after `/speckit-tasks`, before the plan review,
+until it is clean. Run it again after the fixes of each plan review round, before the end conditions
+of the loop. The findings of a pass in a review round count as findings of that round. One run is a
+pass. `.specify/feature.json` must name the folder of this ticket. A new worktree has no such file, so
+write it first, from the `Spec:` line of the issue ("Using it" in `docs/development.md`). A run that
+fails is no pass: handle it as a step skill that fails.
+
+1. Check each finding of the pass ("Checking review findings", below). Fix a confirmed one by hand in
+   the spec folder. A rejected one is left, with its class and reason. Only the owner can leave a
+   confirmed one (point 3), but never a conflict with the constitution. Ask first about a fix that
+   changes the scope. A finding stays open until it is fixed or left, also when a later pass does not
+   name it. Then write the line of point 4, and run the next pass, unless point 2 or 3 ends the passes.
+
+   A change, also a fix between two passes, can touch a finding that was left. Before the change, move
+   that finding from `left` to `open` in the line, with its class and reason. Right after the change,
+   check it again, before the next pass: fix it, or leave it again. Do not ask again about one that the
+   owner left while its reason still holds.
+2. A pass is clean when it reports nothing, or only findings that were left, and no earlier
+   finding is open.
+3. Stop after 3 passes that were not clean, or after a pass with an open finding for which nothing was
+   changed. Write the line of point 4 with `; stopped` at its end, then ask: **Three more passes
+   (Recommended)** / **Leave the open findings, each with its reason** / **Stop**. Write the answer
+   in the line before the next pass: take out `; stopped`, and move each finding that the owner leaves
+   from `open` to `left`. After the first answer, `<n>` starts again at 1. After the second, one more pass
+   must be clean.
+4. After each pass, write one line in the `## Plan comparison` section of the issue, above the line on
+   the plan review. It replaces the line of the pass before:
+   - `Analyze: clean after <n> passes; left: <finding>: <class>: <reason>`, or `left: none`;
+   - `Analyze: not clean after <n> passes; open: <finding>; left: <finding>: <class>: <reason>`, with
+     `none` for an empty list. The class of a finding that the owner left is `owner`. A finding that moves
+     back to `open` keeps its class and reason there. Name a file without its folder, because the folder
+     can get a new name. A session that goes on takes the count and both lists from this line. Before
+     the next pass, it checks each open finding again (point 1), and when the line ends with `; stopped`,
+     it gets the answer of point 3.
+
+   While there is no issue, write it in that section of the ticket draft. When the issue has no such
+   section yet, add it with the whole comparison. The body of the commit that holds the spec change has
+   the same line. A spec with no clean line in the issue has not passed.
+
+**A later change.** Before you change a file in the spec folder after a clean pass (also for an edit
+after **Edit first**), change the line in the issue or in the ticket draft to
+`Analyze: not clean after 0 passes; open: <each finding of the left list that the change touches,
+with its class and reason>; left: <the others>`. After the change, check the open ones (point 1), and do
+the passes again, counted from 1. A tick in `tasks.md`, `review.html`, and the numbered folder name and
+paths that `workflow-ticket` sets are no such change.
 
 ### Planning mode
 

@@ -152,6 +152,11 @@ of findings is a report. A `code-review` run that fails, or ends with no report,
 `approve`. Handle it as a step skill that fails ("Questions to the user" in `REFERENCE.md`). When no
 local reviewer is ready, skip only their part of the round. The PR names each of them as not available.
 
+When the fixes of a round change the ticket's spec folder, do "The analyze passes" (`REFERENCE.md`)
+right after them, before the tests and the end conditions. Their findings go in the record of the
+round, and one that was left is a `rejected:` line. The `Analyze:` line goes in the commit body after
+the findings, with a blank line before and after it.
+
 `code-review` keeps no record between rounds, so the round keeps its own:
 
 - **The record.** Every round makes an `[#<n>] Address review round <k>` commit. When the round changed

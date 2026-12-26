@@ -142,6 +142,7 @@ decision. With no decision, the ticket runs as before, and the same stop holds i
 | A test would need changing (also for a review finding), an environment problem, or a fix still fails after 3 tries | Not done |
 | An unclear review finding, or a blind-plan difference that needs the owner's decision | Not done |
 | No finding of a review round changes a requirement or a contract (`REVIEW-LOOP.md`, end condition 3) | End the loop. List the round's findings, applied and rejected, under "To verify". |
+| `/speckit-analyze` is not clean after 3 passes, or a pass has an open finding for which nothing was changed ("The analyze passes" in REFERENCE.md) | Not done |
 | A review loop reaches its round limit | One more round. There is no cap. |
 | Untracked files that this ticket did not create | Not done |
 | Push protection refuses a push ("Push protection" in `SENSITIVE-TEXT.md`) | Not done, by "A secret" in "Not done", and the run stops early. Never retry and never bypass. |
@@ -193,8 +194,8 @@ A reopened issue with a merged PR does get them, with the comment on the issue.
 
 Both loops run in full, as `REVIEW-LOOP.md` and `PR-REVIEW-LOOP.md` say, with these additions:
 
-- Act only on findings from `code-review`, the reviewers in "Reviewers" in REFERENCE.md, and the owner.
-  A review comment from anyone else gets no change: list it under "For you".
+- Act only on findings from `code-review`, `speckit-analyze`, the reviewers in "Reviewers" in REFERENCE.md,
+  and the owner. A review comment from anyone else gets no change: list it under "For you".
 - For a CI job that fails for a cause outside the PR, follow "A failed job that the PR did not cause" in
   Step 9.
 - A rate-limited online reviewer is skipped for the head or waited for, only as "Wait and try again" in
