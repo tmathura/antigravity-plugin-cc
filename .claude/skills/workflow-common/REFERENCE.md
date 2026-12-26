@@ -197,6 +197,9 @@ Do the same when a report does not come.
 - Use Spec Kit only if `$MAIN/.specify/` exists and `command -v specify` finds the CLI.
 - The order is `/speckit-specify`, then `/speckit-clarify` if the spec has open questions, then
   `/speckit-plan`, `/speckit-tasks` and `/speckit-analyze` (in a subagent: "Subagents").
+- The questions of `/speckit-clarify` are for the owner ("When to ask the user" in `workflow-manual`).
+  An assumption that `/speckit-specify` or `/speckit-clarify` wrote for a requirement that the issue
+  leaves open is such a question too.
 - Specs go in `.specify/specs/NNN-<name>/` (see "Naming"). `.specify/feature.json` points to the
   current spec. It is per checkout and gitignored.
 - `workflow-branch` creates the branch, not Spec Kit.
@@ -303,19 +306,28 @@ A finding from a local or an online reviewer is a claim, not a fact. Check each 
 "Subagents" says which findings a subagent checks first. The main session gives every mark.
 
 Also check it against the behaviour before the ticket: what `main` does without this branch. Reject a
-finding that would change that behaviour, unless the issue asks for the change. If that behaviour is a
-real problem, say so in the reason, so that it can get its own ticket. A finding on what the issue asks
-for, or one that says this branch broke that behaviour, is checked as usual.
+finding that would change that behaviour, unless the issue asks for the change, or the ticket cannot do
+without it. If that behaviour is a real problem, say so in the reason, so that it can get its own
+ticket. A change that the ticket cannot do without, and that the issue does not ask for, is a finding
+that changes the scope (**confirmed**, below). A finding on what the issue asks for, or one that says
+this branch broke that behaviour, is checked as usual.
 
 Fix a finding only when it can happen in normal use, loses data, is a security problem, or breaks
 something that the ticket, the constitution, or `CLAUDE.md` and the docs it links to ask for. Reject
 any other rare case with one line of reason, and add no code, option or test for it.
 
+**A requirement or a contract** is a requirement, an acceptance criterion, a decision, the scope, or a
+published contract (a command, a flag, an output shape or a file format).
+
 Mark each finding, and print the marks as a short list:
 
-- **confirmed**: it is true, and the rules above do not reject it. Apply it without asking. The one
-  exception is a fix that changes an existing test ("No requirement or contract change" in
-  `REVIEW-LOOP.md`).
+- **confirmed**: it is true, and the rules above do not reject it. Apply it without asking, with two
+  exceptions:
+  - a fix that changes an existing test ("No requirement or contract change" in `REVIEW-LOOP.md`);
+  - a finding that changes the scope ("When to ask the user" in `workflow-manual`). Never apply it
+    without the owner's answer: **Apply it** / **Reject it**. On **Apply it**, first change the issue
+    ("Scope change" in `docs/development.md`), or the plan and the ticket draft while there is no issue.
+    On **Reject it**, the reason in the record is the owner's. Do not ask again about a choice that the owner made.
 - **rejected**: it is not true, or a rule above rejects it. Write its class ("The record" in
   `REVIEW-LOOP.md`) and the reason in one line.
 - **unclear**: you cannot tell. Ask: **Apply the confirmed findings, skip the unclear (Recommended)** /

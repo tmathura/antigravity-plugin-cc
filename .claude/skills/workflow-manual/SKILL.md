@@ -21,11 +21,25 @@ Always ask:
 3. Whether to merge the PR into `main` (Step 9). Never merge without this answer.
 4. Whether to publish the GitHub release, when the PR raised the plugin version (Step 9).
 
-Also stop and ask when a step or a rule that it points to says so, when a step skill fails, and when
-untracked files appear that this ticket did not create.
+Also stop and ask:
+
+- when a step or a rule that it points to says so;
+- when a step skill fails;
+- when untracked files appear that this ticket did not create;
+- **An open requirement:** a question of `/speckit-clarify`, a requirement that the issue leaves
+  open, or an issue that says too little to plan. Never answer it with a guess.
+- **Drift:** the work needs less scope, more scope, or another approach than the issue or the approved
+  plan names, or an acceptance criterion turns out to be wrong. A small choice inside the agreed plan
+  is no drift.
+- **A finding changes the scope:** its fix needs a new dependency, changes a requirement or a contract
+  ("A requirement or a contract" in "Checking review findings" in REFERENCE.md), needs a change of the
+  constitution, or needs work outside the issue that the ticket cannot do without. When its fix does
+  none of these, a finding that shows that the code breaks a requirement or a contract is a normal fix.
+  A better technical choice inside the agreed plan is a normal fix too, also when the plan or the spec
+  records the choice. Other work outside the issue gets its own ticket.
 
 Do everything else without asking: the branch, tests, review, commits, the local review loop, applying
-confirmed findings, push, PR, the PR review loop, and cleanup after the merge.
+the other confirmed findings, push, PR, the PR review loop, and cleanup after the merge.
 
 At each step, print one status line, for example "Step 7: round 1 found nothing; opening the PR."
 
@@ -70,8 +84,9 @@ ask. With `--ask-merge`, the merge and release questions are still asked. Step 9
     REFERENCE.md "Planning mode".
   - Check the issue against "Tickets" in `docs/development.md`. If it does not match, fix it with
     `gh issue edit`: the title, the sections (keep the author's text), and exactly one type label
-    (remove any other type label). If the planning in Step 4 shows that the type label is wrong, fix it
-    then.
+    (remove any other type label). Fill a section only with what the issue, the code and the docs say.
+    What is missing is an open requirement ("When to ask the user"). If the planning in Step 4 shows
+    that the type label is wrong, fix it then.
   - Start at Step 2. At the start of Step 4, ask which planning mode to use, with the one the rule
     picks marked (Recommended): **Bug triage** / **Spec flow** if it touches the plugin, otherwise
     **Claude plan mode**. For an issue that touches the plugin, read `BUG-TRIAGE.md` and `plan.md`
@@ -120,7 +135,8 @@ approval.
 
 Run the local review loop on the approved plan (`REVIEW-LOOP.md`). Before each round, read
 REFERENCE.md "Checking review findings". A bug triage plan goes in a prompt file, as a plan-mode plan
-does. Apply confirmed findings to the plan. Correct Spec Kit files by hand.
+does. Apply confirmed findings to the plan, but ask first about one that changes the scope ("When to
+ask the user"). Correct Spec Kit files by hand.
 
 Draft the ticket from the plan: its title, body and one type label, as "Tickets" in
 `docs/development.md` says, with the `## Plan comparison` section. Pass the type label to
@@ -151,10 +167,11 @@ Read the root `CLAUDE.md` in the worktree, the docs it links to, and `.specify/m
 - With bug triage, read `BUG-TRIAGE.md` before this step. Run `/speckit-bug-fix slug=NNN-<slug>`,
   then handle its result ("Bug triage" there). For an upstream port with verdict `invalid`, skip fix
   and test, and update the `UPSTREAM.md` row instead.
+- When the work drifts, ask first ("When to ask the user"). After the answer, add the dated scope line
+  to the issue ("Tickets") when the scope of the ticket changes.
 - When a decision, a count, the scope, the approach or the shape of a test departs from the spec, do
   the sweep of "Keeping the spec current" in `docs/development.md` before you commit. Spec files that
   change this way do not count toward the 3-file limit below.
-- When the scope of the ticket changes, add the dated scope line to the issue ("Tickets").
 - Make one change per ticket. Do not change things nobody asked for.
 - If more than 3 hand-written files must change, stop and suggest separate tickets. Generated files
   and lockfiles do not count.
@@ -199,7 +216,8 @@ a round start.
 1. The docs check: check the diff against `CLAUDE.md` and the docs it links to. With Spec
    Kit feature planning, also check it against `spec.md` and `plan.md`. With bug triage, check it
    against `assessment.md` and the "Deviations from Assessment" in `fix.md` (only `assessment.md`
-   for an `invalid` port). The skip sentence in `REVIEW-LOOP.md` holds here and for `code-review`.
+   for an `invalid` port). In Claude plan mode, also check it against the acceptance criteria of the
+   issue. The skip sentence in `REVIEW-LOOP.md` holds here and for `code-review`.
 2. Report the checks that ran and the findings, with `path:lines` and their source, or "No
    deviations found".
 3. Check the findings of all of them together. The first check of the findings and each fix to code run
