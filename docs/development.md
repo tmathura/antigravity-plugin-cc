@@ -138,8 +138,9 @@ port, or one filed by hand) is made to match before its branch is made.
   - `good first issue`, `help wanted`, `accessibility`: as GitHub defines them.
 
   Never create a new label.
-- **Scope change:** when the scope changes during the work, edit the issue body and add a dated line
-  that says what changed and why. Put it above the folder line, if there is one.
+- **Scope change:** when the scope has to change during the work, ask the owner first. Then edit the
+  issue body, with the acceptance criteria that change, and add a dated line that says what changed and
+  why. Put it above the folder line, if there is one.
 - **Upstream:** when the defect also exists in codex-plugin-cc and upstream has not fixed it, the
   owner reports it there, or finds the upstream issue that already reports it. The issue then gets
   a comment that starts "Reported upstream: openai/codex-plugin-cc#n". A port of an upstream fix
@@ -162,7 +163,7 @@ Run the skills in this order:
 1. `/speckit-specify SPECIFY_FEATURE_DIRECTORY=.specify/specs/<name> <feature description>` writes
    `.specify/specs/<name>/spec.md`. Before the issue exists, use the name alone; when the issue
    exists, use `.specify/specs/NNN-<name>` ("Folder names", below).
-2. `/speckit-clarify` (optional) answers open questions in the spec.
+2. `/speckit-clarify` (optional) asks the open questions in the spec. The owner answers them.
 3. `/speckit-plan` writes `plan.md`.
 4. `/speckit-tasks` writes `tasks.md`.
 5. `/speckit-analyze` (optional) checks the spec, plan and tasks against each other.

@@ -36,19 +36,20 @@ None of them is true after a round with a `verdict unknown` ("The record", below
 stop the loop then.
 
 While none of them is true, keep going without asking. Ask only the questions of "No requirement or
-contract change", or for an unclear finding, or when 10 rounds have run: **One more round
-(Recommended)** / **Reject the open findings, each with its reason** / **Stop**. No finding is open at
-the merge: the constitution allows a merge only when each one is fixed or rejected with a reason.
+contract change", or for an unclear finding or one that changes the scope ("Checking review findings"
+in `REFERENCE.md`), or when 10 rounds have run: **One more round (Recommended)** / **Reject the open
+findings, each with its reason** / **Stop**. No finding is open at the merge: the constitution allows a
+merge only when each one is fixed or rejected with a reason.
 
 ### No requirement or contract change
 
 End condition 3 covers the plan review, the code review round, and step 5 of the PR review loop
 (`PR-REVIEW-LOOP.md`). The online reviews of the PR and CI must still finish.
 
-It is true when the round has no unclear finding, and no confirmed finding changes a requirement, an
-acceptance criterion, a decision, the scope, a published contract or an output shape. A finding that
-shows that the code breaks a requirement or a contract counts as such a change. A fix that only adds
-a test or corrects wording does not.
+It is true when the round has no unclear finding, and no confirmed finding changes a requirement or a
+contract ("A requirement or a contract" in "Checking review findings" in `REFERENCE.md`). For this end
+condition only, a finding that shows that the code breaks a requirement or a contract counts as such a
+change. A fix that only adds a test or corrects wording does not.
 
 It is not true when:
 

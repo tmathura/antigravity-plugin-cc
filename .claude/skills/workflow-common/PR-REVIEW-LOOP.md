@@ -120,7 +120,7 @@ or exits 1 and does not name it as pending) or is marked not available for that 
   each thread got a reply and is resolved, and nothing was pushed after that head.
 
 Keep going without asking while every finding is confirmed and fixed, including rounds started by a
-push the user asked for. In this loop, ask only for an unclear finding, for a fix that changes an
-existing test ("An existing test" in `REVIEW-LOOP.md`), or when 20 rounds have run: **One more
-round (Recommended)** / **Reject the open findings, each with its reason** / **Stop**. No finding is
-open at the merge.
+push the user asked for. In this loop, ask only for an unclear finding, for a finding that changes the
+scope ("Checking review findings"), for a fix that changes an existing test ("An existing test" in
+`REVIEW-LOOP.md`), or when 20 rounds have run: **One more round (Recommended)** / **Reject the open
+findings, each with its reason** / **Stop**. No finding is open at the merge.
