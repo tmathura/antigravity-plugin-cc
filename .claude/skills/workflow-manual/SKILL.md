@@ -34,9 +34,9 @@ Also stop and ask:
 - **A finding changes the scope:** its fix needs a new dependency, changes a requirement or a contract
   ("A requirement or a contract" in "Checking review findings" in REFERENCE.md), needs a change of the
   constitution, or needs work outside the issue that the ticket cannot do without. When its fix does
-  none of these, a finding that shows that the code breaks a requirement or a contract is a normal fix,
-  and so is a better technical choice inside the agreed plan. Other work outside the issue gets its own
-  ticket.
+  none of these, a finding that shows that the code breaks a requirement or a contract is a normal fix.
+  A better technical choice inside the agreed plan is a normal fix too, also when the plan or the spec
+  records the choice. Other work outside the issue gets its own ticket.
 
 Do everything else without asking: the branch, tests, review, commits, the local review loop, applying
 the other confirmed findings, push, PR, the PR review loop, and cleanup after the merge.

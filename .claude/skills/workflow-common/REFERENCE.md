@@ -326,8 +326,8 @@ Mark each finding, and print the marks as a short list:
   - a fix that changes an existing test ("No requirement or contract change" in `REVIEW-LOOP.md`);
   - a finding that changes the scope ("When to ask the user" in `workflow-manual`). Never apply it
     without the owner's answer: **Apply it** / **Reject it**. On **Apply it**, first change the issue
-    ("Scope change" in `docs/development.md`). On **Reject it**, the reason in the record
-    is the owner's. Do not ask again about a choice that the owner made.
+    ("Scope change" in `docs/development.md`), or the plan and the ticket draft while there is no issue.
+    On **Reject it**, the reason in the record is the owner's. Do not ask again about a choice that the owner made.
 - **rejected**: it is not true, or a rule above rejects it. Write its class ("The record" in
   `REVIEW-LOOP.md`) and the reason in one line.
 - **unclear**: you cannot tell. Ask: **Apply the confirmed findings, skip the unclear (Recommended)** /
