@@ -60,5 +60,7 @@ Built by `npm run history`. Do not edit.
 - 2026-12-26: [#63 Export the history of each ticket to the repo, as the sister repos do](ticket-063.md). Commit `04570e5`, PR #116, merged, not a release.
 - 2026-12-26: [#101 Do not take a live process for gone when Windows misses its pipe](ticket-101.md). Commit `35da8bf`, PR #118, released as v1.0.2 (release, release run).
 - 2026-12-26: [Release run v1.0.2](release-run-v1.0.2.md), PR #118.
+- 2026-12-26: [#106 Write each session variable once, not at each start of the hook](ticket-106.md). Commit `f4f7354`, PR #120, released as v1.0.3 (release, release run).
+- 2026-12-26: [Release run v1.0.3](release-run-v1.0.3.md), PR #120.
 
 The raw copies of this month: [list](../../github/2026/12/README.md).
