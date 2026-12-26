@@ -246,9 +246,9 @@ issue counts as an answer. With no answer, the ticket runs as before, and the sa
 For the ticket this run was working on:
 
 1. When a review round is not finished, write its record first ("The record" in `REVIEW-LOOP.md`, or
-   step 4 in `PR-REVIEW-LOOP.md`; for a plan review, its line in `## Plan comparison` of the issue, with
-   the whole comparison when the issue does not have it yet). Then leave the branch and the worktree as
-   they are.
+   step 4 in `PR-REVIEW-LOOP.md`; for a plan review, its comment, "The record of a plan review round" in
+   `REVIEW-LOOP.md`, and `## Plan comparison` in the issue when it is not there yet). Then leave the
+   branch and the worktree as they are.
 2. If it has an open PR that is not a draft, make it a draft with `gh pr ready <n> --undo`, and
    comment `workflow-auto: made draft`. Do not post that comment for a PR that was a draft already:
    `workflow-manual` Step 8 reads it to know who made the draft.

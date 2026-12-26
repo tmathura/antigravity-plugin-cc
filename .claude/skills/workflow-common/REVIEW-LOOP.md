@@ -85,6 +85,43 @@ matter in practice. <the skip sentence>
 End with one line: Verdict: approve or Verdict: needs-attention.
 ```
 
+### The record of a plan review round
+
+Each round of a plan review is one comment on the issue, so that another session can go on with it.
+Write it after the plan is changed and the end conditions are tested. A round that stopped in the middle
+gets its comment too.
+
+- **Form:** that of "The record" in "Code review round", with
+  `Plan review round <k> (<date>): <verdict of each reviewer>` as its first line. The last round has the
+  end line. There is no `reviewed head:` line, because a plan has no commit. The comment never starts
+  with `decision:`.
+- **Which comments count:** only those of the owner of the repo, also when another account is logged in.
+  Take the login from `gh repo view --json owner --jq .owner.login`, and read all pages:
+
+  ```bash
+  gh api --paginate repos/tmathura/antigravity-plugin-cc/issues/<n>/comments --jq '.[] | select(.user.login == "<owner login>" and (.body | test("^Plan review round [0-9]+ \\("))) | {html_url, created_at, body}'
+  ```
+
+  A read that fails twice does not mean that there are none: stop and report.
+- **The number** `<k>` is the highest one so far plus one, also after a resume and when the ticket is
+  planned again. A round that is kept in the file (below) counts too.
+- **Each post:** write the text to a file, and do "The check of a text" in `SENSITIVE-TEXT.md` on it.
+  Then read the comments, also before a second try, and post only a round that is not there:
+  `gh issue comment <n> --body-file <file>`.
+- **A post that fails twice:** keep the text in `<scratchpad>/plan-rounds.md`, and post it before the next
+  one. When a round still has no comment at the end of the loop, or at a stop, stop and report. The file
+  holds the rounds of one ticket only: start it new for each ticket.
+- **Before the issue exists,** keep each round in that same file, and leave the line on the plan review
+  ("The end line", below) out of the ticket draft. As soon as the issue exists, also when
+  `workflow-ticket` stopped after it made the issue, post the rounds in their order, one comment for
+  each. Then add the line.
+- **Rejected findings:** in each round after round 1, each local reviewer gets the `rejected:` entries of
+  all earlier rounds, with the text of "Rejected findings reach `code-review`". Put them at the end of
+  the focus text or of the prompt file.
+- **Resume:** when the plan review has not ended, go on with the next round. A plan that has to be
+  written again from the issue first gets the `fixed:` entries of the rounds. A `not applied:` line of
+  the newest round is still open.
+
 ### No requirement or contract change
 
 End condition 3 covers the plan review, the code review round, and step 5 of the PR review loop
@@ -111,20 +148,23 @@ When it is true, `workflow-manual` asks: **End the loop here (Recommended)** / *
 `workflow-manual` asks before such a fix. Under `workflow-auto` the ticket is Not done.
 
 **A finding that is not applied.** A confirmed or unclear finding that is skipped gets the line
-`not applied: <reviewer>: <finding>: <reason>` in the round's record, with a blank line after it. It
-is still open. The owner decides whether it is fixed or rejected, and a later record says which: in
-the next round that finds it again, or at the latest before Step 9 of `workflow-manual` calls the PR
-ready.
+`not applied: <reviewer>: <finding>: <reason>` in the round's record (in a plan review: the comment of
+the round), with a blank line after it. It is still open. The owner decides whether it is fixed or
+rejected, and a later record says which: in the next round that finds it again, or at the latest before
+Step 9 of `workflow-manual` calls the PR ready.
 
 **The end line.** The record of the last round ends with `loop ended: <reason>`, after a blank line. The
 reason names the end condition: `only repeats of rejected findings`, `every reviewer approves` or
 `no finding changed a requirement or a contract`. When the owner takes a finished
 round as the last one, it is `the owner ended the loop`. A round that stopped in the middle never gets
 an end line, so a resume goes on with the loop. In a commit, the trailer comes after the end line. The
-record is:
+record whose end line counts is:
 
-- plan review: the line on the plan review in the `## Plan comparison` section of the issue, or of the
-  ticket draft while there is no issue;
+- plan review: the line on the plan review, the last line of `## Plan comparison` in the issue:
+  `Plan review: <n> rounds, <last verdict of each reviewer>, last round: <link of its comment>. loop ended: <reason>`.
+  Add it when the loop has ended and every round has its comment. The end line in a comment alone never
+  ends the loop. While there is no issue, the end line of the newest round in
+  `<scratchpad>/plan-rounds.md` counts;
 - code review round: the body of the round commit. Each round commit has the line
   `reviewed head: <sha>`, the head from before the reviewers started, with a blank line after it. The
   end line comes after it, and counts only when that head is the parent of the round commit;
@@ -136,7 +176,8 @@ newest record has an end line that counts. It goes on with the first step that i
 code review round, that can be the push, which builds the spec review page first. A merge of
 `origin/main` or a new change after the round commit starts a new code review loop. The commit of the
 spec review page and the commits of the PR review loop do not. A change of a requirement or a decision
-in the reviewed plan, before the code is written, starts a new plan review: remove the old end line.
+in the reviewed plan, before the code is written, starts a new plan review: take the old line on the
+plan review out of the issue. The round numbers go on.
 
 ### Background calls
 

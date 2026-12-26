@@ -34,7 +34,7 @@ How work moves from an idea to `main`. The rules behind these steps are in the
    plan (for the spec flow: `spec.md`, `plan.md` and `tasks.md`), and apply their confirmed findings.
    Here and in steps 7 and 9, the owner decides about a finding that changes the scope ("Checking
    review findings" in `.claude/skills/workflow-common/REFERENCE.md`). This review runs in rounds and
-   stops as step 7 does.
+   stops as step 7 does. Each round is a comment on the issue.
 2. Open a GitHub issue from the plan, as "Tickets" (below) says, or use the one that already exists.
    If you planned with Spec Kit, add the issue number to the planning folder ("Folder names",
    below). Give the issue its type label before its branch is made. When the issue already exists,
