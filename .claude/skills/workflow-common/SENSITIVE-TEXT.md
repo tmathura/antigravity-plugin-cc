@@ -12,8 +12,9 @@ The names of the public sister repos are fine.
 
 **The check of a text.** Do it on the message of each commit, also of a merge commit. Do it on the title
 and the body of a PR before each create, each edit and the merge. Check the exact text, in a file, just
-before the command that writes it. Write a title to a file too. No step scans the changed files, an issue
-or a comment, so read those with the same care before you write them.
+before the command that writes it. Write a title to a file too. Do it on the comment of a plan review round
+too. No step scans the changed files, an issue or another comment, so read those with the same care
+before you write them.
 
 1. Scan the files. Put `--terms "$WT_ROOT/history-terms.txt"` before them when that file exists.
 

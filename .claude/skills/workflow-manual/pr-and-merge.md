@@ -32,9 +32,9 @@ triage, also read `BUG-TRIAGE.md` ("A later fix" there).
 The PR is ready when all of these are true:
 
 - Both review loops ended by their own rules, and every finding is fixed or rejected with its
-  reason. Each `not applied:` line in the plan review record, in a commit of the branch or under
-  **State** in the PR body has a later fix or `rejected:` entry. Any reviewer marked unavailable is
-  named as not available in the PR body.
+  reason. Each `not applied:` line in a plan review comment of the owner ("The record of a plan review
+  round" in `REVIEW-LOOP.md`), in a commit of the branch or under **State** in the PR body has a later
+  fix or `rejected:` entry. Any reviewer marked unavailable is named as not available in the PR body.
 - `gh pr checks <n>` shows every check passed, or there are no checks. The check `CodeRabbit` can show
   `skipping` when the PR body names CodeRabbit as not available for this head.
 - When the branch or `origin/main` has a `plugins/` folder or `.claude-plugin/marketplace.json`,

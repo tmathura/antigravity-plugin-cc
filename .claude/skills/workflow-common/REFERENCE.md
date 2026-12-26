@@ -10,7 +10,7 @@ and next to the `SKILL.md` of `workflow-manual`:
 
 | File | Holds | Read at |
 | --- | --- | --- |
-| `REVIEW-LOOP.md` | "Local review loop", "No requirement or contract change", "Background calls", "Code review round" | The start of `workflow-auto`; the blind plan; each review of a plan or of code; a release run ("Background calls") |
+| `REVIEW-LOOP.md` | "Local review loop", "The record of a plan review round", "No requirement or contract change", "Background calls", "Code review round" | The start of `workflow-auto`; the blind plan; each review of a plan or of code; a release run ("Background calls") |
 | `PR-REVIEW-LOOP.md` | "PR review loop" | `workflow-manual` Step 8b |
 | `reviewers/<name>.md` | One reviewer ("Reviewers", below) | Before you check, call, wait for or read that reviewer |
 | `SENSITIVE-TEXT.md` | "What may not get out", "The check of a text", "A secret that is on GitHub already", "Push protection", "The stop for a secret" | Before each commit; before each create, edit and merge of a PR; before you write an issue or a comment; a push that GitHub refuses; a secret on GitHub |
@@ -491,6 +491,8 @@ not see Claude's plan. Run it once per ticket, in every planning mode.
    line, so the folder line stays last. `workflow-pr` copies the section into the PR body. The first
    line of the section names the owner's instructions, when there are any ("The plan follows them" in
    `workflow-auto`).
+5. Each round of the plan review is a comment on the issue ("The record of a plan review round" in
+   `REVIEW-LOOP.md`). When the loop has ended, the section gets its last line ("The end line" there).
 
 ## Release
 
@@ -531,6 +533,9 @@ Not checked: <a check that did not run>: <reason>
 The issue's `## Plan comparison` section, copied. It names each dropped option with its reason.
 
 ## Review rounds
+Plan review: <n> rounds.
+- Rejected: <reviewer>: <finding>: <class>: <reason>
+
 Review round (`code-review`, <record name of each local reviewer>): <n> rounds, last result <result per reviewer><, ended because no finding changed a requirement or a contract>.
 - Round <k>: <verdict of each reviewer>; <n> fixed, <n> rejected.
 - Rejected: <reviewer>: <finding>: <class>: <reason>
@@ -554,11 +559,12 @@ Closes #<n>
 - **Testing** has one "Not checked:" line for each check that did not run.
 - Leave out **Plan comparison** when the issue has none. Add a dropped option or a reason that the
   copied section does not have.
-- Leave out **Review rounds** until there is something to report. It has one line for each round,
-  and for each rejected finding. The record of a PR review round that made no commit is only here, so a
+- Leave out **Review rounds** until there is something to report. It has one line for each round
+  of the last two loops, and for each rejected finding. Leave out its part on the plan review when no
+  plan review ran. The record of a PR review round that made no commit is only here, so a
   rewrite keeps it word for word.
-- **State** holds each open `not applied:` line of both review loops, word for word. Remove the line when a
-  later record says that the finding is fixed or rejected.
+- **State** holds each open `not applied:` line of the plan review and of both review loops, word for word.
+  Remove the line when a later record says that the finding is fixed or rejected.
 - **State** also has one `Not met:` line for each acceptance criterion of the issue that is not met. It is
   allowed only for one that can be met only after the merge, that the owner agreed to leave open, or that
   falls away because an upstream port has the verdict `invalid`. A rewrite keeps the line word for word.

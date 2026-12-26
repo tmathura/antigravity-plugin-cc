@@ -56,9 +56,12 @@ When GitHub refuses it because of a secret, follow "Push protection" in
    newest closed one when none is open: `gh pr view <number> --json body --jq .body`. If that fails,
    stop and report. A branch with no PR in check 6 has no such body.
 2. Write the body to `<scratchpad>/pr-body-<n>.md` in the "PR body" shape from REFERENCE.md.
-3. Check that **Review rounds** has each round and each rejected finding of both review loops, and that
-   **State** has each open `not applied:` line and none that a later record closed. Compare them with these
-   three sources, and add what is missing:
+3. Check that **Review rounds** has the number of rounds and each rejected finding of the plan review, and
+   each round and each rejected finding of both review loops. Check that **State** has each open
+   `not applied:` line and none that a later record closed. Compare them with these four sources, and add
+   what is missing:
+   - the owner's comments on the issue with the rounds of the plan review, read with the command of "The
+     record of a plan review round" in `REVIEW-LOOP.md`;
    - `node .claude/skills/workflow-common/collect-rejected.mjs <n>` ("Code review round" in
      `REVIEW-LOOP.md` explains its exit codes);
    - the round commits of the branch, `Address review round` and `Address PR review round`;
