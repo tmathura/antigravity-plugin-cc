@@ -73,9 +73,10 @@ ask. With `--ask-merge`, the merge and release questions are still asked. Step 9
     latest `mergedAt`, and name an open PR if there is one. But when the issue is open and its
     `stateReason` is `REOPENED`, it can ask for more work. Then ask: **A new ticket for the new work
     (Recommended)** / **Finish what is left after the merge** / **Stop**. New work never goes on under the
-    merged ticket, because its plan, its planning folder and its PR are finished. For a new ticket, first
-    note the new request, then do "After the merge", which closes this issue, and start at Step 1 with
-    the new request.
+    merged ticket, because its plan, its planning folder and its PR are finished. For a new ticket, do
+    Step 1 with the new request. When the new issue exists, or at once for the second
+    answer, do "After the merge" for this ticket, which closes the issue. Then go on with the new issue at
+    Step 2.
   - A PR is merged into another base: stop and report that the change is not on `main`.
   - Anything else: look for a branch, as "Resume" says. With a branch, resume it. Without one, go on
     with the next point.
