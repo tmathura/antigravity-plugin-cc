@@ -325,7 +325,7 @@ test("terminateProcessTree reports a failed taskkill whose output names no proce
   );
 });
 
-test("terminateProcessTree on Windows gives taskkill the time to its deadline, or 5 s without one", async () => {
+test("terminateProcessTree on Windows gives taskkill the time to its deadline, or 12 s without one", async () => {
   const limits = [];
   const runCommandImpl = (command, args, options) => {
     limits.push(options.timeoutMs);
@@ -337,7 +337,40 @@ test("terminateProcessTree on Windows gives taskkill the time to its deadline, o
   await terminateProcessTree(1234, { platform: "win32", deadline: Number.NaN, runCommandImpl });
 
   assert.ok(limits[0] > 0 && limits[0] <= 1000, `${limits[0]} ms`);
-  assert.deepEqual(limits.slice(1), [5000, 5000]);
+  assert.deepEqual(limits.slice(1), [12000, 12000]);
+});
+
+// Compares the time that taskkill needs with its limit, so that no test has to wait.
+const taskkillThatNeeds = (neededMs) => async (command, args, options) => {
+  const result = { command, args, status: 0, signal: null, stdout: "", stderr: "", error: null };
+  if (neededMs <= options.timeoutMs) {
+    return result;
+  }
+  const error = Object.assign(new Error(`${command} ${args.join(" ")} did not end within ${options.timeoutMs} ms.`), {
+    code: "ETIMEDOUT"
+  });
+  return { ...result, status: null, error };
+};
+
+test("terminateProcessTree on Windows counts a taskkill that needs 10 s as a stop", async () => {
+  const outcome = await terminateProcessTree(1234, {
+    platform: "win32",
+    runCommandImpl: taskkillThatNeeds(10000),
+    killImpl: () => true
+  });
+
+  assert.deepEqual([outcome.delivered, outcome.method], [true, "taskkill"]);
+});
+
+test("terminateProcessTree on Windows rejects when taskkill never ends and the process still runs", async () => {
+  await assert.rejects(
+    terminateProcessTree(1234, {
+      platform: "win32",
+      runCommandImpl: taskkillThatNeeds(Number.POSITIVE_INFINITY),
+      killImpl: () => true
+    }),
+    { code: "ETIMEDOUT", message: "taskkill /PID 1234 /T /F did not end within 12000 ms." }
+  );
 });
 
 test("terminateProcessTree on Windows rejects when taskkill runs out of time, unless the root has exited", async () => {
