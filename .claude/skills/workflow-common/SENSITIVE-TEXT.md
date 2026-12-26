@@ -36,7 +36,12 @@ its place.
 **The word list.** `$WT_ROOT/history-terms.txt` is optional. It holds private words, one on each line, and
 the scan finds them. It is on this machine only, and git ignores it.
 
-**A secret that is on GitHub already** is public. Stop, change nothing, and tell the owner at once.
+**A secret that is on GitHub already** is public. Do "The stop for a secret".
 
 **Push protection.** GitHub can refuse a push because it found a secret in it. Never try that push again,
-also not after a fix, and never bypass the block. Stop, and tell the owner the kind and the place.
+also not after a fix, and never bypass the block. Do "The stop for a secret".
+
+**The stop for a secret.** Tell the owner the kind and the place at once, in the chat. Add the label
+`question` to the issue, so that no later run takes it. Write nothing else on GitHub, also no record of a
+review round and no reply, because it would point to the secret. Change nothing more, and stop. This wins
+over every other step that writes a record or a comment at a stop.

@@ -176,10 +176,9 @@ For the ticket this run was working on:
 4. If the session is in its worktree, leave it with `ExitWorktree` (`action: "keep"`).
 5. Add it to the report, then go on with the next ticket that does not depend on it.
 
-**A secret.** After a push that push protection refused, and for a secret that is on GitHub already, do not
-do points 1 to 3. Write nothing to the PR or the issue but the label `question` on the issue, because a
-comment would point to the secret. Tell the owner the kind and the place at once in chat, and in the
-report, never the value. Then do point 4 and stop the run.
+**A secret.** After a push that push protection refused, and for a secret that is on GitHub already, do "The
+stop for a secret" in `SENSITIVE-TEXT.md` in place of points 1 to 3. Name the kind and the place in the
+report too, never the value. Then do point 4 and stop the run.
 
 A ticket that only waited in the queue, or that waits for another issue ("Depends on"), is only
 listed in the report. A ticket that this run worked on gets the steps above even when it has no branch

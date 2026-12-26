@@ -13,7 +13,7 @@ and next to the `SKILL.md` of `workflow-manual`:
 | `REVIEW-LOOP.md` | "Local review loop", "No requirement or contract change", "Background calls", "Code review round" | The start of `workflow-auto`; the blind plan; each review of a plan or of code; a release run ("Background calls") |
 | `PR-REVIEW-LOOP.md` | "PR review loop" | `workflow-manual` Step 8b |
 | `reviewers/<name>.md` | One reviewer ("Reviewers", below) | Before you check, call, wait for or read that reviewer |
-| `SENSITIVE-TEXT.md` | "What may not get out", "The check of a text", "A secret that is on GitHub already", "Push protection" | Before each commit, and before each create, edit and merge of a PR; a push that GitHub refuses; a secret on GitHub |
+| `SENSITIVE-TEXT.md` | "What may not get out", "The check of a text", "A secret that is on GitHub already", "Push protection", "The stop for a secret" | Before each commit; before each create, edit and merge of a PR; before you write an issue or a comment; a push that GitHub refuses; a secret on GitHub |
 | `RECOVERY.md` | "A lost subagent report", "A failed page build", "Wait and recover", "A stopped step 4 of workflow-ticket" | Only when the case comes up |
 | `RELEASE.md` | "Release run", "Publishing" | The `CHANGELOG.md` entry of a release ticket; a release run |
 | `RELEASE-RECORD.md` | "Tag check", "Record", "Setup step 1" (with "Table as proof") and "Step 14 of the release run" | Before each release run; `workflow-manual` Step 9 point 8 when a release run record exists; `workflow-auto` at its start, before each ticket, after each release run, merge and summary, and before the stop |
@@ -251,7 +251,7 @@ test in "Is this ticket a release?" below.
 - Step skills act as soon as they are invoked. Do not add "proceed?" questions inside them.
 - If a step skill fails, show the error and ask: **Retry (Recommended)** / **Skip** / **Abort**.
   Do not ask this after a push that push protection refused, or for a secret that is on GitHub already:
-  stop, as `SENSITIVE-TEXT.md` says.
+  do "The stop for a secret" in `SENSITIVE-TEXT.md`.
 
 ## Reviewers
 
