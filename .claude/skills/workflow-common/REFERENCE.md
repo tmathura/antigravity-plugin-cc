@@ -282,8 +282,9 @@ test in "Is this ticket a release?" below.
 - **Spec flow:** pass the folder: `/speckit-specify SPECIFY_FEATURE_DIRECTORY=.specify/specs/NNN-<name>
   <description>` when the issue exists, or `.specify/specs/<name>` in Step 1, before the issue exists.
   In Step 1, first check that no untracked `$MAIN/.specify/specs/<name>/` exists. Then follow the order
-  above. The plan for the review loop is `spec.md`, `plan.md` and `tasks.md`. In a worktree, check that
-  `.specify/feature.json` exists after specify.
+  above. The plan for the review loop is each Markdown file of the folder ("The text of a spec or
+  assessment review" in `REVIEW-LOOP.md`). In a worktree, check that `.specify/feature.json` exists after
+  specify.
 
 ## Commit and push rules
 
