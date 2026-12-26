@@ -62,5 +62,7 @@ Built by `npm run history`. Do not edit.
 - 2026-12-26: [Release run v1.0.2](release-run-v1.0.2.md), PR #118.
 - 2026-12-26: [#106 Write each session variable once, not at each start of the hook](ticket-106.md). Commit `f4f7354`, PR #120, released as v1.0.3 (release, release run).
 - 2026-12-26: [Release run v1.0.3](release-run-v1.0.3.md), PR #120.
+- 2026-12-26: [#95 Do not report a slow taskkill as a failed stop on Windows](ticket-095.md). Commit `3c70a52`, PR #122, released as v1.0.4 (release, release run).
+- 2026-12-26: [Release run v1.0.4](release-run-v1.0.4.md), PR #122.
 
 The raw copies of this month: [list](../../github/2026/12/README.md).
