@@ -95,8 +95,9 @@ gets its comment too.
   `Plan review round <k> (<date>): <verdict of each reviewer>` as its first line. The last round has the
   end line. There is no `reviewed head:` line, because a plan has no commit. The comment never starts
   with `decision:`.
-- **Which comments count:** only those of the owner of the repo, also when another account is logged in.
-  Take the login from `gh repo view --json owner --jq .owner.login`, and read all pages:
+- **Which comments count:** only those of the owner of the repo. Take the login from
+  `gh repo view --json owner --jq .owner.login`. When `gh api user --jq .login` prints another one, stop and
+  report before the first post. Read all pages:
 
   ```bash
   gh api --paginate repos/tmathura/antigravity-plugin-cc/issues/<n>/comments --jq '.[] | select(.user.login == "<owner login>" and (.body | test("^Plan review round [0-9]+ \\("))) | {html_url, created_at, body}'
@@ -119,8 +120,8 @@ gets its comment too.
   all earlier rounds, with the text of "Rejected findings reach `code-review`". Put them at the end of
   the focus text or of the prompt file.
 - **Resume:** when the plan review has not ended, go on with the next round. A plan that has to be
-  written again from the issue first gets the `fixed:` entries of the rounds. A `not applied:` line of
-  the newest round is still open.
+  written again from the issue first gets the `fixed:` entries of the rounds. A `not applied:` line
+  with no later `fixed:` or `rejected:` entry is still open.
 
 ### No requirement or contract change
 
@@ -177,7 +178,7 @@ code review round, that can be the push, which builds the spec review page first
 `origin/main` or a new change after the round commit starts a new code review loop. The commit of the
 spec review page and the commits of the PR review loop do not. A change of a requirement or a decision
 in the reviewed plan, before the code is written, starts a new plan review: take the old line on the
-plan review out of the issue. The round numbers go on.
+plan review out of the issue, or with no issue, the end line out of `plan-rounds.md`. The round numbers go on.
 
 ### Background calls
 

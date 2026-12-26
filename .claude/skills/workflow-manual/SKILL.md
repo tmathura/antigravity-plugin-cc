@@ -186,9 +186,9 @@ Read the root `CLAUDE.md` in the worktree, the docs it links to, and `.specify/m
 - For an existing issue that has not been planned yet, plan it first ("Input", a ticket id with no
   branch), and add the comparison to the issue (REFERENCE.md "Blind plan"). When the issue has a
   `## Plan comparison` with an end line of its plan review, and a plugin ticket also its planning folder,
-  the planning is done: do not ask for the mode, and do not plan again. When the section
-  has no such end line, go on with the plan review from its comments ("The record of a plan review
-  round" in `REVIEW-LOOP.md`).
+  the planning is done: do not ask for the mode, and do not plan again. When only the end
+  line is missing, go on with the plan review from its comments ("The record of a plan review round" in
+  `REVIEW-LOOP.md`). When the planning folder is missing too, plan first.
 - Before you write code, say in a few lines which files you will change and why.
 - The implementation runs in a subagent ("Subagents" in REFERENCE.md): the `tasks.md` work,
   `/speckit-bug-fix`, or the edits of a plan-mode plan. The decisions below stay in the main session.
