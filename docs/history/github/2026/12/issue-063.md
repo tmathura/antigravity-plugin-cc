@@ -108,14 +108,14 @@ Export PRs to compare with:
 ## Acceptance criteria
 
 - [x] `npm run history -- export`, `build`, `check` and `scan` work in this repo, and `npm test` runs `check`.
-- [ ] Each merged PR has an entry in the record, and the v1.0.0 release run has one. (Met by the export PR of this ticket.)
+- [x] Each merged PR has an entry in the record, and the v1.0.0 release run has one. (Met by the export PR of this ticket.)
 - [x] The workflow makes the export PR as the last step of a ticket, also under `workflow-auto`.
 - [x] After a summary, a session goes on with its own export. A branch of another run is not touched.
 - [x] Each fault in the table is fixed, or the PR says why it does not apply. The tests cover the ones in the script.
 - [x] `check` finds no secret and no private detail in the record.
 - [x] No part that #47 also needs is done twice.
 - [x] The PR lists the files and commits that were taken from both repos.
-- [ ] The export of this ticket itself is merged.
+- [x] The export of this ticket itself is merged.
 - [x] `npm test`, `npm run build`, `npm run check-version` and `claude plugin validate .` pass.
 
 ## Plan comparison
@@ -224,6 +224,4 @@ loop ended: no finding changed a requirement or a contract
 **Comment** by `tmathura`, 2026-12-26T12:02:46Z, https://github.com/tmathura/antigravity-plugin-cc/issues/63#issuecomment-8092466502
 
 Acceptance criteria left open:
-
-- Each merged PR has an entry in the record, and the v1.0.0 release run has one: the export PR of this ticket makes the entries.
-- The export of this ticket itself is merged: it starts now, after the merge of PR #116.
+none

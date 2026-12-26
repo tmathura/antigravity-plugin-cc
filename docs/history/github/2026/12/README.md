@@ -57,7 +57,7 @@ Built by `npm run history`. Do not edit.
 - [Issue #91: Stop the Codex server of a worktree when its ticket is cleaned up](issue-091.md), closed
 - [Issue #92: Make two tests with a short time limit pass on a busy computer](issue-092.md), closed
 - [Issue #95: Do not report a slow taskkill as a failed stop on Windows](issue-095.md), open
-- [Issue #101: Do not take a live process for gone when Windows misses its pipe](issue-101.md), open
+- [Issue #101: Do not take a live process for gone when Windows misses its pipe](issue-101.md), closed
 - [Issue #106: Write each session variable once, not at each start of the hook](issue-106.md), open
 - [PR #10: [#1] Bring in the project rules and ticket workflow](pull-010.md), closed
 - [PR #11: [#1] Bring in the project rules and ticket workflow](pull-011.md), merged
@@ -118,5 +118,7 @@ Built by `npm run history`. Do not edit.
 - [PR #114: [#58] Colour changed boxes on the spec review page](pull-114.md), merged
 - [PR #115: [#60] Let workflow-auto start from a new task text](pull-115.md), merged
 - [PR #116: [#63] Export the history of each ticket to the repo](pull-116.md), merged
+- [PR #118: [#101] Look twice before a missing pipe means an ended process](pull-118.md), merged
 - [Release v1.0.0](release-v1.0.0.md), published
 - [Release v1.0.1](release-v1.0.1.md), published
+- [Release v1.0.2](release-v1.0.2.md), published
