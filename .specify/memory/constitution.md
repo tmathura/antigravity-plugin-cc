@@ -158,6 +158,11 @@ Why: the owner follows upstream releases. An upstream change must land in the sa
 
 - Each change has one GitHub issue and one branch, `<type>/<n>-<slug>`, in its own worktree. Commit
   subjects are `[#n] Imperative description`. PRs are squash-merged into `main`.
+- One exception is the export PR. After its own PR is merged, a ticket MAY have one more branch,
+  `export/<n>-history`, with its own worktree and PR. A ticket MUST NOT have more than one open and more
+  than one merged export PR. An export PR MUST hold only files that the history export command wrote
+  ("History" in [docs/development.md](../../docs/development.md)). It needs no plan. A PR that holds a
+  hand-written change is not an export PR and follows every rule of this section.
 - A change MAY hold the refactor that it needs: existing code is moved or reshaped, for example so
   that a new caller can use it, and each existing caller keeps its behaviour. The plan, the spec or
   the bug notes MUST name it, with the callers that change and the reason. Any other refactor is its
@@ -171,13 +176,18 @@ Why: the owner follows upstream releases. An upstream change must land in the sa
   - the Codex and Copilot review loop and the review loop of every bot reviewer on the PR have
     finished, or the PR says a reviewer was not available;
   - each finding is fixed, or recorded with the reason it was rejected.
+- An export PR is merged without the Codex and Copilot review loop, because it holds no hand-written
+  change. Every other condition above MUST still hold, and the PR MUST say that this loop did not run and
+  why.
 - `UPSTREAM.md` records the upstream commit that was last checked. It gives each upstream change a
   status: ported, pending, or skipped with a reason. The checked commit moves forward only when every
   change has a status.
 - Pushes need the owner's approval. So does any permission bypass that Principle IV names
   (`--dangerously-skip-permissions`, `--mode auto`, `toolPermission` `always-proceed`, or the same
   effect) outside the test repo. Starting the
-  ticket workflow counts as approval for that ticket's own pushes and PR. The approval to publish a
+  ticket workflow counts as approval for that ticket's own pushes and PR, and for those of its export PR.
+  The approval to merge the ticket's PR (the owner's answer to the merge question, or the start of
+  `workflow-auto` without `--ask-merge`) also covers the merge of its export PR. The approval to publish a
   release (the owner's answer to the publish question, or the start of `workflow-auto` without
   `--ask-merge`) also covers the push of that version's tag on the merge commit.
 
@@ -216,4 +226,4 @@ Why: the owner follows upstream releases. An upstream change must land in the sa
 Why: the agent trusts the spec folder at the start of each session. Each copy of a fact can go
 stale, and reviews then find the copies one at a time.
 
-**Version**: 2.4.1 | **Ratified**: 2026-12-17 | **Last Amended**: 2026-12-26
+**Version**: 2.5.0 | **Ratified**: 2026-12-17 | **Last Amended**: 2026-12-26

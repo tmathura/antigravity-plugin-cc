@@ -16,7 +16,9 @@ A case not covered here: stop and ask.
 Stop and report if one of these fails:
 
 1. `git remote get-url origin` is the remote in REFERENCE.md.
-2. `git branch --show-current` is not `main` and matches `<type>/<n>-<slug>`. Take `<n>` from it.
+2. `git branch --show-current` is not `main` and matches `<type>/<n>-<slug>`, or is an export branch,
+   `export/<n>-history`. Take `<n>` from it. For an export branch, "An export branch" (below) wins over the
+   other sections.
 3. `gh auth status` shows a login, and `gh api repos/tmathura/antigravity-plugin-cc --jq .permissions.push`
    prints `true`.
 4. No change of this ticket is left out of the commits. This skill commits nothing but the spec review
@@ -90,6 +92,16 @@ drafts, so tell the user the review loop starts when the PR is marked ready.
 
 **PR already open:** `gh pr edit <number> --body-file "<scratchpad>/pr-body-<n>.md"`. Change the title
 only if the scope changed: add `--title "$(cat '<scratchpad>/pr-title-<n>.txt')"`.
+
+## An export branch
+
+- Check 4: any change that is not committed stops the push.
+- Check 6: a closed PR counts as none, with no question, and is never edited: open a new PR. A merged PR stops the
+  push, because a ticket has one merged export PR at most.
+- Push: leave out "Spec review page".
+- Body: read only the present body of an open PR. Use the shape of "The export PR body" in `EXPORT.md`, and keep
+  each round and each rejected finding of the PR review. Leave out point 3.
+- The title is `[#<n>] Export the history of #<n>`, exactly.
 
 ## Output
 

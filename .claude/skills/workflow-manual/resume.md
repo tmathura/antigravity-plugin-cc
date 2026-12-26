@@ -8,7 +8,8 @@ the folder line is the last line and the scope lines are above it. A fix does no
 the planning folder.
 
 1. Take the branch that "Input" or "Resume" in `SKILL.md` found, and look for its worktree with
-   `git -C "$MAIN" worktree list --porcelain`.
+   `git -C "$MAIN" worktree list --porcelain`. An `export/<n>-history` branch or worktree is not the
+   ticket's: leave it alone.
 2. Enter its worktree ("Worktrees" in REFERENCE.md). If it has no worktree, invoke
    `workflow-branch` to add one, also for a branch that is only on `origin`. Invoke it too when the
    planning folder of the issue's folder line is still untracked in the main checkout: it moves the folder.
@@ -23,8 +24,9 @@ the planning folder.
 3. Find where the run stopped from `git status`, `git log origin/main..HEAD`, the planning folder, the
    issue body and the PR lookup of check 6 in `workflow-pr`, with the fields `reviewDecision` and
    `headRefOid` added. Ask nothing here. Go on with an open PR. If the PR is merged by now, go back to
-   "Input". A closed PR counts as no PR: name it in the line of point 5. Having no PR is fine.
-   A review loop whose record has an end line that counts is not opened again ("Resume" in
+   "Input": what is left after the merge, also an export that did not run, is done from there.
+   A closed PR counts as no PR: name it in the line of point 5. Having no PR is fine. A review loop whose
+   record has an end line that counts is not opened again ("Resume" in
    `REVIEW-LOOP.md`).
 4. If the worktree has no `.claude/skills/workflow-common/REFERENCE.md`, stop and ask.
 5. Take the first row that fits in "Where the run goes on" (below). Say the row and the step in one

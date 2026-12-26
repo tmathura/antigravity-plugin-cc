@@ -23,7 +23,8 @@ commit with `--allow-empty` in step 7.
 ## Steps
 
 1. **Check the branch.** If `git branch --show-current` is `main` or empty, stop. Take `<n>` from the
-   branch name `<type>/<n>-<slug>`. If the name does not match, stop and report.
+   branch name `<type>/<n>-<slug>`, or `export/<n>-history` for an export. If the name does not match, stop
+   and report.
 2. **Look at the changes** with `git status` and `git diff --staged`.
 3. **Stage the changes.** Never stage a change that was left out of the commit on purpose: when a
    command below would stage one, stop and report it before you stage anything. When `git add` fails,
@@ -65,7 +66,9 @@ commit with `--allow-empty` in step 7.
 
    Do "The check of a text" in `.claude/skills/workflow-common/SENSITIVE-TEXT.md` on this file. Then run
    `git commit -F "<scratchpad>/commit-msg.txt"`, or with `--allow-empty`, run
-   `git commit --allow-empty -F "<scratchpad>/commit-msg.txt"`.
+   `git commit --allow-empty -F "<scratchpad>/commit-msg.txt"`. On an export branch, add this to the same call,
+   for the record of `EXPORT.md`:
+   `&& printf 'commits: %s\n' "$(git rev-parse HEAD)" >> "<scratchpad>/export-<n>.md"`.
 
 8. **Check** with `git status` and `git log -1 --oneline`. Report the hash, the subject and
    each change that was left out.
