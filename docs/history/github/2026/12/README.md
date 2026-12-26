@@ -81,8 +81,8 @@ Built by `npm run history`. Do not edit.
 - [PR #69: [#62] Stop SessionEnd jobs in time, and only a job's own process](pull-069.md), merged
 - [PR #70: Bump actions/checkout from 6.0.2 to 7.0.1](pull-070.md), open
 - [PR #71: Bump actions/setup-node from 6.3.0 to 7.2.0](pull-071.md), open
-- [PR #72: Bump @types/node from 22.20.8 to 26.6.12](pull-072.md), open
-- [PR #73: Bump typescript from 6.0.3 to 7.1.2](pull-073.md), open
+- [PR #72: build(deps-dev): Bump @types/node from 22.20.8 to 26.6.12](pull-072.md), open
+- [PR #73: build(deps-dev): Bump typescript from 6.0.3 to 7.1.2](pull-073.md), open
 - [PR #74: [#32] Split the release record rules out of RELEASE.md](pull-074.md), merged
 - [PR #75: [#33] Keep the reviewers in one list with one file per reviewer](pull-075.md), merged
 - [PR #76: [#34] Run implementation, tests and finding checks in subagents](pull-076.md), merged

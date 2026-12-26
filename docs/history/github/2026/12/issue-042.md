@@ -9,7 +9,7 @@ author: "tmathura"
 created_at: "2026-12-23T21:36:57Z"
 closed_at: "2026-12-26T03:27:11Z"
 url: "https://github.com/tmathura/antigravity-plugin-cc/issues/42"
-headings: ["Problem","Expected behaviour","Solution requirements","Plan comparison`.","Acceptance criteria","Plan comparison"]
+headings: ["Problem","Expected behaviour","Solution requirements","Acceptance criteria","Plan comparison"]
 ---
 
 # Issue #42: Give resume a table of where each ticket state goes on
@@ -36,9 +36,7 @@ Resume takes the first matching row of a table, and says in one line which row m
 - The file and line numbers are those of commit `ec51735`. Earlier tickets can move the text, so find it by its section.
 - Read the sister repo's version first, where there is one, and translate it. Keep what this repo changed for `agy`.
 - Put the table in `resume.md`, the file that #31 made.
-- Planning rows: spec flow with no `tasks.md`; no clean `/speckit-analyze`; a plan review that has not ended; bug triage with no Constitution Check; plan mode with no `Scope change 2026-12-26: new work on a merged ticket that is reopened gets a new ticket. The table made plain that such work met its old plan, folder and PR (found in review round 3).
-
-## Plan comparison`.
+- Planning rows: spec flow with no `tasks.md`; no clean `/speckit-analyze`; a plan review that has not ended; bug triage with no Constitution Check; plan mode with no `## Plan comparison`.
 - Git rows: changes of the ticket that are not committed; commits not pushed, with and without a PR; a PR head equal to `HEAD` with an open loop; an ended loop; changes that nobody can place; and a worktree in which only the review page is not committed.
 - Use the end line of #28 to see that a loop has ended.
 - Never run `/speckit-specify` over an existing spec, or `/speckit-bug-assess` over an existing `assessment.md`.
@@ -53,6 +51,7 @@ Resume takes the first matching row of a table, and says in one line which row m
 - [x] A fresh start does not load the table.
 - [x] `npm test`, `npm run build`, `npm run check-version` and `claude plugin validate .` pass.
 
+Scope change 2026-12-26: new work on a merged ticket that is reopened gets a new ticket. The table made plain that such work met its old plan, folder and PR (found in review round 3).
 
 ## Plan comparison
 

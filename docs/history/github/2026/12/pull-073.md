@@ -1,7 +1,7 @@
 ---
 kind: "pull"
 number: 73
-title: "Bump typescript from 6.0.3 to 7.1.2"
+title: "build(deps-dev): Bump typescript from 6.0.3 to 7.1.2"
 state: "open"
 draft: false
 labels: ["dependencies","javascript"]
@@ -18,7 +18,7 @@ version_set: null
 release_runs: []
 ---
 
-# PR #73: Bump typescript from 6.0.3 to 7.1.2
+# PR #73: build(deps-dev): Bump typescript from 6.0.3 to 7.1.2
 
 Raw copy from GitHub. Do not edit: `npm run history -- export` rewrites this file.
 
@@ -66,31 +66,6 @@ Bumps [typescript](https://github.com/microsoft/TypeScript) from 6.0.3 to 7.1.2.
 </details>
 <br />
 
-
-[![Dependabot compatibility score](https://dependabot-badges.githubapp.com/badges/compatibility_score?dependency-name=typescript&package-manager=npm_and_yarn&previous-version=6.0.3&new-version=7.1.2)](https://docs.github.com/en/github/managing-security-vulnerabilities/about-dependabot-security-updates#about-compatibility-scores)
-
-Dependabot will resolve any conflicts with this PR as long as you don't alter it yourself. You can also trigger a rebase manually by commenting `@dependabot rebase`.
-
-[//]: # (dependabot-automerge-start)
-[//]: # (dependabot-automerge-end)
-
----
-
-<details>
-<summary>Dependabot commands and options</summary>
-<br />
-
-You can trigger Dependabot actions by commenting on this PR:
-- `@dependabot rebase` will rebase this PR
-- `@dependabot recreate` will recreate this PR, overwriting any edits that have been made to it
-- `@dependabot show <dependency name> ignore conditions` will show all of the ignore conditions of the specified dependency
-- `@dependabot ignore this major version` will close this PR and stop Dependabot creating any more for this major version (unless you reopen the PR or upgrade to it yourself)
-- `@dependabot ignore this minor version` will close this PR and stop Dependabot creating any more for this minor version (unless you reopen the PR or upgrade to it yourself)
-- `@dependabot ignore this dependency` will close this PR and stop Dependabot creating any more for this dependency (unless you reopen the PR or upgrade to it yourself)
-
-
-</details>
-
 ***
 
 **Comment** by `coderabbitai[bot]`, 2026-12-24T16:44:46Z, https://github.com/tmathura/antigravity-plugin-cc/pull/73#issuecomment-8039928928
@@ -121,7 +96,7 @@ You can trigger Dependabot actions by commenting on this PR:
 > - **Layers**: Organization UI
 > - **Review profile**: CHILL
 > - **Plan**: Advanced
-> - **Run ID**: `04cd6339-d5e7-4c5e-af71-f7f65de2fabb`
+> - **Run ID**: `c7536ca8-251c-4adb-9e4b-1bd27900339f`
 > 
 > </dd>
 > </dl>

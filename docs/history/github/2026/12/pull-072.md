@@ -1,7 +1,7 @@
 ---
 kind: "pull"
 number: 72
-title: "Bump @types/node from 22.20.8 to 26.6.12"
+title: "build(deps-dev): Bump @types/node from 22.20.8 to 26.6.12"
 state: "open"
 draft: false
 labels: ["dependencies","javascript"]
@@ -18,7 +18,7 @@ version_set: null
 release_runs: []
 ---
 
-# PR #72: Bump @types/node from 22.20.8 to 26.6.12
+# PR #72: build(deps-dev): Bump @types/node from 22.20.8 to 26.6.12
 
 Raw copy from GitHub. Do not edit: `npm run history -- export` rewrites this file.
 
@@ -34,31 +34,6 @@ Bumps [@types/node](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/HEAD
 </ul>
 </details>
 <br />
-
-
-[![Dependabot compatibility score](https://dependabot-badges.githubapp.com/badges/compatibility_score?dependency-name=@types/node&package-manager=npm_and_yarn&previous-version=22.20.8&new-version=26.6.12)](https://docs.github.com/en/github/managing-security-vulnerabilities/about-dependabot-security-updates#about-compatibility-scores)
-
-Dependabot will resolve any conflicts with this PR as long as you don't alter it yourself. You can also trigger a rebase manually by commenting `@dependabot rebase`.
-
-[//]: # (dependabot-automerge-start)
-[//]: # (dependabot-automerge-end)
-
----
-
-<details>
-<summary>Dependabot commands and options</summary>
-<br />
-
-You can trigger Dependabot actions by commenting on this PR:
-- `@dependabot rebase` will rebase this PR
-- `@dependabot recreate` will recreate this PR, overwriting any edits that have been made to it
-- `@dependabot show <dependency name> ignore conditions` will show all of the ignore conditions of the specified dependency
-- `@dependabot ignore this major version` will close this PR and stop Dependabot creating any more for this major version (unless you reopen the PR or upgrade to it yourself)
-- `@dependabot ignore this minor version` will close this PR and stop Dependabot creating any more for this minor version (unless you reopen the PR or upgrade to it yourself)
-- `@dependabot ignore this dependency` will close this PR and stop Dependabot creating any more for this dependency (unless you reopen the PR or upgrade to it yourself)
-
-
-</details>
 
 ***
 
@@ -90,7 +65,7 @@ You can trigger Dependabot actions by commenting on this PR:
 > - **Layers**: Organization UI
 > - **Review profile**: CHILL
 > - **Plan**: Advanced
-> - **Run ID**: `0524e103-7b0d-44fc-89a8-87649636829e`
+> - **Run ID**: `6bbfcb48-d593-443c-9233-73b4601e8a34`
 > 
 > </dd>
 > </dl>
