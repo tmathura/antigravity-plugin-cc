@@ -45,9 +45,8 @@ The reproduction:
 ## Residual Risks
 
 - Checked on Windows 11 only, with Node 24.18.0 and 32 processors. macOS and Linux were not run here.
-- The reproduction ran once. The slowest stop needed 6.8 s. The assessment measured up to 9.9 s with 64 at the same
-  time, so the time changes from run to run.
-- A computer that needs more than 12 s still gives the error.
+- The reproduction ran once, and the time changes from run to run. The other measurements are under "Reproduction" in
+  `assessment.md`, and the limits of the fix under "Risks & Considerations" there.
 - The release run comes after the merge and is not part of this check.
 
 ## Recommendation

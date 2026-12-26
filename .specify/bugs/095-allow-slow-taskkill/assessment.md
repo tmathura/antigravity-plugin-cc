@@ -91,7 +91,9 @@ with the fix. The test of the `SessionEnd` budget is in the suite. After the mer
 
 - A `taskkill` that really hangs now holds its caller for 12 s in place of 5 s. That is rare, and it still ends with the
   same clear error.
-- The numbers in the table are worst cases: each wait in the row takes its full time. No test checks the sums, because it
+- The numbers in the table are worst cases: each wait in the row takes its full time. They leave out the start of the
+  programs, and the short retries when another program, such as a virus scanner, holds a file. With all of that in one
+  run, the Stop gate or setup can still pass its limit. That is too rare for more code. No test checks the sums, because it
   would only repeat the same numbers. A comment at the constant says what limits it.
 - A limit cannot be right for every computer. One that needs more than 12 s still gives the error, as today.
 
