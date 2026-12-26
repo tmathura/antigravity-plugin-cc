@@ -50,7 +50,9 @@ Copy the text word for word, with the path of the planning folder for `<folder>`
 file that the folder and its subfolders have now. When there are owner's instructions, add them, marked
 as the owner's. The spec text is the focus text of the working-tree call. The assessment text goes in the
 prompt file, above `assessment.md` and the issue text (the task description, while there is no issue). In
-`workflow-manual` Step 7 of an `invalid` port, it is the focus text of the branch call, without its last line.
+`workflow-manual` Step 7 of an `invalid` port, it is the focus text of the branch call, without its last
+line. Write a focus text to a scratchpad file, and give the call `"$(cat '<file>')"` in place of
+`'<focus text>'`: the shell does not run what `cat` prints.
 
 **Spec text:**
 
@@ -59,25 +61,25 @@ Review the spec in <folder>. Open each of these files directly, by its path, and
 line, in parts when a read is cut: <folder>/spec.md, <folder>/plan.md, <folder>/tasks.md, <each other
 Markdown file>. The review context leaves out the text of an untracked file that is larger than 24 KB.
 The rules are in .specify/memory/constitution.md, in CLAUDE.md and in the docs that CLAUDE.md links to.
-Look for: a part of the request (the Input line of spec.md) that no requirement covers, or a requirement
-that it does not ask for; a requirement with no task, or a task with no requirement; files that contradict
-each other; an acceptance criterion that no test can prove; a failure path with no requirement or no test;
-a change to a published contract (a command, a flag, an output shape or a file format) that the spec does
-not name; scope that is accepted only because the code works that way today. Report only defects that
-matter in practice. <the skip sentence>
+Look for: a part of the request (the Input line and the clarifications of spec.md) that no requirement
+covers, or a requirement that it does not ask for; a requirement with no task, or a task with no
+requirement; files that contradict each other; an acceptance criterion that no test can prove; a failure
+path with no requirement or no test; a change to a published contract (a command, a flag, an output shape
+or a file format) that the spec does not name; scope that is accepted only because the code works that
+way today. Report only defects that matter in practice. <the skip sentence>
 ```
 
 **Assessment text:**
 
 ```text
-Review the bug assessment in <folder>. Open <folder>/assessment.md and each code file that it names
-directly, by its path, and read the assessment to its last line. Do not change any file. Check that: the
-cause is shown in the code; the fix is the smallest one that removes the cause; the listed tests would
-fail before the fix, or the assessment says why no test can catch the bug; no failure path of the fix is
-without a test; the listed files are the ones that must change; the Constitution Check is honest. For an
-upstream port, the fix is the upstream change, adapted to this repo. When the verdict is invalid, there is
-no fix and no test to judge: check only, against the code of this repo, that the bug cannot happen here,
-and that the Constitution Check is honest. Report only defects that matter in practice. <the skip sentence>
+Review the bug assessment in <folder>. Open <folder>/assessment.md and each file that it names
+directly, by its path, also the docs, and read the assessment to its last line. Do not change any file.
+Check that: the cause is shown in the code; the fix is the smallest one that removes the cause; the
+listed tests would fail before the fix and cover its failure paths, or the assessment says why no test can
+do that; the listed files are the ones that must change; the Constitution Check is honest. For an upstream
+port, the fix is the upstream change, adapted to this repo. When the verdict is invalid, there is no fix
+and no test to judge: check only, against the code of this repo, that the bug cannot happen here, and that
+the Constitution Check is honest. Report only defects that matter in practice. <the skip sentence>
 End with one line: Verdict: approve or Verdict: needs-attention.
 ```
 
