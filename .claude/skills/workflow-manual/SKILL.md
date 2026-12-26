@@ -107,8 +107,8 @@ ask. With `--ask-merge`, the merge and release questions are still asked. Step 9
     from the start (`slug=NNN-<slug>` or `SPECIFY_FEATURE_DIRECTORY=.specify/specs/NNN-<name>`), and you
     add its `Bug notes:` or `Spec:` line to the issue (REFERENCE.md "Planning mode"). Run the blind
     plan (read `REVIEW-LOOP.md` first), write the Constitution Check, in the spec flow do "The analyze
-    passes" (REFERENCE.md), and run the local review loop on the merged plan, as in Step 1, before the
-    code.
+    passes" (REFERENCE.md), and run the local review loop on the merged plan, with its own text for a
+    spec or an assessment, as in Step 1, before the code.
 - **Empty or `new`:** start at Step 1. If no task was described, ask: **Describe and plan
   (Recommended)** / **Give an issue number** / **Abort**.
 
@@ -149,10 +149,10 @@ approval.
 In the spec flow, `/speckit-analyze` must be clean before the plan review starts, and again after the
 fixes of each round ("The analyze passes" in REFERENCE.md).
 
-Run the local review loop on the approved plan (`REVIEW-LOOP.md`). Before each round, read
-REFERENCE.md "Checking review findings". A bug triage plan goes in a prompt file, as a plan-mode plan
-does. Apply confirmed findings to the plan, but ask first about one that changes the scope ("When to
-ask the user"). Correct Spec Kit files by hand.
+Run the local review loop on the approved plan (`REVIEW-LOOP.md`; a spec and a bug assessment have
+their own text there). Before each round, read REFERENCE.md "Checking review findings". A bug triage
+plan goes in a prompt file, as a plan-mode plan does. Apply confirmed findings to the plan, but ask
+first about one that changes the scope ("When to ask the user"). Correct Spec Kit files by hand.
 
 Draft the ticket from the plan: its title, body and one type label, as "Tickets" in
 `docs/development.md` says, with the `## Plan comparison` section. Pass the type label to

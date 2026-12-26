@@ -9,7 +9,8 @@ fix and test only for a ticket that used bug triage.
 - **Order:** assess in Step 1 (main checkout) or at the start of Step 4 (worktree, for a bug issue
   that already exists), then fix in Step 4, then test in Step 5. Notes go in
   `.specify/bugs/NNN-<slug>/` and are committed with the fix. They do not count toward the 3-file limit.
-  Each local reviewer reviews `assessment.md` with the plan review call of its file.
+  Each local reviewer reviews `assessment.md` with the plan review call of its file and the assessment
+  text ("The text of a spec or assessment review" in `REVIEW-LOOP.md`).
 - **Slug:** `NNN-<slug>` when the issue exists; in Step 1, before the issue exists, `<slug>` alone
   (`workflow-ticket` adds the number and the `Bug notes:` line). Apart from that number, keep
   the slug for the whole ticket; do not rename it to the branch slug. Before a Step 1 assess, check
