@@ -2,14 +2,14 @@
 kind: "issue"
 number: 95
 title: "Do not report a slow taskkill as a failed stop on Windows"
-state: "open"
-state_reason: null
+state: "closed"
+state_reason: "completed"
 labels: ["bug"]
 author: "tmathura"
 created_at: "2026-12-25T22:10:29Z"
-closed_at: null
+closed_at: "2026-12-26T15:41:10Z"
 url: "https://github.com/tmathura/antigravity-plugin-cc/issues/95"
-headings: ["Problem","Expected behaviour","Solution requirements","Acceptance criteria"]
+headings: ["Problem","Expected behaviour","Solution requirements","Acceptance criteria","Plan comparison"]
 ---
 
 # Issue #95: Do not report a slow taskkill as a failed stop on Windows
@@ -51,8 +51,38 @@ A `taskkill` that works, but is slow, stops the process and is not reported as a
 
 ## Acceptance criteria
 
-- [ ] A `taskkill` that needs more than 5 s and then works counts as a stop, with a test that does not wait that long.
-- [ ] A `taskkill` that hangs still ends with the clear error, with a test.
-- [ ] The `SessionEnd` cleanup still ends inside its budget.
-- [ ] The full test suite passes 5 runs in a row on the owner's Windows PC.
-- [ ] `npm test`, `npm run build`, `npm run check-version` and `claude plugin validate .` pass.
+- [x] A `taskkill` that needs more than 5 s and then works counts as a stop, with a test that does not wait that long.
+- [x] A `taskkill` that hangs still ends with the clear error, with a test.
+- [x] The `SessionEnd` cleanup still ends inside its budget.
+- [x] The full test suite passes 5 runs in a row on the owner's Windows PC.
+- [x] `npm test`, `npm run build`, `npm run check-version` and `claude plugin validate .` pass.
+
+## Plan comparison
+
+- All three (Codex, Copilot, Claude) agree: the limit of 5 s is one constant in the shared code, and it is raised there once. A caller with its own deadline keeps it. A `taskkill` that hangs still ends with the same error. It is a patch release, 1.0.4.
+- The number differs: Codex and Copilot say 10 s, Claude first 15 s. Measured on 2026-12-26 on the owner's PC: with 64 stops at the same time, a healthy `taskkill` needed 9.9 s. So 10 s is too near. The plan review showed that 15 s is just too long for the Stop gate in the worst case. The merged plan takes 12 s.
+- From Codex: a sum of all waits for the Stop gate, `/antigravity:cancel` and `/antigravity:setup`.
+- From Copilot: the README section "Differences from the Codex plugin" names the limit, because codex-plugin-cc has none.
+- All three: the test uses a stand-in that says how long `taskkill` needs, so no test waits. One existing test checks the number 5000, and it changes on purpose.
+- Dropped: no limit at all, as in codex-plugin-cc, because a `taskkill` that hangs would hold the command forever.
+- Not in this ticket: copilot-plugin-cc has the same limit of 5 s.
+- Seen while measuring: at 48 or more stops at the same time, Windows itself can refuse `taskkill` with `Quota violation`. That is a true failure, and the plugin reports it as one.
+- Plan review: 1 round, last result Codex needs-attention, Copilot needs-attention, last round: https://github.com/tmathura/antigravity-plugin-cc/issues/95#issuecomment-8096076484. loop ended: no finding changed a requirement or a contract
+
+Bug notes: .specify/bugs/095-allow-slow-taskkill/
+
+***
+
+**Comment** by `tmathura`, 2026-12-26T15:04:42Z, https://github.com/tmathura/antigravity-plugin-cc/issues/95#issuecomment-8096076484
+
+Plan review round 1 (2026-12-26): Codex needs-attention, 2 findings; Copilot needs-attention, 1 finding
+
+fixed: Codex: with 15 s, the Stop gate can pass the 900 s of its hook, because a cancel can wait for the state lock three times and not two. The limit is 12 s now, and the sum is 55 s of the 60 s that are left
+
+fixed: Codex: the sum for setup left out the state lock when a flag turns the gate on or off. With 12 s, the sum is 117 s of 120 s
+
+fixed: Copilot: `docs/operations.md` names only 5 seconds for a cancel. The sentence will say that this is about macOS and Linux, and name the time on Windows
+
+rejected: Codex: add a test for the sum of the waits: other: it would only repeat the same numbers. A comment at the constant says what limits it
+
+loop ended: no finding changed a requirement or a contract

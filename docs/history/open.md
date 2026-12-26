@@ -4,7 +4,7 @@ Built by `npm run history`. Do not edit. The state is that of the last export.
 
 ## Issues
 
-- [#95 Do not report a slow taskkill as a failed stop on Windows](github/2026/12/issue-095.md) (`bug`)
+None.
 
 ## PRs
 

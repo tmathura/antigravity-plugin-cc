@@ -2,23 +2,23 @@
 
 Built by `npm run history`. Do not edit. Read this page first, then check the files it links to: notes get old.
 
-- Newest date of an issue, a PR, a release or a release run in the raw copies: 2026-12-26T14:34:20Z
-- Last release: [v1.0.3](github/2026/12/release-v1.0.3.md), published 2026-12-26
+- Newest date of an issue, a PR, a release or a release run in the raw copies: 2026-12-26T15:49:18Z
+- Last release: [v1.0.4](github/2026/12/release-v1.0.4.md), published 2026-12-26
 - Decision records: 7 ([list](../decisions/README.md))
 - Gaps in the record: 39 ([list](gaps.md))
 - All entries by month: [index](README.md)
 
 ## Last merged changes
 
+- 2026-12-26: [#95 Do not report a slow taskkill as a failed stop on Windows](2026/12/ticket-095.md), released as v1.0.4 (release, release run)
 - 2026-12-26: [#106 Write each session variable once, not at each start of the hook](2026/12/ticket-106.md), released as v1.0.3 (release, release run)
 - 2026-12-26: [#101 Do not take a live process for gone when Windows misses its pipe](2026/12/ticket-101.md), released as v1.0.2 (release, release run)
 - 2026-12-26: [#63 Export the history of each ticket to the repo, as the sister repos do](2026/12/ticket-063.md), merged, not a release
 - 2026-12-26: [#60 Let workflow-auto start from a new task text](2026/12/ticket-060.md), merged, not a release
-- 2026-12-26: [#58 Colour the changed diagram boxes and add alert boxes to the spec review page](2026/12/ticket-058.md), merged, not a release
 
-## Open issues (1)
+## Open issues (0)
 
-- [#95 Do not report a slow taskkill as a failed stop on Windows](github/2026/12/issue-095.md) (`bug`)
+None.
 
 ## Open PRs (4)
 
