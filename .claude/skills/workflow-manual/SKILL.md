@@ -74,8 +74,10 @@ ask. With `--ask-merge`, the merge and release questions are still asked. Step 9
     `stateReason` is `REOPENED`, it can ask for more work. Then ask: **More work on the ticket** / **Finish
     what is left after the merge** / **Stop**. For more work, first do point 5 of "After the merge", so
     that the merged branch is not used again. If point 5 keeps a branch, stop and name it: the owner
-    decides what happens to the work on it. Then change the heading `## Plan comparison` in the issue to
-    `## Earlier plan comparison`, so that the new work gets its own plan, and do the last case below.
+    decides what happens to the work on it. The new work gets its own plan: in the issue, change the
+    heading `## Plan comparison` to `## Earlier plan comparison` and remove its `Analyze:` line. A plugin
+    ticket gets a new planning folder, `NNN-<slug>-2`, and its folder line names that one. Then do the
+    last case below.
   - A PR is merged into another base: stop and report that the change is not on `main`.
   - Anything else: look for a branch, as "Resume" says. With a branch, resume it. Without one, go on
     with the next point.
