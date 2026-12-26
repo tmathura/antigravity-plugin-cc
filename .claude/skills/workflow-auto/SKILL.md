@@ -142,6 +142,7 @@ decision. With no decision, the ticket runs as before, and the same stop holds i
 | A test would need changing (also for a review finding), an environment problem, or a fix still fails after 3 tries | Not done |
 | An unclear review finding, or a blind-plan difference that needs the owner's decision | Not done |
 | No finding of a review round changes a requirement or a contract (`REVIEW-LOOP.md`, end condition 3) | End the loop. List the round's findings, applied and rejected, under "To verify". |
+| `/speckit-analyze` is not clean after 3 passes, or a pass has an open finding for which nothing was changed ("The analyze passes" in REFERENCE.md) | Not done |
 | A review loop reaches its round limit | One more round. There is no cap. |
 | Untracked files that this ticket did not create | Not done |
 | Push protection refuses a push ("Push protection" in `SENSITIVE-TEXT.md`) | Not done, by "A secret" in "Not done", and the run stops early. Never retry and never bypass. |

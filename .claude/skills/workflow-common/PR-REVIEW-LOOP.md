@@ -56,8 +56,10 @@ Each round:
 
 4. **Check the findings** ("Checking review findings"). Here and in steps 5 and 6, the first check, the
    fixes to code and the commands run in a subagent, and the main session fixes text ("Subagents"). Fix
-   the confirmed ones, and run the commands from "Commands". If nothing was changed, skip steps 5 to 7,
-   and make no commit, because each push starts every online review again:
+   the confirmed ones, and run the commands from "Commands". When the fixes change the ticket's spec
+   folder, do "The analyze passes" (`REFERENCE.md`) right after them, before the commands. If
+   nothing was changed, skip steps 5 to 7, and make no commit, because each push starts every online
+   review again:
    - First add the record of the round to **Review rounds** in the present PR body
      (`gh pr view <n> --json body --jq .body`), in the form of step 6, with
      `gh pr edit <n> --body-file "<file>"`. Do this before any reply, so that no round looks finished
@@ -80,6 +82,8 @@ Each round:
    record" in `REVIEW-LOOP.md`, without `reviewed head:`. Its first line starts with
    `PR review round <k> (...)` and names the online reviewers, and then the reviewers of steps 5 and 6
    when they ran. An online reviewer gives no fixed verdict words: write `clean` or `<n> findings`.
+   When the round changed the spec folder, the body also has the findings of the analyze passes and the
+   `Analyze:` line, as "Code review round" says.
    The commit holds every change of the ticket. A change made after the reviews of steps 5 and 6 have
    ended goes through both again before the push.
 7. **Push and rewrite the PR body** with `workflow-pr`. It does "Spec review page" before it pushes.

@@ -94,8 +94,9 @@ ask. With `--ask-merge`, the merge and release questions are still asked. Step 9
   - Plan once, in the worktree, with the issue text. With Spec Kit, the folder has the issue number
     from the start (`slug=NNN-<slug>` or `SPECIFY_FEATURE_DIRECTORY=.specify/specs/NNN-<name>`), and you
     add its `Bug notes:` or `Spec:` line to the issue (REFERENCE.md "Planning mode"). Run the blind
-    plan (read `REVIEW-LOOP.md` first), write the Constitution Check, and run the local review loop on
-    the merged plan, as in Step 1, before the code.
+    plan (read `REVIEW-LOOP.md` first), write the Constitution Check, in the spec flow do "The analyze
+    passes" (REFERENCE.md), and run the local review loop on the merged plan, as in Step 1, before the
+    code.
 - **Empty or `new`:** start at Step 1. If no task was described, ask: **Describe and plan
   (Recommended)** / **Give an issue number** / **Abort**.
 
@@ -132,6 +133,9 @@ approval.
 - **Claude plan mode**: once the blind plan has started, `EnterPlanMode`, read the code, write the
   plan, then `ExitPlanMode` for approval.
 - **Spec Kit spec flow** and **Spec Kit bug triage**: `plan.md` says how each one plans in Step 1.
+
+In the spec flow, `/speckit-analyze` must be clean before the plan review starts, and again after the
+fixes of each round ("The analyze passes" in REFERENCE.md).
 
 Run the local review loop on the approved plan (`REVIEW-LOOP.md`). Before each round, read
 REFERENCE.md "Checking review findings". A bug triage plan goes in a prompt file, as a plan-mode plan
@@ -170,8 +174,9 @@ Read the root `CLAUDE.md` in the worktree, the docs it links to, and `.specify/m
 - When the work drifts, ask first ("When to ask the user"). After the answer, add the dated scope line
   to the issue ("Tickets") when the scope of the ticket changes.
 - When a decision, a count, the scope, the approach or the shape of a test departs from the spec, do
-  the sweep of "Keeping the spec current" in `docs/development.md` before you commit. Spec files that
-  change this way do not count toward the 3-file limit below.
+  the sweep of "Keeping the spec current" in `docs/development.md` before you commit. Before the sweep,
+  read "A later change" under "The analyze passes" in REFERENCE.md. Spec files that change this way do
+  not count toward the 3-file limit below.
 - Make one change per ticket. Do not change things nobody asked for.
 - If more than 3 hand-written files must change, stop and suggest separate tickets. Generated files
   and lockfiles do not count.
@@ -203,7 +208,8 @@ changed. With bug triage, read `BUG-TRIAGE.md` before this step (its "Input" rul
 before each commit), and add to that list the Markdown files of the bug folder, whose path is in the
 issue's `Bug notes:` line.
 List a planning folder's files by name, not the folder; `review.html` gets its own commit before the
-push (Step 8).
+push (Step 8). A commit that has spec files has the `Analyze:` line in its body ("The analyze passes" in
+REFERENCE.md).
 
 ## Step 7. Review round
 
