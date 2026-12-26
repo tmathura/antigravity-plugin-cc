@@ -213,9 +213,10 @@ done already. A resume makes no branch and no worktree for the ticket.
    `RELEASE.md` says, with its checks. Otherwise follow "Result" in "Release run". Whatever stops this
    point, also do point 8, before the run stops.
 8. Tick the acceptance boxes ("Acceptance boxes" under "Tickets" in `docs/development.md`), also on a
-   resume that finds the issue closed. Leave the issue alone when it is closed as `NOT_PLANNED` or
-   `DUPLICATE`, or when its state could not be read (the first command of
-   point 6). When a step below fails twice, stop the ticking, say so in the report, and go on.
+   resume that finds the issue closed. When a step below fails twice, stop the ticking, say so in the report,
+   and go on.
+   - Run `gh issue view <issue number> --json state,stateReason` again, because a later publish comes here
+     without point 6. When the issue is closed as `NOT_PLANNED` or `DUPLICATE`, leave it alone.
    - Read the body of the merged PR, and save the issue body. An empty body is a failure:
 
      ```bash
