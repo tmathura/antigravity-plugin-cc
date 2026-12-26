@@ -60,7 +60,10 @@ These rules apply from the port onward. Until then, a docs change gets a review 
 
 ## Docs
 
-- Each fact lives in one file. Other files link to it.
+- Each fact lives in one file. Other files link to it. This holds for the files of a spec folder too,
+  with the exceptions in the [constitution](../.specify/memory/constitution.md)
+  ("Implementation-to-Spec Consistency").
+- The steps to operate the plugin are in [operations.md](operations.md), not in a spec.
 - Change the docs in the same PR as the behaviour.
 - Write plainly, in the style of ASD-STE100: short sentences, one idea in each, everyday words. Keep
   code names exactly as they are.
