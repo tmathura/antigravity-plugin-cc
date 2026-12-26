@@ -19,9 +19,11 @@ fix and test only for a ticket that used bug triage.
 - **Input:** pull `main` before assess in the main checkout. For an issue, pass the text from
   `gh issue view <n>`, not the URL. Before each commit of the bug folder, after the staging,
   check the text that the commit will hold for a token, password or signed URL (constitution
-  Principle IV). Use `git diff --staged --text -- .specify/bugs/` and ignore the removed lines.
-  `--text` also shows the text of `review.html`, which a plain diff hides. A find in a page that
-  `spec-review-page` built comes from the Markdown: stop and report. For any other find, first run
+  Principle IV). Use
+  `git diff --staged --text -- .specify/bugs/ ':(exclude,glob).specify/bugs/*/review.md'` and ignore
+  the removed lines. The review page is no bug note: its build checks its text. Leave the `:(exclude...)`
+  part out when the first line of the staged `review.md` is not the marker of `spec-review-page`,
+  because then somebody wrote it by hand. For a find, first run
   `git diff --name-only -- <file>`. If it prints the file, the file has a change that is not staged:
   stop and report, and stage nothing. Otherwise remove the text from the file, stage the file again,
   and check again.
@@ -75,7 +77,7 @@ fix and test only for a ticket that used bug triage.
     Its new or ported test follows "Failing test first".
   - Verdict `invalid` (the bug does not apply): do not run fix or test. Step 7 reviews
     `assessment.md` only. The PR holds `assessment.md` and the `UPSTREAM.md` row set to `skipped`
-    with the reason, and no `review.html` ("Spec review page" in `REFERENCE.md`). Not a release.
+    with the reason, and no `review.md` ("Spec review page" in `REFERENCE.md`). Not a release.
   - Otherwise the PR sets the row to `ported`. Differences from upstream go, with their reason, in
     the README section "Differences from the Codex plugin". The PR lists the upstream files and
     commit, and says they were read line by line.

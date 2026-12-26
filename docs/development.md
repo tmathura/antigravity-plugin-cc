@@ -56,14 +56,14 @@ How work moves from an idea to `main`. The rules behind these steps are in the
 6. Commit with the subject `[#n] Imperative description`.
 7. Review the branch in rounds. In each round, run these reviews at the same time:
    the branch review of each local reviewer (its file gives the call), and a code review of the diff
-   with its check against `CLAUDE.md` and the docs it links to. Tell all of them, here and in step 9, to skip a `review.html`
-   that `spec-review-page` built. Fix the confirmed findings, record rejected ones with the
+   with its check against `CLAUDE.md` and the docs it links to. Tell all of them, here and in step 9,
+   to skip a `review.md` that `spec-review-page` built. Fix the confirmed findings, record rejected ones with the
    reason, test, and commit. Stop when every finding of the round was rejected in an earlier round and
    is rejected again, when all of them approve with no finding to fix, or when no finding of the round
    changes a requirement or a contract (the exact rule is in `.claude/skills/workflow-common/REVIEW-LOOP.md`). If a local reviewer is not set up, run this step and step 9 without it, and
    say so in the PR.
 8. Before each push, also in step 9, build the spec review page of the planning folder once, unless
-   it is up to date with the Markdown there ("Spec review page" under "Checking review findings" in
+   it is up to date with the other Markdown there ("Spec review page" under "Checking review findings" in
    `.claude/skills/workflow-common/REFERENCE.md`). The page gets its own commit and no review round.
    Then open a PR into `main`. The online reviewers review each push.
 9. Review the PR in rounds. In each round, read every review, including findings that are only in a
@@ -272,7 +272,7 @@ Things to know:
   `test.md` always describes the present fix.
 - The full rules for the failing test, the `Mode:` line and a later fix are in
   `.claude/skills/workflow-common/BUG-TRIAGE.md`.
-- The bug folder gets a `review.html` as a spec folder does, by the same rule, which builds or
+- The bug folder gets a `review.md` as a spec folder does, by the same rule, which builds or
   refreshes the page once before each push ("Spec review page" under "Checking review findings" in
   `.claude/skills/workflow-common/REFERENCE.md`). An upstream port with verdict `invalid` gets
   none: its PR holds only `assessment.md` and the `UPSTREAM.md` row. If a review round changes the
@@ -293,7 +293,7 @@ one sweep before you push:
    rejected alternative.
 2. Add a dated entry under "Clarifications" in `spec.md`. Change the fact in the one file that states
    it. For added work, add a suffixed task to `tasks.md`, such as `T053b`. Then look in every file of
-   the folder, but not in the generated `review.html` (step 5), for the old and the new value, and for
+   the folder, but not in the generated `review.md` (step 5), for the old and the new value, and for
    text that says or follows from the old decision in other words, such as the structure and phases in
    `plan.md`. Replace each copy with a link to the file that states the fact, and correct the other
    text. Keep the dated record. Keep a copy that a `/speckit-*` skill needs, with the new value. Move a

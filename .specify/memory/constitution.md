@@ -203,7 +203,7 @@ Why: the owner follows upstream releases. An upstream change must land in the sa
 - Each fact, such as a number, a rule, a contract shape or a decision, MUST be stated in one file of
   the folder. The other files link to it or give its id. A change is made in that file. A copy that is
   found in the change MUST be replaced by a link. Files that a feature adds, such as a call-site map,
-  count too. The generated `review.html` does not count.
+  count too. The generated `review.md` does not count.
 - The dated entry in `research.md` and under "Clarifications" in `spec.md` is the record, not a copy.
   A copy that a `/speckit-*` skill needs is allowed, and MUST change with its source. Examples are a
   field limit in a task, and the setup and test commands in `quickstart.md` that prove the feature.
@@ -216,4 +216,4 @@ Why: the owner follows upstream releases. An upstream change must land in the sa
 Why: the agent trusts the spec folder at the start of each session. Each copy of a fact can go
 stale, and reviews then find the copies one at a time.
 
-**Version**: 2.4.0 | **Ratified**: 2026-12-17 | **Last Amended**: 2026-12-26
+**Version**: 2.4.1 | **Ratified**: 2026-12-17 | **Last Amended**: 2026-12-26

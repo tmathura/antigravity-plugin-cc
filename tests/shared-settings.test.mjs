@@ -125,7 +125,7 @@ test("the deny rules refuse no command of the workflow", () => {
     'git -C "$MAIN" push --no-follow-tags origin "<merge commit>:refs/tags/vX.Y.Z"',
     "git reset --hard <first commit>",
     "git clean -fd",
-    "git restore --source=<HEAD> --staged --worktree -- <folder>/review.html",
+    "git restore --source=<HEAD> --staged --worktree -- <folder>/review.md",
     'git -C "$MAIN" pull --ff-only origin main',
     'git -C "$MAIN" fetch origin',
     "git add --chmod=+x .specify/scripts/bash/*.sh",

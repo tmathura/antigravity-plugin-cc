@@ -50,7 +50,7 @@ docs/                             architecture, configuration, operations, conve
 .claude/settings.json             shared Claude Code settings (see "Shared settings")
 .claude/skills/speckit-*          Spec Kit skills (managed, do not edit)
 .claude/skills/workflow-*         the ticket workflow skills (written for this repo, edit as normal)
-.claude/skills/spec-review-page   builds review.html, a one-page reading aid, in a spec or bug folder
+.claude/skills/spec-review-page   builds review.md, a one-page reading aid, in a spec or bug folder
 ```
 
 ## Commands
