@@ -211,34 +211,36 @@ Do the same when a report does not come.
 
 `/speckit-analyze` is required in the spec flow. Run it after `/speckit-tasks`, before the plan review,
 until it is clean. Run it again after the fixes of each plan review round, before the end conditions
-of the loop. One run is a pass. `.specify/feature.json` must name the folder of this ticket. A new
-worktree has no such file, so write it first, from the `Spec:` line of the issue ("Using it" in
-`docs/development.md`). A run that fails is no pass: handle it as a step skill that fails.
+of the loop. The findings of a pass in a review round count as findings of that round. One run is a
+pass. `.specify/feature.json` must name the folder of this ticket. A new worktree has no such file, so
+write it first, from the `Spec:` line of the issue ("Using it" in `docs/development.md`). A run that
+fails is no pass: handle it as a step skill that fails.
 
 1. Check each finding of the pass ("Checking review findings", below). Fix a confirmed one by hand in
-   the spec folder, or leave it and write the reason. A rejected one is left with its reason. Ask first
-   about a fix that changes the scope. A confirmed conflict with the constitution is never left. A
-   finding stays open until it is fixed or left with a reason, also when a later pass does not name it.
-   Then run the next pass, unless point 2 or 3 ends the passes.
-2. A pass is clean when it reports nothing, or only findings that were left with a reason, and no
-   earlier finding is open.
+   the spec folder. A rejected one is left, with its class and reason. Only the owner can leave a
+   confirmed one (point 3), but never a conflict with the constitution. Ask first about a fix that
+   changes the scope. A finding stays open until it is fixed or left, also when a later pass does not
+   name it. Then write the line of point 4, and run the next pass, unless point 2 or 3 ends the passes.
+2. A pass is clean when it reports nothing, or only findings that were left, and no earlier
+   finding is open.
 3. Stop after 3 passes that were not clean, or after a pass with an open finding for which nothing was
-   changed. Write the record of point 5, then ask: **Three more passes (Recommended)** / **Leave the
+   changed. Write the line of point 4, then ask: **Three more passes (Recommended)** / **Leave the
    open findings, each with its reason** / **Stop**. After the second answer, one more pass must be
    clean.
-4. When a pass is clean, write this line in the `## Plan comparison` section of the issue, above the
-   line on the plan review: `Analyze: clean after <n> passes; left: <finding>: <reason>`, or
-   `left: none`. While there is no issue, write it in that section of the ticket draft. When the issue
-   has no such section yet, add it with the whole comparison. The body of the commit that holds the
-   spec change has the same line. A spec with no such line in the issue has not passed.
-5. A stop writes `Analyze: not clean after <n> passes; open: <finding>` in the same place, or
-   `open: none` when each finding was fixed but no pass was clean yet. When the run goes on, these
-   findings are still open and the passes count on. The next `Analyze:` line replaces this one.
+4. After each pass, write one line in the `## Plan comparison` section of the issue, above the line on
+   the plan review. It replaces the line of the pass before:
+   - `Analyze: clean after <n> passes; left: <finding>: <class>: <reason>`, or `left: none`;
+   - `Analyze: not clean after <n> passes; open: <finding>; left: <finding>: <class>: <reason>`, with
+     `none` for an empty list. A session that goes on takes the count and both lists from this line.
+
+   While there is no issue, write it in that section of the ticket draft. When the issue has no such
+   section yet, add it with the whole comparison. The body of the commit that holds the spec change has
+   the clean line too. A spec with no clean line in the issue has not passed.
 
 **A later change.** Before you change a file in the spec folder after a clean pass, take the `Analyze:`
 line out of the issue, or out of the ticket draft (also for an edit after **Edit first**). After the
-change, do the passes again, counted from 1, and write the new line. A tick in `tasks.md`,
-`review.html` and the issue number that `workflow-ticket` adds are no such change.
+change, do the passes again, counted from 1. A tick in `tasks.md`, `review.html` and the issue number
+that `workflow-ticket` adds are no such change.
 
 ### Planning mode
 

@@ -46,6 +46,7 @@ The PR is ready when all of these are true:
   `git rev-parse HEAD`. Read it after the checks have ended: while a required check runs, the state
   is `BLOCKED`.
 - The working tree is clean.
+- In the spec flow, the issue has an `Analyze: clean` line ("The analyze passes" in REFERENCE.md).
 
 **Wait for the checks.** Read `gh pr view <n> --json mergeable` before the wait, and again each
 time that an expected check is not listed. When it is `CONFLICTING`, stop the timer and wait no
