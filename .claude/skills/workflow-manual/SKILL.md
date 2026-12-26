@@ -71,10 +71,12 @@ ask. With `--ask-merge`, the merge and release questions are still asked. Step 9
     more than one open PR, stop and ask which one.
   - A PR is merged into `main`: do "After the merge" in `pr-and-merge.md`, for the one with the
     latest `mergedAt`, and name an open PR if there is one. But when the issue is open and its
-    `stateReason` is `REOPENED`, it can ask for more work. Then ask: **More work on the ticket** / **Finish
-    what is left after the merge** / **Stop**. For more work, first do point 5 of "After the merge", so
-    that the merged branch is not used again, and then the last case below. If point 5 keeps a branch,
-    stop and name it: the owner decides what happens to the work on it.
+    `stateReason` is `REOPENED`, it can ask for more work. Then ask: **A new ticket for the new work
+    (Recommended)** / **Finish what is left after the merge** / **Stop**. New work never goes on under the
+    merged ticket, because its plan, its planning folder and its PR are finished. For a new ticket, do
+    Step 1 with the new request. When the new issue exists, do "After the merge" for this ticket, which
+    closes its issue, and go on with the new issue at Step 2. For the second answer, do only "After the
+    merge".
   - A PR is merged into another base: stop and report that the change is not on `main`.
   - Anything else: look for a branch, as "Resume" says. With a branch, resume it. Without one, go on
     with the next point.
@@ -111,8 +113,8 @@ git -C "$MAIN" ls-remote --heads origin "feature/<n>-*" "bugfix/<n>-*"
 ```
 
 The same name here and on `origin` is one branch. When there are two or more different names, stop and
-ask. When there is one, read `resume.md`. It finds where the run stopped, and says from which step to
-go on.
+ask. When there is one, read `resume.md`. It finds where the run stopped, and its table says from which
+step to go on, also when a part of the planning is missing.
 
 ## Step 0. Track the steps
 
@@ -163,7 +165,9 @@ Read the root `CLAUDE.md` in the worktree, the docs it links to, and `.specify/m
 ## Step 4. Implement
 
 - For an existing issue that has not been planned yet, plan it first ("Input", a ticket id with no
-  branch), and add the comparison to the issue (REFERENCE.md "Blind plan").
+  branch), and add the comparison to the issue (REFERENCE.md "Blind plan"). When the issue has a
+  `## Plan comparison` with an end line of its plan review, and a plugin ticket also its planning folder,
+  the planning is done: do not ask for the mode, and do not plan again.
 - Before you write code, say in a few lines which files you will change and why.
 - The implementation runs in a subagent ("Subagents" in REFERENCE.md): the `tasks.md` work,
   `/speckit-bug-fix`, or the edits of a plan-mode plan. The decisions below stay in the main session.
