@@ -11,7 +11,8 @@ shows these rules:
 - ESM `.mjs` files. Imports use the `node:` prefix: built-ins first, then a blank line, then local
   files (`scripts/lib/git.mjs`).
 - Double quotes, semicolons, 2-space indent, LF line endings.
-- Small functions with named exports. Helpers stay private to their module.
+- Small functions with named exports. Helpers stay private to their module until a second module of
+  this repo needs one. Then the helper is exported and used, not copied.
 - Collaborators come in through an `options` argument, so that tests can replace them, as
   `runCommandImpl` and `killImpl` do in `scripts/lib/process.mjs`.
 - Functions return a result object (`{ status, stdout, stderr, error }`). A `*Checked` version throws
@@ -23,6 +24,11 @@ Where this repo is different from upstream:
 
 - Start child processes with an argument array and no shell. Upstream `scripts/lib/process.mjs` uses a
   shell on Windows. This repo does not (constitution, Principle IV).
+- Use the code that is in the repo already before you write new code, and do not copy it. But code
+  that mirrors upstream keeps the upstream modules, also when that means a copy (constitution,
+  Principle II).
+- A change may hold a refactor that it needs and that keeps the behaviour of each existing caller. The
+  plan names it, with the callers that change and the reason (constitution, "Development workflow").
 - No runtime dependencies.
 - Rename `codex` to `antigravity` in names. The CLI itself is `agy`.
 

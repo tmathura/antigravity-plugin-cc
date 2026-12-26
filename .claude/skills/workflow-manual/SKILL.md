@@ -30,13 +30,14 @@ Also stop and ask:
   open, or an issue that says too little to plan. Never answer it with a guess.
 - **Drift:** the work needs less scope, more scope, or another approach than the issue or the approved
   plan names, or an acceptance criterion turns out to be wrong. A small choice inside the agreed plan
-  is no drift.
+  is no drift. A refactor that the change needs (Step 4) is no drift either.
 - **A finding changes the scope:** its fix needs a new dependency, changes a requirement or a contract
   ("A requirement or a contract" in "Checking review findings" in REFERENCE.md), needs a change of the
   constitution, or needs work outside the issue that the ticket cannot do without. When its fix does
   none of these, a finding that shows that the code breaks a requirement or a contract is a normal fix.
   A better technical choice inside the agreed plan is a normal fix too, also when the plan or the spec
-  records the choice. Other work outside the issue gets its own ticket.
+  records the choice. So is a refactor that the change needs (Step 4): it is not work outside the issue.
+  Other work outside the issue gets its own ticket.
 
 **An answer that the owner gave already** counts by the rules of "Answers of the owner" (in "Each ticket"
 of `workflow-auto`): do not ask that question again. Here the answer can also be in this chat, or in the
@@ -195,6 +196,14 @@ Read the root `CLAUDE.md` in the worktree, the docs it links to, and `.specify/m
   read "A later change" under "The analyze passes" in REFERENCE.md. Spec files that change this way do
   not count toward the 3-file limit below.
 - Make one change per ticket. Do not change things nobody asked for.
+- From the planning on, look for existing code first, use it, and do not copy it. But code that mirrors
+  upstream keeps the upstream modules, also when that means a copy (constitution, Principle II).
+- A refactor that the change needs, and that keeps the behaviour of each existing caller, is part of the
+  change when the planning text (the plan, the spec or the bug notes) names it, with the callers that
+  change and the reason (constitution, "Development workflow"). When the need shows only in the work, add
+  it to the planning text first; for a plan-mode plan, that is the `## Plan comparison` of the issue. The
+  exception is a bug fix that has started: `fix.md` names it under "Deviations from Assessment", when that
+  file is written or changed after the fix.
 - If more than 3 hand-written files must change, stop and suggest separate tickets. Generated files
   and lockfiles do not count.
 - When behaviour changes, update the docs in the same change.

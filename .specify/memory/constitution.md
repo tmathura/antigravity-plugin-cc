@@ -36,6 +36,11 @@ Why: the owner follows upstream releases. An upstream change must land in the sa
   repos.
 - Code from other Antigravity ports, such as other Antigravity plugins for Claude Code, MUST NOT be
   copied. Those repos are read for ideas only.
+- Code that is in the repo already MUST be used before new code is written. It MUST NOT be copied.
+  The exception is code that mirrors upstream codex-plugin-cc: it keeps the upstream module
+  boundaries (Principle I), also when that means a copy.
+- A copy that is on `main` already, and that the change does not need, is out of the scope of the
+  change.
 - Other Antigravity plugins for Claude Code MUST NOT be installed. Review tools that the owner
   chooses, such as the Codex and Copilot plugins used in the workflow, are allowed.
 - The plugin MUST NOT have runtime npm dependencies. It uses Node built-ins only.
@@ -153,6 +158,10 @@ Why: the owner follows upstream releases. An upstream change must land in the sa
 
 - Each change has one GitHub issue and one branch, `<type>/<n>-<slug>`, in its own worktree. Commit
   subjects are `[#n] Imperative description`. PRs are squash-merged into `main`.
+- A change MAY hold the refactor that it needs: existing code is moved or reshaped, for example so
+  that a new caller can use it, and each existing caller keeps its behaviour. The plan, the spec or
+  the bug notes MUST name it, with the callers that change and the reason. Any other refactor is its
+  own ticket.
 - A plan's Constitution Check MUST mark each principle as met (with the planned proof), not relevant
   (with the reason), or not met. "Not met" is allowed only where a principle allows a change. It then
   needs the owner's approval and a line in Complexity Tracking. Anything else needs an amendment.
@@ -204,4 +213,4 @@ Why: the owner follows upstream releases. An upstream change must land in the sa
 Why: the agent trusts the spec folder at the start of each session. Each copy of a fact can go
 stale, and reviews then find the copies one at a time.
 
-**Version**: 2.2.0 | **Ratified**: 2026-12-17 | **Last Amended**: 2026-12-26
+**Version**: 2.3.0 | **Ratified**: 2026-12-17 | **Last Amended**: 2026-12-26
