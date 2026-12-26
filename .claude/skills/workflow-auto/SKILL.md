@@ -60,17 +60,19 @@ text" in `SENSITIVE-TEXT.md` on it. On a find, or when the check cannot finish, 
 Say only the kind and the place of the find, or that the check failed. Do the same check on each other copy
 of the text, or of a question about it, before you write it to the report or the last message.
 
-**Then end all start checks,** those of "Input" and of "The report". Only then start `workflow-manual` with
-`new`, and give its Step 1 the task text. The table in "Each ticket" answers its questions. So the run
-approves the plan and the ticket draft itself. List both under "To verify", with the link of the issue. When
-the issue exists, write its number to the report at once. Then finish Step 1 (the kept plan review rounds
-and the line on the plan review). The same run goes on at Step 2, and does not plan again.
+**Then end all start checks,** those of "Input" and of "The report". One more is only for a new task: when the
+main checkout has an untracked planning folder (`git status --porcelain`), stop and name it. Only then start
+`workflow-manual` with `new`, and give its Step 1 the task text. The table in "Each ticket" answers its
+questions. So the run approves the plan and the ticket draft itself. List both under "To verify", with the
+link of the issue. When the issue exists, write its number to the report at once. Then finish Step 1 (the
+kept plan review rounds and the line on the plan review). The same run goes on at Step 2, and does not plan again.
 
 **Never make a second issue.** `workflow-ticket` can fail, or its answer can be lost, after GitHub made the
-issue. So before each call, save the checked draft (title, type label, body) to
-`<scratchpad>/new-task-draft.md`, and write its path, the planning folder and `create calls: <n>`, with this
-call counted, to the report. When the skill gave a number, take that issue. Otherwise look for it after each failed try, and also after a
-summary when the report still says `issue: not made yet` and has a `create calls:` line:
+issue. So before each call, do "The check of a text" in `SENSITIVE-TEXT.md` on the draft, so that the skill
+has nothing to take out of it. Save it (title, type label, body) to `<scratchpad>/new-task-draft.md`, and write
+its path, the planning folder and `create calls: <n>`, with this call counted, to the report. When a failed
+call gave no number, look for the issue. Do that also after a summary, when the report still says
+`issue: not made yet` and has a `create calls:` line:
 
 ```bash
 gh issue list --author @me --state open --limit 1000 --json number,title,body,createdAt
@@ -79,8 +81,9 @@ gh issue list --author @me --state open --limit 1000 --json number,title,body,cr
 It is the issue with the title and the `## Problem` section of the draft, made after the run started. The rest
 of the body can differ, because later steps add the folder line and the line on the plan review.
 
-- Exactly one: take it. Do only the steps of `workflow-ticket` that are left after the create call, and
-  never give that skill the draft again. When they fail again, the ticket is Not done.
+- A number from the failed call, or exactly one issue: take it. Do only the steps of `workflow-ticket` that
+  are left after the create call, before anything else, and never give that skill the draft again. When they
+  fail again, the ticket is Not done.
 - None: create the issue, but never try more than twice. After the second failure, the task is Not done.
 - More than one, or a search that fails twice: the task is Not done. Say that the issue can exist.
 
