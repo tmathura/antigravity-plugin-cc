@@ -22,8 +22,8 @@ The page answers, in order: what is this, what changed since I last looked, how 
 does it look like in practice, who does it break, what should I check. Everything else is collapsed
 until needed. Do not relax these rules:
 
-- **No review controls.** No dropdowns, checkboxes, note boxes, verdicts, progress counters or
-  exports.
+- **No review controls.** No dropdowns, checkboxes, note fields for the reviewer, verdicts, progress
+  counters or exports.
 - **Budget.** Sections 1 to 6 together stay under about 1800 words. At most three diagrams open on
   the page. At most five worked examples. At most ten things to check. If there is more, cut, or
   collapse into section 7.
@@ -31,6 +31,23 @@ until needed. Do not relax these rules:
 - **Diagrams show a mechanism**, not a list of boxes: what flows where, which edge is added or
   removed, what a request passes through. Prefer a before-and-after. Use a fenced `mermaid` block.
   Do not put `;` in diagram text: mermaid reads it as the end of a statement.
+- **Colours show what changed.** In a `flowchart`, give each removed, new or changed box its class
+  (`A["old check"]:::removed`), and copy the `classDef` lines of the classes in use. Put `,` between
+  the parts, never `;`. A box that stays the same has no class. Use no colours in a
+  `sequenceDiagram`: GitHub shows an error for them.
+
+  ```text
+  classDef removed fill:#ffebe9,stroke:#cf222e,color:#1f2328
+  classDef new fill:#dafbe1,stroke:#1a7f37,color:#1f2328
+  classDef changed fill:#fff8c5,stroke:#9a6700,color:#1f2328
+  ```
+
+  The words of the box still say what changed, because a colour alone does not reach every reader.
+- **At most two alert boxes on a page**, each only where it fits: `WARNING` or `CAUTION` above "What
+  breaks for someone else", `IMPORTANT` for the one decision that the reviewer must judge, `NOTE` for
+  a promise that nothing changes, `TIP` for where to start reading. Write the marker, such as
+  `> [!WARNING]`, alone on the first line, and start each next line with `>`. Put a box only at the
+  top level, never in a list, a table or a `<details>` part.
 - **Plain writing.** Simplified Technical English. Short sentences, one thought each, everyday words.
   Keep exact identifiers, metric names and codes as written.
 
@@ -114,8 +131,8 @@ Section order and content:
 | What to check before approving | Each deviation from the assessment ("Deviations from Assessment"), a check that failed, was skipped or is partial, an open question still open, a residual risk ("Residual Risks"), and the Constitution Check rows that need proof. |
 | Look-ups | Glossary, and one line per changed file with its line in "Changes". |
 
-Use only what GitHub shows: headings, tables, lists, fenced `mermaid` blocks, and `<details>` with a
-`<summary>`. Write them like this:
+Use only what GitHub shows: headings, tables, lists, alert boxes, fenced `mermaid` blocks, and
+`<details>` with a `<summary>`. Write them like this:
 
 - In a table, write `\|` for a pipe that is part of the text.
 - Leave an empty line after the `<summary>` line and after `</details>`. If not, GitHub shows the
@@ -169,10 +186,15 @@ It prints every cited line: read each one against the claim it supports. It also
 and the diagram count of the content outside `<details>`: check the budget. The build passed only when
 it ended with exit 0 and its last line starts with `wrote`.
 
+The build cannot check the colours, the diagrams or the alert boxes, because GitHub's renderer for
+`gh api markdown` does not draw them.
+
 ## Step 5: Hand over
 
 Tell the reviewer, in a few lines: the path of the page, what moved since the last page if there was
-one, and which items in section 6 are new. Do not repeat the page. Do not commit `review.md` unasked.
+one, and which items in section 6 are new. Say also that the build did not check the colours, the
+diagrams and the alert boxes, and that the owner looks at them on GitHub, in the light and the dark
+theme. Do not repeat the page. Do not commit `review.md` unasked.
 
 ## What not to do
 
