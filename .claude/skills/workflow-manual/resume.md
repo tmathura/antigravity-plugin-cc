@@ -42,9 +42,9 @@ that still holds the placeholders of its template counts as not there.
 
 **The bug test is due** when `fix.md` has the status `applied` and asks for no new assessment, and
 `test.md` is not there. Before the next commit, push or merge, whatever the row: compare the code with
-`fix.md`, write a missing dated entry ("A later fix" in `BUG-TRIAGE.md`), then run `/speckit-bug-test`.
-When nothing shows that the test failed before that fix, first see it fail as "Failing test first" there
-says.
+`fix.md`, write a missing dated entry ("A later fix" in `BUG-TRIAGE.md`), then run `/speckit-bug-test`,
+unless Step 5 comes next and runs it. When nothing shows that the test failed before that fix, first see
+it fail as "Failing test first" there says.
 
 "The work" is a commit with changes of the ticket other than its planning folder. The bug folder of a
 ticket that moves to the spec flow counts as planning folder too, until it is removed. A file that is surely

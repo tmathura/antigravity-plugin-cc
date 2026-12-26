@@ -49,13 +49,18 @@ fix and test only for a ticket that used bug triage.
   - When `/speckit-plan` has written `research.md`, put the cause and its evidence there by hand. Only
     then remove the bug folder.
   - When this need shows only after the fix has started, first change the last line of `assessment.md`
-    to `Mode: spec flow`, so that a resume stops here too. Then ask instead: **New ticket in the spec
-    flow, and close this one (Recommended)** / **Stop**. The branch and its fix stay as they are. After
-    either answer, make an open PR of this ticket a draft and say why in its body, so that it is not
-    merged. (Under `workflow-auto`, "Not done" makes the draft.)
+    to `Mode: spec flow`, and write one line above it: that the fix had started, why the need shows, and
+    the finding if there is one. So a resume stops here too and asks the same question. Then ask
+    instead: **New ticket in the spec flow, and close this one (Recommended)** / **Stop**. After either
+    answer, make an open PR of this ticket a draft and say why in its body, so that it is not merged.
+    (Under `workflow-auto`, "Not done" makes the draft.) After the first answer, do Step 1 of
+    `workflow-manual` for the new ticket, with the cause, its evidence and a link to this issue. Then
+    close this issue with a link to the new one. The new ticket gets its own branch. This branch and its
+    fix stay as they are, only to read.
   - For a finding whose fix changes a contract, that question takes the place of **Apply it** /
     **Reject it**, and has a third answer: **Reject the finding**. Then the line becomes
-    `Mode: bug triage` again, and the PR stays as it is.
+    `Mode: bug triage` again, and the line above it goes out. A PR that this rule made a draft before
+    is marked ready, and the reason goes out of its body.
 - **Failing test first:** the prompt of each fix of a logic bug says: write the test, run it, see it
   fail for the cause in `assessment.md` (for a later fix: for the failure or the finding in the
   prompt), and only then change the code. A test that already fails for that cause is enough. A test
