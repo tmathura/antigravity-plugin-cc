@@ -922,7 +922,7 @@ test("the generated pages list the entries, the open items and the state", () =>
 
   const current = read(root, "docs/history/current-state.md");
   // The newest event, not GitHub's "updated" time (2026-11-09 in the open PR of this fixture).
-  assert.match(current, /- Newest item opened, closed, merged or published in the raw copies: 2026-11-03T13:00:00Z/);
+  assert.match(current, /- Newest date of an issue, a PR, a release or a release run in the raw copies: 2026-11-03T13:00:00Z/);
   assert.ok(!Object.values(snapshot(root)).join("\n").includes("updated_at"));
   assert.match(current, /- Last release: \[v0\.2\.0\]\(github\/2026\/11\/release-v0\.2\.0\.md\), published 2026-11-03/);
   assert.match(current, /- Decision records: 1 /);

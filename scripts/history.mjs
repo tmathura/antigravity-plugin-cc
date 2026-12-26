@@ -1517,8 +1517,9 @@ export function computeBuild(root) {
   );
 
   const stateFile = `${HISTORY}/current-state.md`;
-  // The newest date of an item, not of a comment or a review. GitHub's own "updated" time is not used: it also
-  // changes when an export PR refers to the issue, so each export would change the page again.
+  // The newest date of an item or a release run, not of another comment or a review. GitHub's own "updated"
+  // time is not used: it also changes when an export PR refers to the issue, so each export would change
+  // the page again.
   const stamp =
     [...raw, ...runs]
       .flatMap((item) => [item.created_at, item.closed_at, item.merged_at, item.published_at, item.date])
@@ -1539,7 +1540,7 @@ export function computeBuild(root) {
       "",
       "Built by `npm run history`. Do not edit. Read this page first, then check the files it links to: notes get old.",
       "",
-      `- Newest item opened, closed, merged or published in the raw copies: ${stamp === "" ? "no export yet" : stamp}`,
+      `- Newest date of an issue, a PR, a release or a release run in the raw copies: ${stamp === "" ? "no export yet" : stamp}`,
       `- Last release: ${lastRelease ? `${link(stateFile, lastRelease.file, lastRelease.tag)}, published ${day(lastRelease.published_at)}` : "none"}`,
       `- Decision records: ${decisions.length} (${link(stateFile, `${DECISIONS}/README.md`, "list")})`,
       `- Gaps in the record: ${gaps.length} (${link(stateFile, gapsFile, "list")})`,
