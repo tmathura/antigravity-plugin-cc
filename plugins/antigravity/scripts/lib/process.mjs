@@ -276,7 +276,8 @@ function isAlive(target, killImpl, darwin = false) {
 // Windows removes a named pipe when its process ends, also when it is killed, so a pipe that is still
 // there proves that its holder lives. A connect would use up the pipe while the holder is busy.
 function pipeExists(name) {
-  return fs.readdirSync(PIPE_FOLDER).includes(name);
+  // Windows can leave a pipe out of one list while other pipes come and go.
+  return fs.readdirSync(PIPE_FOLDER).includes(name) || fs.readdirSync(PIPE_FOLDER).includes(name);
 }
 
 function openPipe() {
