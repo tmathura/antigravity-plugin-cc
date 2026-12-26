@@ -46,8 +46,9 @@ until needed. Do not relax these rules:
 - **At most two alert boxes on a page**, each only where it fits: `WARNING` or `CAUTION` above "What
   breaks for someone else", `IMPORTANT` for the one decision that the reviewer must judge, `NOTE` for
   a promise that nothing changes, `TIP` for where to start reading. Write the marker, such as
-  `> [!WARNING]`, alone on the first line, and start each next line with `>`. Put a box only at the
-  top level, never in a list, a table or a `<details>` part.
+  `> [!WARNING]`, alone on the first line, and start each next line with `>`. Leave an empty line
+  before and after a box, or GitHub joins two boxes. Put a box only at the top level, never in a list,
+  a table or a `<details>` part.
 - **Plain writing.** Simplified Technical English. Short sentences, one thought each, everyday words.
   Keep exact identifiers, metric names and codes as written.
 
@@ -186,8 +187,8 @@ It prints every cited line: read each one against the claim it supports. It also
 and the diagram count of the content outside `<details>`: check the budget. The build passed only when
 it ended with exit 0 and its last line starts with `wrote`.
 
-The build cannot check the colours, the diagrams or the alert boxes, because GitHub's renderer for
-`gh api markdown` does not draw them.
+The build does not check the colours, the diagrams or the alert boxes. `gh api markdown` draws no
+diagram, and the build looks only at the links and the Sources list in its answer.
 
 ## Step 5: Hand over
 
