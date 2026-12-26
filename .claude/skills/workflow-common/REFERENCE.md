@@ -225,8 +225,10 @@ fails is no pass: handle it as a step skill that fails.
    finding is open.
 3. Stop after 3 passes that were not clean, or after a pass with an open finding for which nothing was
    changed. Write the line of point 4 with `; stopped` at its end, then ask: **Three more passes
-   (Recommended)** / **Leave the open findings, each with its reason** / **Stop**. After the first
-   answer, the count to 3 starts again. After the second, one more pass must be clean.
+   (Recommended)** / **Leave the open findings, each with its reason** / **Stop**. Write the answer
+   in the line before the next pass: take out `; stopped`, and move each finding that the owner leaves
+   from `open` to `left`. After the first answer, `<n>` starts again at 1. After the second, one more pass
+   must be clean.
 4. After each pass, write one line in the `## Plan comparison` section of the issue, above the line on
    the plan review. It replaces the line of the pass before:
    - `Analyze: clean after <n> passes; left: <finding>: <class>: <reason>`, or `left: none`;
@@ -236,13 +238,13 @@ fails is no pass: handle it as a step skill that fails.
 
    While there is no issue, write it in that section of the ticket draft. When the issue has no such
    section yet, add it with the whole comparison. The body of the commit that holds the spec change has
-   the clean line too. A spec with no clean line in the issue has not passed.
+   the same line. A spec with no clean line in the issue has not passed.
 
 **A later change.** Before you change a file in the spec folder after a clean pass (also for an edit
 after **Edit first**), change the line in the issue or in the ticket draft to
 `Analyze: not clean after 0 passes; open: none; left: <the list as it was>`. After the change, do the
-passes again, counted from 1. Check a finding that was left again only when the change touches it. A tick in `tasks.md`, `review.html` and the issue number
-that `workflow-ticket` adds are no such change.
+passes again, counted from 1. A finding that was left stays left, unless the change touches it. A tick in
+`tasks.md`, `review.html` and the issue number that `workflow-ticket` adds are no such change.
 
 ### Planning mode
 

@@ -276,7 +276,8 @@ one sweep before you push:
    phases); `data-model.md`; `contracts/`; the `tasks.md` task that did the work (add a suffixed
    task, such as `T053b`, if work was added); `checklists/`; and any file the feature added.
 3. Run `/speckit-analyze` until it is clean ("The analyze passes" in
-   `.claude/skills/workflow-common/REFERENCE.md`).
+   `.claude/skills/workflow-common/REFERENCE.md`). Its "A later change" says what to do in the issue
+   before step 1.
 4. Commit the spec changes with the code, in the same commit.
 5. Before the push, not after each commit, build or refresh the spec review page where it applies
    ("Spec review page" under "Checking review findings" in `.claude/skills/workflow-common/REFERENCE.md`).
