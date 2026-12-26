@@ -188,17 +188,20 @@ Why: the owner follows upstream releases. An upstream change must land in the sa
   pushed.
 - The update MUST give the date and the reason. It MUST keep the earlier decision as the rejected
   alternative.
-- The change MUST be carried through every file that repeats it. A decision changed in `research.md`
-  also appears in `plan.md` (summary, Technical Context, Constitution Check, project structure and
-  phases), in `data-model.md`, in `contracts/`, in the `tasks.md` task that did the work, in a dated
-  entry under "Clarifications" in `spec.md`, and in `checklists/`. Files that a feature adds, such as
-  a call-site map, count too.
+- Each fact, such as a number, a rule, a contract shape or a decision, MUST be stated in one file of
+  the folder. The other files link to it or give its id. A change is made in that file. A copy that is
+  found in the change MUST be replaced by a link. Files that a feature adds, such as a call-site map,
+  count too. The generated `review.html` does not count.
+- The dated entry in `research.md` and under "Clarifications" in `spec.md` is the record, not a copy.
+  A copy that a `/speckit-*` skill needs is allowed, and MUST change with its source. Examples are a
+  field limit in a task, and the setup and test commands in `quickstart.md` that prove the feature.
+- The steps to operate the plugin MUST be in `docs/operations.md`, not in a spec.
 - A page built from the spec folder MUST be rebuilt in the same change.
 - `/speckit-analyze` MUST run on the result.
 - A change recorded only in a PR body or a commit message is a silent change. It is not allowed.
 - Once the feature has merged, its spec folder is history. Later work does not update it.
 
-Why: the agent trusts the spec folder at the start of each session. A decision changed in one file
-only leaves stale copies in the others, and reviews then find them one at a time.
+Why: the agent trusts the spec folder at the start of each session. Each copy of a fact can go
+stale, and reviews then find the copies one at a time.
 
-**Version**: 2.1.0 | **Ratified**: 2026-12-17 | **Last Amended**: 2026-12-26
+**Version**: 2.2.0 | **Ratified**: 2026-12-17 | **Last Amended**: 2026-12-26
