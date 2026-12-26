@@ -2,7 +2,7 @@
 
 Built by `npm run history`. Do not edit. Read this page first, then check the files it links to: notes get old.
 
-- Newest event in the raw copies: no export yet
+- Newest item opened, closed, merged or published in the raw copies: no export yet
 - Last release: none
 - Decision records: 7 ([list](../decisions/README.md))
 - Gaps in the record: 0 ([list](gaps.md))

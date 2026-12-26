@@ -84,6 +84,9 @@ gh pr list --head "export/<n>-history" --state all --json number,state,baseRefNa
    because the PR is merged already, go on at step 12.
 9. **Run the PR review loop** (`PR-REVIEW-LOOP.md`), without its steps 5 and 6. No round makes a commit, so
    its record, its rejected findings and a reviewer that is not available go in the PR body.
+   - A reviewer that skips this PR, for example for its size, or that times out again after one new request, is
+     not available. Write that with the reason, and go on with no question, also when no reviewer is left: CI and
+     step 10 still check the files.
    - A finding on copied text is rejected with the reason "the text is a copy of GitHub". But never reject one
      on a secret or a private detail in this way: check it. When it is true, reply nothing, and do "A secret or
      a private detail".

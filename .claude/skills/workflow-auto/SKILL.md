@@ -357,7 +357,7 @@ takes again after each merge. In a one-ticket run, new tickets are created but n
   list it under "For you";
 - `main` is pulled and clean;
 - the CI run on `main` for the merge commit ended with `success`, and so did the one for the merge commit of
-  the export PR. A release run that reached step 14 (`RELEASE-RECORD.md`), and step 12 of `EXPORT.md`, have
+  the export PR, when that PR was merged. A release run that reached step 14 (`RELEASE-RECORD.md`), and step 12 of `EXPORT.md`, have
   checked theirs already. For every other merge commit, also when Setup stopped the release run early,
   check it here as that step does, with its one rerun, before the run stops. A run that is missing or did not finish cannot be fixed here;
 - no review thread is open.

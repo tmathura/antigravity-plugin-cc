@@ -1517,7 +1517,7 @@ export function computeBuild(root) {
   );
 
   const stateFile = `${HISTORY}/current-state.md`;
-  // The newest event that the raw copies hold. GitHub's own "updated" time is not used: it also
+  // The newest date of an item, not of a comment or a review. GitHub's own "updated" time is not used: it also
   // changes when an export PR refers to the issue, so each export would change the page again.
   const stamp =
     [...raw, ...runs]
@@ -1539,7 +1539,7 @@ export function computeBuild(root) {
       "",
       "Built by `npm run history`. Do not edit. Read this page first, then check the files it links to: notes get old.",
       "",
-      `- Newest event in the raw copies: ${stamp === "" ? "no export yet" : stamp}`,
+      `- Newest item opened, closed, merged or published in the raw copies: ${stamp === "" ? "no export yet" : stamp}`,
       `- Last release: ${lastRelease ? `${link(stateFile, lastRelease.file, lastRelease.tag)}, published ${day(lastRelease.published_at)}` : "none"}`,
       `- Decision records: ${decisions.length} (${link(stateFile, `${DECISIONS}/README.md`, "list")})`,
       `- Gaps in the record: ${gaps.length} (${link(stateFile, gapsFile, "list")})`,
