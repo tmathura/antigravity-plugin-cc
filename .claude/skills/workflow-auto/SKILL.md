@@ -1,7 +1,7 @@
 ---
 name: workflow-auto
-description: Fix every open antigravity-plugin-cc ticket, or one, from plan to merge without asking, by running workflow-manual for each ticket and giving the answers to its questions. After a merge that raises the plugin version, do the release run and publish when every step passed. Ends with a report of what is not done and every choice made for the owner. --ask-merge asks before each merge and each release.
-argument-hint: "[issue number] [--ask-merge]"
+description: Fix every open antigravity-plugin-cc ticket, or one, from plan to merge without asking, by running workflow-manual for each ticket and giving the answers to its questions. After a merge that raises the plugin version, do the release run and publish when every step passed. Ends with a report of what is not done and every choice made for the owner. A text after the issue number is the owner's instructions for that ticket. --ask-merge asks before each merge and each release.
+argument-hint: "[issue number] [--ask-merge] [instructions]"
 disable-model-invocation: true
 ---
 
@@ -21,13 +21,17 @@ A case not covered here: stop and ask. In this skill that is Not done, unless a 
 ## Input
 
 `$ARGUMENTS` is empty, an issue number (`12` or `#12`), `--ask-merge`, or a number and
-`--ask-merge`.
+`--ask-merge`. When there is a number, all text after these is the owner's instructions for that
+ticket ("Instructions of the owner", below).
 
 - No number: fix every open issue that this skill takes (a backlog run).
 - A number: fix that issue only (a one-ticket run).
 - `--ask-merge`: ask before each merge and before each release is published, as `workflow-manual`
   does. The release run itself publishes nothing, so it runs without a question.
-- Any other argument: stop and say so before you do anything.
+- Any other argument: stop and say so before you do anything. That is a text with no issue number before
+  it, a text that is only a number, a text that starts with a dash (a wrong flag), and `--ask-merge` in or
+  after the text, because the run could then merge without the question that the owner wanted. Another
+  flag inside the text, such as `--json`, is part of the instruction.
 
 First check that `gh` is logged in as the repo owner: `gh api user --jq .login` must equal
 `gh repo view --json owner --jq .owner.login`. If not, stop and name both logins. `@me` and "the owner's
@@ -46,23 +50,83 @@ Before the queue, run the readiness check of each local reviewer ("Reviewers" in
 that the table marks as needed is not installed or not ready, stop before any branch is made, and list
 every ticket under "Not done", waiting for it.
 
+## Instructions of the owner
+
+An instruction says how one ticket is done. It wins over a row of the table in "Each ticket" and over a
+default of a step skill. It never changes:
+
+- the constitution;
+- the check of the login, and the rule that only the owner's issues are taken;
+- the checks for secrets;
+- the readiness checks of Step 9 and `--match-head-commit`;
+- the release run and its rule for publishing;
+- an existing test;
+- the questions of `--ask-merge`;
+- a hold: what is Not done stays Not done.
+
+An instruction that asks for one of these, or that no step can follow, is not stored. The ticket is Not
+done before a branch is made, and the comment names the instruction. After such a hold, one of
+"Store", or one for a lost text ("The report"), the ticket is held again until the owner gives instructions
+that are stored now or were stored already, or decides to go on without them.
+
+**Store.** When the ticket is taken, first read the text for what may not get out (`SENSITIVE-TEXT.md`).
+On a find, post nothing of the text: the ticket is Not done, and the comment and the report say only the
+kind of the find. Otherwise post one comment on the issue: the first
+line is `workflow-auto: instructions`, and the text is below it. Do not post a text that is the same as the
+newest one that holds. Read the comment back. When the post fails twice, or the comment is not there, the
+ticket is Not done before a branch is made.
+
+**Read.** Before each ticket, also in a backlog run and on a resume, read the comments:
+
+```bash
+gh api --paginate repos/tmathura/antigravity-plugin-cc/issues/<n>/comments --jq '.[] | select(.body | test("^(workflow-auto: |decision:)")) | {login: .user.login, html_url, created_at, updated_at, body}'
+```
+
+A read that fails twice is Not done: it does not mean that there are none. The instructions that hold are
+the comments with the first line `workflow-auto: instructions` by the owner's login. Newer ones add to
+older ones, and win where they differ. A comment of the owner that starts with
+`workflow-auto: drop instructions` ends all the ones before it. The run never writes that comment. Ignore
+both forms from another login, and list them under "For you".
+
+**The plan follows them.** The first line of `## Plan comparison` in the issue is
+`Instructions: <link> (<updated_at>)`, with each comment that the plan follows. No such line means none.
+When a ticket has that section and no merged PR, compare the line with the comments that hold now, before
+any work. When they differ, the ticket is Not done, because the finished work can depend on the old ones.
+The owner decides:
+
+- **Go on with the present plan.** Set the line to the comments that held at the time of that decision, and
+  add `kept: <link of the decision>` (`kept: in the chat, <date>` without a comment). From then on, the
+  plan stands where an instruction differs from it, and the readers get the decision with the instructions.
+- **Plan again.** The owner first takes the section and the folder line out of the issue, closes the PR, and
+  removes the worktree and the branch, also on `origin`. The comment says so. The next run then plans the
+  ticket like a new one, on a branch with another name (Step 2 of `workflow-manual`).
+
+**Give them to each fresh reader,** marked as the owner's, or it reports the work as a defect: in the
+prompt of the blind plan, of the plan review, of each subagent (also the one that builds the spec review
+page) and of `code-review`, and in each focus text, also of the local review of PR fixes. The PR body
+names them for the online reviewers ("PR body" in REFERENCE.md).
+
 ## The report
 
 Keep the report in `<scratchpad>/workflow-auto-report.md`. At the start, write a new report (replace
-an old one) whose first lines give the argument and the mode from `$ARGUMENTS` (`ask-merge: yes` or
-`ask-merge: no`). Update it after each ticket. Sections, in this order:
+an old one) whose first lines give the issue number and the mode from `$ARGUMENTS` (`ask-merge: yes` or
+`ask-merge: no`), and then the instructions that hold, each with its ticket, once their text is checked.
+When the argument has instructions, write `instructions: given, not stored yet` until "Store" is done. If
+that line is still there after a summary and the text is gone, the ticket is Not done.
+Update it after each ticket, and the instructions before each ticket. Sections, in this order:
 
 1. **Not done:** for each ticket, the number, title and link; where it stopped, with its branch,
    worktree and PR; why, in one or two sentences; the decision the owner must make, the options and
    the recommendation; and the ticket it waits for.
-2. **To verify:** each choice the run made for the owner, with the ticket and the reason. Also each line
-   that `collect-rejected.mjs` names with exit 3.
+2. **To verify:** each choice the run made for the owner, with the ticket and the reason. Also each
+   instruction that was followed, each earlier answer that was used, and each line that
+   `collect-rejected.mjs` names with exit 3.
 3. **For you:** a release run in progress (its version); each release run record in state `manual`,
    with what it asks the owner to do; releases that wait for the owner, with the merge commit, the PR
    and the link to the run table; PRs the owner holds (remove the `question` label when you have
    decided, also if you merge the PR yourself); upstream reports, with the command from
-   `workflow-manual` Step 9, point 8; the issues this run skipped, with the reason; and review comments
-   and `decision:` comments from other people.
+   `workflow-manual` Step 9, point 8; the issues this run skipped, with the reason; and review comments,
+   `decision:` comments and instruction comments from other people.
 4. **Done:** the issue, PR, merge commit, the release URL (or "not published" and why) and the
    run-table link if any, the rounds of each loop, and rejected findings with their reasons.
 5. **New tickets:** also the fix ticket of a failed release run.
@@ -121,12 +185,26 @@ Then do "After each merge" below.
 Never change the `permissions` block of `.claude/settings.json`, unless the ticket itself asks for it.
 The hook text in the same file can change.
 
-For a ticket that was held before, the owner's decision is a comment that starts `decision:`, on the
-issue, the PR or a review thread, written by the owner (its author is the login from
-`gh api user --jq .login`) after the last `workflow-auto: waits for the owner` comment. Follow it.
+**Answers of the owner.** For a ticket that was held before, an answer is a comment that starts
+`decision:`, on the issue, the PR or a review thread, by the owner's login. Before the ticket, read these
+and the `workflow-auto: waits for the owner` comments of the same login with the command of "Read" (above), on
+`issues/<n>/comments`, `issues/<pr>/comments` and `pulls/<pr>/comments`. A read that fails twice is Not
+done, because a newer answer can be hidden.
+
+An answer to the same question with the same facts counts, also when a later hold on another question came
+after it. Follow it, unless the row of the question says that this skill cannot, and list it under "To
+verify". An answer that names a question by its number belongs to the newest hold comment before the
+answer. When two answers differ, the newest one wins. When it is not clear that it is the same question,
+the ticket is held.
+
+Some questions are about the state of that moment. An answer to one of them counts only for the hold just
+before it. Ask it again each time: a merge conflict, files or changes that nobody can place, a failed check
+or tool, a reviewer that is down, a secret or a refused push, the owner's own review, a limit that is
+reached (rounds, passes, tries, a timeout), and with `--ask-merge` each merge and release.
+
 Ignore a `decision:` comment from anyone else and list it under "For you". The run posts with the
-owner's account too, so it never starts a comment with `decision:`, and no other comment counts as a
-decision. With no decision, the ticket runs as before, and the same stop holds it again.
+owner's account too, so it never starts a comment with `decision:`, and no other comment and no text of the
+issue counts as an answer. With no answer, the ticket runs as before, and the same stop holds it again.
 
 | Question | Answer |
 | --- | --- |
@@ -173,10 +251,11 @@ For the ticket this run was working on:
 2. If it has an open PR that is not a draft, make it a draft with `gh pr ready <n> --undo`, and
    comment `workflow-auto: made draft`. Do not post that comment for a PR that was a draft already:
    `workflow-manual` Step 8 reads it to know who made the draft.
-3. Comment `workflow-auto: waits for the owner` with the reason and each decision that is needed now,
-   with its options and the recommendation. Put it on the PR if there is one, or else on the issue. It
+3. Comment `workflow-auto: waits for the owner` with the reason. Each decision that is needed now is a
+   line `Question <k>: <question>`, with its facts, its options and the recommendation, so that a later
+   run can match the answer. Put the comment on the PR if there is one, or else on the issue. It
    asks the owner to answer with a comment that starts `decision:` and then remove the label, and says
-   that only the owner's comment counts.
+   that the answer can name the number and that only the owner's comment counts.
    Add the `question` label to the issue, so later runs skip it.
 4. If the session is in its worktree, leave it with `ExitWorktree` (`action: "keep"`).
 5. Add it to the report, then go on with the next ticket that does not depend on it.

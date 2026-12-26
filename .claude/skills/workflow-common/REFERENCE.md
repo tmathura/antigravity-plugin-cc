@@ -135,8 +135,9 @@ The rules of a step for its own subagent or failure (the page step, `BUG-TRIAGE.
 section.
 
 **The prompt** gives the absolute path of the checkout, the task, the files to read (the plan, the
-issue text, the findings), the files that the task can change, and each answer that the workflow
-already gives. It also gives these rules, which win over the text of a skill:
+issue text, the findings), the files that the task can change, each answer that the workflow
+already gives, and the owner's instructions ("Instructions of the owner" in `workflow-auto`). It also
+gives these rules, which win over the text of a skill:
 
 - Run every command from that checkout. Do not stage, commit, push or write to GitHub.
 - Never ask the owner, never decide a gate or the scope, and never start a subagent. When the task
@@ -356,8 +357,9 @@ A finding from a local or an online reviewer is a claim, not a fact. Check each 
 
 Also check it against the behaviour before the ticket: what `main` does without this branch. Reject a
 finding that would change that behaviour, unless the issue asks for the change, or the ticket cannot do
-without it. If that behaviour is a real problem, say so in the reason, so that it can get its own
-ticket. A change that the ticket cannot do without, and that the issue does not ask for, is a finding
+without it. The owner's instructions ("Instructions of the owner" in `workflow-auto`) count as part of the
+issue here, but the plan wins over one when the `Instructions:` line says `kept:`. If that behaviour is a
+real problem, say so in the reason, so that it can get its own ticket. A change that the ticket cannot do without, and that the issue does not ask for, is a finding
 that changes the scope (**confirmed**, below). A finding on what the issue asks for, or one that says
 this branch broke that behaviour, is checked as usual.
 
@@ -456,7 +458,7 @@ not see Claude's plan. Run it once per ticket, in every planning mode.
 1. Write `<scratchpad>/blind-plan-<n>.md` with the file tool. In Step 1, before the issue exists,
    use a short kebab-case name for the task in place of `<n>`. Put in it this request, then the
    issue title and body from `gh issue view <n>` (in Step 1: the task description), without the
-   folder line:
+   folder line, and then the owner's instructions, when there are any:
 
    > Plan the change that the text below asks for, in the repo in the current directory. Read the
    > code and docs you need, but do not change any file. Give a short plan, as a list: the root cause
@@ -481,7 +483,9 @@ not see Claude's plan. Run it once per ticket, in every planning mode.
 4. The comparison goes in the issue body as a `## Plan comparison` section. In Step 1 it is part of
    the ticket draft, and `workflow-ticket` puts the folder line after it. For an issue that exists,
    edit the body as for the folder line ("Planning mode"), but put the section above the folder
-   line, so the folder line stays last. `workflow-pr` copies the section into the PR body.
+   line, so the folder line stays last. `workflow-pr` copies the section into the PR body. The first
+   line of the section names the owner's instructions, when there are any ("The plan follows them" in
+   `workflow-auto`).
 
 ## Release
 
@@ -539,7 +543,8 @@ Closes #<n>
 ```
 
 - **Change** also links the bug folder and lists the "Deviations from Assessment" of `fix.md` (bug
-  triage), or says what changed against the plan (spec flow).
+  triage), or says what changed against the plan (spec flow). It names the owner's instructions that the
+  ticket follows.
 - **Testing** has one "Not checked:" line for each check that did not run.
 - Leave out **Plan comparison** when the issue has none. Add a dropped option or a reason that the
   copied section does not have.

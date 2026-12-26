@@ -38,6 +38,16 @@ Also stop and ask:
   A better technical choice inside the agreed plan is a normal fix too, also when the plan or the spec
   records the choice. Other work outside the issue gets its own ticket.
 
+**An answer that the owner gave already** counts by the rules of "Answers of the owner" (in "Each ticket"
+of `workflow-auto`): do not ask that question again. Here the answer can also be in this chat, or in the
+text of an issue that the owner opened, but not in its `## Plan comparison`, which the run writes. The
+owner is the login that `gh repo view --json owner --jq .owner.login` prints. An approval to merge or to
+publish holds only for the commit that it was given for, and never comes from the issue text. When that
+commit is not known, ask again.
+
+This skill takes no instructions as an argument. It follows the ones that are stored on the issue
+("Instructions of the owner" in `workflow-auto`). Where that section says Not done, stop and ask.
+
 Do everything else without asking: the branch, tests, review, commits, the local review loop, applying
 the other confirmed findings, push, PR, the PR review loop, and cleanup after the merge.
 
@@ -155,7 +165,9 @@ or a decision starts a new plan review. Then ask this question again. On **Creat
 
 ## Step 2. Branch
 
-Work out the type and slug ("Naming" in REFERENCE.md). Print the branch name. Invoke
+Work out the type and slug ("Naming" in REFERENCE.md). When a closed PR of this ticket has that branch name,
+add `-2` to the slug, or the next free number: the new PR must not take over the records of the closed one.
+Print the branch name. Invoke
 `workflow-branch` with the issue number, type and slug.
 
 ## Step 3. Read the repo context
