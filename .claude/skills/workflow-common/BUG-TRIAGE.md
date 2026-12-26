@@ -33,17 +33,48 @@ fix and test only for a ticket that used bug triage.
   - test result `failed`, or `partial` with any failed check: a Step 5 failure;
   - test result `partial` only because a check was skipped or not run: say why in the PR body.
 - **Constitution Check:** write it by hand as its own section at the end of `assessment.md`, before
-  the first fix (also for an `invalid` port).
+  the first fix (also for an `invalid` port). Its last line is `Mode: bug triage` or `Mode: spec flow`.
+  It is the spec flow when the fix changes a contract ("A requirement or a contract" in
+  `REFERENCE.md`), or when the owner must choose between approaches. Otherwise it is bug triage, also
+  for a fix that only brings the code back to a requirement or a contract.
+- **Mode: spec flow:** ask **Plan it in the spec flow (Recommended)** / **Stop**. After the first
+  answer, plan the ticket again in the spec flow. The `bug` label and the branch stay.
+  - Change the folder line of the issue to `Spec:`, and take the old plan review line out of its
+    `## Plan comparison`, because the new plan gets its own review.
+  - When `/speckit-plan` has written `research.md`, put the cause and its evidence there by hand. Only
+    then remove the bug folder.
+  - When this need shows only after the fix has started, stop and ask instead: **New ticket in the
+    spec flow, and close this one (Recommended)** / **Stop**. The branch and its fix stay as they are.
+    With either answer, make an open PR of this ticket a draft and say why in its body, so that it is
+    not merged.
+- **Failing test first:** the prompt of each fix of a logic bug says: write the test, run it, see it
+  fail for the cause in `assessment.md` (for a later fix: for the failure or the finding in the
+  prompt), and only then change the code. A test that already fails for that cause is enough. A test
+  that passes, or fails for another cause, stops the subagent before the code changes. `fix.md` gives
+  the command and the failure under "Local Verification". Without that record, the fix does not count
+  until the test was run without the fix and failed ("Tests" in `docs/conventions.md` says how). A bug
+  that no test can catch, such as one in CI, needs no such test: `fix.md` and the PR say so.
 - **Upstream port:**
   - Input to assess is plain text, no URL: the upstream commit SHA, the pasted upstream diff, and
     the upstream-to-local file map from `UPSTREAM.md`. The proposed fix must be the upstream change.
+    Its new or ported test follows "Failing test first".
   - Verdict `invalid` (the bug does not apply): do not run fix or test. Step 7 reviews
     `assessment.md` only. The PR holds `assessment.md` and the `UPSTREAM.md` row set to `skipped`
     with the reason, and no `review.html` ("Spec review page" in `REFERENCE.md`). Not a release.
   - Otherwise the PR sets the row to `ported`. Differences from upstream go, with their reason, in
     the README section "Differences from the Codex plugin". The PR lists the upstream files and
     commit, and says they were read line by line.
+- **A later fix:** when `fix.md` exists, each fix of code (a failure in Step 5, a finding of a review
+  round, also in the PR review loop) goes in this order:
+  1. Delete `test.md`.
+  2. Fix the code in a subagent, with the failure or the finding, `fix.md` and "Failing test first" in
+     its prompt.
+  3. Add a dated entry under "Deviations from Assessment" in `fix.md`.
+  4. Run `/speckit-bug-test` again.
+
+  Also delete an old `test.md` before a new run of the test for another reason, such as a merge of
+  `main`. So a `test.md` always describes the present fix, and a `fix.md` with the status `applied` and
+  no `test.md` means that the test is due.
 - **Edits:** review-loop changes to `assessment.md` are made by hand, before the first fix. Never run
   assess again over an existing `assessment.md`, and never run fix again when `fix.md` exists (also on
-  resume). After a later fix (a review round), add a dated entry under "Deviations from Assessment"
-  in `fix.md`, run test again, and confirm the overwrite of `test.md`.
+  resume): follow "A later fix".

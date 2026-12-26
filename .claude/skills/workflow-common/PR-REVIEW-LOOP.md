@@ -56,7 +56,8 @@ Each round:
 
 4. **Check the findings** ("Checking review findings"). Here and in steps 5 and 6, the first check, the
    fixes to code and the commands run in a subagent, and the main session fixes text ("Subagents"). Fix
-   the confirmed ones, and run the commands from "Commands". When fixes in one of
+   the confirmed ones, and run the commands from "Commands". With bug triage, each fix to code in these
+   steps follows "A later fix" in `BUG-TRIAGE.md`, with its new run of the bug test. When fixes in one of
    these steps change the ticket's spec folder, do "The analyze passes" (`REFERENCE.md`) right after
    them, before the commands. If nothing was changed, skip steps 5 to 7, and make no commit, because
    each push starts every online review again:

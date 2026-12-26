@@ -10,7 +10,8 @@ as "Input" in `SKILL.md` says.
 - **Spec Kit bug triage**: offer it for a bug, when "Bug triage" in `BUG-TRIAGE.md` allows it. Check
   the slug, then run `/speckit-bug-assess "<symptom>" slug=<slug>` in the main checkout. Write a
   Constitution Check at the end of `assessment.md`. The approved plan is `assessment.md` with that
-  check.
+  check. When the check ends with `Mode: spec flow`, follow "Mode: spec flow" in `BUG-TRIAGE.md`. There
+  is no issue yet, so its changes to the issue go in the ticket draft.
 
 The files stay untracked; `workflow-branch` moves them into the worktree. Pass the planning folder
 (`.specify/specs/<name>/` or `.specify/bugs/<slug>/`, still without the issue number) to

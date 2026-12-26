@@ -49,6 +49,8 @@ After:
 These rules apply from the port onward. Until then, a docs change gets a review of its diff.
 
 - A behaviour change comes with its tests in the same PR.
+- See the test of new behaviour fail without the code; if the code came first, take the new behaviour
+  out by hand, see the test fail, and put it back, never with `git stash`.
 - Run tests with `node --test tests/*.test.mjs` and `node:assert/strict`. Node 22 expands the glob
   itself, so this works on Windows too.
 - Use a fake `agy` CLI, like upstream `tests/fake-codex-fixture.mjs`, and helpers like upstream
