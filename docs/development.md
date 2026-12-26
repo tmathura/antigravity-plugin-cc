@@ -15,8 +15,9 @@ How work moves from an idea to `main`. The rules behind these steps are in the
    | Does not touch the plugin: docs outside it, tests only, tooling, CI, Spec Kit, the workflow | Claude plan mode |
 
    A change to the plugin always uses Spec Kit, so its reasoning is committed with the code. A plan
-   made in Claude plan mode is not saved in the repo. If it is not clear which row fits, ask the
-   owner. If a plan-mode ticket grows into plugin files, stop and plan it again with Spec Kit.
+   made in Claude plan mode is not saved as a file in the repo ("Where the reason is kept", below). If
+   it is not clear which row fits, ask the owner. If a plan-mode ticket grows into plugin files, stop
+   and plan it again with Spec Kit.
 
    Before your plan is shown, each local reviewer writes its own plan from the issue text (or
    the task description) alone, while you plan. Compare the plans, take what is better into
@@ -96,6 +97,14 @@ The list of the local and online reviewers, with how to add or remove one, is "R
 `REFERENCE.md`.
 The skills load only when this repo is open as the project in Claude Code. You can also follow the
 steps by hand.
+
+### Where the reason is kept
+
+- The reason for a plan-mode change is in its squash commit on `main`. The message of that commit is the
+  PR body, checked for secrets and private details
+  (`.claude/skills/workflow-common/SENSITIVE-TEXT.md`).
+- A decision that belongs to no ticket goes in `docs/decisions/`, one short file for each. Make the folder
+  with the first record.
 
 ## Tickets
 

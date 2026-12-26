@@ -61,11 +61,12 @@ Each round:
    - First add the record of the round to **Review rounds** in the present PR body
      (`gh pr view <n> --json body --jq .body`), in the form of step 6, with
      `gh pr edit <n> --body-file "<file>"`. Do this before any reply, so that no round looks finished
-     without its record.
+     without its record. A `not applied:` line goes under **State**. Before this edit, and before each
+     other direct edit of the PR body, do "The check of a text" in `SENSITIVE-TEXT.md` on the file.
    - Then reply and resolve (step 8), and check the loop's end rule below.
 
    A stop in the middle of a round also writes its record in the PR body first. Each finding that is
-   still open gets a `not applied:` line.
+   still open gets a `not applied:` line under **State**.
 5. **Run a local review round on the fixes** (`REVIEW-LOOP.md`): each ready local reviewer, with the
    working-tree call of its file and the findings as the focus. Check its findings too. If you fix any
    of them, run the commands again. Repeat this step until an end condition of `REVIEW-LOOP.md` ends it.

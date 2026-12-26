@@ -144,7 +144,9 @@ decision. With no decision, the ticket runs as before, and the same stop holds i
 | No finding of a review round changes a requirement or a contract (`REVIEW-LOOP.md`, end condition 3) | End the loop. List the round's findings, applied and rejected, under "To verify". |
 | A review loop reaches its round limit | One more round. There is no cap. |
 | Untracked files that this ticket did not create | Not done |
-| A step skill fails | Retry once, then Not done |
+| Push protection refuses a push ("Push protection" in `SENSITIVE-TEXT.md`) | Not done, by "A secret" in "Not done", and the run stops early. Never retry and never bypass. |
+| A secret is on GitHub already ("A secret that is on GitHub already" in `SENSITIVE-TEXT.md`) | Not done, by "A secret" in "Not done", and the run stops early. |
+| A step skill fails | Retry once, then Not done. Never retry in the two cases above. |
 | A subagent returns a question or a failure ("Subagents" in REFERENCE.md) | The answer of the row for that question or failure. One that changed what its task cannot change: Not done. A lost one: Not done, and the run stops early, because it can still write |
 | Bug triage stops (verdict `invalid`, open clarification items, fix `partial` or `not-applied`) | Not done, but an upstream port with verdict `invalid` follows `BUG-TRIAGE.md` "Upstream port". |
 | Bug triage asks to overwrite `test.md` in a new run of the test that the workflow, or the after-compaction hook, asks for | Yes |
@@ -173,6 +175,10 @@ For the ticket this run was working on:
    Add the `question` label to the issue, so later runs skip it.
 4. If the session is in its worktree, leave it with `ExitWorktree` (`action: "keep"`).
 5. Add it to the report, then go on with the next ticket that does not depend on it.
+
+**A secret.** After a push that push protection refused, and for a secret that is on GitHub already, do "The
+stop for a secret" in `SENSITIVE-TEXT.md` in place of points 1 to 3. Name the kind and the place in the
+report too, never the value. Then do point 4 and stop the run.
 
 A ticket that only waited in the queue, or that waits for another issue ("Depends on"), is only
 listed in the report. A ticket that this run worked on gets the steps above even when it has no branch

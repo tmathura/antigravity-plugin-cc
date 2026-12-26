@@ -6,7 +6,8 @@ Before `workflow-pr`, a change that check 4 there stops on goes through Steps 5,
 file that is not the ticket's never stops a push, here or in Step 8b, also under `workflow-auto`:
 `workflow-pr` names it.
 
-Invoke `workflow-pr`. The PR body gets the **Review rounds**, and the **Plan comparison** from the issue.
+Invoke `workflow-pr`. The PR body gets the **Review rounds**, the **State**, and the **Plan comparison** from
+the issue.
 
 A draft PR needs a check, because online reviewers skip drafts. Read `isDraft` with
 `gh pr view <n> --json isDraft`, and the comments from all pages with
@@ -31,9 +32,9 @@ triage, also read `BUG-TRIAGE.md` (a later fix updates `fix.md` and runs the tes
 The PR is ready when all of these are true:
 
 - Both review loops ended by their own rules, and every finding is fixed or rejected with its
-  reason. Each `not applied:` line in the plan review record, in a commit of the branch or in the PR
-  body has a later fix or `rejected:` entry. Any reviewer marked unavailable is named as not
-  available in the PR body.
+  reason. Each `not applied:` line in the plan review record, in a commit of the branch or under
+  **State** in the PR body has a later fix or `rejected:` entry. Any reviewer marked unavailable is
+  named as not available in the PR body.
 - `gh pr checks <n>` shows every check passed, or there are no checks. The check `CodeRabbit` can show
   `skipping` when the PR body names CodeRabbit as not available for this head.
 - When the branch or `origin/main` has a `plugins/` folder or `.claude-plugin/marketplace.json`,
@@ -97,10 +98,11 @@ its branch has the latest `main` and its CI passed on that code. When `mergeStat
    - If it says `Already up to date`, read the state again. If it still shows `BEHIND` or
      `CONFLICTING`, stop and report. Otherwise skip point 4 and run the readiness checks again.
 4. Step 5 on the staged merge. Stage each fix (`git add -u`, or `git add <path>` for a new file).
-   Then commit with `git commit -F <file>`, with a message in the "Naming" format and the
-   description `Merge origin/main` (as `workflow-commit` writes it). Git makes the merge commit even
-   when the merge changes no file. Then do Steps 7, 8 and 8b on the new head: Step 7 reviews the
-   merge commit with the rest of the branch. Run the readiness checks again.
+   Write a message in the "Naming" format, with the description `Merge origin/main`, to a file (as
+   `workflow-commit` writes it). Do "The check of a text" in `SENSITIVE-TEXT.md` on that file, and
+   commit with `git commit -F <file>`. Git makes the merge commit even when the merge changes no file.
+   Then do Steps 7, 8 and 8b on the new head: Step 7 reviews the merge commit with the rest of the
+   branch. Run the readiness checks again.
 
 Report the PR URL, the rounds of each loop, any rejected findings, and whether the PR is ready. Then
 ask:
@@ -117,15 +119,50 @@ ask:
 After the user's own review, ask again: **Merge now (Recommended)** / **More changes** (back to
 Step 4) / **Stop**. On **Stop**, leave the PR open and keep the worktree.
 
-To merge:
+**To merge:**
 
 1. Keep the `headRefOid` that the readiness check saw; the user approved that commit. Run the
    readiness checks above again. If the base is not `main`, or only a check is missing or still runs
    after the wait, do not merge: follow "If it is not ready" above. If `headRefOid` changed, or a check
    now fails, do not merge: report it, go back to the review loops for the new head (for `BEHIND`:
    "Bring the branch up to date"), and ask again.
-2. Run `gh pr merge <n> --squash --delete-branch --match-head-commit <approved headRefOid>`. GitHub
-   then refuses the merge if anything was pushed after the approval.
+2. Merge with the PR title and the PR body as the commit message. Read both from GitHub, because somebody
+   can have edited them. Run each command in its own call:
+
+   ```bash
+   gh pr view <n> --json title --jq .title > "<scratchpad>/squash-title-<n>.txt" &&
+   grep -q '[^[:space:]]' "<scratchpad>/squash-title-<n>.txt"
+   ```
+
+   ```bash
+   gh pr view <n> --json body --jq .body > "<scratchpad>/squash-body-<n>.md" &&
+   grep -q '[^[:space:]]' "<scratchpad>/squash-body-<n>.md"
+   ```
+
+   When one of them fails, which it also does for an empty text, run it once more. If it fails again, stop
+   and report. Never merge without these files.
+
+   Do "The check of a text" in `SENSITIVE-TEXT.md` on both files. Do all of it before you change anything:
+   - A secret in this text is on GitHub already: stop, as `SENSITIVE-TEXT.md` says, also when one of the
+     next points applies too.
+   - In the read, also check that the body still has its sections, its rejected findings and the trailer
+     ("PR body" in REFERENCE.md). If not, do "Body" and "Create or update" in `workflow-pr`, and start this
+     point again.
+   - For any other find, such as a word that skips CI, correct the PR text with `gh pr edit`, and start this
+     point again. The head did not change, so no new review round is needed.
+
+   Then merge:
+
+   ```bash
+   grep -q '[^[:space:]]' "<scratchpad>/squash-title-<n>.txt" &&
+   grep -q '[^[:space:]]' "<scratchpad>/squash-body-<n>.md" &&
+   gh pr merge <n> --squash --delete-branch --match-head-commit <approved headRefOid> \
+     --subject "$(cat '<scratchpad>/squash-title-<n>.txt') (#<n>)" \
+     --body-file "<scratchpad>/squash-body-<n>.md"
+   ```
+
+   The shell does not run what `$(cat ...)` prints. GitHub refuses the merge if anything was pushed after
+   the approval.
 3. Whatever exit code point 2 gave, check that
    `gh pr view <n> --json state,baseRefName,mergeable,mergeStateStatus` shows `MERGED` and the base
    `main`. If it was merged into another base, stop and report: the change is not on `main`, and the

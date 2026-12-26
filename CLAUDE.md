@@ -22,6 +22,7 @@ plugins/antigravity/              the plugin; scripts/antigravity-companion.mjs 
                                   scripts/lib has the shared modules and the agy adapter; also
                                   commands, agents, skills, hooks, prompts and schemas
 scripts/bump-version.mjs          sets and checks the version in every manifest
+scripts/history.mjs               `scan` checks text for secrets and private details
 tests/                            node --test suites, helpers and the fake agy CLI
 UPSTREAM.md                       last upstream commit checked, and the status of later changes
 docs/                             architecture, configuration, operations, conventions, workflow
