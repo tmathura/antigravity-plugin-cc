@@ -67,14 +67,17 @@ the issue exists, write its number to the report at once. Then finish Step 1 (th
 and the line on the plan review). The same run goes on at Step 2, and does not plan again.
 
 **Never make a second issue.** `workflow-ticket` can fail, or its answer can be lost, after GitHub made the
-issue. When it gave a number, take that issue. Otherwise look for it after each failed try, and also after a
-summary when the report still says `issue: not made yet` and the draft was approved:
+issue. So before each call, save the checked draft (title, type label, body) to
+`<scratchpad>/new-task-draft.md`, and write its path, the planning folder and `create calls: <n>`, with this
+call counted, to the report. When the skill gave a number, take that issue. Otherwise look for it after each failed try, and also after a
+summary when the report still says `issue: not made yet` and has a `create calls:` line:
 
 ```bash
 gh issue list --author @me --state open --limit 1000 --json number,title,body,createdAt
 ```
 
-It is the issue with the exact title and the body of the draft, made after the run started.
+It is the issue with the title and the `## Problem` section of the draft, made after the run started. The rest
+of the body can differ, because later steps add the folder line and the line on the plan review.
 
 - Exactly one: take it. Do only the steps of `workflow-ticket` that are left after the create call, and
   never give that skill the draft again. When they fail again, the ticket is Not done.
@@ -83,8 +86,8 @@ It is the issue with the exact title and the body of the draft, made after the r
 
 **After a stop,** a planning folder that is still in the main checkout stays there. Name its path in the
 report, and say that it blocks Spec Kit planning of every other ticket there. It does so until the owner
-goes on with the issue or, when there is no issue, deletes the folder. For a stop before the issue exists,
-also see "No issue yet" in "Not done".
+goes on with the issue or, when there is no issue, deletes the folder and starts `new` again. For a stop
+before the issue exists, also see "No issue yet" in "Not done".
 
 ## Instructions of the owner
 
@@ -307,8 +310,9 @@ report too, never the value. Then do point 4 and stop the run.
 **No issue yet.** When a new task stops before its issue exists, do none of the points above, and post
 nothing. Write under "Not done": the task text, each question with its options and the recommendation, and
 how far the plan is. Keep the record of an unfinished plan review round in `plan-rounds.md`, and name that
-file. To go on, the owner starts `new` again, with the answers in the text. When the issue can exist, the
-report says to look for it first.
+file. When the issue can exist, the report says to look for it before anything else. To go on without an
+issue, the owner deletes a planning folder that stayed, and starts `new` again with the answers in the text.
+In that run, they count as answers of the owner, like a `decision:` comment.
 
 A ticket that only waited in the queue, or that waits for another issue ("Depends on"), is only
 listed in the report. A ticket that this run worked on gets the steps above even when it has no branch
