@@ -7,7 +7,6 @@ import { git, initGitRepo, makeTempDir, run } from "./helpers.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SCRIPT = path.join(ROOT, ".claude", "skills", "workflow-common", "collect-rejected.mjs");
-const FORM = "rejected: <reviewer>: <finding>: <reason>";
 
 function collect(cwd, args = ["7"]) {
   return run(process.execPath, [SCRIPT, ...args], { cwd, timeout: 30_000 });
@@ -83,24 +82,75 @@ test("collect-rejected prints nothing when the round commits hold no entry", () 
   assert.equal(result.stdout, "");
 });
 
-test("collect-rejected fails on a list-marked entry and names its commit", () => {
+test("collect-rejected prints only the rejected entries of the new form, with no blank lines between entries", () => {
   const repo = makeRepo();
-  const sha = commit(repo, "[#7] Address review round 1\n\n- rejected: x; y\n");
+  commit(
+    repo,
+    [
+      "[#7] Address review round 1",
+      "",
+      "Code review round 1 (2026-12-25, head 1a2b3c4): Codex needs-attention, 6 findings; code-review approve",
+      "",
+      "fixed: Codex: a",
+      "rejected: Codex: b: rare case: c",
+      "  goes on here",
+      "- and here",
+      "repeat: Codex: d: same reason as round 1",
+      "  more of the repeat",
+      "rejected: Codex: e: wrong: f",
+      "rejected: Copilot: g: by design: h",
+      "not applied: Codex: i: j",
+      "",
+      "reviewed head: 1a2b3c4",
+      ""
+    ].join("\n")
+  );
   const result = collect(repo);
-  assert.equal(result.status, 1);
-  assert.equal(result.stdout, "");
-  assert.ok(result.stderr.includes(`${sha} "[#7] Address review round 1": "- rejected: x; y"`), result.stderr);
-  assert.ok(result.stderr.includes(FORM), result.stderr);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stderr, "");
+  assert.equal(
+    result.stdout,
+    [
+      "rejected: Codex: b: rare case: c",
+      "  goes on here",
+      "- and here",
+      "rejected: Codex: e: wrong: f",
+      "rejected: Copilot: g: by design: h",
+      ""
+    ].join("\n")
+  );
 });
 
-test("collect-rejected prints nothing when a later commit holds a wrong-form entry", () => {
+test("collect-rejected reads old and new round commits in one branch", () => {
+  const repo = makeRepo();
+  commit(repo, ROUND_1);
+  commit(repo, "[#7] Address review round 2\n\nfixed: Codex: a\nrejected: Codex: b: wrong: c\nfixed: Codex: d\n");
+  const result = collect(repo);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(
+    result.stdout,
+    "rejected: Codex: b: wrong: c\nrejected: Codex: the lock leaks: the lock is freed in finally\non every path.\n\n"
+  );
+});
+
+test("collect-rejected prints a malformed rejected entry in its place, names it and exits 3", () => {
   const repo = makeRepo();
   const good = commit(repo, ROUND_1);
-  const bad = commit(repo, "[#7] Address review round 2\n\n  rejected: Copilot: x: y\n");
+  const bad = commit(
+    repo,
+    "[#7] Address review round 2\n\nrejected: a: b: c\n  - Rejected: d: e: f\n    goes on\nrejected: g: h: i\n"
+  );
   const result = collect(repo);
-  assert.equal(result.status, 1);
-  assert.equal(result.stdout, "");
-  assert.ok(result.stderr.includes(bad), result.stderr);
+  assert.equal(result.status, 3, result.stderr);
+  assert.equal(
+    result.stdout,
+    "rejected: a: b: c\nrejected: d: e: f\n    goes on\nrejected: g: h: i\n\n" +
+      "rejected: Codex: the lock leaks: the lock is freed in finally\non every path.\n\n"
+  );
+  assert.ok(
+    result.stderr.includes(`${bad} "[#7] Address review round 2": "  - Rejected: d: e: f"`),
+    result.stderr
+  );
   assert.ok(!result.stderr.includes(good), result.stderr);
 });
 
@@ -113,23 +163,53 @@ for (const line of [
   "1. rejected: a: b: c",
   "1) rejected: a: b: c",
   "- Rejected: a: b: c",
-  "-rejected: a: b: c"
+  "-rejected: a: b: c",
+  "Rejected: a: b: c"
 ]) {
-  test(`collect-rejected fails on the entry form ${JSON.stringify(line)}`, () => {
+  test(`collect-rejected prints and names the entry form ${JSON.stringify(line)}`, () => {
     const repo = makeRepo();
     commit(repo, `[#7] Address review round 1\n\n${line}\n`);
     const result = collect(repo);
-    assert.equal(result.status, 1, result.stdout);
+    assert.equal(result.status, 3, result.stderr);
+    assert.equal(result.stdout, "rejected: a: b: c\n\n");
     assert.ok(result.stderr.includes(JSON.stringify(line)), result.stderr);
   });
 }
 
-test("collect-rejected fails on a wrong-form line inside a correct entry", () => {
+for (const line of ["- fixed: a: b", "  repeat: a: b: c", "Not applied: a: b: c"]) {
+  test(`collect-rejected names but does not print ${JSON.stringify(line)}`, () => {
+    const repo = makeRepo();
+    commit(repo, `[#7] Address review round 1\n\nrejected: x: y: z\n${line}\n  goes on\n`);
+    const result = collect(repo);
+    assert.equal(result.status, 3, result.stderr);
+    assert.equal(result.stdout, "rejected: x: y: z\n");
+    assert.ok(result.stderr.includes(JSON.stringify(line)), result.stderr);
+  });
+}
+
+test("collect-rejected names every malformed line, also in more than one commit", () => {
   const repo = makeRepo();
-  commit(repo, "[#7] Address review round 1\n\nrejected: a: b: c\n  - rejected: d: e: f\n");
+  const first = commit(repo, "[#7] Address review round 1\n\n- rejected: a: b: c\n- fixed: d: e\n");
+  const second = commit(repo, "[#7] Address review round 2\n\n* rejected: f: g: h\n");
   const result = collect(repo);
-  assert.equal(result.status, 1);
-  assert.equal(result.stdout, "");
+  assert.equal(result.status, 3, result.stderr);
+  assert.equal(result.stdout, "rejected: f: g: h\n\nrejected: a: b: c\n");
+  for (const problem of [
+    `${first} "[#7] Address review round 1": "- rejected: a: b: c"`,
+    `${first} "[#7] Address review round 1": "- fixed: d: e"`,
+    `${second} "[#7] Address review round 2": "* rejected: f: g: h"`
+  ]) {
+    assert.ok(result.stderr.includes(problem), result.stderr);
+  }
+});
+
+test("collect-rejected prints a long list whole when it exits 3", () => {
+  const repo = makeRepo();
+  const long = `rejected: a: b: ${"x".repeat(500_000)}`;
+  commit(repo, `[#7] Address review round 1\n\n${long}\n- rejected: d: e: f\n`);
+  const result = collect(repo);
+  assert.equal(result.status, 3, result.stderr);
+  assert.ok(result.stdout === `${long}\nrejected: d: e: f\n\n`, `got ${result.stdout.length} characters`);
 });
 
 test("collect-rejected leaves out the other lines of the round record", () => {
@@ -152,14 +232,6 @@ test("collect-rejected leaves out the other lines of the round record", () => {
   const result = collect(repo);
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.stdout, "rejected: a: b: c\n\n");
-});
-
-test("collect-rejected neither flags nor prints a column-0 entry in another case", () => {
-  const repo = makeRepo();
-  commit(repo, "[#7] Address review round 1\n\nRejected: a: b: c\n");
-  const result = collect(repo);
-  assert.equal(result.status, 0, result.stderr);
-  assert.equal(result.stdout, "");
 });
 
 test("collect-rejected reads only first-parent round commits of this ticket", () => {
@@ -204,4 +276,21 @@ test("collect-rejected exits 2 when origin/main is missing", () => {
   const result = collect(repo);
   assert.equal(result.status, 2);
   assert.match(result.stderr, /^git failed: /);
+});
+
+test("collect-rejected exits 2, not 3, when git fails and an entry is malformed", () => {
+  const repo = makeRepo({ originMain: false });
+  commit(repo, "[#7] Address review round 1\n\n- rejected: a: b: c\n");
+  const result = collect(repo);
+  assert.equal(result.status, 2);
+  assert.equal(result.stdout, "");
+  assert.match(result.stderr, /^git failed: /);
+});
+
+test("collect-rejected leaves out a commit whose body only quotes a round subject", () => {
+  const repo = makeRepo();
+  commit(repo, "[#7] Fix the lock\n\n[#7] Address review round 1\n\n- rejected: x; y\n\nrejected: quoted: x: y\n");
+  const result = collect(repo);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout, "");
 });

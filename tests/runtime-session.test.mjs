@@ -12,7 +12,7 @@ import { pathToFileURL } from "node:url";
 
 import { findJob, GATE_HOOK, IS_WINDOWS, isAlive, readJobs, resolveStateDir, runCompanion, runScript, SESSION_HOOK, setUpAgy, waitFor, withEnv } from "./agy-helpers.mjs";
 import { readFakeAgyRuns } from "./fake-agy-fixture.mjs";
-import { makeTempDir } from "./helpers.mjs";
+import { makeTempDir, run } from "./helpers.mjs";
 
 const HANG_WITH_CHILD = { actions: [{ hold: "closed" }, { hang: true }] };
 const SESSION = "ANTIGRAVITY_COMPANION_SESSION_ID";
@@ -79,6 +79,85 @@ test("SessionStart writes the session id and Claude's plugin data folder as it i
   const status = await agy.companion(["status"], { ANTIGRAVITY_COMPANION_PLUGIN_DATA: "relative" });
   assert.equal(status.status, 1);
   assert.match(status.stderr, /must be a full path/);
+});
+
+const shellQuote = (value) => `'${value.replaceAll("'", `'"'"'`)}'`;
+const exportLines = (session, dataDir) =>
+  `export ${SESSION}=${shellQuote(session)}\nexport ANTIGRAVITY_COMPANION_PLUGIN_DATA=${shellQuote(dataDir)}\n`;
+
+test("SessionStart writes each variable once, and does not write the file again when nothing changed", async () => {
+  const agy = setUpSession();
+  const envFile = path.join(makeTempDir(), "claude-env");
+  const start = () => agy.hook("SessionStart", { session_id: "s-1" }, { CLAUDE_ENV_FILE: envFile });
+  const first = await start();
+  assert.equal(first.status, 0, first.stderr);
+  const longAgo = new Date("2020-01-01T00:00:00Z");
+  fs.utimesSync(envFile, longAgo, longAgo);
+
+  for (let count = 0; count < 3; count += 1) {
+    const result = await start();
+    assert.equal(result.status, 0, result.stderr);
+  }
+
+  assert.equal(fs.readFileSync(envFile, "utf8"), exportLines("s-1", agy.dataDir));
+  assert.equal(fs.statSync(envFile).mtimeMs, longAgo.getTime());
+});
+
+test("SessionStart replaces all older copies of its variables, and keeps the lines of other programs", async (t) => {
+  const agy = setUpSession();
+  const dir = makeTempDir();
+  const envFile = path.join(dir, "claude-env");
+  const others = [
+    "# caf\u00e9\nexport OTHER='one'\n",
+    `export ${SESSION}_2='two'\n  export ${SESSION}='indented'\n`,
+    `export ${SESSION}=plain\nexport LAST='a\nb'\n`
+  ];
+  const old = exportLines("old", "/old's\ndata");
+  const newDataDir = "/new's $& $' \ndata";
+  fs.writeFileSync(envFile, [others[0], old, old, others[1], exportLines("older", "/old's\ndata"), others[2]].join(""));
+
+  const result = await agy.hook("SessionStart", { session_id: "new" }, { CLAUDE_ENV_FILE: envFile, CLAUDE_PLUGIN_DATA: newDataDir });
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(fs.readFileSync(envFile, "utf8"), others.join("") + exportLines("new", newDataDir));
+  assert.deepEqual(fs.readdirSync(dir), ["claude-env"]);
+
+  await t.test("a shell reads the new values and those of the other programs", (t) => {
+    const names = [SESSION, "ANTIGRAVITY_COMPANION_PLUGIN_DATA", "OTHER", `${SESSION}_2`, "LAST"];
+    const print = `. "$1"; printf '%s|' ${names.map((name) => `"$${name}"`).join(" ")}`;
+    const shell = run("sh", ["-c", print, "sh", envFile.replaceAll("\\", "/")]);
+    if (shell.error) {
+      t.skip("this system has no sh on the PATH");
+      return;
+    }
+    assert.equal(shell.stderr, "");
+    assert.equal(shell.stdout, ["new", newDataDir, "one", "two", "a\nb", ""].join("|"));
+  });
+});
+
+test("SessionStart gives an error and keeps the old file when the new one cannot take its place", async () => {
+  const agy = setUpSession();
+  const dir = makeTempDir();
+  const envFile = path.join(dir, "claude-env");
+  const old = `export OTHER='one'\n${exportLines("old", "/old")}`;
+  fs.writeFileSync(envFile, old);
+  const preload = path.join(makeTempDir(), "fail-rename.mjs");
+  fs.writeFileSync(
+    preload,
+    `import fs from "node:fs";
+fs.renameSync = () => {
+  throw Object.assign(new Error("EIO: rename failed"), { code: "EIO" });
+};
+`
+  );
+  const NODE_OPTIONS = `${process.env.NODE_OPTIONS ?? ""} --import ${pathToFileURL(preload).href}`;
+
+  const result = await agy.hook("SessionStart", { session_id: "new" }, { CLAUDE_ENV_FILE: envFile, NODE_OPTIONS });
+
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, /EIO: rename failed/);
+  assert.equal(fs.readFileSync(envFile, "utf8"), old);
+  assert.deepEqual(fs.readdirSync(dir), ["claude-env"]);
 });
 
 test("SessionEnd uses Claude's plugin data folder, or the fallback, and gives only a note when the folder is refused", async () => {
@@ -305,32 +384,30 @@ test("SessionEnd does not stop a program that now has a job's pid; it removes th
   });
 });
 
-test("SessionEnd still closes the session and stops a job whose job file cannot be written", async () => {
+test("SessionEnd still closes the session and stops a job whose job file cannot be written", async (t) => {
   const agy = setUpSession();
-  await withCleanup(agy, async ({ cleanupSessionJobs, terminateProcessTree, resolveJobFile, updateState }) => {
+  await withCleanup(agy, async ({ cleanupSessionJobs, resolveJobFile, updateState }) => {
     const worker = startIdle();
     try {
       addJobs({ updateState }, agy, "s-1", { id: "task-unwritable", pid: worker.pid });
       // A folder where the job file should be: no file can replace it.
-      fs.mkdirSync(path.join(resolveJobFile(agy.workspace, "task-unwritable"), "blocker"), { recursive: true });
-
-      // The real stop runs, but its time is left out: one taskkill alone takes up to 1.4 s on Windows.
-      let stopMs = 0;
-      const started = Date.now();
-      await cleanupSessionJobs(agy.workspace, "s-1", {
-        terminateImpl: async (pid, options) => {
-          const stopStarted = Date.now();
-          try {
-            return await terminateProcessTree(pid, options);
-          } finally {
-            stopMs = Date.now() - stopStarted;
-          }
+      const jobFile = resolveJobFile(agy.workspace, "task-unwritable");
+      fs.mkdirSync(path.join(jobFile, "blocker"), { recursive: true });
+      const tries = [];
+      const { renameSync } = fs;
+      t.mock.method(fs, "renameSync", (from, to) => {
+        if (to === jobFile) {
+          tries.push(Date.now());
         }
+        return renameSync(from, to);
       });
 
-      // A job file that cannot be written gets only a short retry, not the state's 2 s.
-      const cleanupMs = Date.now() - started - stopMs;
-      assert.ok(cleanupMs < 1500, `${cleanupMs} ms without the ${stopMs} ms stop`);
+      await cleanupSessionJobs(agy.workspace, "s-1");
+
+      // Only a short retry, not the state's 2 s: a slow computer can delay one try past it, never two.
+      const lateTries = tries.filter((time) => time - tries[0] >= 1000);
+      assert.ok(tries.length > 0, "no try to write the job file");
+      assert.ok(lateTries.length <= 1, `${lateTries.length} of ${tries.length} tries came late`);
       await waitFor(() => !isAlive(worker.pid));
       assert.deepEqual(readClosedSessions(agy.dataDir), ["s-1"]);
       assert.equal(findJob(agy, "task-unwritable"), null);

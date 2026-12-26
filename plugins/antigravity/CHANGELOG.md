@@ -2,6 +2,24 @@
 
 ## Antigravity plugin
 
+### 1.0.4
+
+- On a very busy Windows computer, the plugin no longer gives up a stop that is only slow. Before, `/antigravity:cancel`
+  and other stops failed when `taskkill` needed more than 5 seconds, and the process kept running. `taskkill` now
+  gets up to 12 seconds.
+
+### 1.0.3
+
+- In a long Claude session on Windows, the plugin no longer makes Bash commands fail as too long. Before, it wrote
+  its two session variables to Claude Code's env file again at each start, resume, `/clear` and summary. Now the
+  file holds each of them once, and the next start also removes the old copies.
+
+### 1.0.2
+
+- On a busy Windows computer, cancel and the end of a Claude session no longer leave a running job process behind
+  because Windows did not list it for a moment. The plugin now looks a second time before it takes a process for
+  ended. The check of the state lock's owner does the same.
+
 ### 1.0.1
 
 - The end of a Claude session now stops the session's jobs also on a busy Windows computer. Before, the cleanup

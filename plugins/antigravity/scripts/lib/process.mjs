@@ -18,7 +18,8 @@ import { setTimeout as delay } from "node:timers/promises";
 
 const DEFAULT_FORCE_KILL_AFTER_MS = 5000;
 // Not forceKillAfterMs: a caller that asks for a short wait must not stop a healthy taskkill.
-const TASKKILL_TIMEOUT_MS = 5000;
+// Not longer: after its review limit, the Stop gate has 60 s for two stops and three waits for the lock.
+const TASKKILL_TIMEOUT_MS = 12000;
 const EXIT_POLL_MS = 50;
 const START_LOOKUP_TIMEOUT_MS = 5000;
 // The state lock is held, or waited for, during this lookup.
@@ -276,7 +277,8 @@ function isAlive(target, killImpl, darwin = false) {
 // Windows removes a named pipe when its process ends, also when it is killed, so a pipe that is still
 // there proves that its holder lives. A connect would use up the pipe while the holder is busy.
 function pipeExists(name) {
-  return fs.readdirSync(PIPE_FOLDER).includes(name);
+  // Windows can leave a pipe out of one list while other pipes come and go.
+  return fs.readdirSync(PIPE_FOLDER).includes(name) || fs.readdirSync(PIPE_FOLDER).includes(name);
 }
 
 function openPipe() {
