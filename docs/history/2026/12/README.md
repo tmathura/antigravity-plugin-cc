@@ -58,5 +58,7 @@ Built by `npm run history`. Do not edit.
 - 2026-12-26: [#58 Colour the changed diagram boxes and add alert boxes to the spec review page](ticket-058.md). Commit `06d35eb`, PR #114, merged, not a release.
 - 2026-12-26: [#60 Let workflow-auto start from a new task text](ticket-060.md). Commit `2002825`, PR #115, merged, not a release.
 - 2026-12-26: [#63 Export the history of each ticket to the repo, as the sister repos do](ticket-063.md). Commit `04570e5`, PR #116, merged, not a release.
+- 2026-12-26: [#101 Do not take a live process for gone when Windows misses its pipe](ticket-101.md). Commit `35da8bf`, PR #118, released as v1.0.2 (release, release run).
+- 2026-12-26: [Release run v1.0.2](release-run-v1.0.2.md), PR #118.
 
 The raw copies of this month: [list](../../github/2026/12/README.md).
