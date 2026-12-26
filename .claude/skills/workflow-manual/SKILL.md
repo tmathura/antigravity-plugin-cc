@@ -153,7 +153,9 @@ fixes of each round ("The analyze passes" in REFERENCE.md).
 Run the local review loop on the approved plan (`REVIEW-LOOP.md`; a spec and a bug assessment have
 their own text there). Before each round, read REFERENCE.md "Checking review findings". A bug triage
 plan goes in a prompt file, as a plan-mode plan does. Apply confirmed findings to the plan, but ask
-first about one that changes the scope ("When to ask the user"). Correct Spec Kit files by hand.
+first about one that changes the scope ("When to ask the user"). Correct Spec Kit files by hand. When the
+review ends, compare the acceptance criteria and the scope of the issue, or of the ticket draft, with the
+plan, and change them to match ("Scope change" in `docs/development.md`).
 
 Draft the ticket from the plan: its title, body and one type label, as "Tickets" in
 `docs/development.md` says, with the `## Plan comparison` section. Pass the type label to
@@ -189,8 +191,8 @@ Read the root `CLAUDE.md` in the worktree, the docs it links to, and `.specify/m
   with "Failing test first" (there) in its prompt, then handle its result ("Bug triage" there). When
   `fix.md` exists, do not run it again: a fix that is still needed follows "A later fix" there. For an
   upstream port with verdict `invalid`, skip fix and test, and update the `UPSTREAM.md` row instead.
-- When the work drifts, ask first ("When to ask the user"). After the answer, add the dated scope line
-  to the issue ("Tickets") when the scope of the ticket changes.
+- When the work drifts, ask first ("When to ask the user"). When the answer, or a later review round,
+  changes a criterion or the scope, change the issue to match ("Scope change" in `docs/development.md`).
 - When a decision, a count, the scope, the approach or the shape of a test departs from the spec, do
   the sweep of "Keeping the spec current" in `docs/development.md` before you commit. Before the sweep,
   read "A later change" under "The analyze passes" in REFERENCE.md. Spec files that change this way do
@@ -253,7 +255,7 @@ a round start.
    needs ("Implementation-to-Spec Consistency" in the constitution). Report each copy that has an old
    value, also when a skill needs that copy. Name the file where each one belongs. With bug triage, check it
    against `assessment.md` and the "Deviations from Assessment" in `fix.md` (only `assessment.md` for
-   an `invalid` port). In Claude plan mode, also check it against the acceptance criteria of the issue.
+   an `invalid` port). In every planning mode, also check it against the acceptance criteria of the issue.
    The skip sentence in `REVIEW-LOOP.md` holds here and for `code-review`.
 2. Report the checks that ran and the findings, with `path:lines` and their source, or "No
    deviations found".

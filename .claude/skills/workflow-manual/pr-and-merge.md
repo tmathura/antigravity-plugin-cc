@@ -49,6 +49,15 @@ The PR is ready when all of these are true:
 - In the spec flow, the issue has an `Analyze: clean` line ("The analyze passes" in REFERENCE.md), and
   the PR body has the same line in its **Plan comparison**. When only the PR body differs, correct it
   with `gh pr edit`, after "The check of a text" in `SENSITIVE-TEXT.md`.
+- Read the issue again. Each of its acceptance criteria is met, with its proof under **Change** or
+  **Testing** in the PR body, or has a `Not met:` line that "PR body" in REFERENCE.md allows.
+- The planning files are finished. They are in the folder that the folder line of the issue names. Only a
+  plan-mode ticket has no such folder. A file that must be there and is not makes the PR not ready.
+  - Spec folder: each task in `tasks.md` is ticked, or has a `Not met:` line, as a criterion does.
+  - Bug folder: `fix.md` has the status `applied`, and `test.md` has the result `verified`. The result
+    `partial` is enough only when a check was skipped or not run, no check failed, and the PR body says why
+    ("Results" in `BUG-TRIAGE.md`). An upstream port with verdict `invalid` has neither file.
+- No issue that the ticket depends on (`Depends on #n` in the issue body) is open.
 
 **Wait for the checks.** Read `gh pr view <n> --json mergeable` before the wait, and again each
 time that an expected check is not listed. When it is `CONFLICTING`, stop the timer and wait no
@@ -119,6 +128,7 @@ ask:
   - The base is not `main`: do not merge, and do not change the base. Stop and report it.
   - Only a check is missing or still runs after the wait: ask **Wait once more (Recommended)** ("Wait
     for the checks", with a new timer) / **Stop**.
+  - Only an issue that the ticket depends on is open: do not merge. Stop and name that issue.
   - Anything else: ask **Fix first (Recommended)** (back to Step 4) / **Stop**.
 
 After the user's own review, ask again: **Merge now (Recommended)** / **More changes** (back to
@@ -127,10 +137,10 @@ Step 4) / **Stop**. On **Stop**, leave the PR open and keep the worktree.
 **To merge:**
 
 1. Keep the `headRefOid` that the readiness check saw; the user approved that commit. Run the
-   readiness checks above again. If the base is not `main`, or only a check is missing or still runs
-   after the wait, do not merge: follow "If it is not ready" above. If `headRefOid` changed, or a check
-   now fails, do not merge: report it, go back to the review loops for the new head (for `BEHIND`:
-   "Bring the branch up to date"), and ask again.
+   readiness checks above again. If the base is not `main`, only a check is missing or still runs after
+   the wait, or only an issue that the ticket depends on is open, do not merge: follow "If it is not
+   ready" above. If `headRefOid` changed, or a check now fails, do not merge: report it, go back to the
+   review loops for the new head (for `BEHIND`: "Bring the branch up to date"), and ask again.
 2. Merge with the PR title and the PR body as the commit message. Read both from GitHub, because somebody
    can have edited them. Run each command in its own call:
 
@@ -150,9 +160,9 @@ Step 4) / **Stop**. On **Stop**, leave the PR open and keep the worktree.
    Do "The check of a text" in `SENSITIVE-TEXT.md` on both files. Do all of it before you change anything:
    - A secret in this text is on GitHub already: stop, as `SENSITIVE-TEXT.md` says, also when one of the
      next points applies too.
-   - In the read, also check that the body still has its sections, its rejected findings and the trailer
-     ("PR body" in REFERENCE.md). If not, do "Body" and "Create or update" in `workflow-pr`, and start this
-     point again.
+   - In the read, also check that the body still has its sections, its rejected findings, the trailer, and
+     the proof or the `Not met:` line of each criterion ("PR body" in REFERENCE.md). If not, do
+     "Body" and "Create or update" in `workflow-pr`, and start this point again.
    - For any other find, such as a word that skips CI, correct the PR text with `gh pr edit`, and start this
      point again. The head did not change, so no new review round is needed.
 
@@ -184,10 +194,43 @@ done already. A resume makes no branch and no worktree for the ticket.
    `headRefOid` of the merged PR. Delete the local branch only when its head is that commit and its
    worktree is gone. If not, keep it, name it in the report, and go on, because there can be work that
    was not merged.
-6. Run `git -C "$MAIN" pull --ff-only origin main`. Then check that the ticket's issue is closed:
-   `gh issue view <issue number> --json state`. If it is open, run
+6. Run `git -C "$MAIN" pull --ff-only origin main`. Then check that the ticket's issue is closed, and why:
+   `gh issue view <issue number> --json state,stateReason`. If it is open, run
    `gh issue close <issue number> --comment 'Done in PR #<n>, which is merged.'`. If the check or the
    close fails twice, go on, and say in the report that the issue can still be open.
+
+   Then tick the acceptance boxes ("Acceptance boxes" under "Tickets" in `docs/development.md`), also on a
+   resume that finds the issue closed. Leave the issue alone when it is closed as `NOT_PLANNED` or
+   `DUPLICATE`, or when its state could not be read. When a step below fails twice, stop the ticking, say
+   so in the report, and go on with point 7.
+   - Read the body of the merged PR, and save the issue body. An empty body is a failure:
+
+     ```bash
+     gh issue view <issue number> --json body --jq .body > "<scratchpad>/issue-body-<issue number>-old.md" &&
+     grep -q '[^[:space:]]' "<scratchpad>/issue-body-<issue number>-old.md" &&
+     cp "<scratchpad>/issue-body-<issue number>-old.md" "<scratchpad>/issue-body-<issue number>-new.md"
+     ```
+
+   - In the new file, change `- [ ]` to `- [x]` with the file tool. Do it only in the lines under
+     `## Acceptance criteria`, up to the next `##` heading, and only for a criterion that the PR shows as met
+     and that has no `Not met:` line.
+   - Compare the two files with `diff`. When they are the same, write nothing. When any other line differs,
+     that is a failure. Otherwise write the new body, but only when the live one is still the saved one:
+
+     ```bash
+     gh issue view <issue number> --json body --jq .body > "<scratchpad>/issue-body-<issue number>-live.md" &&
+     cmp "<scratchpad>/issue-body-<issue number>-old.md" "<scratchpad>/issue-body-<issue number>-live.md" &&
+     gh issue edit <issue number> --body-file "<scratchpad>/issue-body-<issue number>-new.md"
+     ```
+
+     When `cmp` finds a difference, somebody edited the issue: start again with the save. After the write,
+     read the body again. Only an empty line at its end can differ from the new file.
+   - When a criterion stays open, read the comments of the issue from all pages (the command of Step 8, with
+     the issue number). When the owner's login already posted one that starts with
+     `Acceptance criteria left open:`, post nothing, and post nothing when the read fails. Otherwise post one
+     comment with that first line, and below it one line for each open criterion with its reason: the one of
+     its `Not met:` line, or what the PR does not show. Write it to a file, read it as `SENSITIVE-TEXT.md`
+     says, and use `gh issue comment <issue number> --body-file <file>`.
 7. If the merge commit raised the plugin version, it is a release: compare the `version` in
    `git -C "$MAIN" show <merge commit>:package.json` with the one in `<merge commit>^:package.json`.
    Only for a release: read `RELEASE.md` and `RELEASE-RECORD.md` before this step. When a
