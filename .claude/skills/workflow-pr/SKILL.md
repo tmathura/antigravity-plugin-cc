@@ -93,7 +93,9 @@ only if the scope changed: add `--title "$(cat '<scratchpad>/pr-title-<n>.txt')"
 
 ## Output
 
-Name the untracked files that check 4 let pass, and a closed or merged PR of the branch.
+Name the untracked files that check 4 let pass, and a closed or merged PR of the branch. When this push
+holds a new or refreshed `review.md`, tell the owner to look at its diagrams, colours and alert boxes on
+GitHub, in the light and the dark theme, because the build does not check them.
 
 End the reply with two lines, the PR URL and then the PR number:
 
