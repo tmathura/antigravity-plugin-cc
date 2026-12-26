@@ -235,9 +235,9 @@ Never hide a timing problem with a sleep or a retry in a test.
 
 Invoke `workflow-commit` with a one-line description of the diff and the list of files this ticket
 changed. With bug triage, read `BUG-TRIAGE.md` before this step (its "Input" rule checks the folder
-before each commit), and add to that list the Markdown files of the bug folder, whose path is in the
-issue's `Bug notes:` line.
-List a planning folder's files by name, not the folder; `review.html` gets its own commit before the
+before each commit), and add to that list the Markdown files of the bug folder but `review.md`. The
+path of the folder is in the issue's `Bug notes:` line.
+List a planning folder's files by name, not the folder; `review.md` gets its own commit before the
 push (Step 8). A commit that has spec files has the `Analyze:` line in its body ("The analyze passes" in
 REFERENCE.md).
 

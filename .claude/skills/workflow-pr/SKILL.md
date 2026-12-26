@@ -21,7 +21,7 @@ Stop and report if one of these fails:
    prints `true`.
 4. No change of this ticket is left out of the commits. This skill commits nothing but the spec review
    page ("Push"). Read `git status --porcelain --untracked-files=all`:
-   - The `review.html` that the skill built in the ticket's own planning folder: ask **Put it back as
+   - The `review.md` that the skill built in the ticket's own planning folder: ask **Put it back as
      HEAD has it (Recommended)** (point 2 of "A failed page build" in `RECOVERY.md`) / **Stop**.
    - Any other tracked change, or an untracked file that this ticket made, that is in the planning
      folder, or that you cannot place: stop, and name each file. The caller commits it and runs a
