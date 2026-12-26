@@ -1,0 +1,41 @@
+# workflow: sensitive text
+
+The repo is public, and git keeps each commit for good.
+
+**What may not get out.** No commit and no text on GitHub may hold one of these:
+
+- a secret: a token, a password or a signed URL;
+- a private detail: a home folder path, an email address, a phone number, or the name of a private
+  project, an employer or a customer.
+
+The names of the public sister repos are fine.
+
+**The check of a text.** Do it on the message of each commit, also of a merge commit. Do it on the title
+and the body of a PR before each create, each edit and the merge. Check the exact text, in a file, just
+before the command that writes it. Write a title to a file too.
+
+1. Scan the files. Put `--terms "$WT_ROOT/history-terms.txt"` before them when that file exists.
+
+   ```bash
+   node scripts/history.mjs scan --merge-message <file>...
+   ```
+
+2. Read the text, because a plain password matches no pattern.
+
+Write the text only after exit 0 and a read that found nothing. A find (exit 1) stops the write: correct
+the text, and do both steps again. Exit 2 stops the write too, because a file was not checked: fix the
+cause, and scan again.
+
+`--merge-message` also finds the words that make GitHub skip CI. In any of these texts, such a word can also
+skip the CI run of the PR or of `main`.
+
+**Never repeat a found value,** not in chat, in a report, in a commit or on GitHub. Say only its kind and
+its place.
+
+**The word list.** `$WT_ROOT/history-terms.txt` is optional. It holds private words, one on each line, and
+the scan finds them. It is on this machine only, and git ignores it.
+
+**A secret that is on GitHub already** is public. Stop, change nothing, and tell the owner at once.
+
+**Push protection.** GitHub can refuse a push because it found a secret in it. Never try that push again,
+also not after a fix, and never bypass the block. Stop, and tell the owner the kind and the place.

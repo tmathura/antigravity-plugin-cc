@@ -62,7 +62,8 @@ commit with `--allow-empty` in step 7.
    <trailer from "Naming" in REFERENCE.md, if there is one>
    ```
 
-   Then run `git commit -F "<scratchpad>/commit-msg.txt"`, or with `--allow-empty`, run
+   Do "The check of a text" in `.claude/skills/workflow-common/SENSITIVE-TEXT.md` on this file. Then run
+   `git commit -F "<scratchpad>/commit-msg.txt"`, or with `--allow-empty`, run
    `git commit --allow-empty -F "<scratchpad>/commit-msg.txt"`.
 
 8. **Check** with `git status` and `git log -1 --oneline`. Report the hash, the subject and

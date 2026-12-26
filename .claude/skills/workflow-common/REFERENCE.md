@@ -13,6 +13,7 @@ and next to the `SKILL.md` of `workflow-manual`:
 | `REVIEW-LOOP.md` | "Local review loop", "No requirement or contract change", "Background calls", "Code review round" | The start of `workflow-auto`; the blind plan; each review of a plan or of code; a release run ("Background calls") |
 | `PR-REVIEW-LOOP.md` | "PR review loop" | `workflow-manual` Step 8b |
 | `reviewers/<name>.md` | One reviewer ("Reviewers", below) | Before you check, call, wait for or read that reviewer |
+| `SENSITIVE-TEXT.md` | "What may not get out", "The check of a text", "A secret that is on GitHub already", "Push protection" | Before each commit, and before each create, edit and merge of a PR; a push that GitHub refuses; a secret on GitHub |
 | `RECOVERY.md` | "A lost subagent report", "A failed page build", "Wait and recover", "A stopped step 4 of workflow-ticket" | Only when the case comes up |
 | `RELEASE.md` | "Release run", "Publishing" | The `CHANGELOG.md` entry of a release ticket; a release run |
 | `RELEASE-RECORD.md` | "Tag check", "Record", "Setup step 1" (with "Table as proof") and "Step 14 of the release run" | Before each release run; `workflow-manual` Step 9 point 8 when a release run record exists; `workflow-auto` at its start, before each ticket, after each release run, merge and summary, and before the stop |
@@ -42,7 +43,7 @@ and next to the `SKILL.md` of `workflow-manual`:
 | Repo | `tmathura/antigravity-plugin-cc` on GitHub |
 | Remote | `origin` = `https://github.com/tmathura/antigravity-plugin-cc.git` |
 | Default branch | `main` |
-| Merge style | squash: `gh pr merge --squash --delete-branch`. The repo settings and the ruleset allow no other method, and GitHub deletes the head branch after a merge. |
+| Merge style | squash: `gh pr merge --squash --delete-branch`, with the PR title and the PR body as the commit message ("To merge" in `workflow-manual/pr-and-merge.md`). A merge by hand gets the same message only with the repo settings `PR_TITLE` and `PR_BODY`. The repo settings and the ruleset allow no other method, and GitHub deletes the head branch after a merge. |
 | Branch rules | Changes to `main` go through a PR. No force-push to `main`, and no deleting it. 0 approvals needed. Online reviewers ("Reviewers") review each push. A PR merges only when the CI jobs `CI (ubuntu-latest)` and `CI (windows-latest)` passed, CodeQL found no error alert and no security alert of high or critical level, every review thread is resolved, and its branch has the latest `main` (ruleset "Protect main + Copilot review"). |
 | CI | `.github/workflows/pull-request-ci.yml`, on each PR and on each push to `main`, so each merge commit gets its own run |
 | Labels | `bug`, `enhancement`, `documentation`, `duplicate`, `good first issue`, `help wanted`, `invalid`, `question`, `wontfix`, `accessibility` ("Tickets" in `docs/development.md` says when to use each) |
@@ -249,6 +250,8 @@ test in "Is this ticket a release?" below.
   `(Recommended)`.
 - Step skills act as soon as they are invoked. Do not add "proceed?" questions inside them.
 - If a step skill fails, show the error and ask: **Retry (Recommended)** / **Skip** / **Abort**.
+  Do not ask this after a push that push protection refused, or for a secret that is on GitHub already:
+  stop, as `SENSITIVE-TEXT.md` says.
 
 ## Reviewers
 
@@ -440,6 +443,8 @@ in `RELEASE.md`), and say the level and the reason in the PR body. These files d
 
 ## PR body
 
+The squash commit on `main` is this body, so it is the one record of the ticket.
+
 ```markdown
 ## Problem
 What was wrong, with evidence (error text, issue link, failing case).
@@ -449,9 +454,10 @@ What changed and why. Name any change to a contract, schema, CLI flag or infrast
 
 ## Testing
 What ran locally (commands and results), and what CI covers. Say so if nothing could run.
+Not checked: <a check that did not run>: <reason>
 
 ## Plan comparison
-The issue's `## Plan comparison` section, copied.
+The issue's `## Plan comparison` section, copied. It names each dropped option with its reason.
 
 ## Review rounds
 Review round (`code-review`, <record name of each local reviewer>): <n> rounds, last result <result per reviewer><, ended because no finding changed a requirement or a contract>.
@@ -462,15 +468,26 @@ PR review: <n> rounds. Last review of each online reviewer: <record name>, <stat
 - Round <k>: <verdict of each reviewer>; <n> fixed, <n> rejected.
 - Rejected: <reviewer>: <finding>: <class>: <reason>
 
+## State
+What is left open, or "Nothing is left open."
+
 Closes #<n>
+
+<the trailer from "Naming">
 ```
 
 - **Change** also links the bug folder and lists the "Deviations from Assessment" of `fix.md` (bug
   triage), or says what changed against the plan (spec flow).
-- Leave out **Plan comparison** when the issue has none.
+- **Testing** has one "Not checked:" line for each check that did not run.
+- Leave out **Plan comparison** when the issue has none. Add a dropped option or a reason that the
+  copied section does not have.
 - Leave out **Review rounds** until there is something to report. It has one line for each round,
-  for each rejected finding and for each open `not applied:` finding. The record of a PR review round
-  that made no commit is only here, so a rewrite keeps it word for word, with its `not applied:` lines.
+  and for each rejected finding. The record of a PR review round that made no commit is only here, so a
+  rewrite keeps it word for word.
+- **State** holds each open `not applied:` line of both review loops, word for word. Remove the line when a
+  later record says that the finding is fixed or rejected.
+- The last lines are `Closes #<n>`, a blank line and the trailer of the commits, so that the squash
+  commit keeps the trailer. Leave the trailer out if the commits have none.
 - Do not add a "Generated with Claude Code" footer.
 - Each push to an open PR rewrites the body so it describes the branch as it is now. Never add a
   change log to it.

@@ -46,6 +46,8 @@ First do "Spec review page" in REFERENCE.md: it builds, refreshes or removes the
 where that is needed. If it fails, stop and do not push.
 
 Then run `git push -u origin HEAD`. If the push is rejected, stop and report. Do not rebase or force.
+When GitHub refuses it because of a secret, follow "Push protection" in
+`.claude/skills/workflow-common/SENSITIVE-TEXT.md`.
 
 ## Body
 
@@ -54,23 +56,29 @@ Then run `git push -u origin HEAD`. If the push is rejected, stop and report. Do
    newest closed one when none is open: `gh pr view <number> --json body --jq .body`. If that fails,
    stop and report. A branch with no PR in check 6 has no such body.
 2. Write the body to `<scratchpad>/pr-body-<n>.md` in the "PR body" shape from REFERENCE.md.
-3. Check that **Review rounds** has each round, each rejected finding and each open `not applied:` line of
-   both review loops. Compare it with these three sources, and add what is missing:
+3. Check that **Review rounds** has each round and each rejected finding of both review loops, and that
+   **State** has each open `not applied:` line. Compare them with these three sources, and add what is
+   missing:
    - `node .claude/skills/workflow-common/collect-rejected.mjs <n>` ("Code review round" in
      `REVIEW-LOOP.md` explains its exit codes);
    - the round commits of the branch, `Address review round` and `Address PR review round`;
    - the body that point 1 read, if there is one.
+4. For a new PR or a new title, write the title to `<scratchpad>/pr-title-<n>.txt`:
+   `[#<n>] <Imperative description of the whole change>`.
 
 ## Create or update
 
 Run the `--state open` command of check 6 again. If it fails, stop and report. Stop and report also when
 the result changed: the open PR is gone, or there is an open PR now and there was none before.
 
+Then do "The check of a text" in `.claude/skills/workflow-common/SENSITIVE-TEXT.md` on the body file, and
+on the title file when the command below uses it.
+
 **No open PR:**
 
 ```bash
 gh pr create --base main --head "<branch>" \
-  --title '[#<n>] <Imperative description of the whole change>' \
+  --title "$(cat '<scratchpad>/pr-title-<n>.txt')" \
   --body-file "<scratchpad>/pr-body-<n>.md"
 ```
 
@@ -78,7 +86,7 @@ Add `--draft` only when `$ARGUMENTS` says `draft` or the user asked for it. Onli
 drafts, so tell the user the review loop starts when the PR is marked ready.
 
 **PR already open:** `gh pr edit <number> --body-file "<scratchpad>/pr-body-<n>.md"`. Change the title
-only if the scope changed.
+only if the scope changed: add `--title "$(cat '<scratchpad>/pr-title-<n>.txt')"`.
 
 ## Output
 

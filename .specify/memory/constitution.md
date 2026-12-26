@@ -93,6 +93,9 @@ Why: the owner follows upstream releases. An upstream change must land in the sa
   approval never removes the rules for a read-only run.
 - Tokens and other credentials MUST NOT appear in the repo, the job files or the logs. Sign-in stays
   with `agy login` or the variables in the Antigravity docs (`GEMINI_API_KEY`, `AGY_ADC_AUTH`).
+- Private details, such as a home folder path or the name of a customer, MUST NOT appear in the
+  repo. This also holds for the message of a commit and for the title and body of a PR. The list is in
+  [SENSITIVE-TEXT.md](../../.claude/skills/workflow-common/SENSITIVE-TEXT.md).
 - Child processes MUST start without a shell: `spawn` or `execFile` with an argument array. If
   Windows needs a `.cmd` shim, it MUST live in one helper. Tests MUST cover spaces and shell
   characters in the arguments.
@@ -198,4 +201,4 @@ Why: the owner follows upstream releases. An upstream change must land in the sa
 Why: the agent trusts the spec folder at the start of each session. A decision changed in one file
 only leaves stale copies in the others, and reviews then find them one at a time.
 
-**Version**: 2.0.2 | **Ratified**: 2026-12-17 | **Last Amended**: 2026-12-25
+**Version**: 2.1.0 | **Ratified**: 2026-12-17 | **Last Amended**: 2026-12-26
