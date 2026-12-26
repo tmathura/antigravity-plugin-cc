@@ -17,14 +17,15 @@ This file only gives directions. The rules live in the files below.
 ## Session start
 
 On a ticket branch (`feature/<n>-...` or `bugfix/<n>-...`), read the ticket's planning folder before
-the work, at the start of the session and after each summary. Say in one line what you read.
+the work: at the start of the session, when you enter the branch, and after each summary. Say in one
+line what you read.
 
-- The folder is the one that the folder line of the issue names, or `.specify/bugs/NNN-*` or
-  `.specify/specs/NNN-*` with the number of the branch ("Folder names" in docs/development.md). With
-  no such folder, read nothing more.
-- For a bug, read `assessment.md` and `fix.md`. For a spec, read `spec.md`, and in `tasks.md` the open
-  tasks and the task in work. Early in a ticket some of these files are not there yet: read the ones
-  that exist.
+- The folder is the one that the folder line of the issue names. Only when the issue has no such line,
+  it is `.specify/bugs/NNN-*` or `.specify/specs/NNN-*` with the number of the branch ("Folder names"
+  in docs/development.md). With no such folder, read nothing more.
+- In a bug folder, read `assessment.md` and `fix.md`. In a spec folder, read `spec.md`, and in
+  `tasks.md` the open tasks and the task in work. Early in a ticket some of these files are not
+  there yet: read the ones that exist.
 - Of a file over 25 KB, read the headings (`grep -n '^#'`) and only the sections that the present
   step needs.
 

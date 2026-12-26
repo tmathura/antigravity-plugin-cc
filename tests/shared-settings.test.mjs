@@ -69,8 +69,10 @@ test("on a ticket branch, each session reads the planning folder, also after a s
   const section = flat(sectionText(read("CLAUDE.md"), "Session start") ?? "");
   for (const part of [
     "read the ticket's planning folder",
+    "at the start of the session, when you enter the branch, and after each summary",
+    "Only when the issue has no such line, it is",
     "With no such folder, read nothing more.",
-    "`assessment.md` and `fix.md`",
+    "In a bug folder, read `assessment.md` and `fix.md`. In a spec folder, read `spec.md`, and in `tasks.md`",
     "Of a file over 25 KB, read the headings (`grep -n '^#'`) and only the sections that the present step needs.",
     "A spec describes the change. The code shows how things work now."
   ]) {

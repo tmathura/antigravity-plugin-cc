@@ -190,10 +190,10 @@ Why: the owner follows upstream releases. An upstream change must land in the sa
 
 ### Implementation-to-Spec Consistency (non-negotiable)
 
-- Every session on a ticket branch MUST first read the ticket's spec folder
-  (`.specify/specs/NNN-<name>/`) or bug folder (`.specify/bugs/NNN-<slug>/`), also after a summary, as
-  "Session start" in [CLAUDE.md](../../CLAUDE.md) says. Of a large file it reads the headings and the
-  sections that the step needs.
+- Every session on a ticket branch MUST first read the ticket's planning files, also after a summary.
+  They are the files of its spec folder (`.specify/specs/NNN-<name>/`) or bug folder
+  (`.specify/bugs/NNN-<slug>/`) that "Session start" in [CLAUDE.md](../../CLAUDE.md) names. Of a large
+  file it reads the headings and the sections that the step needs.
 - While the feature is being built, the spec folder MUST describe the feature as it is being built.
 - When the work departs from any file in the spec folder, in scope, approach, a decision, a count or
   the shape of a test, those files MUST be updated in the same commit as the code, before the PR is
