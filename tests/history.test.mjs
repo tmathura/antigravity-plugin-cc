@@ -37,6 +37,10 @@ test("each pattern kind is found, and the allowed forms are not", () => {
     ["GitHub token", join("github_", "pat_", "11ABCDEFG0abcdefghijkl_mnop")],
     ["AWS key id", join("AK", "IA", "ABCDEFGHIJKLMNOP")],
     ["Google key", join("AI", "za", "SyA1234567890abcdefghijklmnopqrstuv")],
+    ["Google token", join("ya", "29.", "a0AfB_byC1d2E3f4", ".G5h6I7j8K9-l0M1n2")],
+    ["Google token", join("1/", "/0", "gAbC1d2E3f4G5h6-I7j8K9_l0")],
+    ["Google token", join("GOC", "SPX-", "AbC1d2E3f4G5h6I7j8K9_l0M")],
+    ["Google token", join("A", "Q.", "Ab8RN6C1d2E3f4G5h6I7j8-K9_l0")],
     ["Slack token", join("xo", "xb-", "123456789012-abcdefghij")],
     ["JWT", join("ey", "JhbGciOiJIUzI1NiJ9", ".ey", "JzdWIiOiIxMjM0NTY3ODkwIn0", ".abcdefghijklmnop")],
     ["URL with a password", join("postgres://", "admin:", "hunter2pass", "@db.internal/app")],
@@ -72,7 +76,10 @@ test("each pattern kind is found, and the allowed forms are not", () => {
     "/Users/<name> and C:\\Users\\<x> and /home/runner/work",
     "https://fossil-scm.org/home/doc/trunk/www/bugtheory.wiki",
     "run 43582747667 and +1 more",
-    "task-force-one-two-three-four-five"
+    "task-force-one-two-three-four-five",
+    "the prefixes ya29. and GOCSPX- and 1//0, or a short ya29.a0AfB_byC1",
+    "See the FAQ.For_more_text_read_the_whole_page",
+    "The key starts with AQ. and then more text follows it."
   ];
   for (const text of fine) {
     assert.deepEqual(findSensitive(text), [], text);
@@ -1202,7 +1209,7 @@ test("many header names with tags on their own lines are checked in little time"
 
 test("a long text that repeats one short part is checked in a second", () => {
   const parts = ["a", "a.", "a_", "a-", ".b", "a.b", "a@", "@a.", "a@a.", "eyJ-", `eyJ-${"a".repeat(10)}.`, "http://", "http://a:", "http://a:a"];
-  parts.push(["-----BEGIN ", "PRIVATE KEY-----"].join(""), "-----BEGIN ", "sk-", "sk-ant-", "ghp_", "AKIA", "AIza", "xoxb-", "?sig=", "Cookie:", "Cookie: a=");
+  parts.push(["-----BEGIN ", "PRIVATE KEY-----"].join(""), "-----BEGIN ", "sk-", "sk-ant-", "ghp_", "AKIA", "AIza", "ya29.", "1//0", "GOCSPX-", "AQ.", "xoxb-", "?sig=", "Cookie:", "Cookie: a=");
   parts.push(PWD, `${PASS}=`, "_token", `${TOK}:`, AUTH, `${AUTH}: ${BEARER}`, `${AUTH}: ${BASIC}`, "+1 555 123 ", "/home/");
   parts.push(`${["a", "b.co"].join("@")}\n`); // finds
   parts.push(...["a&", "a*", "a$", "aaaaaaaaaaaa&a", `${VALUE}&${TOK}=`, "[", "(\"", `[${VALUE}`].map((part) => `${TOK}=${part}`));

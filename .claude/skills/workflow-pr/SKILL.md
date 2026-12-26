@@ -57,8 +57,8 @@ When GitHub refuses it because of a secret, follow "Push protection" in
    stop and report. A branch with no PR in check 6 has no such body.
 2. Write the body to `<scratchpad>/pr-body-<n>.md` in the "PR body" shape from REFERENCE.md.
 3. Check that **Review rounds** has each round and each rejected finding of both review loops, and that
-   **State** has each open `not applied:` line. Compare them with these three sources, and add what is
-   missing:
+   **State** has each open `not applied:` line and none that a later record closed. Compare them with these
+   three sources, and add what is missing:
    - `node .claude/skills/workflow-common/collect-rejected.mjs <n>` ("Code review round" in
      `REVIEW-LOOP.md` explains its exit codes);
    - the round commits of the branch, `Address review round` and `Address PR review round`;

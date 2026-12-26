@@ -130,21 +130,24 @@ Step 4) / **Stop**. On **Stop**, leave the PR open and keep the worktree.
    can have edited them. Run each command in its own call:
 
    ```bash
-   gh pr view <n> --json title --jq .title > "<scratchpad>/squash-title-<n>.txt"
+   gh pr view <n> --json title --jq .title > "<scratchpad>/squash-title-<n>.txt" &&
+   grep -q '[^[:space:]]' "<scratchpad>/squash-title-<n>.txt"
    ```
 
    ```bash
-   gh pr view <n> --json body --jq .body > "<scratchpad>/squash-body-<n>.md"
+   gh pr view <n> --json body --jq .body > "<scratchpad>/squash-body-<n>.md" &&
+   grep -q '[^[:space:]]' "<scratchpad>/squash-body-<n>.md"
    ```
 
-   When one of them fails or gives an empty file, run it once more. If it fails again, stop and report.
-   Never merge without these files.
+   When one of them fails, which it also does for an empty text, run it once more. If it fails again, stop
+   and report. Never merge without these files.
 
-   Do "The check of a text" in `SENSITIVE-TEXT.md` on both files:
+   Do "The check of a text" in `SENSITIVE-TEXT.md` on both files. Do all of it before you change anything:
+   - A secret in this text is on GitHub already: stop, as `SENSITIVE-TEXT.md` says, also when one of the
+     next points applies too.
    - In the read, also check that the body still has its sections, its rejected findings and the trailer
      ("PR body" in REFERENCE.md). If not, do "Body" and "Create or update" in `workflow-pr`, and start this
      point again.
-   - A secret in this text is on GitHub already: stop, as `SENSITIVE-TEXT.md` says.
    - For any other find, such as a word that skips CI, correct the PR text with `gh pr edit`, and start this
      point again. The head did not change, so no new review round is needed.
 

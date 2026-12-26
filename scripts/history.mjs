@@ -166,6 +166,12 @@ export const PATTERNS = [
   { kind: "GitHub token", group: "secret", re: /\b(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{22,})/g },
   { kind: "AWS key id", group: "secret", re: /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g },
   { kind: "Google key", group: "secret", re: /\bAIza[0-9A-Za-z_-]{35}\b/g },
+  // Not in claude-runway: `agy` is a Google CLI, so its logs can hold these sign-in tokens.
+  {
+    kind: "Google token",
+    group: "secret",
+    re: /\b(?:ya29\.[A-Za-z0-9_.-]{20,}|(?:1\/\/0|GOCSPX-|AQ\.)[A-Za-z0-9_-]{20,})/g
+  },
   { kind: "Slack token", group: "secret", re: /\bxox[baprs]-[A-Za-z0-9-]{10,}/g },
   { kind: "JWT", group: "secret", re: /\beyJ[A-Za-z0-9_-]{10,}(?<rest>\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,})?/g },
   { kind: "URL with a password", group: "secret", re: /\b[a-z][a-z0-9+.-]*(?<rest>:\/\/[^\s/:@]+:[^\s/@]+@)?/gi },
